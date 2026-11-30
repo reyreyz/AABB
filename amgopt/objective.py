@@ -82,8 +82,11 @@ def adam_step(th, g, st, lr, b1=0.9, b2=0.999, eps=1e-12):
 
 
 def optimise(X, XT, th, n, r=16, p=32.0, n_probe=0, iters=500, lr=3e-3, rr_per_step=1,
-             warm=20, seed=0, log_every=50, callback=None):
-    """min_theta max_V f(theta, V): alternate Rayleigh-Ritz ascent and Adam descent."""
+             warm=20, seed=0, log_every=50, callback=None, tol=0.05, resample=25):
+    """min_theta max_V f(theta, V): alternate Rayleigh-Ritz ascent and Adam descent.
+    Safeguard: a step that raises f by > tol (in log) is undone and the step size halved
+    (backtracking on the Adam direction). Probes Z are held fixed for `resample` steps so
+    that f-values are comparable within a block (sample-average approximation)."""
     f = make_objective(X, XT, p, n_probe)
     vg = jax.jit(jax.value_and_grad(f))
     rr = jax.jit(make_rr(X, XT))
@@ -91,14 +94,21 @@ def optimise(X, XT, th, n, r=16, p=32.0, n_probe=0, iters=500, lr=3e-3, rr_per_s
     V = jnp.linalg.qr(jax.random.normal(key, (n, r)))[0]
     for _ in range(warm):                                          # converge V once
         V, s = rr(th, V)
-    st, hist = adam_init(th), []
+    st, hist, prev, scale, Z = adam_init(th), [], None, 1.0, None
     for it in range(iters):
         for _ in range(rr_per_step):                               # track V(theta)
             V, s = rr(th, V)
-        key, sk = jax.random.split(key)
-        Z = jax.random.normal(sk, (n, n_probe)) if n_probe else None
+        if n_probe and it % resample == 0:
+            key, sk = jax.random.split(key)
+            Z, prev = jax.random.normal(sk, (n, n_probe)), None    # new probes: reset comparison
         val, g = vg(th, V, Z)                                      # Danskin gradient
-        lr_t = lr * (0.02 + 0.98 * 0.5 * (1 + np.cos(np.pi * it / iters)))   # cosine decay
+        if prev is not None and val > prev[0] + tol:               # step went uphill:
+            val, g, th, st, V, s = prev                            #   undo it
+            scale *= 0.5                                           #   and halve the step
+        else:
+            scale = min(1.0, 1.25 * scale)
+        prev = (val, g, th, st, V, s)
+        lr_t = lr * scale * (0.02 + 0.98 * 0.5 * (1 + np.cos(np.pi * it / iters)))  # cosine decay
         th, st = adam_step(th, g, st, lr_t)
         hist.append((it, float(val), float(s[0])))
         if callback and (it % log_every == 0 or it == iters - 1):
