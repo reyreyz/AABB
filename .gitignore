@@ -1,2 +1,4 @@
 __pycache__/
 *.py[cod]
+*.npz
+amgopt/log_*.txt
