@@ -146,3 +146,47 @@ Reading:
 - Examples 2 and 3b: every PyAMG run fails (RS, pairwise, AIR diverge; SA, root-node break down in setup).
 - Slide problems at m = 180, best PyAMG incl. defaults: Wind_neg 73.3 (default AIR; ours 20.7 -> 3.5x),
   Oscillating 83.1 (default AIR; ours 29.8 -> 2.8x), Rotated diffusion 354.5 (grid RS; ours 109.5 -> 3.2x).
+
+## Additions from the presentation (Example 1)
+
+Further problems at m = 180 (b = A x_rand, residual 1e-10, <= 300 cycles; ours = best of 324 at m = 180):
+```
+== ex1-windneg ours 20.7 / 5  err 4.6e-11
+  RS        221.5 / 20 (d)         converging 5/5
+  SA        166.0 / 21 (d)         converging 1/7
+  rootnode  173.9 / 22 (d)         converging 2/7
+  pairwise  117.5 / 15 (d)         converging 1/2
+  AIR       73.3 / 7 (d)           converging 25/25
+== ex1-osc ours 29.8 / 9  err 2.0e-09
+  RS        185.1 / 15 (d)         converging 5/5
+  SA        diverges               converging 0/7
+  rootnode  308.2 / 39 (d)         converging 5/7
+  pairwise  112.7 / 15 (d)         converging 1/2
+  AIR       83.1 / 7 (d)           converging 25/25
+== ex1-rot ours 109.5 / 15  err 6.2e-09
+  RS        354.5 / 46             converging 5/5
+  SA        1044.3 / 202           converging 2/5
+  rootnode  485.9 / 102            converging 6/7
+  pairwise  no conv. (300)         converging 0/2
+  AIR       429.6 / 21             converging 4/25
+```
+
+Table 1 extension (fixed twin config theta=0.25, one-point, dP=nu=3, tau=1e-4; M = best dP=0):
+```
+Jump        twin m=2880 ok     18.3 WU   4 cyc oc 3.42 final 3.2e-11
+Jump        M    m=2880 FAIL   41.6 WU  21 cyc oc 2.94 final 1.3e+08
+Curved      M    m=2880 FAIL   20.4 WU   9 cyc oc 2.99 final 8.6e+08
+Stagnation  M    m=2880 FAIL   19.1 WU   8 cyc oc 3.11 final 1.6e+09
+Jump        twin m=1440 ok     18.4 WU   4 cyc oc 3.43 final 3.2e-11
+Stagnation  M    m=1440 FAIL   21.3 WU   9 cyc oc 3.09 final 1.2e+08
+Curved      M    m=1440 FAIL   27.2 WU  12 cyc oc 2.97 final 4.4e+08
+Jump        M    m=1440 FAIL  594.3 WU 300 cyc oc 2.92 final 1.4e-07
+(stagnation/curved twin at m=1440, 2880 = results_scaling_vs_air.md runs, same configuration)
+```
+
+Exponents (fixed twin vs default AIR, m = 90..2880):
+```
+Stagnation  ours p 1.174  WU/cyc 4.60-6.17  cyc 4-10 | AIR p 1.091 WU/cyc 10.37-15.17 cyc 7-9 | gains 3.94 4.11 3.33 3.39 2.79 2.21
+Curved      ours p 1.122  WU/cyc 4.97-6.46  cyc 4-7 | AIR p 1.076 WU/cyc 11.99-15.87 cyc 7-9 | gains 4.22 4.29 3.47 3.89 3.22 3.16
+Jump        ours p 1.059  WU/cyc 3.25-4.59  cyc 4-4 | AIR p 1.062 WU/cyc 8.96-10.05 cyc 5-7 | gains 3.44 3.62 3.63 3.42 3.26 3.85
+```

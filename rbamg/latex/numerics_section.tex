@@ -77,6 +77,36 @@ With $K=I-D_{ff}^{-1}A_{ff}$ and $H_0=-D_{ff}^{-1}A_{fc}$,
 As $k\to\infty$, $W_k\to-A_{ff}^{-1}A_{fc}$ (ideal interpolation), and $\Rh AP'=A_{cc}+A_{cf}W_k$ approaches the
 Schur complement.
 
+\paragraph{Fewer interpolation sweeps than smoothing sweeps.} With $d_P$ sweeps on $W$ and $\nu>d_P$ F-sweeps, the
+cycle is N with $k=d_P$, applied after $\nu-d_P$ plain F-sweeps:
+\begin{equation}\label{eq:twin-dP}
+  E=\bigl(I-\Pi(P'_{d_P})\bigr)\,T_F^{\,d_P}\,T_F^{\,\nu-d_P},\qquad P'_{d_P}=\begin{bmatrix} I\\ W_{d_P}\end{bmatrix}.
+\end{equation}
+Since $d^{(\ell)}=0$ for every $W$, the reduction also holds level by level in the V-cycle, with filtered blocks inside
+$W_{d_P}$.
+
+\paragraph{Numerical check.} Table~\ref{tab:twin-check} runs Algorithm~4.2 literally (dense two-level, stagnation
+flow, $m=20$, $n=400$, $n_c=214$, one-point $W_0$, $k=3$) and compares it with the cycle of
+Algorithm~\ref{alg:twin}.
+
+\begin{table}[ht]
+\centering
+\caption{Example 1, two-level check of \eqref{eq:twin-update}--\eqref{eq:twin-dP} (stagnation flow, $m=20$).}
+\label{tab:twin-check}
+{\small
+\begin{tabular}{ll}
+\toprule
+quantity & value \\
+\midrule
+$\|\Ps T_F-\Ps\|_2$ & $0$ (exact) \\
+$\|E_N(\text{Algorithm 4.2})-E_N(\text{closed form \eqref{eq:twin-update}})\|_2$ & $2.9\cdot10^{-15}$ \\
+$\|E_N-E_{\text{Alg.~\ref{alg:twin}}}\|_2$, $d_P=\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\|E_N^{(k=2)}\,T_F-E_{\text{Alg.~\ref{alg:twin}}}\|_2$, $d_P=2$, $\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\rho(E_N)$ / $\rho(E^M)$ ($W_0$ only, $d_P=0$) & $4\cdot10^{-4}$ / $0.50$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \paragraph{Markovian reference M.} The same cycle with $W=W_0$ (direct interpolation):
 $E^M=\bigl(I-\Pi(P)\bigr)T_F^k$.
 
@@ -226,12 +256,25 @@ The Markovian references of Example~3 use the hierarchy of Algorithm~\ref{alg:tr
   \item curved, $b=(1+y/2,\tfrac12\sin\pi x)$, $\varepsilon=0$;
   \item jump, $b=(\operatorname{sign}y,0.3)$, $\varepsilon=10^{-6}$.
 \end{itemize}
-All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns.
+All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns. Three further problems at $m=180$ are compared with
+PyAMG in Section~\ref{sec:num-pyamg}:
+\begin{itemize}
+  \item wind\_neg, $b=(-y,-x)$, and oscillating, $b=(\cos(y/0.05),\,0.1)$, both upwind with $\varepsilon=10^{-6}$;
+  \item rotated anisotropic diffusion: PyAMG's bilinear finite-element stencil with anisotropy $10^{-3}$ rotated by
+    $\pi/6$ (\texttt{diffusion\_stencil\_2d}).
+\end{itemize}
 
 \paragraph{Configurations.}
 \begin{itemize}
   \item \textbf{Twin:} $\theta=0.25$, one-point $W_0$, $d_P=\nu=3$, $\tau=10^{-4}$ for all three problems. With
     $d_P=\nu$ this is exactly N (Section~\ref{sec:form-twin}).
+  \item \textbf{Ours on the further problems:} the cheapest of our 324 configurations at $m=180$. All three have
+    $d_P\le\nu$ and no post-smoothing, so by \eqref{eq:twin-dP} each is N with $k=d_P$:
+    \begin{itemize}
+      \item wind\_neg: $\theta=0.25$, one-point $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-4}$;
+      \item oscillating: $\theta=0.5$, one-point $W_0$, $d_P=\nu=2$, $\tau=10^{-3}$;
+      \item rotated diffusion: $\theta=0.5$, direct $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-3}$.
+    \end{itemize}
   \item \textbf{M:} the best $d_P=0$ configuration (direct $W_0$, $\nu=1$).
   \item \textbf{PyAMG:} the cheapest of PyAMG's five solvers with their default settings and of 41 further
     configurations (Section~\ref{sec:num-pyamg}). At every size this is PyAMG's default AIR.
@@ -240,7 +283,8 @@ All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns.
 \begin{table}[t]
 \centering
 \caption{Example 1. Total work in WU / cycles to $10^{-10}$ (and operator complexity for the twin). The last column
-is the cheapest PyAMG solver found (Section~\ref{sec:num-pyamg}).}\label{tab:twin}
+is the cheapest PyAMG solver found for $m\le720$ (Section~\ref{sec:num-pyamg}); for $m=1440$ and $2880$ only
+default AIR was run.}\label{tab:twin}
 {\small\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{llrlll}
 \toprule
@@ -251,30 +295,62 @@ stagnation & 90  & 8,100   & \textbf{18.4} / 4 / 3.48 & 51.6 / 24 & 72.6 / 7 \\
            & 180 & 32,400  & \textbf{19.3} / 4 / 3.72 & 91.0 / 40 & 79.4 / 7 \\
            & 360 & 129,600 & \textbf{27.0} / 5 / 4.07 & no conv.\ (300) & 89.8 / 7 \\
            & 720 & 518,400 & \textbf{28.0} / 5 / 4.22 & diverges & 94.8 / 7 \\
+           & 1440 & 2,073,600 & \textbf{41.6} / 7 / 4.38 & diverges & 116.0 / 8 \\
+           & 2880 & 8,294,400 & \textbf{61.7} / 10 / 4.48 & diverges & 136.5 / 9 \\
 \midrule
 curved     & 90  & 8,100   & \textbf{19.9} / 4 / 3.75 & 57.3 / 27 & 84.0 / 7 \\
            & 180 & 32,400  & \textbf{21.1} / 4 / 4.09 & 89.9 / 41 & 90.7 / 7 \\
            & 360 & 129,600 & \textbf{28.2} / 5 / 4.22 & 169.0 / 75 & 97.7 / 7 \\
            & 720 & 518,400 & \textbf{29.7} / 5 / 4.42 & diverges & 115.5 / 8 \\
+           & 1440 & 2,073,600 & \textbf{37.2} / 6 / 4.53 & diverges & 119.5 / 8 \\
+           & 2880 & 8,294,400 & \textbf{45.2} / 7 / 4.62 & diverges & 142.8 / 9 \\
 \midrule
 jump       & 90  & 8,100   & \textbf{13.0} / 4 / 2.44 & 35.6 / 20 & 44.8 / 5 \\
            & 180 & 32,400  & \textbf{13.0} / 4 / 2.60 & 55.7 / 30 & 47.3 / 5 \\
            & 360 & 129,600 & \textbf{16.2} / 4 / 2.98 & 83.4 / 43 & 58.7 / 6 \\
            & 720 & 518,400 & \textbf{17.2} / 4 / 3.23 & 142.0 / 72 & 59.0 / 6 \\
+           & 1440 & 2,073,600 & \textbf{18.4} / 4 / 3.43 & no conv.\ (300) & 59.8 / 6 \\
+           & 2880 & 8,294,400 & \textbf{18.3} / 4 / 3.42 & diverges & 70.4 / 7 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{itemize}
-  \item The twin converges in 4--5 cycles at every size, and its total work grows slowly (13.0--29.7\,WU from 8k to
-    518k unknowns; operator complexity 2.4--4.4).
+  \item The twin converges in 4--10 cycles up to $8.3\cdot10^6$ unknowns: 4 cycles at every size on jump, 4 to 7 on
+    curved and 4 to 10 on stagnation. Its total work is 13.0--61.7\,WU, with operator complexity 2.4--4.6.
   \item M with direct interpolation needs 20--75 cycles and 2.7--8.3$\times$ more work where it converges. It fails
-    on the two largest stagnation grids and the largest curved grid. One-point M fails on curved and jump, and
-    needs 133.7\,WU on stagnation at $m=180$.
-  \item Against the best PyAMG solver, default AIR (5--8 cycles at every size), the twin is 3.3--4.3$\times$
+    on stagnation from $m=360$ and on curved from $m=720$, and on all three problems from $2\cdot10^6$ unknowns on. One-point M fails on curved and jump, and needs
+    133.7\,WU on stagnation at $m=180$.
+  \item Against the best PyAMG solver, default AIR (5--9 cycles at every size), the twin is 2.2--4.3$\times$
     cheaper. The other four families need more work, or fail; see Section~\ref{sec:num-pyamg} and
     Figure~\ref{fig:errwork-ex1}.
 \end{itemize}
+
+\paragraph{Work complexity.} The total work of a cycle to tolerance is
+\begin{equation}\label{eq:work-complexity}
+  \text{work}(n)=N_{\text{cyc}}\times\text{WU}_{\text{cyc}}\times\mathrm{nnz}(A),\qquad
+  N_{\text{cyc}}\approx\frac{10}{\log_{10}(1/\rho)},\qquad \text{WU}_{\text{cyc}}\le c\,\opcx ,
+\end{equation}
+so it is $O(n)$ when the operator complexity and the convergence factor $\rho$ stay bounded.
+Figure~\ref{fig:scaling-ex1} measures both factors for the twin and default AIR, from $8.1\cdot10^3$ to
+$8.3\cdot10^6$ unknowns.
+\begin{itemize}
+  \item \textbf{Work per V-cycle stays bounded:} 3.2--6.5\,WU for the twin, 9.0--15.9\,WU for default AIR. Each cycle
+    therefore costs $O(n)$ for both.
+  \item \textbf{Cycle counts:} the twin's stay at 4 on jump and grow slowly on curved (4 to 7) and stagnation (4 to 10).
+    Default AIR needs 5--9.
+  \item \textbf{Fitted exponents} (least-squares slope of $\log(\text{WU}\cdot\mathrm{nnz}(A))$ against $\log n$, so total
+    work $\propto n^{p}$): $p=1.17$, $1.12$, $1.06$ for the twin on stagnation, curved and jump, and $p=1.09$, $1.08$,
+    $1.06$ for default AIR. Both are near-linear; on stagnation AIR's work grows more slowly, and the twin's advantage
+    there falls from $4.1\times$ at $m=180$ to $2.2\times$ at $8.3\cdot10^6$ unknowns.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/scaling_ex1.pdf}
+\caption{Example 1: total work to residual $10^{-10}$ (a) and work per V-cycle (b) against the number of unknowns,
+for the twin ($=$ N, fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}\label{fig:scaling-ex1}
+\end{figure}
 
 \subsubsection{Example 2: semi-Markovian S (centered convection, cell P\'eclet 20)}\label{sec:num-semi}
 
@@ -436,8 +512,9 @@ exact count for the Gauss--Seidel solvers and 1.5$\times$ below it for AIR.
 \begin{table}[t]
 \centering
 \caption{Total work in WU / cycles to the example's tolerance: our methods and the best run of each PyAMG family.
-Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``setup'':
-every run breaks down in the setup (singular coarse factor or non-finite entries).}\label{tab:pyamg}
+Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``no conv.'':
+no run reaches the tolerance within 300 cycles; ``setup'': every run breaks down in the setup (singular coarse factor or
+non-finite entries).}\label{tab:pyamg}
 {\footnotesize\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{llllllll}
 \toprule
@@ -450,6 +527,13 @@ curved & twin & \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscri
   & 116.1 / 15\textsuperscript{d} & 90.7 / 7\textsuperscript{d} \\
 jump & twin & \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
   & 100.7 / 14\textsuperscript{d} & 47.3 / 5\textsuperscript{d} \\
+\midrule
+\multicolumn{8}{l}{\emph{Example 1, further problems}, $m=180$, tolerance $10^{-10}$} \\
+wind\_neg & N & \textbf{20.7} / 5 & 221.5 / 20\textsuperscript{d} & 166.0 / 21\textsuperscript{d}
+  & 173.9 / 22\textsuperscript{d} & 117.5 / 15\textsuperscript{d} & 73.3 / 7\textsuperscript{d} \\
+oscillating & N & \textbf{29.8} / 9 & 185.1 / 15\textsuperscript{d} & div. & 308.2 / 39\textsuperscript{d}
+  & 112.7 / 15\textsuperscript{d} & 83.1 / 7\textsuperscript{d} \\
+rotated diff. & N & \textbf{109.5} / 15 & 354.5 / 46 & 1,044.3 / 202 & 485.9 / 102 & no conv. & 429.6 / 21 \\
 \midrule
 \multicolumn{8}{l}{\emph{Example 2}, $m=255$, tolerance $10^{-8}$} \\
 constant flow & S & \textbf{949} / 5 & div. & setup & setup & div. & div. \\
@@ -473,6 +557,14 @@ PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1}
 
 \begin{figure}[t]
 \centering
+\includegraphics[width=\textwidth]{figures/err_work_ex1b.pdf}
+\caption{Example~1, further problems ($m=180$): relative error against work for our cycle (N, the configuration
+listed in Section~\ref{sec:num-twin}) and the best run of each PyAMG family. Dashed: no run of that family
+converges.}\label{fig:errwork-ex1b}
+\end{figure}
+
+\begin{figure}[t]
+\centering
 \includegraphics[width=\textwidth]{figures/err_work_ex23.pdf}
 \caption{Examples~2 and~3 ($m=255$): relative error against work for S, N, MJF and the twin of N, and the best run of
 each PyAMG family. Dashed: no run of that family converges. Smoothed aggregation and root-node are missing in the
@@ -484,6 +576,11 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
     (47--91\,WU, 5--7 cycles). The twin reaches the same error with 3.6--4.3$\times$ less work. Pairwise,
     root-node and RS converge with 100--253\,WU, and smoothed aggregation diverges in every run. The error of M
     (direct) first grows, to about $3\cdot10^{2}$ on stagnation, before it decays.
+  \item \textbf{Example~1, further problems} (Figure~\ref{fig:errwork-ex1b}). Default AIR is again the strongest
+    PyAMG solver on wind\_neg and oscillating (73.3 and 83.1\,WU); our cycle needs 3.5$\times$ and 2.8$\times$ less
+    work. On rotated diffusion RS is the strongest (354.5\,WU, 46 cycles), default AIR fails and our cycle needs
+    3.2$\times$ less work than RS. At the residual tolerance the PyAMG errors are $1.2\cdot10^{-8}$--$1.9\cdot10^{-7}$,
+    while ours is $6.2\cdot10^{-9}$.
   \item \textbf{Example~2} (Figure~\ref{fig:errwork-ex23}, top). No PyAMG solver converges. RS, pairwise and AIR
     diverge within a few cycles, and smoothed aggregation and root-node break down in the setup. S reduces the error
     by about $10^{-2}$ per cycle.
@@ -494,6 +591,7 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
     cycles with 5$\times$ less work.
 \end{itemize}
 
+\clearpage
 \subsubsection{Summary}\label{sec:num-summary}
 
 Table~\ref{tab:summary} collects what each example shows.
@@ -509,7 +607,7 @@ Table~\ref{tab:summary} collects what each example shows.
 \midrule
 \raggedright 1. twin (N with injections) & \raggedright none (history vanishes)
   & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself Markovian (M$'$)
-  & \raggedright best (default AIR): 3.3--4.3$\times$ more work \tabularnewline
+  & \raggedright best PyAMG solver: 2.2--4.3$\times$ more work (six problems, up to $8.3\cdot10^6$ unknowns) \tabularnewline
 \addlinespace
 \raggedright 2. S & \raggedright shift in the interpolation & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
   & \raggedright needs $k+1$ coarse solves per cycle & \raggedright all five families fail \tabularnewline
