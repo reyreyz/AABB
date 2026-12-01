@@ -1,0 +1,612 @@
+% Numerical examples section.  Requires: amsmath, amssymb, booktabs, graphicx, algorithm, algpseudocode.
+\providecommand{\Ps}{P^{\sharp}}
+\providecommand{\Qs}{Q^{\sharp}}
+\providecommand{\Rh}{\widehat R}
+\providecommand{\Pt}{\tilde P}
+\providecommand{\St}{\tilde S}
+\providecommand{\WU}{\ensuremath{\mathrm{WU}}}
+\providecommand{\opcx}{\ensuremath{\mathrm{op.cx}}}
+
+\section{Numerical examples}\label{sec:numerics}
+
+The examples below each isolate one mechanism of the theory.
+\begin{enumerate}
+  \item \textbf{N with injections and F-relaxation} (Section~\ref{sec:num-inj}). With injections for all operators
+    and F-relaxation, the history terms of N vanish identically, and N becomes a Markovian cycle whose interpolation
+    is built by relaxation.
+  \item \textbf{Semi-Markovian S} (Section~\ref{sec:num-semi}). Memory enters only the interpolation of the coarse
+    correction. Without the history shift, S reduces exactly to M$'$, and M$'$ diverges.
+  \item \textbf{True N} (Section~\ref{sec:num-trueN}). The smoother moves the C-values, so the history is non-zero,
+    and it enters both the coarse right-hand side and the interpolation. Two cases:
+    \begin{itemize}
+      \item (3a) truncated interpolation, $O(n)$ up to $10^6$ unknowns;
+      \item (3b) the robust-N recirculating problem, where every Markovian cycle built on the given smoother and
+        every standard AMG diverges.
+    \end{itemize}
+\end{enumerate}
+Each example is compared with Markovian cycles that use the same smoother and hierarchy, and with all five
+solver families of PyAMG, whose cycles are Markovian as well (Section~\ref{sec:num-pyamg}).
+
+\paragraph{Work and stopping rules.}
+\begin{itemize}
+  \item One work unit (WU) is one product with the finest matrix. Every sparse product, including the coarsest LU
+    solve, is charged with its number of nonzeros. The operator complexity is
+    $\opcx=\sum_\ell \mathrm{nnz}(A_\ell)/\mathrm{nnz}(A_0)$. PyAMG's solvers are charged by the same rule
+    (Section~\ref{sec:num-pyamg}).
+  \item Example~1 follows the tutorial protocol: $b=Ax_{\mathrm{rand}}$, $x^{(0)}=0$, stop at relative residual
+    $10^{-10}$, at most 300 cycles.
+  \item Examples~2 and~3 use a random right-hand side, $x^{(0)}=0$, stop at $10^{-8}$, at most 60--80 cycles.
+  \item ``Diverges'' means the residual grows; the number in brackets is the asymptotic growth factor per cycle.
+\end{itemize}
+
+%=====================================================================================================================
+\subsection{Mathematical forms}\label{sec:num-forms}
+
+\paragraph{Notation.}
+\begin{itemize}
+  \item Splitting $B=[P\;Q]$ with $B^{-1}=[\Ps;\Qs]$. Relaxation $T=I-MA$.
+  \item CR propagator $K=\Qs TQ$ and coupling $H=\Qs TP$; memory sum $S_k=\sum_{\ell<k}K^\ell H$.
+  \item Effective interpolation $P'=P+QS_k$. Coarse correction $\Pi(X)=X(\Rh AX)^{-1}\Rh A$.
+  \item In C/F ordering, injection is $P_0=[I;0]$, $Q_0=[0;I]$, $[I\;0]$, $[0\;I]$.
+\end{itemize}
+
+\subsubsection{Example 1: N with injections and F-relaxation}\label{sec:form-inj}
+
+\paragraph{Operators.}
+\begin{itemize}
+  \item $P=[I;W_0]$, $Q=Q_0$, $\Ps=[I\;0]$, $\Qs=[-W_0\;I]$, $\Rh=[I\;0]$. The choice $W_0=0$ makes every operator
+    an injection.
+  \item F-relaxation $M=Q_0D_{ff}^{-1}Q_0^T$, so $T_F=I-Q_0D_{ff}^{-1}Q_0^TA$.
+\end{itemize}
+
+\paragraph{The history vanishes.}
+F-relaxation never changes the C-values, so $\Ps T_F=\Ps$ and $d^{(\ell)}=\Ps(x^{(k)}-x^{(\ell)})=0$. The history
+$y$, the shift $A_cd^{(0)}$ and the correction shift all vanish, and Algorithm~4.2 reduces to the Markovian update
+\begin{equation}\label{eq:inj-update}
+  x^{\mathrm{new}}=x^{(k)}+P'\bigl(\Rh AP'\bigr)^{-1}\Rh\, r(x^{(k)}),\qquad
+  E_N=\bigl(I-\Pi(P')\bigr)T_F^k=\bigl(I-\Pi(P')\bigr)Q_0K^k\Qs .
+\end{equation}
+
+\paragraph{The interpolation is $k$ relaxation sweeps on $W$.}
+With $K=I-D_{ff}^{-1}A_{ff}$ and $H_0=-D_{ff}^{-1}A_{fc}$,
+\begin{equation}\label{eq:inj-W}
+  P'=\begin{bmatrix} I\\ W_k\end{bmatrix},\qquad
+  W_{j+1}=KW_j+H_0=W_j-D_{ff}^{-1}\bigl(A_{ff}W_j+A_{fc}\bigr),\qquad
+  W_k=K^kW_0+\sum_{\ell<k}K^\ell H_0 .
+\end{equation}
+As $k\to\infty$, $W_k\to-A_{ff}^{-1}A_{fc}$ (ideal interpolation), and $\Rh AP'=A_{cc}+A_{cf}W_k$ approaches the
+Schur complement.
+
+\paragraph{Fewer interpolation sweeps than smoothing sweeps.} With $d_P$ sweeps on $W$ and $\nu>d_P$ F-sweeps, the
+cycle is N with $k=d_P$, applied after $\nu-d_P$ plain F-sweeps:
+\begin{equation}\label{eq:inj-dP}
+  E=\bigl(I-\Pi(P'_{d_P})\bigr)\,T_F^{\,d_P}\,T_F^{\,\nu-d_P},\qquad P'_{d_P}=\begin{bmatrix} I\\ W_{d_P}\end{bmatrix}.
+\end{equation}
+Since $d^{(\ell)}=0$ for every $W$, the reduction also holds level by level in the V-cycle, with filtered blocks inside
+$W_{d_P}$.
+
+\paragraph{Numerical check.} Table~\ref{tab:inj-check} runs Algorithm~4.2 literally (dense two-level, stagnation
+flow, $m=20$, $n=400$, $n_c=214$, one-point $W_0$, $k=3$) and compares it with the cycle of
+Algorithm~\ref{alg:inj}.
+
+\begin{table}[ht]
+\centering
+\caption{Example 1, two-level check of \eqref{eq:inj-update}--\eqref{eq:inj-dP} (stagnation flow, $m=20$).}
+\label{tab:inj-check}
+{\small
+\begin{tabular}{ll}
+\toprule
+quantity & value \\
+\midrule
+$\|\Ps T_F-\Ps\|_2$ & $0$ (exact) \\
+$\|E_N(\text{Algorithm 4.2})-E_N(\text{closed form \eqref{eq:inj-update}})\|_2$ & $2.9\cdot10^{-15}$ \\
+$\|E_N-E_{\text{Alg.~\ref{alg:inj}}}\|_2$, $d_P=\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\|E_N^{(k=2)}\,T_F-E_{\text{Alg.~\ref{alg:inj}}}\|_2$, $d_P=2$, $\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\rho(E_N)$ / $\rho(E^M)$ ($W_0$ only, $d_P=0$) & $4\cdot10^{-4}$ / $0.50$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Markovian reference M.} The same cycle with $W=W_0$ (direct interpolation):
+$E^M=\bigl(I-\Pi(P)\bigr)T_F^k$.
+
+\subsubsection{Example 2: semi-Markovian S, memory in the interpolation only}\label{sec:form-semi}
+
+\paragraph{Operators.}
+\begin{itemize}
+  \item Jacobi on all points, $T=I-\omega D^{-1}A$.
+  \item $P=P_0$ (injection).
+  \item $\Rh=\bigl[I\;\;-A_{cf}(I+G+G^2)D_{ff}^{-1}\bigr]$ with $G=I-D_{ff}^{-1}A_{ff}$, giving $\Pi_R=I-\Pi(P_0)$.
+\end{itemize}
+
+\paragraph{S} (Algorithm~4.1/7.2): coarse solve at step $k$, shift
+$\varepsilon_\ell=\varepsilon_k+\Ps(x^{(k)}-x^{(\ell)})$, and Horner replay $z\leftarrow P_0\varepsilon_\ell+\Pi_RTz$.
+Its error operator is
+\begin{equation}\label{eq:ES}
+  E^S=QK^k\Qs=(\Pi_RT\Pi_R)^k=(I-\Pi_RMA)^k\,\Pi_R .
+\end{equation}
+The last form shows that the Markovian equivalent of S needs $k+1$ coarse solves per cycle.
+
+\paragraph{Markovian references} (same $T$ and $\Rh$):
+\[
+  E^M=\Pi_R\,T^k\ \text{(injection)},\qquad E^{M'}=\bigl(I-\Pi(P')\bigr)T^k\ \text{(static memory interpolation)}.
+\]
+
+\paragraph{Identity.} S without the shift ($\varepsilon_\ell=\varepsilon_k$) has error operator
+\[
+  \Bigl(I-\sum_{j=0}^{k}(\Pi_RT)^jP_0(\Rh AP_0)^{-1}\Rh A\Bigr)T^k=E^{M'} .
+\]
+M carries the full $T^k$; S carries only the CR operator $\Pi_RT\Pi_R$, with $\rho(\Pi_RT\Pi_R)=1-\omega$.
+
+\subsubsection{Example 3: true N, history in the coarse right-hand side and the interpolation}\label{sec:form-trueN}
+
+\paragraph{Operators.}
+\begin{itemize}
+  \item Jacobi with weights $\omega_F$ on F-points and $\omega_C$ on C-points, so $\Ps T\neq\Ps$ and
+    $d^{(\ell)}\neq0$.
+  \item $P_0$, $Q_0$ injections; truncated interpolation $\Pt=[I;\St]$; $\Rh=\Pt^T$; $\tilde\Pi=\Pi(\Pt)$.
+\end{itemize}
+
+\paragraph{Error operators} (two-level, exact coarse solve):
+\begin{align}
+  E_N&=(I-\tilde\Pi)\bigl[\Pt\Ps+Q(S_k-\St)\Ps T^k+QK^k\Qs\bigr],\label{eq:EN}\\
+  E_{\mathrm{MJ}}&=(I-\tilde\Pi)T^k .\label{eq:EMJ}
+\end{align}
+\begin{itemize}
+  \item N puts the truncation defect on $c_k=\Ps T^ke_0$, which the C-relaxation damps.
+  \item MJ carries $T^k$.
+\end{itemize}
+
+\paragraph{Identity (simplest Markovian rewrite).} With MJF $=$ $k$ sweeps of $T$, $k$ F-sweeps, then correction:
+\begin{equation}\label{eq:MJF}
+  E_N-E_{\mathrm{MJF}}=(I-\tilde\Pi)QK^k\Qs(I-T^k).
+\end{equation}
+This is zero when $K=0$.
+\begin{itemize}
+  \item With $K=0$ (red-black split, $\omega_F=1$, Example~3a), one F-sweep suffices and N $\equiv$ MJF in two-level.
+  \item With $K\neq0$ and a strongly amplifying $T$ (Example~3b), the term $K^k\Qs T^k$ grows like
+    $(\rho(K)\rho(T))^k$. In multilevel, MJF's coarse defect also acts on the amplified $c_k$, while N's acts on
+    $c_0$ (step-0 coarse unknown). MJF then fails.
+\end{itemize}
+
+\paragraph{Example 3b, untruncated level 0.} With $\St=S_k$ the truncation term vanishes. The Markovian cycles MJ
+and MJF on the given smoother carry $T^k$ with $\rho(T)\approx4.5$.
+
+%=====================================================================================================================
+\subsection{Multilevel algorithms}\label{sec:num-alg}
+
+\begin{algorithm}[t]
+\caption{(Example 1) Relaxation-built interpolation with injection restriction.}\label{alg:inj}
+\begin{algorithmic}[1]
+\Statex \textbf{Setup}, on each level until fewer than 20 unknowns remain:
+\State (optional) filter $A$: drop $a_{ij}$ with $|a_{ij}|<\tau|a_{ii}|$, add the dropped part to the diagonal
+\State classical strength ($\theta$) and Ruge--St\"uben C/F splitting
+\State starting interpolation $W_0$ (one-point or direct)
+\For{$j=1,\dots,d_P$} \State $W\leftarrow W-D_{ff}^{-1}(A_{ff}W+A_{fc})$ \EndFor
+\State injection restriction: $A_c=A_{cc}+A_{cf}W$
+\Statex \textbf{Cycle} on level $\ell$ (sparse LU on the coarsest level):
+\State $\nu$ F-relaxation sweeps
+\State $r_C=b_C-A_{cf}x_F-A_{cc}x_C$
+\State $e=\textsc{Cycle}(r_C)$
+\State $x_C\leftarrow x_C+e$, \quad $x_F\leftarrow x_F+We$
+\end{algorithmic}
+\end{algorithm}
+
+With $d_P=\nu=k$, Algorithm~\ref{alg:inj} is exactly Algorithm~4.2 with all-injection operators
+(Section~\ref{sec:form-inj}). M is the same cycle with $d_P=0$.
+
+\begin{algorithm}[t]
+\caption{(Example 2) Semi-Markovian V-cycle (parametrized Algorithm~7.2).}\label{alg:semi}
+\begin{algorithmic}[1]
+\Statex \textbf{Setup} per level ($\omega=0.9$, $k=2$ on level~0 and $k=4$ below, LU at 150 unknowns):
+\State greedy F-points with $\|I-D_{ff}^{-1}A_{ff}\|_\infty\le0.3$ (on a strength-filtered copy of $A$, filter
+  $0.3$, on coarse levels)
+\State $K=I-\omega D_{ff}^{-1}A_{ff}$, \quad $H=-\omega D_{ff}^{-1}A_{fc}$
+\State $R_f=-A_{cf}(I+G+G^2)D_{ff}^{-1}$, drop entries below $10^{-2}\times$ row maximum
+\State $A_c=A_{cc}+R_fA_{fc}$, filtered (row-max $10^{-2}$, lumped)
+\Statex \textbf{Cycle}:
+\State $x^{(0)},\dots,x^{(k)}$ by Jacobi
+\State $d^{(\ell)}=x^{(k)}_C-x^{(\ell)}_C$; \quad $y\leftarrow Ky+Hd^{(\ell)}$ for $\ell<k$
+\State $r_c=r_C+R_fr_F+A_cd^{(0)}$
+\State $e=\textsc{Cycle}(r_c)$; on level~0 two refinements $e\leftarrow e+\textsc{Cycle}(r_c-A_ce)$
+\State $z=e-d^{(0)}$; \quad $x_C\leftarrow x_C+z$; \quad $x_F\leftarrow x_F+y+\sum_{\ell<k}K^\ell Hz$
+\end{algorithmic}
+\end{algorithm}
+
+The Markovian references of Example~2 use the hierarchy of Algorithm~\ref{alg:semi}: M corrects with
+$x_C\leftarrow x_C+e$ only, and M$'$ uses $P'$ statically.
+
+\begin{algorithm}[t]
+\caption{(Examples 3a and 3b) Non-Markovian V-cycle (Algorithm~7.3 family).}\label{alg:trueN}
+\begin{algorithmic}[1]
+\Statex \textbf{Setup, Example 3a.} Level~0: red-black split (so $K=0$, $S_k=H$); Jacobi $\omega_F=1$,
+  $\omega_C=0.2$, $k=2$; one-point $\St$ (the largest entry of each row of $S$, carrying the full row sum);
+  $\Rh=\Pt^T$, $A_c=\Pt^TA\Pt$. Coarse levels: greedy split ($\delta=0.3$), Jacobi $\omega=1$, $k=2$, $S$ truncated
+  at $10^{-2}$, $A_c$ filtered at $10^{-2}$; LU below $16\sqrt n$.
+\Statex \textbf{Setup, Example 3b} (robust N): greedy split ($\delta=0.3$); Jacobi $\omega=1$, $k=4$ on level~0 and
+  $k=8$ below; $S$ exact on level~0 and truncated at $10^{-5}$ below; $\Rh=P'^T$, $A_c=P'^TAP'$ filtered (lumped,
+  $10^{-3}$ on levels $<8$, $3\cdot10^{-4}$ below); one refinement on levels 0--1; LU below $16\sqrt n$.
+\Statex \textbf{Cycle}:
+\State $x^{(0)},\dots,x^{(k)}$ by Jacobi
+\State $d^{(\ell)}=x^{(k)}_C-x^{(\ell)}_C$; \quad $y\leftarrow Ky+Hd^{(\ell)}$ for $\ell<k$; \quad $h=Q_0y$
+\State $r_c=\Rh\, r(x^{(k)}+h)+A_cd^{(0)}$
+\State $e=\textsc{Cycle}(r_c)$ (plus refinement where configured)
+\State $x\leftarrow x^{(k)}+h+\Pt\,(e-d^{(0)})$
+\end{algorithmic}
+\end{algorithm}
+
+The Markovian references of Example~3 use the hierarchy of Algorithm~\ref{alg:trueN} and the same correction:
+\begin{itemize}
+  \item MJ uses $k$ Jacobi sweeps;
+  \item MJF uses $k$ Jacobi sweeps plus one F-sweep, and MJF$_k$ $k$ Jacobi sweeps plus $k$ F-sweeps.
+\end{itemize}
+
+%=====================================================================================================================
+\subsection{Numerical results}\label{sec:num-results}
+
+\subsubsection{Example 1: N with injections and F-relaxation (upwind transport)}\label{sec:num-inj}
+
+\paragraph{Problems.}
+\begin{itemize}
+  \item stagnation, $b=(x,-y)$, $\varepsilon=0$;
+  \item curved, $b=(1+y/2,\tfrac12\sin\pi x)$, $\varepsilon=0$;
+  \item jump, $b=(\operatorname{sign}y,0.3)$, $\varepsilon=10^{-6}$.
+\end{itemize}
+All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns. Three further problems at $m=180$ are compared with
+PyAMG in Section~\ref{sec:num-pyamg}:
+\begin{itemize}
+  \item wind\_neg, $b=(-y,-x)$, and oscillating, $b=(\cos(y/0.05),\,0.1)$, both upwind with $\varepsilon=10^{-6}$;
+  \item rotated anisotropic diffusion: PyAMG's bilinear finite-element stencil with anisotropy $10^{-3}$ rotated by
+    $\pi/6$ (\texttt{diffusion\_stencil\_2d}).
+\end{itemize}
+
+\paragraph{Configurations.}
+\begin{itemize}
+  \item \textbf{N:} $\theta=0.25$, one-point $W_0$, $d_P=\nu=3$, $\tau=10^{-4}$ for all three problems
+    (Algorithm~\ref{alg:inj}, which with $d_P=\nu$ is exactly N, Section~\ref{sec:form-inj}).
+  \item \textbf{Ours on the further problems:} the cheapest of our 324 configurations at $m=180$. All three have
+    $d_P\le\nu$ and no post-smoothing, so by \eqref{eq:inj-dP} each is N with $k=d_P$:
+    \begin{itemize}
+      \item wind\_neg: $\theta=0.25$, one-point $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-4}$;
+      \item oscillating: $\theta=0.5$, one-point $W_0$, $d_P=\nu=2$, $\tau=10^{-3}$;
+      \item rotated diffusion: $\theta=0.5$, direct $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-3}$.
+    \end{itemize}
+  \item \textbf{M:} the best $d_P=0$ configuration (direct $W_0$, $\nu=1$).
+  \item \textbf{PyAMG:} the cheapest of PyAMG's five solvers with their default settings and of 41 further
+    configurations (Section~\ref{sec:num-pyamg}). At every size this is PyAMG's default AIR.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Example 1. Total work in WU / cycles to $10^{-10}$ (and operator complexity for N). The last column
+is the cheapest PyAMG solver found for $m\le720$ (Section~\ref{sec:num-pyamg}); for $m=1440$ and $2880$ only
+default AIR was run.}\label{tab:inj}
+{\small\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{llrlll}
+\toprule
+& & & N & M (direct) & PyAMG, default AIR \\
+problem & $m$ & $n$ & WU / cycles / \opcx & WU / cycles & WU / cycles \\
+\midrule
+stagnation & 90  & 8,100   & \textbf{18.4} / 4 / 3.48 & 51.6 / 24 & 72.6 / 7 \\
+           & 180 & 32,400  & \textbf{19.3} / 4 / 3.72 & 91.0 / 40 & 79.4 / 7 \\
+           & 360 & 129,600 & \textbf{27.0} / 5 / 4.07 & no conv.\ (300) & 89.8 / 7 \\
+           & 720 & 518,400 & \textbf{28.0} / 5 / 4.22 & diverges & 94.8 / 7 \\
+           & 1440 & 2,073,600 & \textbf{41.6} / 7 / 4.38 & diverges & 116.0 / 8 \\
+           & 2880 & 8,294,400 & \textbf{61.7} / 10 / 4.48 & diverges & 136.5 / 9 \\
+\midrule
+curved     & 90  & 8,100   & \textbf{19.9} / 4 / 3.75 & 57.3 / 27 & 84.0 / 7 \\
+           & 180 & 32,400  & \textbf{21.1} / 4 / 4.09 & 89.9 / 41 & 90.7 / 7 \\
+           & 360 & 129,600 & \textbf{28.2} / 5 / 4.22 & 169.0 / 75 & 97.7 / 7 \\
+           & 720 & 518,400 & \textbf{29.7} / 5 / 4.42 & diverges & 115.5 / 8 \\
+           & 1440 & 2,073,600 & \textbf{37.2} / 6 / 4.53 & diverges & 119.5 / 8 \\
+           & 2880 & 8,294,400 & \textbf{45.2} / 7 / 4.62 & diverges & 142.8 / 9 \\
+\midrule
+jump       & 90  & 8,100   & \textbf{13.0} / 4 / 2.44 & 35.6 / 20 & 44.8 / 5 \\
+           & 180 & 32,400  & \textbf{13.0} / 4 / 2.60 & 55.7 / 30 & 47.3 / 5 \\
+           & 360 & 129,600 & \textbf{16.2} / 4 / 2.98 & 83.4 / 43 & 58.7 / 6 \\
+           & 720 & 518,400 & \textbf{17.2} / 4 / 3.23 & 142.0 / 72 & 59.0 / 6 \\
+           & 1440 & 2,073,600 & \textbf{18.4} / 4 / 3.43 & no conv.\ (300) & 59.8 / 6 \\
+           & 2880 & 8,294,400 & \textbf{18.3} / 4 / 3.42 & diverges & 70.4 / 7 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+  \item N converges in 4--10 cycles up to $8.3\cdot10^6$ unknowns: 4 cycles at every size on jump, 4 to 7 on
+    curved and 4 to 10 on stagnation. Its total work is 13.0--61.7\,WU, with operator complexity 2.4--4.6.
+  \item M with direct interpolation needs 20--75 cycles and 2.7--8.3$\times$ more work where it converges. It fails
+    on stagnation from $m=360$ and on curved from $m=720$, and on all three problems from $2\cdot10^6$ unknowns on. One-point M fails on curved and jump, and needs
+    133.7\,WU on stagnation at $m=180$.
+  \item Against the best PyAMG solver, default AIR (5--9 cycles at every size), N is 2.2--4.3$\times$
+    cheaper. The other four families need more work, or fail; see Section~\ref{sec:num-pyamg} and
+    Figure~\ref{fig:errwork-ex1}.
+\end{itemize}
+
+\paragraph{Work complexity.} The total work of a cycle to tolerance is
+\begin{equation}\label{eq:work-complexity}
+  \text{work}(n)=N_{\text{cyc}}\times\text{WU}_{\text{cyc}}\times\mathrm{nnz}(A),\qquad
+  N_{\text{cyc}}\approx\frac{10}{\log_{10}(1/\rho)},\qquad \text{WU}_{\text{cyc}}\le c\,\opcx ,
+\end{equation}
+so it is $O(n)$ when the operator complexity and the convergence factor $\rho$ stay bounded.
+Figure~\ref{fig:scaling-ex1} measures both factors for N and default AIR, from $8.1\cdot10^3$ to
+$8.3\cdot10^6$ unknowns.
+\begin{itemize}
+  \item \textbf{Work per V-cycle stays bounded:} 3.2--6.5\,WU for N, 9.0--15.9\,WU for default AIR. Each cycle
+    therefore costs $O(n)$ for both.
+  \item \textbf{Cycle counts:} N's stay at 4 on jump and grow slowly on curved (4 to 7) and stagnation (4 to 10).
+    Default AIR needs 5--9.
+  \item \textbf{Fitted exponents} (least-squares slope of $\log(\text{WU}\cdot\mathrm{nnz}(A))$ against $\log n$, so total
+    work $\propto n^{p}$): $p=1.17$, $1.12$, $1.06$ for N on stagnation, curved and jump, and $p=1.09$, $1.08$,
+    $1.06$ for default AIR. Both are near-linear; on stagnation AIR's work grows more slowly, and N's advantage
+    there falls from $4.1\times$ at $m=180$ to $2.2\times$ at $8.3\cdot10^6$ unknowns.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/scaling_ex1_pure.pdf}
+\caption{Example 1: total work to residual $10^{-10}$ (a) and work per V-cycle (b) against the number of unknowns,
+for N (fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}\label{fig:scaling-ex1}
+\end{figure}
+
+\subsubsection{Example 2: semi-Markovian S (centered convection, cell P\'eclet 20)}\label{sec:num-semi}
+
+\paragraph{Problems.} Shear flow, $b=(-y,0.3)$, and constant flow, $b=(\cos0.4,\sin0.4)$. Both are centered
+differences with $\varepsilon$ chosen so that the cell P\'eclet number is 20. Jacobi with $\omega=0.9$ has
+$\rho(T)\approx5$--$6$. Algorithm~\ref{alg:semi}.
+
+\begin{table}[t]
+\centering\small
+\caption{Example 2. Semi-Markovian S (Algorithm~\ref{alg:semi}) and the Markovian cycle M on the same hierarchy.}
+\label{tab:semi}
+\begin{tabular}{llrlrrrl}
+\toprule
+problem & $m$ & $n$ & S: factor / cycles & WU/cycle & WU total & \opcx & M (same hierarchy) \\
+\midrule
+constant flow & 127  & 16,129    & 0.010 / 4 & 180 & 722   & 7.95 & \\
+              & 255  & 65,025    & 0.011 / 5 & 190 & 949   & 8.29 & diverges (316) \\
+              & 511  & 261,121   & 0.015 / 5 & 195 & 976   & 8.47 & \\
+              & 1023 & 1,046,529 & 0.036 / 6 & 198 & 1,188 & 8.57 & \\
+\midrule
+shear flow    & 127  & 16,129    & 0.010 / 5 & 147 & 736   & 6.44 & \\
+              & 255  & 65,025    & 0.011 / 5 & 154 & 771   & 6.71 & diverges (156) \\
+              & 511  & 261,121   & 0.017 / 5 & 160 & 799   & 6.87 & \\
+              & 1023 & 1,046,529 & 0.053 / 7 & 161 & 1,126 & 6.92 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Markovian references.}
+\begin{itemize}
+  \item \textbf{M$'$ $=$ S without shift.} Two-level ($m=31$): it diverges for every $\omega\in[0.02,0.9]$ and
+    $k\in\{2,4,16,64\}$, e.g.\ 161 (shear) and 295 (constant flow) at $\omega=0.7$, $k=4$. S converges at
+    $(1-\omega)^k$.
+  \item \textbf{M$'$ multilevel} (on the $\omega=0.7$, $k=4$ hierarchy of Algorithm~7.2): diverges (241--251 shear,
+    921--953 constant flow, $m=127$--$511$).
+  \item \textbf{M with ideal interpolation} (two-level): diverges (165, 301).
+  \item \textbf{PyAMG:} all five solvers fail on both problems (Section~\ref{sec:num-pyamg}). RS, pairwise and AIR
+    diverge; smoothed aggregation and root-node break down in the setup. AIR and RS also fail as GMRES
+    preconditioners ($m=127$, 255).
+\end{itemize}
+S converges in 4--7 cycles with bounded work per cycle (147--198\,WU) and operator complexity (6.4--8.6) up to $10^6$
+unknowns.
+
+\subsubsection{Example 3: true N}\label{sec:num-trueN}
+
+\paragraph{Example 3a: truncated interpolation (constant flow, cell P\'eclet 6).}
+Centered convection--diffusion, $b=(\cos0.4,\sin0.4)$, cell P\'eclet 6; Jacobi with $\omega=1$ has $\rho(T)=1.6$.
+Algorithm~\ref{alg:trueN}.
+
+\begin{table}[t]
+\centering
+\caption{Example 3a. N, MJ and MJF on the same hierarchy. ``div.\ ($g$)'': diverges, growth factor $g$ per
+cycle.}\label{tab:trueN-a}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}%
+\begin{tabular}{rrrlrrrll}
+\toprule
+& & & N & \multicolumn{2}{c}{N: WU} & & & MJF \\
+$m$ & $n$ & levels & factor / cycles & per cycle & total & \opcx & MJ & factor / cycles / WU \\
+\midrule
+127  & 16,129    & 6  & 0.365 / 19 & 44 & 840   & 4.16 & div.\ (2.06) & 0.365 / 19 / 584 \\
+255  & 65,025    & 7  & 0.364 / 19 & 49 & 925   & 4.48 & div.\ (2.07) & 0.364 / 19 / 617 \\
+511  & 261,121   & 9  & 0.363 / 19 & 53 & 1,013 & 4.82 & div.\ (2.07) & 0.363 / 19 / 655 \\
+1023 & 1,046,529 & 10 & 0.362 / 19 & 55 & 1,053 & 4.93 & div.\ (2.07) & 0.363 / 19 / 676 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two-level spectral radii ($\rho(E_N)$ / $\rho(E_{\mathrm{MJ}})$): 0.403 / 1.76 ($m=63$), 0.407 / 2.03 ($m=127$),
+0.406 / 1.81 ($m=255$).
+\begin{itemize}
+  \item N's factor is mesh-independent (0.36) and its cost $O(n)$: 19 cycles, 44--55\,WU per cycle, operator
+    complexity at most 4.9 up to $10^6$ unknowns.
+  \item On the same hierarchy, MJ diverges (it carries $T^k$).
+  \item Because $K=0$ on level~0, MJF reproduces N (same factor and cycles) and costs 30--36\% less, by
+    \eqref{eq:MJF}. Here the history can be replaced by one extra F-sweep.
+  \item PyAMG's default AIR solves this problem in 14 cycles and 187\,WU at $m=255$, which is 3.3$\times$ less
+    work than MJF and 4.9$\times$ less than N. The other four PyAMG families diverge
+    (Section~\ref{sec:num-pyamg}).
+\end{itemize}
+Example~3a therefore shows that N converges in $O(n)$ where the same-smoother Markovian cycle MJ diverges. It does not show N beating all Markovian methods.
+
+\paragraph{Example 3b: robust N (recirculating flow, cell P\'eclet 20).}
+Centered convection--diffusion with $b=(2y(1-x^2),-2x(1-y^2))$, cell P\'eclet 20. Undamped Jacobi has
+$\rho(T)\approx4.5$; with the greedy split, $\rho(K)\approx0.23$. Algorithm~\ref{alg:trueN}.
+
+\begin{table}[t]
+\centering
+\caption{Example 3b. Robust N and Markovian cycles on the same hierarchy. The $m=1023$ row comes from the development
+code (same configuration); its work was not recorded. ``div.\ ($g$)'': diverges, growth factor $g$ per cycle.}\label{tab:trueN-b}
+{\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{rrrlrrrlll}
+\toprule
+& & & N & \multicolumn{2}{c}{N: WU} & & MJF$_k$ & & \\
+$m$ & $n$ & levels & factor / cycles & per cycle & total & \opcx & factor / cycles / WU & MJF & MJ \\
+\midrule
+63   & 3,969     & 4  & 2.6e-6 / 2 & 173 & 345   & 4.23 & 6.6e-5 / 3 / 337 & & div.\ (3e9) \\
+127  & 16,129    & 6  & 2.2e-6 / 2 & 392 & 785   & 6.33 & 3.2e-3 / 4 / 889 & div.\ (3.5e5) & div.\ (8.4e9) \\
+255  & 65,025    & 8  & 3.2e-3 / 3 & 563 & 1,688 & 7.76 & div.\ (33) & div.\ (2.3e8) & div.\ (1.1e12) \\
+511  & 261,121   & 11 & 3.2e-3 / 3 & 709 & 2,128 & 9.40 & div.\ (1.9) & div.\ (1.7e7) & div.\ (2.5e12) \\
+1023 & 1,046,529 &    & 3.7e-3 / 4 &     &       &      & & & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{N} converges in 2--4 cycles with a mesh-independent factor ($\le3.7\cdot10^{-3}$) up to $10^6$
+    unknowns. Its cost per cycle grows with the operator complexity ($4.2\to9.4$).
+  \item \textbf{Markovian cycles built on the given smoother} all diverge: MJ (one cycle multiplies the error by
+    $10^{9}$--$10^{12}$), MJF with one F-sweep, and MJF$_k$ from $m=255$ on.
+  \item \textbf{PyAMG:} all five solvers fail (Section~\ref{sec:num-pyamg}). AIR (growth factor 5.7--6.7 per
+    cycle), RS and pairwise diverge, and smoothed aggregation and root-node break down in the setup. AIR and RS
+    also fail as GMRES preconditioners ($m=127$--$511$).
+\end{itemize}
+Example~3b therefore shows N converging, mesh-independently, on iterates of a strongly divergent smoother where no
+Markovian cycle using that smoother converges.
+
+\subsubsection{All PyAMG solvers: error against work}\label{sec:num-pyamg}
+
+PyAMG's five solver families build stationary V-cycles, so all of them are Markovian. We run each of them on the
+problems of Examples~1--3 and record, after every cycle, the cumulative work and the relative error
+$\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$.
+
+\paragraph{Solvers.} For every family we run PyAMG's default solver and the 41 configurations used in Example~1.
+\begin{itemize}
+  \item {\sloppy\textbf{Defaults:} \texttt{ruge\_stuben\_solver}, \texttt{smoothed\_aggregation\_solver},
+    \texttt{rootnode\_solver}, \texttt{pairwise\_solver} and \texttt{air\_solver}, unchanged, cycled by PyAMG's own
+    V-cycle. RS, smoothed aggregation, root-node and pairwise smooth with symmetric Gauss--Seidel before and after
+    the coarse correction. AIR post-smooths with FC-Jacobi (two F-sweeps, one C-sweep).\par}
+  \item \textbf{41 configurations:}
+    \begin{itemize}
+      \item RS: strength $\theta\in\{0.25,0.5\}$;
+      \item smoothed aggregation and root-node: $\theta\in\{0,0.08,0.25\}$;
+      \item each of these with one or two forward Gauss--Seidel sweeps;
+      \item AIR: $\theta\in\{0.25,0.3,0.5\}$, restriction threshold $\in\{0.01,0.05\}$, degree 1 or 2, with one F- and
+        one C-sweep after the coarse correction;
+      \item pairwise with its defaults.
+    \end{itemize}
+  \item \textbf{Best per family:} the run with the least total work to the example's tolerance. If no run of a
+    family converges, the figures show the run with the smallest final error, dashed.
+\end{itemize}
+
+\paragraph{Work count.} The defaults are cycled by a re-implementation of PyAMG's V-cycle, which produces PyAMG's
+iterates exactly. It charges every smoothing sweep, residual, restriction and interpolation with the nonzeros it
+touches, and the dense coarse solve with $n_c^2$, which is the rule used for our methods. PyAMG's built-in cycle
+complexity charges $2\,\mathrm{nnz}(A_\ell)$ per level. For stagnation at $m=90$ it is 2.8--3.0$\times$ below the
+exact count for the Gauss--Seidel solvers and 1.5$\times$ below it for AIR.
+
+\paragraph{Protocol.} We use the right-hand sides, starting guesses and residual tolerances of each example:
+\begin{itemize}
+  \item Example~1: $m=180$, $x^\ast=x_{\mathrm{rand}}$, at most 300 cycles;
+  \item Examples~2 and~3: $m=255$, $x^\ast$ from a sparse direct solve, at most 100 cycles for PyAMG.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Total work in WU / cycles to the example's tolerance: our methods and the best run of each PyAMG family.
+Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``no conv.'':
+no run reaches the tolerance within 300 cycles; ``setup'': every run breaks down in the setup (singular coarse factor or
+non-finite entries).}\label{tab:pyamg}
+{\footnotesize\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{llllllll}
+\toprule
+problem & \multicolumn{2}{l}{ours} & RS & smoothed aggr. & root-node & pairwise & AIR \\
+\midrule
+\multicolumn{8}{l}{\emph{Example 1}, $m=180$, tolerance $10^{-10}$} \\
+stagnation & N & \textbf{19.3} / 4 & 178.2 / 16\textsuperscript{d} & div. & 169.9 / 16\textsuperscript{d}
+  & 100.7 / 13\textsuperscript{d} & 79.4 / 7\textsuperscript{d} \\
+curved & N & \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscript{d}
+  & 116.1 / 15\textsuperscript{d} & 90.7 / 7\textsuperscript{d} \\
+jump & N & \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
+  & 100.7 / 14\textsuperscript{d} & 47.3 / 5\textsuperscript{d} \\
+\midrule
+\multicolumn{8}{l}{\emph{Example 1, further problems}, $m=180$, tolerance $10^{-10}$} \\
+wind\_neg & N & \textbf{20.7} / 5 & 221.5 / 20\textsuperscript{d} & 166.0 / 21\textsuperscript{d}
+  & 173.9 / 22\textsuperscript{d} & 117.5 / 15\textsuperscript{d} & 73.3 / 7\textsuperscript{d} \\
+oscillating & N & \textbf{29.8} / 9 & 185.1 / 15\textsuperscript{d} & div. & 308.2 / 39\textsuperscript{d}
+  & 112.7 / 15\textsuperscript{d} & 83.1 / 7\textsuperscript{d} \\
+rotated diff. & N & \textbf{109.5} / 15 & 354.5 / 46 & 1,044.3 / 202 & 485.9 / 102 & no conv. & 429.6 / 21 \\
+\midrule
+\multicolumn{8}{l}{\emph{Example 2}, $m=255$, tolerance $10^{-8}$} \\
+constant flow & S & \textbf{949} / 5 & div. & setup & setup & div. & div. \\
+shear flow & S & \textbf{771} / 5 & div. & setup & setup & div. & div. \\
+\midrule
+\multicolumn{8}{l}{\emph{Example 3}, $m=255$, tolerance $10^{-8}$} \\
+3a & N & 925 / 19 & div. & div. & div. & div. & \textbf{187.3} / 14\textsuperscript{d} \\
+   & MJF & 617 / 19 & & & & & \\
+3b & N & \textbf{1,688} / 3 & div. & setup & setup & div. & div. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/err_work_ex1_pure.pdf}
+\caption{Example~1 ($m=180$): relative error against work for N, M (direct) and the best run of each
+PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/err_work_ex1b_pure.pdf}
+\caption{Example~1, further problems ($m=180$): relative error against work for our cycle (N, the configuration
+listed in Section~\ref{sec:num-inj}) and the best run of each PyAMG family. Dashed: no run of that family
+converges.}\label{fig:errwork-ex1b}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/err_work_ex23_pure.pdf}
+\caption{Examples~2 and~3 ($m=255$): relative error against work for S, N and MJF, and the best run of
+each PyAMG family. Dashed: no run of that family converges. Smoothed aggregation and root-node are missing in the
+panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Example~1} (Figure~\ref{fig:errwork-ex1}). PyAMG's default AIR is the strongest PyAMG solver
+    (47--91\,WU, 5--7 cycles). N reaches the same error with 3.6--4.3$\times$ less work. Pairwise,
+    root-node and RS converge with 100--253\,WU, and smoothed aggregation diverges in every run. The error of M
+    (direct) first grows, to about $3\cdot10^{2}$ on stagnation, before it decays.
+  \item \textbf{Example~1, further problems} (Figure~\ref{fig:errwork-ex1b}). Default AIR is again the strongest
+    PyAMG solver on wind\_neg and oscillating (73.3 and 83.1\,WU); our cycle needs 3.5$\times$ and 2.8$\times$ less
+    work. On rotated diffusion RS is the strongest (354.5\,WU, 46 cycles), default AIR fails and our cycle needs
+    3.2$\times$ less work than RS. At the residual tolerance the PyAMG errors are $1.2\cdot10^{-8}$--$1.9\cdot10^{-7}$,
+    while ours is $6.2\cdot10^{-9}$.
+  \item \textbf{Example~2} (Figure~\ref{fig:errwork-ex23}, top). No PyAMG solver converges. RS, pairwise and AIR
+    diverge within a few cycles, and smoothed aggregation and root-node break down in the setup. S reduces the error
+    by about $10^{-2}$ per cycle.
+  \item \textbf{Example~3a} (bottom left). PyAMG's default AIR converges in 14 cycles and 187\,WU, 3.3$\times$ less
+    work than MJF and 4.9$\times$ less than N. The other four families diverge. Example~3a is therefore not a case in
+    which N beats PyAMG.
+  \item \textbf{Example~3b} (bottom right). No PyAMG solver converges. N converges in 3 cycles.
+\end{itemize}
+
+\clearpage
+\subsubsection{Summary}\label{sec:num-summary}
+
+Table~\ref{tab:summary} collects what each example shows.
+
+\begin{table}[ht]
+\centering
+\caption{What each example shows.}\label{tab:summary}
+{\footnotesize\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{p{0.15\textwidth}p{0.16\textwidth}p{0.2\textwidth}p{0.21\textwidth}p{0.17\textwidth}}
+\toprule
+\raggedright example & \raggedright memory used at solve time & \raggedright Markovian cycles, same smoother and hierarchy
+  & \raggedright equivalent Markovian cycle & \raggedright PyAMG \tabularnewline
+\midrule
+\raggedright 1. N with injections and F-relaxation & \raggedright none (history vanishes)
+  & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself Markovian (M$'$)
+  & \raggedright best PyAMG solver: 2.2--4.3$\times$ more work (six problems, up to $8.3\cdot10^6$ unknowns) \tabularnewline
+\addlinespace
+\raggedright 2. S & \raggedright shift in the interpolation & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
+  & \raggedright needs $k+1$ coarse solves per cycle & \raggedright all five families fail \tabularnewline
+\addlinespace
+\raggedright 3a. true N, truncated & \raggedright history in coarse rhs and interpolation & \raggedright MJ diverges
+  & \raggedright MJF (one F-sweep, $K=0$), 30--36\% cheaper & \raggedright default AIR converges, 4.9$\times$ less work
+  than N \tabularnewline
+\addlinespace
+\raggedright 3b. true N, robust N & \raggedright history in coarse rhs and interpolation
+  & \raggedright MJ, MJF, MJF$_k$ diverge & \raggedright none on the given smoother & \raggedright all five families fail \tabularnewline
+\bottomrule
+\end{tabular}}
+\end{table}
