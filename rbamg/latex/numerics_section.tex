@@ -186,7 +186,8 @@ With $d_P=\nu=k$, Algorithm~\ref{alg:twin} is exactly Algorithm~4.2 with all-inj
 \end{algorithmic}
 \end{algorithm}
 
-M is the same hierarchy with $x_C\leftarrow x_C+e$ only; M$'$ uses $P'$ statically.
+The Markovian references of Example~2 use the hierarchy of Algorithm~\ref{alg:semi}: M corrects with
+$x_C\leftarrow x_C+e$ only, and M$'$ uses $P'$ statically.
 
 \begin{algorithm}[t]
 \caption{(Examples 3a and 3b) Non-Markovian V-cycle (Algorithm~7.3 family).}\label{alg:trueN}
@@ -207,7 +208,7 @@ M is the same hierarchy with $x_C\leftarrow x_C+e$ only; M$'$ uses $P'$ statical
 \end{algorithmic}
 \end{algorithm}
 
-On the same hierarchy:
+The Markovian references of Example~3 use the hierarchy of Algorithm~\ref{alg:trueN} and the same correction:
 \begin{itemize}
   \item the twin uses $k$ F-sweeps;
   \item MJ uses $k$ Jacobi sweeps;
@@ -240,10 +241,11 @@ All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns.
 \centering
 \caption{Example 1. Total work in WU / cycles to $10^{-10}$ (and operator complexity for the twin). The last column
 is the cheapest PyAMG solver found (Section~\ref{sec:num-pyamg}).}\label{tab:twin}
-\resizebox{\textwidth}{!}{%
+{\small\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{llrlll}
 \toprule
-problem & $m$ & $n$ & twin ($=$ N): WU / cycles / \opcx & M (direct): WU / cycles & PyAMG, default AIR: WU / cycles \\
+& & & twin ($=$ N) & M (direct) & PyAMG, default AIR \\
+problem & $m$ & $n$ & WU / cycles / \opcx & WU / cycles & WU / cycles \\
 \midrule
 stagnation & 90  & 8,100   & \textbf{18.4} / 4 / 3.48 & 51.6 / 24 & 72.6 / 7 \\
            & 180 & 32,400  & \textbf{19.3} / 4 / 3.72 & 91.0 / 40 & 79.4 / 7 \\
@@ -324,16 +326,18 @@ Algorithm~\ref{alg:trueN}.
 
 \begin{table}[t]
 \centering
-\caption{Example 3a. N, its twin, MJ and MJF on the same hierarchy.}\label{tab:trueN-a}
-\resizebox{\textwidth}{!}{%
+\caption{Example 3a. N, its twin, MJ and MJF on the same hierarchy. ``div.\ ($g$)'': diverges, growth factor $g$ per
+cycle.}\label{tab:trueN-a}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}%
 \begin{tabular}{rrrlrrrlll}
 \toprule
-$m$ & $n$ & levels & N: factor / cycles & WU/cycle & WU total & \opcx & twin & MJ & MJF: factor / cycles / WU \\
+& & & N & \multicolumn{2}{c}{N: WU} & & & & MJF \\
+$m$ & $n$ & levels & factor / cycles & per cycle & total & \opcx & twin & MJ & factor / cycles / WU \\
 \midrule
-127  & 16,129    & 6  & 0.365 / 19 & 44 & 840   & 4.16 & diverges (1.36) & diverges (2.06) & 0.365 / 19 / 584 \\
-255  & 65,025    & 7  & 0.364 / 19 & 49 & 925   & 4.48 & diverges (1.40) & diverges (2.07) & 0.364 / 19 / 617 \\
-511  & 261,121   & 9  & 0.363 / 19 & 53 & 1,013 & 4.82 & diverges (1.39) & diverges (2.07) & 0.363 / 19 / 655 \\
-1023 & 1,046,529 & 10 & 0.362 / 19 & 55 & 1,053 & 4.93 & diverges (1.38) & diverges (2.07) & 0.363 / 19 / 676 \\
+127  & 16,129    & 6  & 0.365 / 19 & 44 & 840   & 4.16 & div.\ (1.36) & div.\ (2.06) & 0.365 / 19 / 584 \\
+255  & 65,025    & 7  & 0.364 / 19 & 49 & 925   & 4.48 & div.\ (1.40) & div.\ (2.07) & 0.364 / 19 / 617 \\
+511  & 261,121   & 9  & 0.363 / 19 & 53 & 1,013 & 4.82 & div.\ (1.39) & div.\ (2.07) & 0.363 / 19 / 655 \\
+1023 & 1,046,529 & 10 & 0.362 / 19 & 55 & 1,053 & 4.93 & div.\ (1.38) & div.\ (2.07) & 0.363 / 19 / 676 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -361,16 +365,17 @@ $\rho(T)\approx4.5$; with the greedy split, $\rho(K)\approx0.23$. Algorithm~\ref
 \begin{table}[t]
 \centering
 \caption{Example 3b. Robust N and Markovian cycles on the same hierarchy. The $m=1023$ row comes from the development
-code (same configuration); its work was not recorded.}\label{tab:trueN-b}
-\resizebox{\textwidth}{!}{%
+code (same configuration); its work was not recorded. ``div.\ ($g$)'': diverges, growth factor $g$ per cycle.}\label{tab:trueN-b}
+{\footnotesize\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{rrrlrrrrlll}
 \toprule
-$m$ & $n$ & levels & N: factor / cycles & WU/cycle & WU total & \opcx & twin: WU & MJF$_k$ & MJF & MJ \\
+& & & N & \multicolumn{2}{c}{N: WU} & & twin & MJF$_k$ & & \\
+$m$ & $n$ & levels & factor / cycles & per cycle & total & \opcx & WU & factor / cycles / WU & MJF & MJ \\
 \midrule
-63   & 3,969     & 4  & 2.6e-6 / 2 & 173 & 345   & 4.23 & 118 & 6.6e-5 / 3 / 337\,WU & & diverges (3e9) \\
-127  & 16,129    & 6  & 2.2e-6 / 2 & 392 & 785   & 6.33 & 185 & 3.2e-3 / 4 / 889\,WU & diverges (3.5e5) & diverges (8.4e9) \\
-255  & 65,025    & 8  & 3.2e-3 / 3 & 563 & 1,688 & 7.76 & 338 & diverges (33) & diverges (2.3e8) & diverges (1.1e12) \\
-511  & 261,121   & 11 & 3.2e-3 / 3 & 709 & 2,128 & 9.40 & 365 & diverges (1.9) & diverges (1.7e7) & diverges (2.5e12) \\
+63   & 3,969     & 4  & 2.6e-6 / 2 & 173 & 345   & 4.23 & 118 & 6.6e-5 / 3 / 337 & & div.\ (3e9) \\
+127  & 16,129    & 6  & 2.2e-6 / 2 & 392 & 785   & 6.33 & 185 & 3.2e-3 / 4 / 889 & div.\ (3.5e5) & div.\ (8.4e9) \\
+255  & 65,025    & 8  & 3.2e-3 / 3 & 563 & 1,688 & 7.76 & 338 & div.\ (33) & div.\ (2.3e8) & div.\ (1.1e12) \\
+511  & 261,121   & 11 & 3.2e-3 / 3 & 709 & 2,128 & 9.40 & 365 & div.\ (1.9) & div.\ (1.7e7) & div.\ (2.5e12) \\
 1023 & 1,046,529 &    & 3.7e-3 / 4 &     &       &      &     & & & \\
 \bottomrule
 \end{tabular}}
@@ -399,10 +404,10 @@ $\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$.
 
 \paragraph{Solvers.} For every family we run PyAMG's default solver and the 41 configurations used in Example~1.
 \begin{itemize}
-  \item \textbf{Defaults:} \texttt{ruge\_stuben\_solver}, \texttt{smoothed\_aggregation\_solver},
+  \item {\sloppy\textbf{Defaults:} \texttt{ruge\_stuben\_solver}, \texttt{smoothed\_aggregation\_solver},
     \texttt{rootnode\_solver}, \texttt{pairwise\_solver} and \texttt{air\_solver}, unchanged, cycled by PyAMG's own
     V-cycle. RS, smoothed aggregation, root-node and pairwise smooth with symmetric Gauss--Seidel before and after
-    the coarse correction. AIR post-smooths with FC-Jacobi (two F-sweeps, one C-sweep).
+    the coarse correction. AIR post-smooths with FC-Jacobi (two F-sweeps, one C-sweep).\par}
   \item \textbf{41 configurations:}
     \begin{itemize}
       \item RS: strength $\theta\in\{0.25,0.5\}$;
@@ -433,23 +438,28 @@ exact count for the Gauss--Seidel solvers and 1.5$\times$ below it for AIR.
 \caption{Total work in WU / cycles to the example's tolerance: our methods and the best run of each PyAMG family.
 Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``setup'':
 every run breaks down in the setup (singular coarse factor or non-finite entries).}\label{tab:pyamg}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllllll}
+{\footnotesize\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{llllllll}
 \toprule
-problem & ours & RS & smoothed aggr. & root-node & pairwise & AIR \\
+problem & \multicolumn{2}{l}{ours} & RS & smoothed aggr. & root-node & pairwise & AIR \\
 \midrule
-Ex.~1 stagnation, $m=180$ & twin: \textbf{19.3} / 4 & 178.2 / 16\textsuperscript{d} & div. & 169.9 / 16\textsuperscript{d}
+\multicolumn{8}{l}{\emph{Example 1}, $m=180$, tolerance $10^{-10}$} \\
+stagnation & twin & \textbf{19.3} / 4 & 178.2 / 16\textsuperscript{d} & div. & 169.9 / 16\textsuperscript{d}
   & 100.7 / 13\textsuperscript{d} & 79.4 / 7\textsuperscript{d} \\
-Ex.~1 curved, $m=180$ & twin: \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscript{d}
+curved & twin & \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscript{d}
   & 116.1 / 15\textsuperscript{d} & 90.7 / 7\textsuperscript{d} \\
-Ex.~1 jump, $m=180$ & twin: \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
+jump & twin & \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
   & 100.7 / 14\textsuperscript{d} & 47.3 / 5\textsuperscript{d} \\
 \midrule
-Ex.~2 constant flow, $m=255$ & S: \textbf{949} / 5 & div. & setup & setup & div. & div. \\
-Ex.~2 shear flow, $m=255$ & S: \textbf{771} / 5 & div. & setup & setup & div. & div. \\
+\multicolumn{8}{l}{\emph{Example 2}, $m=255$, tolerance $10^{-8}$} \\
+constant flow & S & \textbf{949} / 5 & div. & setup & setup & div. & div. \\
+shear flow & S & \textbf{771} / 5 & div. & setup & setup & div. & div. \\
 \midrule
-Ex.~3a, $m=255$ & N: 925 / 19; MJF: 617 / 19 & div. & div. & div. & div. & \textbf{187.3} / 14\textsuperscript{d} \\
-Ex.~3b, $m=255$ & N: \textbf{1,688} / 3; twin: 338 / 3 & div. & setup & setup & div. & div. \\
+\multicolumn{8}{l}{\emph{Example 3}, $m=255$, tolerance $10^{-8}$} \\
+3a & N & 925 / 19 & div. & div. & div. & div. & \textbf{187.3} / 14\textsuperscript{d} \\
+   & MJF & 617 / 19 & & & & & \\
+3b & N & \textbf{1,688} / 3 & div. & setup & setup & div. & div. \\
+   & twin & 338 / 3 & & & & & \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -486,22 +496,31 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
 
 \subsubsection{Summary}\label{sec:num-summary}
 
-\begin{table}[t]
+Table~\ref{tab:summary} collects what each example shows.
+
+\begin{table}[ht]
 \centering
 \caption{What each example shows.}\label{tab:summary}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllll}
+{\footnotesize\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{p{0.15\textwidth}p{0.16\textwidth}p{0.2\textwidth}p{0.21\textwidth}p{0.17\textwidth}}
 \toprule
-example & memory used at solve time & Markovian cycles, same smoother and hierarchy & equivalent Markovian cycle & PyAMG \\
+\raggedright example & \raggedright memory used at solve time & \raggedright Markovian cycles, same smoother and hierarchy
+  & \raggedright equivalent Markovian cycle & \raggedright PyAMG \tabularnewline
 \midrule
-1. twin (N with injections) & none (history vanishes) & M (direct): 2.7--8.3$\times$ more work, fails at large $m$
-  & is itself Markovian (M$'$) & best (default AIR): 3.3--4.3$\times$ more work \\
-2. S & shift in the interpolation & M, M$'$ ($=$ S without shift), M(ideal) diverge
-  & needs $k+1$ coarse solves per cycle & all five families fail \\
-3a. true N, truncated & history in coarse rhs and interpolation & twin, MJ diverge
-  & MJF (one F-sweep, $K=0$), 30--36\% cheaper & default AIR converges, 4.9$\times$ less work than N \\
-3b. true N, robust N & history in coarse rhs and interpolation & MJ, MJF, MJF$_k$ diverge
-  & twin (F-relaxation instead of the given smoother), 4--6$\times$ cheaper & all five families fail \\
+\raggedright 1. twin (N with injections) & \raggedright none (history vanishes)
+  & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself Markovian (M$'$)
+  & \raggedright best (default AIR): 3.3--4.3$\times$ more work \tabularnewline
+\addlinespace
+\raggedright 2. S & \raggedright shift in the interpolation & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
+  & \raggedright needs $k+1$ coarse solves per cycle & \raggedright all five families fail \tabularnewline
+\addlinespace
+\raggedright 3a. true N, truncated & \raggedright history in coarse rhs and interpolation & \raggedright twin, MJ diverge
+  & \raggedright MJF (one F-sweep, $K=0$), 30--36\% cheaper & \raggedright default AIR converges, 4.9$\times$ less work
+  than N \tabularnewline
+\addlinespace
+\raggedright 3b. true N, robust N & \raggedright history in coarse rhs and interpolation
+  & \raggedright MJ, MJF, MJF$_k$ diverge & \raggedright twin (F-relaxation instead of the given smoother),
+  4--6$\times$ cheaper & \raggedright all five families fail \tabularnewline
 \bottomrule
 \end{tabular}}
 \end{table}
