@@ -12,12 +12,14 @@ The three examples below each isolate one mechanism of the theory.
    - (3b) the robust-N recirculating problem, where every Markovian cycle built on the given smoother and every
      standard AMG diverges.
 
-Each example is compared with Markovian cycles that use the same smoother and hierarchy, and with PyAMG.
+Each example is compared with Markovian cycles that use the same smoother and hierarchy, and with all five solver
+families of PyAMG, whose cycles are Markovian as well (§3.5).
 
 **Work and stopping rules.**
 
 - One work unit (WU) is one product with the finest matrix. Every sparse product, including the coarsest LU solve,
   is charged with its number of nonzeros. Operator complexity (op.cx) is $\sum_\ell \mathrm{nnz}(A_\ell)/\mathrm{nnz}(A_0)$.
+  PyAMG's solvers are charged by the same rule (§3.5).
 - Example 1 follows the tutorial protocol: $b=Ax_{\mathrm{rand}}$, $x^{(0)}=0$, stop at relative residual $10^{-10}$, at most
   300 cycles.
 - Examples 2 and 3 use a random right-hand side, $x^{(0)}=0$, stop at $10^{-8}$, at most 60–80 cycles.
@@ -204,30 +206,31 @@ Configurations:
 
 - **Twin:** θ=0.25, one-point $W_0$, $d_P=\nu=3$, τ=$10^{-4}$ for all three problems. With $d_P=\nu$ this is exactly N (§1.1).
 - **M:** the best $d_P=0$ configuration (direct $W_0$, ν=1).
-- **PyAMG:** the best of 41 configurations at m=180 (AIR for stagnation and jump, RS for curved), used at every size.
+- **PyAMG:** the cheapest of PyAMG's five solvers with their default settings and of 41 further configurations (§3.5).
+  At every size this is PyAMG's default AIR.
 
-| problem | m | n | twin (= N): WU / cycles / op.cx | M (direct): WU / cycles | best PyAMG: WU / cycles |
+| problem | m | n | twin (= N): WU / cycles / op.cx | M (direct): WU / cycles | PyAMG, default AIR: WU / cycles |
 |---|---|---|---|---|---|
-| stagnation | 90 | 8,100 | **18.4** / 4 / 3.48 | 51.6 / 24 | 125.8 / 11 |
-| | 180 | 32,400 | **19.3** / 4 / 3.72 | 91.0 / 40 | 149.6 / 12 |
-| | 360 | 129,600 | **27.0** / 5 / 4.07 | no conv. (300) | 185.2 / 14 |
-| | 720 | 518,400 | **28.0** / 5 / 4.22 | diverges | 207.5 / 15 |
-| curved | 90 | 8,100 | **19.9** / 4 / 3.75 | 57.3 / 27 | 112.1 / 10 |
-| | 180 | 32,400 | **21.1** / 4 / 4.09 | 89.9 / 41 | 159.1 / 14 |
-| | 360 | 129,600 | **28.2** / 5 / 4.22 | 169.0 / 75 | 243.8 / 21 |
-| | 720 | 518,400 | **29.7** / 5 / 4.42 | diverges | 407.5 / 35 |
-| jump | 90 | 8,100 | **13.0** / 4 / 2.44 | 35.6 / 20 | 85.5 / 8 |
-| | 180 | 32,400 | **13.0** / 4 / 2.60 | 55.7 / 30 | 90.3 / 8 |
-| | 360 | 129,600 | **16.2** / 4 / 2.98 | 83.4 / 43 | 105.5 / 9 |
-| | 720 | 518,400 | **17.2** / 4 / 3.23 | 142.0 / 72 | 105.9 / 9 |
+| stagnation | 90 | 8,100 | **18.4** / 4 / 3.48 | 51.6 / 24 | 72.6 / 7 |
+| | 180 | 32,400 | **19.3** / 4 / 3.72 | 91.0 / 40 | 79.4 / 7 |
+| | 360 | 129,600 | **27.0** / 5 / 4.07 | no conv. (300) | 89.8 / 7 |
+| | 720 | 518,400 | **28.0** / 5 / 4.22 | diverges | 94.8 / 7 |
+| curved | 90 | 8,100 | **19.9** / 4 / 3.75 | 57.3 / 27 | 84.0 / 7 |
+| | 180 | 32,400 | **21.1** / 4 / 4.09 | 89.9 / 41 | 90.7 / 7 |
+| | 360 | 129,600 | **28.2** / 5 / 4.22 | 169.0 / 75 | 97.7 / 7 |
+| | 720 | 518,400 | **29.7** / 5 / 4.42 | diverges | 115.5 / 8 |
+| jump | 90 | 8,100 | **13.0** / 4 / 2.44 | 35.6 / 20 | 44.8 / 5 |
+| | 180 | 32,400 | **13.0** / 4 / 2.60 | 55.7 / 30 | 47.3 / 5 |
+| | 360 | 129,600 | **16.2** / 4 / 2.98 | 83.4 / 43 | 58.7 / 6 |
+| | 720 | 518,400 | **17.2** / 4 / 3.23 | 142.0 / 72 | 59.0 / 6 |
 
 - The twin converges in 4–5 cycles at every size, and its total work grows slowly (13.0–29.7 WU from 8k to 518k
   unknowns; operator complexity 2.4–4.4).
 - M with direct interpolation needs 20–75 cycles and 2.7–8.3× more work where it converges. It fails on the two
   largest stagnation grids and the largest curved grid. One-point
   M fails on curved and jump, and needs 133.7 WU on stagnation at m=180.
-- Against the best PyAMG configuration the twin is 5.6–13.7× cheaper. The gap widens with m on curved (5.6× → 13.7×)
-  and stays around 6–8× on stagnation and jump.
+- Against the best PyAMG solver, default AIR (5–8 cycles at every size), the twin is 3.3–4.3× cheaper. The other four
+  families need more work, or fail (§3.5).
 
 ### 3.2 Example 2: semi-Markovian S (centered convection, cell Pe 20)
 
@@ -257,7 +260,8 @@ $\rho(T)\approx5$–$6$. Algorithm B.
 - **M' multilevel** (on the ω=0.7, k=4 hierarchy of Alg. 7.2): diverges (241–251 shear, 921–953 constant flow,
   m=127–511).
 - **M with ideal interpolation (two-level):** diverges (165, 301).
-- **PyAMG AIR and RS:** fail on both problems, stand-alone and as GMRES preconditioners (m=127, 255).
+- **PyAMG:** all five solvers fail on both problems (§3.5). RS, pairwise and AIR diverge; smoothed aggregation and
+  root-node break down in the setup. AIR and RS also fail as GMRES preconditioners (m=127, 255).
 
 S converges in 4–7 cycles with bounded work per cycle (147–198 WU) and operator complexity (6.4–8.6) up to $10^6$
 unknowns.
@@ -286,7 +290,8 @@ Two-level spectral radii ($\rho(E_N)$ / twin / MJ): 0.403 / 1.21 / 1.76 (m=63), 
 
 - Because $K=0$ on level 0, MJF reproduces N (same factor and cycles) and costs 30–36% less (identity of §1.3).
   Here the history can be replaced by one extra F-sweep.
-- PyAMG AIR solves this problem in 14 cycles (132 WU at m=127/255); RS fails.
+- PyAMG's default AIR solves this problem in 14 cycles and 187 WU at m=255, which is 3.3× less work than MJF and 4.9×
+  less than N. The other four PyAMG families diverge (§3.5).
 
 Example 3a therefore shows that N converges in O(n) where its own twin and the same-smoother Markovian cycle
 diverge. It does not show N beating all Markovian methods.
@@ -311,18 +316,81 @@ converges with the same factor and cycle count as N at every size.
   grows with the operator complexity (4.2 → 9.4).
 - **Markovian cycles built on the given smoother** all diverge: MJ (one cycle multiplies the error by
   $10^{9}$–$10^{12}$), MJF with one F-sweep, and MJF$_k$ from m=255 on.
-- **PyAMG** AIR (factor 5.7–6.3) and RS fail at m=127–511, also as GMRES preconditioners (`results_compare_markov.md`).
+- **PyAMG:** all five solvers fail (§3.5). AIR (growth factor 5.7–6.7 per cycle), RS and pairwise diverge, and
+  smoothed aggregation and root-node break down in the setup. AIR and RS also fail as GMRES preconditioners
+  (m=127–511, `results_compare_markov.md`).
 - **The twin** converges with the same factor and is 4–6× cheaper, because it replaces the smoother by
   F-relaxation, which is the mechanism of Example 1.
 
 Example 3b therefore shows N converging, mesh-independently, on iterates of a strongly divergent smoother where no
 Markovian cycle using that smoother converges. Its cheapest equivalent is Example 1's Markovian twin.
 
-### 3.5 Summary
+### 3.5 All PyAMG solvers: error against work
+
+PyAMG's five solver families build stationary V-cycles, so all of them are Markovian. We run each of them on the
+problems of Examples 1–3 and record, after every cycle, the cumulative work and the relative error
+$\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$.
+
+**Solvers.** For every family we run PyAMG's default solver and the 41 configurations used in Example 1.
+
+- **Defaults:** `ruge_stuben_solver`, `smoothed_aggregation_solver`, `rootnode_solver`, `pairwise_solver` and
+  `air_solver`, unchanged, cycled by PyAMG's own V-cycle. RS, smoothed aggregation, root-node and pairwise smooth with
+  symmetric Gauss–Seidel before and after the coarse correction. AIR post-smooths with FC-Jacobi (two F-sweeps, one
+  C-sweep).
+- **41 configurations:**
+  - RS: strength θ ∈ {0.25, 0.5};
+  - smoothed aggregation and root-node: θ ∈ {0, 0.08, 0.25};
+  - each of these with one or two forward Gauss–Seidel sweeps;
+  - AIR: θ ∈ {0.25, 0.3, 0.5}, restriction threshold ∈ {0.01, 0.05}, degree 1 or 2, with one F- and one C-sweep after
+    the coarse correction;
+  - pairwise with its defaults.
+- **Best per family:** the run with the least total work to the example's tolerance. If no run of a family converges,
+  the figures show the run with the smallest final error, dashed.
+
+**Work count.** The defaults are cycled by a re-implementation of PyAMG's V-cycle, which produces PyAMG's iterates
+exactly. It charges every smoothing sweep, residual, restriction and interpolation with the nonzeros it touches, and
+the dense coarse solve with $n_c^2$, which is the rule used for our methods. PyAMG's built-in cycle complexity charges
+$2\,\mathrm{nnz}(A_\ell)$ per level. For stagnation at m=90 it is 2.8–3.0× below the exact count for the Gauss–Seidel
+solvers and 1.5× below it for AIR.
+
+**Protocol.** We use the right-hand sides, starting guesses and residual tolerances of each example:
+
+- Example 1: m=180, $x^\ast=x_{\mathrm{rand}}$, at most 300 cycles;
+- Examples 2 and 3: m=255, $x^\ast$ from a sparse direct solve, at most 100 cycles for PyAMG.
+
+Total work in WU / cycles to the example's tolerance. Superscript d marks PyAMG's default solver; otherwise the run is
+one of the 41 configurations. "div." means every run diverges. "setup" means every run breaks down in the setup
+(singular coarse factor or non-finite entries).
+
+| problem | ours | RS | smoothed aggr. | root-node | pairwise | AIR |
+|---|---|---|---|---|---|---|
+| Ex. 1 stagnation, m=180 | twin: **19.3** / 4 | 178.2 / 16 ᵈ | div. | 169.9 / 16 ᵈ | 100.7 / 13 ᵈ | 79.4 / 7 ᵈ |
+| Ex. 1 curved, m=180 | twin: **21.1** / 4 | 159.1 / 14 | div. | 189.9 / 18 ᵈ | 116.1 / 15 ᵈ | 90.7 / 7 ᵈ |
+| Ex. 1 jump, m=180 | twin: **13.0** / 4 | 252.9 / 23 ᵈ | div. | 205.5 / 26 ᵈ | 100.7 / 14 ᵈ | 47.3 / 5 ᵈ |
+| Ex. 2 constant flow, m=255 | S: **949** / 5 | div. | setup | setup | div. | div. |
+| Ex. 2 shear flow, m=255 | S: **771** / 5 | div. | setup | setup | div. | div. |
+| Ex. 3a, m=255 | N: 925 / 19; MJF: 617 / 19 | div. | div. | div. | div. | **187.3** / 14 ᵈ |
+| Ex. 3b, m=255 | N: **1,688** / 3; twin: 338 / 3 | div. | setup | setup | div. | div. |
+
+![Example 1 (m=180): relative error against work for the twin (= N), M (direct) and the best run of each PyAMG family. Dashed: no run of that family converges.](figures/err_work_ex1.png)
+
+![Examples 2 and 3 (m=255): relative error against work for S, N, MJF, the twin of N, and the best run of each PyAMG family. Dashed: no run of that family converges. Smoothed aggregation and root-node are missing where all their runs break down in the setup.](figures/err_work_ex23.png)
+
+- **Example 1.** PyAMG's default AIR is the strongest PyAMG solver (47–91 WU, 5–7 cycles). The twin reaches the same
+  error with 3.6–4.3× less work. Pairwise, root-node and RS converge with 100–253 WU, and smoothed aggregation
+  diverges in every run. The error of M (direct) first grows, to about $3\cdot10^{2}$ on stagnation, before it
+  decays.
+- **Example 2.** No PyAMG solver converges. RS, pairwise and AIR diverge within a few cycles, and smoothed aggregation
+  and root-node break down in the setup. S reduces the error by about $10^{-2}$ per cycle.
+- **Example 3a.** PyAMG's default AIR converges in 14 cycles and 187 WU, 3.3× less work than MJF and 4.9× less than N.
+  The other four families diverge. Example 3a is therefore not a case in which N beats PyAMG.
+- **Example 3b.** No PyAMG solver converges. N converges in 3 cycles, and its twin in 3 cycles with 5× less work.
+
+### 3.6 Summary
 
 | example | memory used at solve time | Markovian cycles on the same smoother and hierarchy | equivalent Markovian cycle | PyAMG |
 |---|---|---|---|---|
-| 1. twin (N with injections) | none (history vanishes) | M (direct): 2.7–8.3× more work, fails at large m | is itself Markovian (M') | 5.6–13.7× more work |
-| 2. S | shift in the interpolation | M, M' (= S without shift), M(ideal) diverge | needs k+1 coarse solves per cycle | AIR, RS fail |
-| 3a. true N, truncated | history in coarse rhs and interpolation | twin, MJ diverge | MJF (one F-sweep, K = 0), 30–36% cheaper | AIR converges (132 WU) |
-| 3b. true N, robust N | history in coarse rhs and interpolation | MJ, MJF, MJF$_k$ diverge | twin (F-relaxation instead of the given smoother), 4–6× cheaper | AIR, RS fail |
+| 1. twin (N with injections) | none (history vanishes) | M (direct): 2.7–8.3× more work, fails at large m | is itself Markovian (M') | best (default AIR): 3.3–4.3× more work |
+| 2. S | shift in the interpolation | M, M' (= S without shift), M(ideal) diverge | needs k+1 coarse solves per cycle | all five families fail |
+| 3a. true N, truncated | history in coarse rhs and interpolation | twin, MJ diverge | MJF (one F-sweep, K = 0), 30–36% cheaper | default AIR converges, 4.9× less work than N |
+| 3b. true N, robust N | history in coarse rhs and interpolation | MJ, MJF, MJF$_k$ diverge | twin (F-relaxation instead of the given smoother), 4–6× cheaper | all five families fail |
