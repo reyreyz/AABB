@@ -12,8 +12,8 @@
 The examples below each isolate one mechanism of the theory.
 \begin{enumerate}
   \item \textbf{N with injections and F-relaxation} (Section~\ref{sec:num-inj}). With injections for all operators
-    and F-relaxation, the history terms of N vanish identically, and N becomes a Markovian cycle whose interpolation
-    is built by relaxation.
+    and F-relaxation, the history terms of N vanish identically, and N becomes the Markovian cycle M$'$, whose
+    interpolation $P'$ is built by relaxation.
   \item \textbf{Semi-Markovian S} (Section~\ref{sec:num-semi}). Memory enters only the interpolation of the coarse
     correction. Without the history shift, S reduces exactly to M$'$, and M$'$ diverges.
   \item \textbf{True N} (Section~\ref{sec:num-trueN}). The smoother moves the C-values, so the history is non-zero,
@@ -66,6 +66,9 @@ $y$, the shift $A_cd^{(0)}$ and the correction shift all vanish, and Algorithm~4
   x^{\mathrm{new}}=x^{(k)}+P'\bigl(\Rh AP'\bigr)^{-1}\Rh\, r(x^{(k)}),\qquad
   E_N=\bigl(I-\Pi(P')\bigr)T_F^k=\bigl(I-\Pi(P')\bigr)Q_0K^k\Qs .
 \end{equation}
+This is the Markovian cycle M$'$ with the interpolation $P'$ fixed, so $E_N=E^{M'}$. The semi-Markovian S does not
+reduce in the same way: its shift uses the canonical $\Ps=(\Rh AP)^{-1}\Rh A$, which does not vanish under
+F-relaxation.
 
 \paragraph{The interpolation is $k$ relaxation sweeps on $W$.}
 With $K=I-D_{ff}^{-1}A_{ff}$ and $H_0=-D_{ff}^{-1}A_{fc}$,
@@ -100,8 +103,9 @@ quantity & value \\
 \midrule
 $\|\Ps T_F-\Ps\|_2$ & $0$ (exact) \\
 $\|E_N(\text{Algorithm 4.2})-E_N(\text{closed form \eqref{eq:inj-update}})\|_2$ & $2.9\cdot10^{-15}$ \\
-$\|E_N-E_{\text{Alg.~\ref{alg:inj}}}\|_2$, $d_P=\nu=3$ & $2.0\cdot10^{-15}$ \\
-$\|E_N^{(k=2)}\,T_F-E_{\text{Alg.~\ref{alg:inj}}}\|_2$, $d_P=2$, $\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\|E_N-E^{M'}\|_2$, $E^{M'}$ from Algorithm~\ref{alg:inj}, $d_P=\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\|E_N^{(k=2)}\,T_F-E^{M'}\|_2$, $d_P=2$, $\nu=3$ & $2.0\cdot10^{-15}$ \\
+$\rho(E^{S})$ (Algorithm 4.1, same $\Rh$ and smoother) & $0.125$ \\
 $\rho(E_N)$ / $\rho(E^M)$ ($W_0$ only, $d_P=0$) & $4\cdot10^{-4}$ / $0.50$ \\
 \bottomrule
 \end{tabular}}
@@ -262,10 +266,11 @@ PyAMG in Section~\ref{sec:num-pyamg}:
 
 \paragraph{Configurations.}
 \begin{itemize}
-  \item \textbf{N:} $\theta=0.25$, one-point $W_0$, $d_P=\nu=3$, $\tau=10^{-4}$ for all three problems
-    (Algorithm~\ref{alg:inj}, which with $d_P=\nu$ is exactly N, Section~\ref{sec:form-inj}).
+  \item \textbf{N $=$ M$'$:} $\theta=0.25$, one-point $W_0$, $d_P=\nu=3$, $\tau=10^{-4}$ for all three problems.
+    It is run as the Markovian cycle M$'$ (Algorithm~\ref{alg:inj}), which with $d_P=\nu$ produces the iterates of N
+    (Section~\ref{sec:form-inj}).
   \item \textbf{Ours on the further problems:} the cheapest of our 324 configurations at $m=180$. All three have
-    $d_P\le\nu$ and no post-smoothing, so by \eqref{eq:inj-dP} each is N with $k=d_P$:
+    $d_P\le\nu$ and no post-smoothing, so by \eqref{eq:inj-dP} each is N $=$ M$'$ with $k=d_P$:
     \begin{itemize}
       \item wind\_neg: $\theta=0.25$, one-point $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-4}$;
       \item oscillating: $\theta=0.5$, one-point $W_0$, $d_P=\nu=2$, $\tau=10^{-3}$;
@@ -284,7 +289,7 @@ default AIR was run.}\label{tab:inj}
 {\small\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{llrlll}
 \toprule
-& & & N & M (direct) & PyAMG, default AIR \\
+& & & N $=$ M$'$ & M (direct) & PyAMG, default AIR \\
 problem & $m$ & $n$ & WU / cycles / \opcx & WU / cycles & WU / cycles \\
 \midrule
 stagnation & 90  & 8,100   & \textbf{18.4} / 4 / 3.48 & 51.6 / 24 & 72.6 / 7 \\
@@ -345,7 +350,7 @@ $8.3\cdot10^6$ unknowns.
 \centering
 \includegraphics[width=\textwidth]{figures/scaling_ex1_pure.pdf}
 \caption{Example 1: total work to residual $10^{-10}$ (a) and work per V-cycle (b) against the number of unknowns,
-for N (fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}\label{fig:scaling-ex1}
+for N $=$ M$'$ (fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}\label{fig:scaling-ex1}
 \end{figure}
 
 \subsubsection{Example 2: semi-Markovian S (centered convection, cell P\'eclet 20)}\label{sec:num-semi}
@@ -512,19 +517,19 @@ non-finite entries).}\label{tab:pyamg}
 problem & \multicolumn{2}{l}{ours} & RS & smoothed aggr. & root-node & pairwise & AIR \\
 \midrule
 \multicolumn{8}{l}{\emph{Example 1}, $m=180$, tolerance $10^{-10}$} \\
-stagnation & N & \textbf{19.3} / 4 & 178.2 / 16\textsuperscript{d} & div. & 169.9 / 16\textsuperscript{d}
+stagnation & N $=$ M$'$ & \textbf{19.3} / 4 & 178.2 / 16\textsuperscript{d} & div. & 169.9 / 16\textsuperscript{d}
   & 100.7 / 13\textsuperscript{d} & 79.4 / 7\textsuperscript{d} \\
-curved & N & \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscript{d}
+curved & N $=$ M$'$ & \textbf{21.1} / 4 & 159.1 / 14 & div. & 189.9 / 18\textsuperscript{d}
   & 116.1 / 15\textsuperscript{d} & 90.7 / 7\textsuperscript{d} \\
-jump & N & \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
+jump & N $=$ M$'$ & \textbf{13.0} / 4 & 252.9 / 23\textsuperscript{d} & div. & 205.5 / 26\textsuperscript{d}
   & 100.7 / 14\textsuperscript{d} & 47.3 / 5\textsuperscript{d} \\
 \midrule
 \multicolumn{8}{l}{\emph{Example 1, further problems}, $m=180$, tolerance $10^{-10}$} \\
-wind\_neg & N & \textbf{20.7} / 5 & 221.5 / 20\textsuperscript{d} & 166.0 / 21\textsuperscript{d}
+wind\_neg & N $=$ M$'$ & \textbf{20.7} / 5 & 221.5 / 20\textsuperscript{d} & 166.0 / 21\textsuperscript{d}
   & 173.9 / 22\textsuperscript{d} & 117.5 / 15\textsuperscript{d} & 73.3 / 7\textsuperscript{d} \\
-oscillating & N & \textbf{29.8} / 9 & 185.1 / 15\textsuperscript{d} & div. & 308.2 / 39\textsuperscript{d}
+oscillating & N $=$ M$'$ & \textbf{29.8} / 9 & 185.1 / 15\textsuperscript{d} & div. & 308.2 / 39\textsuperscript{d}
   & 112.7 / 15\textsuperscript{d} & 83.1 / 7\textsuperscript{d} \\
-rotated diff. & N & \textbf{109.5} / 15 & 354.5 / 46 & 1,044.3 / 202 & 485.9 / 102 & no conv. & 429.6 / 21 \\
+rotated diff. & N $=$ M$'$ & \textbf{109.5} / 15 & 354.5 / 46 & 1,044.3 / 202 & 485.9 / 102 & no conv. & 429.6 / 21 \\
 \midrule
 \multicolumn{8}{l}{\emph{Example 2}, $m=255$, tolerance $10^{-8}$} \\
 constant flow & S & \textbf{949} / 5 & div. & setup & setup & div. & div. \\
@@ -541,14 +546,14 @@ shear flow & S & \textbf{771} / 5 & div. & setup & setup & div. & div. \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/err_work_ex1_pure.pdf}
-\caption{Example~1 ($m=180$): relative error against work for N, M (direct) and the best run of each
+\caption{Example~1 ($m=180$): relative error against work for N $=$ M$'$, M (direct) and the best run of each
 PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/err_work_ex1b_pure.pdf}
-\caption{Example~1, further problems ($m=180$): relative error against work for our cycle (N, the configuration
+\caption{Example~1, further problems ($m=180$): relative error against work for N $=$ M$'$ (the configuration
 listed in Section~\ref{sec:num-inj}) and the best run of each PyAMG family. Dashed: no run of that family
 converges.}\label{fig:errwork-ex1b}
 \end{figure}

@@ -190,3 +190,17 @@ Stagnation  ours p 1.174  WU/cyc 4.60-6.17  cyc 4-10 | AIR p 1.091 WU/cyc 10.37-
 Curved      ours p 1.122  WU/cyc 4.97-6.46  cyc 4-7 | AIR p 1.076 WU/cyc 11.99-15.87 cyc 7-9 | gains 4.22 4.29 3.47 3.89 3.22 3.16
 Jump        ours p 1.059  WU/cyc 3.25-4.59  cyc 4-4 | AIR p 1.062 WU/cyc 8.96-10.05 cyc 5-7 | gains 3.44 3.62 3.63 3.42 3.26 3.85
 ```
+
+## Does S reduce like N under injections + F-relaxation? (two-grid, stagnation m=20, k=3, one-point W0)
+```
+||E_N - E_M'||          = 2.4e-15
+||E_S(alg) - E_S(closed)|| = 3.6e-15
+||E_S - E_N||            = 2.29e+00   (||E_N|| = 7.63e-03, ||E_S|| = 2.29e+00)
+||E_M - E_N||            = 3.68e+00
+rho(N           ) = 3.644e-04
+rho(M'          ) = 3.644e-04
+rho(S           ) = 1.250e-01
+rho(M (W0 only) ) = 5.000e-01
+canonical P# shift  ||P#_can (x^k - x^0)|| = 2.32e+01   vs  injection ||P0# (x^k - x^0)|| = 0.0e+00
+```
+N = M' exactly; S keeps memory (its canonical P# shift is non-zero under F-relaxation) and M (W0 only) is a different cycle.
