@@ -104,3 +104,40 @@ Reading:
   from m = 720 on.
 - Within the 324-configuration grid, the frozen m = 180 optimum is still the cheapest on stagnation at m = 720; the
   only configurations with flat cycle counts from m = 180 to 720 cost about twice as much (theta = 0.5, 36-45 WU).
+
+## PyAMG default AIR (exact work count) at the same sizes — the best PyAMG solver on these four problems
+
+```
+Stagnation   n=    8100    72.6 WU  7 cyc  oc 3.37
+Stagnation   n=   32400    79.4 WU  7 cyc  oc 3.73
+Stagnation   n=  129600    89.8 WU  7 cyc  oc 4.31
+Stagnation   n=  518400    94.8 WU  7 cyc  oc 4.59
+Stagnation   n= 2073600   116.0 WU  8 cyc  oc 4.97
+Stagnation   n= 8294400   136.5 WU  9 cyc  oc 5.25
+Stagnation   p(AIR) = 1.091   p(ours) = 1.174   gain at 8.3M = 2.21
+Curved       n=    8100    84.0 WU  7 cyc  oc 4.01
+Curved       n=   32400    90.7 WU  7 cyc  oc 4.38
+Curved       n=  129600    97.7 WU  7 cyc  oc 4.78
+Curved       n=  518400   115.5 WU  8 cyc  oc 4.97
+Curved       n= 2073600   119.5 WU  8 cyc  oc 5.17
+Curved       n= 8294400   142.8 WU  9 cyc  oc 5.54
+Curved       p(AIR) = 1.076   p(ours) = 1.122   gain at 8.3M = 3.16
+Jump         n=    8100    44.8 WU  5 cyc  oc 3.14
+Jump         n=   32400    47.3 WU  5 cyc  oc 3.33
+Jump         n=  129600    58.7 WU  6 cyc  oc 3.46
+Jump         n=  518400    59.0 WU  6 cyc  oc 3.47
+Jump         n= 2073600    59.8 WU  6 cyc  oc 3.52
+Jump         n= 8294400    70.4 WU  7 cyc  oc 3.56
+Jump         p(AIR) = 1.062   p(ours) = 1.071   gain at 8.3M = 4.06
+Wind_neg e6  n=    8100    61.0 WU  6 cyc  oc 3.60
+Wind_neg e6  n=   32400    73.3 WU  7 cyc  oc 3.71
+Wind_neg e6  n=  129600    77.7 WU  7 cyc  oc 3.96
+Wind_neg e6  n=  518400    82.3 WU  7 cyc  oc 4.22
+Wind_neg e6  n= 2073600    95.7 WU  8 cyc  oc 4.31
+Wind_neg e6  n= 8294400   110.8 WU  9 cyc  oc 4.45
+Wind_neg e6  p(AIR) = 1.080   p(ours) = 1.119   gain at 8.3M = 2.65
+```
+
+Against default AIR the gain at 8.3M unknowns is 2.2-4.1x (stagnation 2.2, curved 3.2, jump 4.1, wind_neg 2.7);
+AIR's total work grows slightly more slowly (p = 1.06-1.09 vs ours 1.07-1.17). The earlier 5-7x was against the
+41-configuration grid's AIR only.
