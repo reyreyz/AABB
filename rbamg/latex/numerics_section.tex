@@ -40,6 +40,147 @@ solver families of PyAMG, whose cycles are Markovian as well (Section~\ref{sec:n
 \end{itemize}
 
 %=====================================================================================================================
+\subsection{Model problems}\label{sec:num-problems}
+
+All experiments solve a steady convection--diffusion problem
+\begin{equation}\label{eq:cd}
+  -\varepsilon\Delta u+b\cdot\nabla u=f\quad\text{in }\Omega=(-1,1)^2,\qquad u=0\quad\text{on }\partial\Omega,
+\end{equation}
+or, in one case, an anisotropic diffusion problem. Every velocity field used below is divergence-free,
+$\nabla\cdot b=0$, so $b\cdot\nabla u=\nabla\cdot(bu)$ and the convection operator is skew-adjoint on
+$H_0^1(\Omega)$. The operator of \eqref{eq:cd} is therefore non-symmetric with symmetric part $-\varepsilon\Delta$,
+and convection dominates when $\varepsilon\ll|b|$.
+
+\paragraph{Grid and scaling.} All problems use a uniform grid of $m\times m$ interior points, $h=2/(m+1)$,
+$n=m^2$ unknowns in lexicographic order, and every row multiplied by $h^2$, so that the entries are
+$O(\varepsilon+h|b|)$. The cell P\'eclet number
+\begin{equation}\label{eq:peclet}
+  \mathrm{Pe}_h=\frac{h\,\max_\Omega|b|_2}{\varepsilon}
+\end{equation}
+measures how strongly convection dominates on the grid. Examples~2 and~3 fix $\mathrm{Pe}_h$ and set $\varepsilon$
+from it; Example~1 fixes $\varepsilon$.
+
+\paragraph{First-order upwind (Example 1).} With $b=(b_1,b_2)$ evaluated at the grid point and
+$a^{\pm}=\max(\pm a,0)$, the stencil (north on top) is
+\begin{equation}\label{eq:upwind-stencil}
+  \begin{bmatrix}
+    & -\varepsilon-hb_2^- & \\
+    -\varepsilon-hb_1^+ & 4\varepsilon+h\bigl(|b_1|+|b_2|\bigr) & -\varepsilon-hb_1^- \\
+    & -\varepsilon-hb_2^+ &
+  \end{bmatrix}.
+\end{equation}
+\begin{itemize}
+  \item \textbf{M-matrix.} The off-diagonal entries are non-positive and the interior row sums vanish, so $A$ is a
+    weakly diagonally dominant Z-matrix; together with the structure below it is a nonsingular M-matrix.
+  \item \textbf{Artificial diffusion.} Stencil \eqref{eq:upwind-stencil} equals the centered stencil
+    \eqref{eq:centered-stencil} plus $\tfrac h2|b_i|$ times the stencil $[-1\;\;2\;\;-1]$ in direction $i$. This artificial
+    diffusion dominates $\varepsilon\le10^{-6}$, and the scheme is first-order accurate.
+  \item \textbf{Couplings follow the flow.} A point is coupled only to its upwind neighbours, apart from couplings of
+    relative size $\varepsilon/(h|b|)$, about $10^{-4}$ at $m=180$ where $|b|=O(1)$. For $\varepsilon=0$ the coupling graph is acyclic
+    for the curved, jump, wind\_neg and oscillating flows. In a downwind ordering $A$ is then lower triangular, and for
+    every C/F splitting the F-relaxation propagator $K=I-D_{ff}^{-1}A_{ff}$ is strictly lower triangular, hence
+    nilpotent. The relaxation-built interpolation $W_k=K^kW_0+\sum_{\ell<k}K^\ell H_0$ of
+    Section~\ref{sec:form-twin} therefore reaches the ideal interpolation $-A_{ff}^{-1}A_{fc}$ after as many sweeps as
+    the longest downwind path through F-points.
+  \item \textbf{Stagnation flow.} Here the only cycles have length two. They couple the two columns of points next to
+    the separation line $x=0$, where $b_1=x$ changes sign. $A$ is block lower triangular with $2\times2$ diagonal blocks,
+    and $K$ is nilpotent up to these blocks.
+\end{itemize}
+With $\varepsilon=10^{-6}$ (jump, wind\_neg, oscillating) $K$ is nilpotent up to perturbations of relative size
+$10^{-4}$. This structure is what makes a few relaxation sweeps on $W$ ($d_P=2$ or $3$) give a nearly ideal
+interpolation in Example~1.
+
+\paragraph{Centered differences (Examples 2 and 3).} The stencil is
+\begin{equation}\label{eq:centered-stencil}
+  \begin{bmatrix}
+    & -\varepsilon+\tfrac h2 b_2 & \\
+    -\varepsilon-\tfrac h2 b_1 & 4\varepsilon & -\varepsilon+\tfrac h2 b_1 \\
+    & -\varepsilon-\tfrac h2 b_2 &
+  \end{bmatrix},
+\end{equation}
+which is second-order accurate and adds no artificial diffusion.
+\begin{itemize}
+  \item \textbf{Symmetric and skew parts.} When $b_1$ does not depend on $x$ and $b_2$ does not depend on $y$
+    (the constant and shear flows), $A=\varepsilon L_h+C_h$ exactly, with $L_h$ the $h^2$-scaled five-point
+    Laplacian and $C_h^T=-C_h$. For the recirculating flow this holds only up to $O(h|\nabla b|)$.
+  \item \textbf{Loss of the M-matrix property.} An off-diagonal entry is positive where $\tfrac h2|b_i|>\varepsilon$,
+    that is, where the local cell P\'eclet number exceeds~2. At $\mathrm{Pe}_h=20$ about half of the off-diagonal entries
+    are positive, $A$ is not an M-matrix, and Jacobi amplifies.
+\end{itemize}
+
+\paragraph{Jacobi on a constant flow.} For constant $b$, with $p_i=hb_i/(2\varepsilon)$, the Jacobi propagator
+splits as $T_J=I-D^{-1}A=\tfrac12\bigl(I\otimes T_1+T_2\otimes I\bigr)$ with
+$T_i=\operatorname{tridiag}\bigl(\tfrac{1+p_i}{2},0,\tfrac{1-p_i}{2}\bigr)$. Its eigenvalues are
+\begin{equation}\label{eq:jacobi-spectrum}
+  \lambda_{jk}(T_J)=\tfrac12\Bigl(\sqrt{1-p_1^2}\,\cos\tfrac{j\pi}{m+1}+\sqrt{1-p_2^2}\,\cos\tfrac{k\pi}{m+1}\Bigr),
+  \qquad j,k=1,\dots,m .
+\end{equation}
+For $p_i>1$ the eigenvalues are imaginary and $\rho(T_J)\to\tfrac12\bigl(\sqrt{p_1^2-1}+\sqrt{p_2^2-1}\bigr)$ as
+$h\to0$. For $b=(\cos0.4,\sin0.4)$:
+\begin{itemize}
+  \item $\mathrm{Pe}_h=20$: $p=(9.21,3.89)$, so $\rho(T_J)=6.45$; with damping $\omega=0.9$,
+    $\rho(I-\omega D^{-1}A)=\max|1-\omega+\omega\lambda|=5.81$ (Example~2);
+  \item $\mathrm{Pe}_h=6$: $p=(2.76,1.17)$, so $\rho(T_J)=1.59$ (Example~3a).
+\end{itemize}
+The shear and recirculating flows have no closed form. Numerically, for $m=31$--$63$, $\rho\approx5.0$--$5.1$ for
+shear with $\omega=0.9$, and $\rho\approx4.5$--$4.7$ for the recirculating flow with $\omega=1$. In all these
+problems $T^k$ grows geometrically. A cycle that applies $T^k$ to the error, as every Markovian cycle built on this
+smoother does, needs a coarse correction that removes this growth.
+
+\paragraph{Rotated anisotropic diffusion.} The equation is
+\begin{equation}\label{eq:rotated}
+  -\nabla\cdot\bigl(QAQ^T\nabla u\bigr)
+  =-(c^2+\epsilon s^2)u_{xx}-2(1-\epsilon)cs\,u_{xy}-(\epsilon c^2+s^2)u_{yy},
+\end{equation}
+with $Q$ the rotation by $\theta$, $A=\operatorname{diag}(1,\epsilon)$, $c=\cos\theta$, $s=\sin\theta$,
+$\epsilon=10^{-3}$ and $\theta=\pi/6$. It is discretized with bilinear finite elements, which gives a nine-point stencil
+(PyAMG's \texttt{diffusion\_stencil\_2d}). The matrix is symmetric positive definite, but some of its off-diagonal
+entries are positive, so it is not an M-matrix. Its strong couplings follow the rotated direction $\theta$ rather
+than the grid lines, which is the classical difficulty for coarsening based on strength of connection.
+
+\paragraph{Velocity fields.} Table~\ref{tab:flows} lists the flows. Two structural features matter for the solvers:
+\begin{itemize}
+  \item whether the flow has stagnation points or sign changes, which create separation lines in the discrete
+    coupling graph;
+  \item whether the streamlines close. The recirculating field is $b=(-\psi_y,\psi_x)$ with
+    $\psi=(1-x^2)(1-y^2)$, so its streamlines are the level sets of $\psi$ and close around the origin. It also has
+    $b\cdot n=0$ on $\partial\Omega$, so there is no inflow boundary. No downwind ordering exists, and the boundary
+    data reach the interior only through diffusion.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Velocity fields and discretizations. All fields are divergence-free.}\label{tab:flows}
+{\footnotesize\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{p{0.13\textwidth}p{0.2\textwidth}p{0.3\textwidth}p{0.12\textwidth}p{0.13\textwidth}}
+\toprule
+\raggedright problem & \raggedright $b(x,y)$ & \raggedright structure & \raggedright $\varepsilon$ or $\mathrm{Pe}_h$,
+  scheme & \raggedright example \tabularnewline
+\midrule
+\raggedright stagnation & \raggedright $(x,\,-y)$ & \raggedright stagnation point at the origin; inflow through
+  $y=\pm1$, outflow through $x=\pm1$ & \raggedright $\varepsilon=0$, upwind & \raggedright 1 \tabularnewline
+\raggedright curved & \raggedright $(1+\tfrac y2,\,\tfrac12\sin\pi x)$ & \raggedright $b_1\ge\tfrac12$: streamlines
+  bend but always move right & \raggedright $\varepsilon=0$, upwind & \raggedright 1 \tabularnewline
+\raggedright jump & \raggedright $(\operatorname{sign}y,\,0.3)$ & \raggedright $b_1$ jumps across $y=0$: two
+  counter-flowing halves & \raggedright $\varepsilon=10^{-6}$, upwind & \raggedright 1 \tabularnewline
+\raggedright wind\_neg & \raggedright $(-y,\,-x)$ & \raggedright saddle at the origin; inflow along $y=x$, outflow
+  along $y=-x$ & \raggedright $\varepsilon=10^{-6}$, upwind & \raggedright 1 (further) \tabularnewline
+\raggedright oscillating & \raggedright $(\cos(y/0.05),\,0.1)$ & \raggedright $b_1$ changes sign every
+  $0.05\pi\approx0.16$ in $y$ & \raggedright $\varepsilon=10^{-6}$, upwind & \raggedright 1 (further) \tabularnewline
+\raggedright rotated diffusion & \raggedright --- & \raggedright anisotropy $10^{-3}$ at angle $\pi/6$, equation
+  \eqref{eq:rotated} & \raggedright bilinear FE & \raggedright 1 (further) \tabularnewline
+\raggedright shear & \raggedright $(-y,\,0.3)$ & \raggedright $b_1$ changes sign across $y=0$ & \raggedright
+  $\mathrm{Pe}_h=20$, centered & \raggedright 2 \tabularnewline
+\raggedright constant & \raggedright $(\cos0.4,\,\sin0.4)$ & \raggedright uniform & \raggedright $\mathrm{Pe}_h=20$
+  or $6$, centered & \raggedright 2 (Pe 20), 3a (Pe 6) \tabularnewline
+\raggedright recirculating & \raggedright $(2y(1-x^2),\,-2x(1-y^2))$ & \raggedright closed streamlines (level sets
+  of $\psi$); $b\cdot n=0$ on $\partial\Omega$ & \raggedright $\mathrm{Pe}_h=20$, centered & \raggedright 3b
+  \tabularnewline
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%=====================================================================================================================
 \subsection{Mathematical forms}\label{sec:num-forms}
 
 \paragraph{Notation.}
