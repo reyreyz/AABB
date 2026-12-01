@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 *.npz
 amgopt/log_*.txt
+amgopt/tex/*.png
+amgopt/tex/*.aux
+amgopt/tex/*.log
+amgopt/tex/*.fls
+amgopt/tex/*.fdb_latexmk
+amgopt/tex/*.out

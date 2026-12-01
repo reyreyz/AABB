@@ -1,0 +1,403 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,graphicx,xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\St}{\operatorname{St}}
+\newcommand{\Samp}{\mathcal{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pre}{\mathrm{pre}}
+\newcommand{\post}{\mathrm{post}}
+\newcommand{\Ccyc}{C_{\mathrm{cyc}}}
+
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},
+  escapeinside={(*}{*)},frame=single,framerule=0.3pt,rulecolor=\color{black!25},
+  xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt}
+
+\title{Matrix-free adjoint optimisation of $\|E^k\|$\\ for multilevel AMG cycles}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\begin{abstract}
+\noindent
+Problem: $\min_\theta \|E(\theta)^k\|$, $E$ the error propagator of a V/W/F cycle, $\theta$ the sparse
+entries of all $P_\ell,R_\ell,M_\ell$. Dense evaluation costs $\mathcal{O}(kn^3)$ per gradient.
+Method: write the norm as $\max$ over an $r$-column block $V$, track $V$ by one warm-started
+Rayleigh--Ritz step, differentiate with $V$ frozen (Danskin), obtain the full gradient by one adjoint
+sweep. Cost per step $\mathcal{O}(k\,r\,n)$, independent of the number of parameters.
+\end{abstract}
+
+%=====================================================================
+\section{Objects}
+%=====================================================================
+\paragraph{Hierarchy.} Levels $\ell=0,\dots,L-1$, sizes $n=n_0>n_1>\dots>n_{L-1}$.
+Fixed sparsity patterns $S(P_\ell)\subset[n_\ell]\times[n_{\ell+1}]$, $S(R_\ell)$, $S(M_\ell)=S(A_\ell)$.
+\begin{equation}\label{eq:theta}
+  \theta=\big(P_\ell|_{S},\,R_\ell|_{S},\,M^{\pre}_\ell|_{S},\,M^{\post}_\ell|_{S}\big)_{\ell=0}^{L-2}\in\R^{N_\theta},
+\end{equation}
+\begin{equation}\label{eq:galerkin}
+  A_{\ell+1}=R_\ell A_\ell P_\ell,\qquad T^{\circ}_\ell=I-M^{\circ}_\ell A_\ell\quad(\circ\in\{\pre,\post\}).
+\end{equation}
+
+\paragraph{Cycle.} $B_\ell$ is one cycle as an operator ($x=B_\ell b\approx A_\ell^{-1}b$),
+$E_\ell:=I-B_\ell A_\ell$, defined recursively by $B_{L-1}=A_{L-1}^{-1}$ and
+\begin{equation}\label{eq:cycle}
+  E_\ell=(T^{\post}_\ell)^{\nu_2}\big(I-P_\ell\,C_{\ell+1}\,R_\ell A_\ell\big)(T^{\pre}_\ell)^{\nu_1},\qquad
+  C_{\ell+1}=\begin{cases}(I-E_{\ell+1})A_{\ell+1}^{-1} & \text{V},\\ (I-E_{\ell+1}^2)A_{\ell+1}^{-1} & \text{W},\\
+  (I-E^{\mathrm V}_{\ell+1}E^{\mathrm F}_{\ell+1})A_{\ell+1}^{-1} & \text{F}.\end{cases}
+\end{equation}
+$C_{\ell+1}r$ is computed as ``$\gamma$ cycles on $A_{\ell+1}x=r$ from $x=0$'' (error after $\gamma$
+cycles is $E^\gamma_{\ell+1}A^{-1}_{\ell+1}r$, so $x=(I-E^\gamma_{\ell+1})A^{-1}_{\ell+1}r$): no inverse
+except the coarsest direct solve.
+Two-grid special case: $C=A_c^{-1}$, $E=T_2\,\Pi\,T_1$, $\Pi=I-PA_c^{-1}RA$.
+
+\paragraph{Objective.}
+\begin{equation}\label{eq:obj}
+  E:=E_0,\qquad X:=E^k,\qquad \min_\theta\ \|X(\theta)\|_{S_p},\quad \|X\|_{S_p}=\Big(\sum_i\sigma_i(X)^p\Big)^{1/p},
+\end{equation}
+$p=2$: Frobenius, $p=\infty$: spectral. Block $V\in\St(n,r)=\{V\in\R^{n\times r}:V^\top V=I_r\}$, $r\ll n$
+($r=16$ below).
+
+%=====================================================================
+\section{Algorithm as equations}
+%=====================================================================
+\subsection{Variational form of the norm}
+\begin{lemma}[Poincar\'e separation]\label{lem:interlace}
+For $V\in\St(n,r)$: $\sigma_i(XV)\le\sigma_i(X)$, $i=1,\dots,r$; equality for all $i$ when $V=V_r$
+(top-$r$ right singular vectors).
+\end{lemma}
+\begin{proof}
+$\sigma_i(XV)^2=\lambda_i(V^\top X^\top XV)\le\lambda_i(X^\top X)=\sigma_i(X)^2$ by Cauchy interlacing for the
+compression $V^\top CV$, $C=X^\top X$.
+\end{proof}
+\noindent Consequences:
+\begin{align}
+  \|X\|_2 &= \max_{V\in\St(n,r)}\sigma_1(XV), \label{eq:var2}\\
+  \varphi_{r,p}(X) &:= \max_{V\in\St(n,r)}\|XV\|_{S_p}=\Big(\textstyle\sum_{i\le r}\sigma_i(X)^p\Big)^{1/p}, \label{eq:varp}\\
+  \|X\|_2 &\le \varphi_{r,p}(X)\le r^{1/p}\|X\|_2 \qquad(r=16,\ p=32:\ r^{1/p}=1.09). \label{eq:sandwich}
+\end{align}
+\begin{remark}[why not $\sigma_1$ directly]
+$\sigma_1$ is not differentiable where $\sigma_1=\sigma_2$. This occurs from the start (grid symmetry:
+$\sigma_1=\sigma_2=0.00419785$ for $n=961$, \S\ref{sec:checks}) and is driven by the optimisation itself: minimising a
+maximum equalises the top singular values ($\sigma_{100}/\sigma_1$: $0.16\to0.75$, Fig.~\ref{fig:spec}).
+$\varphi_{r,p}$ is differentiable whenever $\sigma_r>\sigma_{r+1}$; $p\to\infty$ recovers $\|X\|_2$
+by \eqref{eq:sandwich}.
+\end{remark}
+
+\subsection{Saddle problem and Danskin}
+\begin{equation}\label{eq:saddle}
+  \min_\theta\ \max_{V\in\St(n,r)}\ f(\theta,V),\qquad f(\theta,V):=\log\|X(\theta)V\|_{S_p}.
+\end{equation}
+Inner value $=\log\varphi_{r,p}(X(\theta))$. $f(\theta,VQ)=f(\theta,V)$ for $Q\in O(r)$, so the maximiser
+is the point $\operatorname{span}V_r$ on the Grassmannian, unique if $\sigma_r>\sigma_{r+1}$. Danskin:
+\begin{equation}\label{eq:danskin}
+  \nabla_\theta\log\varphi_{r,p}(X(\theta))=\partial_\theta f(\theta,V)\big|_{V=V_r(\theta)}
+  \qquad\text{(no derivative of }V_r(\theta)\text{ needed).}
+\end{equation}
+$\log$: $\nabla\log\varphi=\nabla\varphi/\varphi$, scale-free while $\varphi$ moves over 15 decades.
+
+\subsection{Derivative of $f$ in $Y=XV$}
+$Y=XV$, $G=Y^\top Y=W\operatorname{diag}(s)W^\top$, $s_i=\sigma_i(Y)^2$,
+$f=\tfrac1p\log\mathcal S$, $\mathcal S=\sum_i s_i^{p/2}$:
+\begin{equation}\label{eq:df}
+  \frac{\partial f}{\partial s_i}=\frac{s_i^{p/2-1}}{2\mathcal S},\quad
+  ds_i=w_i^\top dG\,w_i=2\,w_i^\top Y^\top dY\,w_i
+  \ \Longrightarrow\
+  df=\tr(\Omega^\top dY),\quad \Omega:=Y\,W D W^\top,\ D=\operatorname{diag}\!\Big(\frac{s_i^{p/2-1}}{\mathcal S}\Big).
+\end{equation}
+Checks: $p=2\Rightarrow\Omega=Y/\|Y\|_F^2$, $df=d\,\tfrac12\log\|Y\|_F^2$.
+$p\to\infty\Rightarrow\Omega=u_1w_1^\top/\sigma_1$, $df=u_1^\top dX\,v_1/\sigma_1=d\log\sigma_1$.
+With $V$ frozen, $dY=dX\,V$, hence
+\begin{equation}\label{eq:psi}
+  \nabla_\theta f=\nabla_\theta\psi,\qquad \psi(\theta):=\tr\!\big(\Omega^\top X(\theta)\,V\big),\quad \Omega,V\ \text{fixed}.
+\end{equation}
+
+\subsection{Ascent in $V$: one Rayleigh--Ritz step}
+\begin{equation}\label{eq:rr}
+  Z=\operatorname{orth}[\,V,\ X^\top XV\,]\in\St(n,2r),\qquad XZ=U\Sigma W^\top,\qquad V^+=Z\,W_{:,1:r}.
+\end{equation}
+Monotone: $\operatorname{span}V\subset\operatorname{span}Z$ and Courant--Fischer in $\operatorname{span}Z$ give
+$\sigma_i(XV^+)\ge\sigma_i(XV)$, so $f(\theta,V^+)\ge f(\theta,V)$.
+Warm start: $\theta$ moves $\mathcal O(\eta)$ per step, $\operatorname{span}V_r(\theta)$ moves
+$\mathcal O(\eta/\mathrm{gap})$ (Wedin), one step \eqref{eq:rr} contracts the subspace error, so one step per
+$\theta$-update suffices. Cost: $XV$, $X^\top(XV)$, $XZ$ $=4kr$ cycle applications.
+
+\subsection{Frobenius and even Schatten-$p$: unbiased estimate}
+$p=2q$, $C=X^\top X$, $\|X\|_{S_p}^p=\tr(C^q)$. For any $V\in\St(n,r)$, $Q=I-VV^\top$:
+\begin{equation}\label{eq:split}
+  \tr(C^q)=\tr(V^\top C^qV)+\tr(QC^qQ)\qquad(\text{exact: }\tr(C^qQ)=\tr(QC^qQ)).
+\end{equation}
+Factor $H^\top H=C^q$: $H=XC^{(q-1)/2}$ ($q$ odd), $H=C^{q/2}$ ($q$ even). With $z\sim\mathcal N(0,I_n)$,
+$\E[z^\top Mz]=\tr M$:
+\begin{equation}\label{eq:hutch}
+  \hat\tau=\|HV\|_F^2+\frac1s\sum_{j=1}^s\|HQz_j\|^2,\qquad \E\,\hat\tau=\|X\|_{S_p}^p,\qquad
+  \operatorname{Var}\hat\tau=\frac2s\|QC^qQ\|_F^2\le\frac2s\big(\tr QC^qQ\big)^2 .
+\end{equation}
+Relative standard deviation $\le\sqrt{2/s}\,\tr(QC^qQ)/\tr(C^q)$: independent of $n$; $V$ removes the dominant
+part. Objective $f=\frac1p\log\hat\tau$; probes $Z$ held fixed for 25 steps (sample-average approximation).
+Cost: $qk(r+s)$ cycle applications.
+
+\subsection{Gradient: adjoint sweep}
+From $dE^k=\sum_{t=0}^{k-1}E^{k-1-t}\,dE\,E^t$:
+\begin{equation}\label{eq:adj}
+  d\psi=\sum_{t=0}^{k-1}\tr\big(y_{t+1}^\top\,dE\,x_t\big),\qquad
+  x_0=V,\ x_{t+1}=Ex_t;\qquad y_k=\Omega,\ y_t=E^\top y_{t+1}.
+\end{equation}
+Two-grid, $E=T_2\Pi T_1$, $dT_i=-dM_iA$, $d(A_c^{-1})=-A_c^{-1}dA_cA_c^{-1}$, $dA_c=dR\,AP+RA\,dP$:
+\begin{align}
+  dE&=dT_2\,\Pi T_1+T_2\,d\Pi\,T_1+T_2\Pi\,dT_1,\label{eq:dE}\\
+  d\Pi&=-dP\,A_c^{-1}RA-PA_c^{-1}dR\,A+PA_c^{-1}(dR\,AP+RA\,dP)A_c^{-1}RA.\label{eq:dPi}
+\end{align}
+Per $t$ (index dropped), forward and backward intermediates:
+\begin{equation}\label{eq:inter}
+  \begin{aligned}
+  a&=T_1x, & e&=A_c^{-1}RAa, & b&=a-Pe=\Pi a, & \rho&=Ab,\\
+  \bar y&=T_2^\top y, & z&=A_c^{-\top}P^\top\bar y, & \hat y&=\bar y-A^\top R^\top z=\Pi^\top\bar y. &&
+  \end{aligned}
+\end{equation}
+Insert into \eqref{eq:dE}--\eqref{eq:dPi}:
+\begin{align}
+  \tr(\bar y^\top d\Pi\,a)&=-\bar y^\top dP\,e-z^\top dR\,Aa+z^\top dR\,APe+z^\top RA\,dP\,e
+   =-\hat y^\top dP\,e-z^\top dR\,\rho,\label{eq:t1}\\
+  \tr(y^\top dT_2\,\Pi T_1x)&=-y^\top dM_2\,\rho,\qquad
+  \tr(y^\top T_2\Pi\,dT_1x)=-\hat y^\top dM_1\,Ax.\label{eq:t2}
+\end{align}
+
+%=====================================================================
+\section{Matrix form}
+%=====================================================================
+Sampling on a pattern: $\Samp_S(G)=(G_{ij})_{(i,j)\in S}$. With $\tr(a^\top dM\,b)=\langle ab^\top,dM\rangle$,
+\eqref{eq:adj}, \eqref{eq:t1}, \eqref{eq:t2}:
+\begin{equation}\label{eq:grad}
+\boxed{\;
+\begin{aligned}
+  \nabla_P\psi&=-\Samp_{S(P)}\Big(\sum_t\hat y_t\,e_t^\top\Big), &
+  \nabla_R\psi&=-\Samp_{S(R)}\Big(\sum_t z_t\,\rho_t^\top\Big),\\
+  \nabla_{M^{\pre}}\psi&=-\Samp_{S(A)}\Big(\sum_t\hat y_t\,(Ax_t)^\top\Big), &
+  \nabla_{M^{\post}}\psi&=-\Samp_{S(A)}\Big(\sum_t y_{t+1}\,\rho_t^\top\Big).
+\end{aligned}\;}
+\end{equation}
+Each term is an $(n\times r)(r\times m)$ product evaluated only on $S$ (SDDMM): $\mathcal O(r|S|)$, the dense
+outer product is never formed. $P,M^{\pre}$ share the left factor $\hat y$ (adjoint after coarse correction);
+$R,M^{\post}$ share the right factor $\rho$ (residual after coarse correction).
+
+\paragraph{Multilevel.} $A_c^{-1}\to C_{\ell+1}$ of \eqref{eq:cycle}, which depends on $\theta$ through the
+coarse parameters and through $A_{\ell+1}$. Galerkin chain rule, $\bar G=\partial\psi/\partial A_{\ell+1}$ on
+$S(A_{\ell+1})$:
+\begin{equation}\label{eq:galgrad}
+  \nabla_{P_\ell}\psi\mathrel{+}=\Samp_{S(P_\ell)}\big(A_\ell^\top R_\ell^\top\bar G\big),\quad
+  \nabla_{R_\ell}\psi\mathrel{+}=\Samp_{S(R_\ell)}\big(\bar G\,P_\ell^\top A_\ell^\top\big),\quad
+  \frac{\partial\psi}{\partial A_\ell}\mathrel{+}=\Samp_{S(A_\ell)}\big(R_\ell^\top\bar G P_\ell^\top\big),
+\end{equation}
+from $\tr(\bar G^\top dR\,AP)$, $\tr(\bar G^\top RA\,dP)$, $\tr(\bar G^\top R\,dA\,P)$; all sparse--sparse,
+$\mathcal O(\mathrm{nnz})$. Applying \eqref{eq:inter}--\eqref{eq:galgrad} level by level is reverse-mode
+differentiation of the cycle; cost$(\nabla\psi)\le c\cdot$cost$(\psi)$, $c\approx3$ (one extra forward for
+checkpointing). Implemented by AD; agrees with \eqref{eq:grad} to $10^{-15}$ (\S\ref{sec:checks}).
+
+\paragraph{Descent in $\theta$.} Adam,
+$m\leftarrow\beta_1m+(1-\beta_1)g$, $v\leftarrow\beta_2v+(1-\beta_2)g^2$,
+$\theta\leftarrow\theta-\eta\,\hat m/(\sqrt{\hat v}+\epsilon)$. Per coordinate $|\Delta\theta_i|\lesssim\eta$,
+so $\|\Delta\theta\|\sim\eta\sqrt{N_\theta}$ grows with $N_\theta$ (observed divergence at $N_\theta=345\,$k,
+$\eta=3\cdot10^{-3}$). Safeguard:
+\begin{equation}\label{eq:safe}
+  f(\theta^+,V^+)\le f(\theta,V)+\tau\ \Rightarrow\ \text{accept},\ \eta\leftarrow\min(\eta_0,1.25\eta);\qquad
+  \text{else revert},\ \eta\leftarrow\eta/2\qquad(\tau=0.05),
+\end{equation}
+times a cosine schedule.
+
+\paragraph{Algorithm.}\mbox{}\par\smallskip
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+Input $\theta_0$ (bilinear $P$, $R=P^\top$, smoother), $V_0$ random orthonormal; $20\times$ \eqref{eq:rr}.\\
+For $j=0,1,\dots$:
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item $V\leftarrow$ \eqref{eq:rr} at $\theta$ \hfill (ascent, $4kr$ cycles)
+  \item $f,\ g=\nabla_\theta f(\theta,V)$ via \eqref{eq:df}, \eqref{eq:psi}, \eqref{eq:adj}--\eqref{eq:galgrad}
+        \hfill (descent direction, $\approx3kr$ cycles)
+  \item accept/reject by \eqref{eq:safe}; $\theta\leftarrow$ Adam$(\theta,g,\eta)$
+\end{enumerate}
+Frobenius / $S_{2q}$: replace $f$ by $\frac1p\log\hat\tau$ of \eqref{eq:hutch}.}}
+
+\paragraph{Complexity.} $\Ccyc$: one cycle on one vector. 2D, coarsening factor 4:
+$\Ccyc\approx c\,n\sum_\ell(\gamma/4)^\ell=\mathcal O(n)$ for $\gamma<4$ (V, W, F). Per step
+\begin{equation}\label{eq:cost}
+  \underbrace{4kr\,\Ccyc}_{\eqref{eq:rr}}+\underbrace{3kr\,\Ccyc}_{\nabla}+\underbrace{\mathcal O(r\,\mathrm{nnz})}_{\eqref{eq:grad},\eqref{eq:galgrad}}
+  =\mathcal O(k\,r\,n)\ \text{time},\qquad \mathcal O(k\,r\,n)\ \text{memory},
+\end{equation}
+independent of $N_\theta$. The number of steps is not bounded independently of $n$ (\S\ref{sec:limits}).
+
+%=====================================================================
+\section{Code (condensed from \texttt{amgopt/core.py}, \texttt{amgopt/objective.py})}
+%=====================================================================
+\begin{lstlisting}
+def spmm(pat, v, X):                         # (*$Y=SX$*), S = sparse(pat, v), O(r nnz)
+    return segment_sum(v[:, None] * X[pat.cols], pat.rows, num_segments=pat.shape[0])
+
+def operators(th):                           # (*\eqref{eq:galerkin}*): A_{l+1} = R_l A_l P_l on fixed pattern
+    for l in range(L - 1):
+        A[l+1] = segment_sum(R[l][iR] * A[l][iA] * th["P"][l][iP], iC)
+    Ainv = inv(dense(A[L-1]))                 # (*$B_{L-1}=A_{L-1}^{-1}$*)
+
+def mg(l, b, x, kind):                       # (*$x=B_\ell b$*), recursion (*\eqref{eq:cycle}*)
+    if l == L - 1: return Ainv @ b
+    x = x + Mpre[l] @ (b - A[l] @ x)          # (*$T^{\pre}_\ell$*)
+    rc = R[l] @ (b - A[l] @ x)                # (*$r_c=R_\ell(b-A_\ell x)$*)
+    xc = mg(l+1, rc, 0, kind)                 # (*$C_{\ell+1}r_c$*): V
+    if kind == "W": xc = mg(l+1, rc, xc, "W") #   W: second cycle
+    x = x + P[l] @ xc                         # (*$x\leftarrow x+P_\ell x_c$*)
+    return x + Mpost[l] @ (b - A[l] @ x)      # (*$T^{\post}_\ell$*)
+
+def E1(V):   return V - mg(0, A[0] @ V, 0)    # (*$EV=V-B_0A_0V$*)
+def X(th, V): return fori_loop(0, k, E1, V)   # (*$XV=E^kV$*), k cycles on r columns
+def XT(th, U): return vjp(lambda V: X(th, V), 0)[1](U)   # (*$X^\top U$*) (adjoint cycle)
+
+def f(th, V):                                # (*\eqref{eq:saddle}*)
+    Y = X(th, V)                              # (*$Y=XV$*)
+    return logsp(eigvalsh(Y.T @ Y), p)        # (*$\frac1p\log\sum_i s_i^{p/2}$*), (*$s=\lambda(Y^\top Y)$*)
+
+def rr(th, V):                               # (*\eqref{eq:rr}*)
+    Z = qr(concat([V, XT(th, X(th, V))]))     # (*$Z=\mathrm{orth}[V,X^\top XV]$*)
+    _, s, Wt = svd(X(th, Z))                  # (*$XZ=U\Sigma W^\top$*)
+    return Z @ Wt[:r].T                       # (*$V^+=ZW_{:,1:r}$*)
+
+for j in range(iters):
+    V = rr(th, V)                             # max over V
+    val, g = value_and_grad(f)(th, V)         # (*\eqref{eq:danskin}*): V frozen; AD = (*\eqref{eq:grad}*),(*\eqref{eq:galgrad}*)
+    if val > prev + tau: revert(); eta /= 2   # (*\eqref{eq:safe}*)
+    th = adam(th, g, eta)                     # min over theta
+\end{lstlisting}
+
+%=====================================================================
+\section{What a dense implementation computes instead}
+%=====================================================================
+Same notation; this is the standard dense pipeline (the code it describes was not inspected):
+\begin{equation}\label{eq:dense}
+\begin{gathered}
+  E=[Ee_1,\dots,Ee_n]\ (n\,\Ccyc),\qquad X=E^k\ (\mathcal O(kn^3)),\qquad
+  \sigma_1,u_1,v_1\ \text{from a full SVD}\ (\mathcal O(n^3)),\\
+  \nabla_\theta\sigma_1=\nabla_\theta\,u_1^\top X(\theta)\,v_1\quad(u_1,v_1\ \text{frozen}),
+\end{gathered}
+\end{equation}
+back-propagated through the chain of $k$ dense products: $\mathcal O(kn^3)$ time, $\mathcal O(kn^2)$ memory.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Gradient: identical to \eqref{eq:psi} with $r=1$, $p=\infty$, $V=v_1$, $\Omega=u_1/\sigma_1$ (for $\log\sigma_1$). The
+        difference is cost ($n$ columns instead of $r$, an SVD instead of one Rayleigh--Ritz step), not the formula.
+  \item At $\sigma_1=\sigma_2$, $(u_1,v_1)$ is any pair in a 2D singular subspace: the gradient jumps between steps.
+        \eqref{eq:varp} smooths this.
+  \item Coarse levels fitted separately with $k=1$ two-grid and exact $A_{\ell+1}^{-1}$ optimise a substitute for
+        $C_{\ell+1}$ in \eqref{eq:cycle}. Here all levels are optimised jointly against the actual cycle at the same cost
+        \eqref{eq:cost}.
+\end{itemize}
+
+%=====================================================================
+\section{Checks}\label{sec:checks}
+%=====================================================================
+Setting: 2D Poisson (5-point, Dirichlet), $N\times N$, $N=2^m-1$, geometric coarsening to $3\times3$;
+initial $\theta_0$: bilinear $P$, $R=P^\top$, red--black Gauss--Seidel on level 0, Jacobi ($\omega=0.8$) on
+coarse levels; $M_\ell$ on $S(A_\ell)$; $(\nu_1,\nu_2)=(1,1)$, $k=12$, $r=16$, $p=32$ for the 2-norm, $s=8$
+probes for $S_2$, $S_4$, $\eta_0=3\cdot10^{-3}$.
+
+\paragraph{Correctness} ($n=225$ two-grid unless stated).
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+check & result\\
+\midrule
+cycle code vs.\ $T_2\Pi T_1$ (dense) & $5\cdot10^{-16}$\\
+AD vs.\ \eqref{eq:grad}, rel.\ error, $P/R/M^{\pre}/M^{\post}$ & $3.5/1.6/2.2/3.5\cdot10^{-15}$\\
+FD on $f$ ($n=961$, 4-level W, $k=4$), $h=10^{-4},10^{-5},10^{-6}$ & $2.1\cdot10^{-3},\ 2.1\cdot10^{-5},\ 2.1\cdot10^{-7}$ ($\mathcal O(h^2)$)\\
+Ritz $\sigma_{1..4}$ vs.\ dense SVD (same case) & $0.00419785,\,0.00419785,\,0.00417599,\,0.00417596$, all digits\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Cost per (objective + full gradient) step, $k=12$, $r=16$, 4 cores.}
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $N_\theta$ & dense \eqref{eq:dense} [s] & matrix-free [s]\\
+\midrule
+225 & 3\,896 & 0.021 & 0.010\\
+961 & 18\,876 & 0.48 & 0.048\\
+3\,969 & 82\,560 & 21.0 & 0.28\\
+16\,129 & 345\,028 & -- & 0.97\\
+65\,025 & 1\,410\,568 & $\approx9\cdot10^4$ (extrap.\ $n^3$) & 4.5\\
+261\,121 & 5\,704\,268 & -- & 22.2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fitted exponents: dense $\approx n^{2.7}$, matrix-free $\approx n^{1.04}$ (from $n=3969$).
+
+\paragraph{Optimisation} (rows with $n\le3969$ verified by dense SVD/eig to all printed digits).
+\begin{center}\small
+\begin{tabular}{@{}rllllllr@{}}
+\toprule
+$n$ & cycle & objective & target norm & $\|E^{12}\|_2$ & $\|E^{12}\|_2^{1/12}$ & $\rho(E)$ & time\\
+\midrule
+225 & V & $S_\infty$ & $1.3\cdot10^{-7}\to2.8\cdot10^{-23}$ & $2.8\cdot10^{-23}$ & $0.267\to0.013$ & $0.261\to0.011$ & 7\,s\\
+3\,969 & V & $S_\infty$ & $2.9\cdot10^{-7}\to5.5\cdot10^{-20}$ & $5.5\cdot10^{-20}$ & $0.286\to0.025$ & $0.279\to0.021$ & 126\,s\\
+3\,969 & W & $S_\infty$ & $6.5\cdot10^{-8}\to1.1\cdot10^{-19}$ & $1.1\cdot10^{-19}$ & $0.252\to0.026$ & $0.249\to0.023$ & 175\,s\\
+3\,969 & V & $S_2$ & $1.2\cdot10^{-6}\to2.0\cdot10^{-21}$ & $1.7\cdot10^{-22}$ & $0.286\to0.015$ & $0.279\to0.013$ & 146\,s\\
+3\,969 & V & $S_4$ & $5.0\cdot10^{-7}\to1.9\cdot10^{-21}$ & $6.5\cdot10^{-22}$ & $0.286\to0.017$ & $0.279\to0.014$ & 205\,s\\
+16\,129 & V & $S_\infty$, 150 steps & $3.1\cdot10^{-7}\to8.4\cdot10^{-14}$ & $8.4\cdot10^{-14}$ & $0.287\to0.081$ & -- & 180\,s\\
+65\,025 & V & $S_\infty$, 200 steps & $3.1\cdot10^{-7}\to6.5\cdot10^{-11}$ & $6.5\cdot10^{-11}$ & $0.287\to0.142$ & -- & 1023\,s\\
+\bottomrule
+\end{tabular}
+\end{center}
+400 steps unless stated. The $S_2$ objective gives a smaller $\|E^{12}\|_2$ than optimising $S_\infty$ directly.
+
+\paragraph{Spectrum} ($n=3969$, V-cycle, Fig.~\ref{fig:spec}).
+\begin{itemize}\setlength\itemsep{0pt}
+  \item (a) The whole singular spectrum of $E^{12}$ is lowered by 13--15 decades, not only $\sigma_1$; the top is flattened,
+    $\sigma_{100}/\sigma_1=0.16\to0.75\,(S_\infty),\,0.66\,(S_2),\,0.71\,(S_4)$.
+  \item (b) $\|E\|_2$ \emph{increases} ($0.37\to0.67,\,0.42,\,0.50$) while $\|E^{12}\|_2$ falls by 13--15 decades:
+    strongly non-normal $E$, the transient a $k=1$ objective cannot see. $\|E^{24}\|_2$: $6.5\cdot10^{-14}\to
+    4.4\cdot10^{-40},\,2.5\cdot10^{-45},\,4.6\cdot10^{-44}$.
+  \item Rank bound: $E=T_2T_1-T_2P_0C_1R_0A_0T_1$, so $E^k=(T_2T_1)^k-X_k$, $\operatorname{rank}X_k\le kn_1=11\,532>n$.
+    The lower bound $\|E^k\|_2\ge\sigma_{kn_1+1}\big((T_2T_1)^k\big)$ is $0$: nilpotency is not excluded,
+    consistent with the observed decay.
+  \item (a) explains why $S_2$ beats $S_\infty$: after optimisation $\sim10^2$ singular values are within $25\%$ of
+    $\sigma_1$, more than the $r=16$ tracked by \eqref{eq:varp}; $S_2$ acts on all of them through \eqref{eq:hutch}.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_spectrum.pdf}
+  \caption{$n=3969$, 5-level V(1,1), $k=12$, dense evaluation of the optimised $\theta$. (a) $\sigma_i(E^{12})$,
+  values below $10^{-16}\sigma_1$ (round-off) omitted. (b) $\|E^j\|_2$, $j=1,\dots,24$.}
+  \label{fig:spec}
+\end{figure}
+
+%=====================================================================
+\section{Limitations and next steps}\label{sec:limits}
+%=====================================================================
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Step count grows with $n$: 400 steps suffice for $n\le3969$; at $n=65\,025$, 200 steps reach
+    $6.5\cdot10^{-11}$, not converged. Total cost $=\#\text{steps}\times\mathcal O(krn)$.
+  \item $S_\infty$: the active set of near-maximal singular values grows past $r$ (Fig.~\ref{fig:spec}a).
+    Use $S_2$ (or $S_4$) as the main objective and finish with $S_\infty$, or increase $r$.
+  \item Second order: $\hat\tau$ in \eqref{eq:hutch} is a nonlinear least-squares objective, residual
+    $\big(\operatorname{vec}HV,\ s^{-1/2}\operatorname{vec}HQZ\big)$; Gauss--Newton/Levenberg--Marquardt with CG on
+    $J^\top J$ needs one JVP and one VJP per CG step ($\mathcal O(krn)$ each).
+  \item Small-to-large: initialise $\theta$ on $N$ from the optimum on $(N-1)/2$ (interpolate stencils), then
+    few steps at full size.
+  \item $G$-norm (e.g.\ $G=A$): $\|X\|_G=\max_V\|G^{1/2}XV\|_2$ over $G$-orthonormal $V$; Rayleigh--Ritz for the
+    pencil $(X^\top GX,\,G)$ on $[V,\ B_0X^\top GXV]$ with the cycle $B_0\approx A^{-1}$ as preconditioner;
+    no $G^{\pm1/2}$ needed. Not implemented.
+\end{itemize}
+
+\end{document}

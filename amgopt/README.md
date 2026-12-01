@@ -11,6 +11,8 @@ Matrix-free, adjoint-based. Per step cost O(r k nnz), independent of #parameters
   unbiased deflated Hutchinson (`--norm fro`, `--norm s4`)
 * theta = nonzeros of P_l, R_l, M_l^pre, M_l^post on all levels, jointly; V / W / F cycles
 
+Derivation: `tex/method.tex` (compiled: `tex/method.pdf`).
+
 Files: `core.py` (hierarchy, Galerkin, cycle, E, E^T), `objective.py` (objective, RR,
 optimiser), `checks.py` (AD = analytic adjoint, FD, dense SVD), `bench.py` (cost),
 `run_opt.py` (CLI).
