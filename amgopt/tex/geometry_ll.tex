@@ -1,0 +1,445 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\usepackage{ll}
+
+\newcommand{\Uc}{\mathcal{U}}
+\newcommand{\Wc}{\mathcal{W}}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},escapeinside={(*}{*)},
+  frame=single,framerule=0.3pt,rulecolor=\color{black!25},aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{center}
+{\large\textsc{Tensor Theory of Two-Grid Iteration}}\\[4pt]
+{\small with an application to anisotropic diffusion}
+\end{center}
+\noindent{\small\textit{The only mathematical apparatus used is that of Landau and Lifshitz, The Classical Theory of
+Fields: vectors and tensors with upper and lower indices, the metric tensor, contraction, invariants, principal axes of
+symmetric tensors, plane waves, gauge transformations and integrals of the motion. Three results which rest on theorems
+not contained in that book are marked by a dagger$^\dagger$ and referred to footnotes. The word ``rank'' is reserved, as
+there, for the number of indices of a tensor.}}
+\vspace{0.3em}
+{\small\tableofcontents}
+
+%=====================================================================
+\Sec{Vectors, tensors and the metric}{s:objects}
+%=====================================================================
+We consider an $n$-dimensional space of fine-grid errors and an $n_c$-dimensional space of coarse quantities. Fine
+indices are Latin, $a,b,c,\dots=1,\dots,n$; coarse indices Greek, $\alpha,\beta,\dots=1,\dots,n_c$; summation over
+repeated indices is implied. An error has contravariant components $e^a$; the residual $r_a=A_{ab}e^b$ is covariant.
+
+The smoother is a tensor $M^{ab}$, and the smoothing tensor is
+\begin{equation}\label{eq:T}
+  T^a{}_b=\delta^a{}_b-M^{ac}A_{cb}.
+\end{equation}
+The interpolation $P^a{}_\alpha$ carries a coarse vector into a fine one, the restriction $R^{\alpha a}$ a fine covariant
+vector into a coarse one, and only the combination $W^\alpha{}_b=R^{\alpha a}A_{ab}$ will appear. With $G^\alpha{}_\beta$ the
+inverse of $(WP)^\alpha{}_\beta=W^\alpha{}_bP^b{}_\beta$, we define
+\begin{equation}\label{eq:Q}
+  Q^a{}_b=P^a{}_\alpha G^\alpha{}_\beta W^\beta{}_b,\qquad \Pi^a{}_b=\delta^a{}_b-Q^a{}_b,\qquad E^a{}_b=\Pi^a{}_cT^c{}_b .
+\end{equation}
+Since $Q^a{}_cQ^c{}_b=PG(WP)GW=Q^a{}_b$, the tensor $Q$ is a projection tensor: applied twice it gives the same result as
+applied once. $E$ is the two-grid propagator of the paper (eq.~2.5).
+
+Lengths and angles are defined by a metric tensor $g_{ab}$, either $\delta_{ab}$ or $A_{ab}$: $|e|^2=g_{ab}e^ae^b$, and the angle
+$\theta$ between $e$ and $f$ is given by $\cos\theta=g_{ab}e^af^b/|e||f|$. For a tensor $X^a{}_b$ we write
+$X^{\dagger a}{}_b=g^{ac}X^d{}_cg_{db}$; the tensor $X^\dagger X$ is symmetric, and its principal values are non-negative. We
+denote them by $\sigma_1^2\ge\sigma_2^2\ge\dots$. The quantity
+\begin{equation}\label{eq:norm}
+  \|X\|=\max_e\frac{|Xe|}{|e|}=\sigma_1
+\end{equation}
+is an invariant, as is $\|X\|_p=(\sum_i\sigma_i^p)^{1/p}$; for $p=2$ it is the square root of the contraction
+$(X^\dagger X)^a{}_a$. The quantity to be minimised is
+\begin{equation}\label{eq:F}
+  F_k=\log\|E^k\|_p,\qquad c_k=\|E^k\|^{1/k},
+\end{equation}
+$c_k$ being the mean contraction per cycle over $k$ cycles. $F_k$ depends on the choice of $g_{ab}$.
+
+%=====================================================================
+\Sec{Gauge transformations of the transfer tensors}{s:gauge}
+%=====================================================================
+The tensors $P$ and $W$ play the part of potentials, and $Q$ that of the field: different potentials give the same field.
+Indeed, under
+\begin{equation}\label{eq:gauge}
+  P^a{}_\alpha\to P^a{}_\beta h^\beta{}_\alpha,\qquad W^\alpha{}_b\to k^\alpha{}_\beta W^\beta{}_b,
+\end{equation}
+with any two non-singular coarse tensors $h$ and $k$, we have $WP\to k\,WP\,h$, $G\to h^{-1}Gk^{-1}$, and $Q$ is unchanged.
+We call \eqref{eq:gauge} gauge transformations, by analogy with the transformation of the potentials which leaves the
+field unaltered. Only quantities unchanged by them have a meaning.
+
+Let us count independent quantities. $P$ and $W$ have $2nn_c$ components; the gauge transformations contain $2n_c^2$
+arbitrary quantities. A projection tensor is therefore determined by
+\begin{equation}\label{eq:count}
+  2nn_c-2n_c^2=2n_c(n-n_c)
+\end{equation}
+independent quantities. These have a simple meaning. $Q$ maps every vector into the $n_c$-dimensional plane $\Uc$ spanned by
+the columns of $P$, and annihilates every vector of the $(n-n_c)$-dimensional plane $\Wc$ of vectors with $We=0$; any vector
+decomposes uniquely as $e=u+w$, $u\in\Uc$, $w\in\Wc$, and $Qe=u$, $\Pi e=w$. To fix an $n_c$-dimensional plane requires
+$n_c(n-n_c)$ quantities, and as many for $\Wc$, in agreement with \eqref{eq:count}. \emph{Thus the interpolation fixes the
+coarse plane $\Uc$, the restriction fixes the complementary plane $\Wc$, and the correction $\Pi$ projects onto $\Wc$ along
+$\Uc$.} The Galerkin choice $R=P^\top$ means that $\Wc$ consists of the vectors orthogonal to $\Uc$ in the metric $A_{ab}$.
+
+%=====================================================================
+\Sec{Infinitesimal variations of the projection tensor}{s:var}
+%=====================================================================
+Varying $Q^2=Q$ we have $\delta Q=Q\,\delta Q+\delta Q\,Q$. Multiplying on both sides by $Q$ gives $Q\,\delta Q\,Q=0$, and by
+$\Pi$ gives $\Pi\,\delta Q\,\Pi=0$. Hence
+\begin{equation}\label{eq:TP}
+  \delta Q=\Pi\,\delta Q\,Q+Q\,\delta Q\,\Pi .
+\end{equation}
+The first term carries vectors of $\Uc$ into $\Wc$ and describes an infinitesimal turning of the plane $\Uc$; the second
+carries $\Wc$ into $\Uc$ and turns $\Wc$. Each has $n_c(n-n_c)$ independent components.
+
+To express $\delta Q$ through $\delta P$ and $\delta W$ we use $\delta G=-G(\delta W\,P+W\,\delta P)G$. Collecting terms,
+\begin{equation}\label{eq:dQ}
+  \delta Q^a{}_b=\Pi^a{}_c\,\delta P^c{}_\alpha\,G^\alpha{}_\beta W^\beta{}_b+P^a{}_\alpha G^\alpha{}_\beta\,\delta W^\beta{}_c\,\Pi^c{}_b .
+\end{equation}
+\emph{A variation of the interpolation turns only $\Uc$, a variation of the restriction only $\Wc$.} For an infinitesimal
+gauge transformation $\delta P=Ph$, $\delta W=kW$ both terms vanish, because $\Pi P=0$ and $W\Pi=0$.
+
+There are further variations which leave $E$ unchanged. Since $E=T-PGWT$ contains $W$ only in the combinations $WT$ and $WP$,
+any $\delta W$ with $\delta W\,T=0$ and $\delta W\,P=0$ is without effect. For red--black Gauss--Seidel $T$ maps all vectors into a
+plane of $n_{\text{black}}$ dimensions ($480$ for $n=961$), and there are at least $225\cdot(961-705)=57\,600$ such
+variations.
+
+\begin{problems}
+\begin{problem}Show that the gauge variations account for all $\delta P$, $\delta W$ with $\delta Q=0$.\end{problem}
+\begin{solution}By \eqref{eq:count} there are $2nn_c-2n_c(n-n_c)=2n_c^2$ such variations, and the $2n_c^2$ gauge variations
+$(Ph,kW)$ are independent.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{The variation of the functional}{s:grad}
+%=====================================================================
+The functional is computed in the form
+\begin{equation}\label{eq:saddle}
+  F_k=\max_V\log\|E^kV\|_p ,
+\end{equation}
+where $V$ is a set of $r$ mutually orthogonal unit vectors. At the maximum the derivative with respect to $V$ vanishes;
+hence, in varying $F_k$ with respect to $P$ and $W$, $V$ may be held fixed. With $\Omega=\partial f/\partial(E^kV)$ also fixed,
+let $\psi=(\Omega^\top E^kV)^a{}_a$. From $\delta E^k=\sum_tE^{k-1-t}\delta E\,E^t$ and $\delta E=-\delta Q\,T$,
+\begin{equation}\label{eq:dpsi}
+  \delta\psi=-\sum_{t=0}^{k-1}y_{t+1}^\top\,\delta Q\,T\,x_t,\qquad x_t=E^tV,\quad y_{t+1}=(E^\top)^{k-1-t}\Omega .
+\end{equation}
+Substituting \eqref{eq:dQ}, and writing
+\begin{equation}\label{eq:inter}
+  a_t=Tx_t,\quad e_t^\alpha=G^\alpha{}_\beta W^\beta{}_ba_t^b,\quad b_t=\Pi a_t,\quad
+  \hat y_{t,a}=y_{t+1,c}\Pi^c{}_a,\quad z_{t,\alpha}=y_{t+1,a}P^a{}_\beta G^\beta{}_\alpha,
+\end{equation}
+we find
+\begin{equation}\label{eq:grad}
+  \frac{\partial\psi}{\partial P^a{}_\alpha}=-\sum_t\hat y_{t,a}\,e_t^\alpha,\qquad
+  \frac{\partial\psi}{\partial W^\alpha{}_b}=-\sum_tz_{t,\alpha}\,b_t^b ,
+\end{equation}
+$e_t$ being the coarse correction, $b_t$ the error remaining after it, and $\hat y_t$, $z_t$ the corresponding adjoint
+quantities.
+
+The gauge invariance of $\psi$ leads to identities, just as the gauge invariance of the action leads to the conservation of
+charge. Since $\psi$ is unchanged by $\delta P=Ph$ for arbitrary $h$, and by $\delta W=kW$ for arbitrary $k$,
+\begin{equation}\label{eq:moment}
+  P^a{}_\beta\,\frac{\partial\psi}{\partial P^a{}_\alpha}=0,\qquad\frac{\partial\psi}{\partial W^\alpha{}_b}\,W^\beta{}_b=0 ;
+\end{equation}
+directly, $\hat y_{t,a}P^a{}_\beta=(y^\top\Pi P)_\beta=0$ and $W^\beta{}_bb^b_t=(W\Pi a_t)^\beta=0$.
+
+When $P$ and $R$ are restricted to prescribed patterns of non-zero components, only the components of \eqref{eq:grad} on
+the pattern are retained; lifting the restriction restores all of them.
+
+%=====================================================================
+\Sec{Angles between the planes. Special choices}{s:angles}
+%=====================================================================
+Let $\theta_{\min}$ be the smallest angle between a vector of $\Uc$ and a vector of $\Wc$. We assert that
+\begin{equation}\label{eq:angle}
+  \|Q\|=\|\Pi\|=1/\sin\theta_{\min}.
+\end{equation}
+Indeed, for $e=u+w$ we have $|\Pi e|/|e|=|w|/|u+w|$. For fixed $w$ the length $|u+w|$ is least when $u$ is the projection of
+$-w$ on $\Uc$, and then $|u+w|=|w|\sin\theta(w)$, $\theta(w)$ being the angle between $w$ and $\Uc$. The maximum of $|\Pi e|/|e|$
+is therefore $1/\sin\theta_{\min}$; the same argument with $u$ and $w$ interchanged gives $\|Q\|$. When $\Wc$ is orthogonal to
+$\Uc$ (the Galerkin case in the metric $A$), $\theta_{\min}=\pi/2$ and $\|\Pi\|_A=1$. As $\Uc$ and $\Wc$ approach each other,
+$\|\Pi\|$ grows without limit; this happens when $\det WP\to0$.
+
+Since $\|E\|\le\|\Pi\|\,\|T\|$, an observed $\|E\|$ bounds the angle: $\sin\theta_{\min}\le\|T\|/\|E\|$. For the sparse runs
+with free $R$ this gives $\theta_{\min}\le3.9^\circ$ (Dirichlet, $\varepsilon=0.1$, $\|E\|=20.9$), $0.94^\circ$ (periodic,
+$\varepsilon=0.01$, $86.1$) and $0.030^\circ$ (periodic, $\varepsilon=0.001$, $2700$), with $\|T\|=1.40$--$1.41$. \emph{With free
+restriction the planes $\Uc$ and $\Wc$ nearly coincide; with Galerkin restriction they stay orthogonal.} This is why only the
+Galerkin operators behaved alike under both boundary conditions.
+
+With prescribed patterns, $P$ and $R$ have $2025$ components each ($n=961$), and the diagonal gauge transformations, which
+preserve the patterns, remove $2n_c=450$ of them: at most $3600$ of the $331\,200$ quantities \eqref{eq:count} can be
+varied. The Galerkin projection tensors are fixed by $\Uc$ alone, i.e.\ by $n_c(n-n_c)$ quantities.
+
+%=====================================================================
+\Sec{Plane waves. Coincidence of the classical solutions}{s:waves}
+%=====================================================================
+The classical solutions of the paper (\S5) are: the Euclidean one, $Q=UU^\top$, where $U$ consists of the principal axes of
+$TT^\top$ belonging to the $n_c$ largest principal values; the energy one, defined in the same way in the metric $A$; and
+the spectral one, for which $\Uc$ is spanned by eigenvectors of $T$ ($Te=\lambda e$) of largest $|\lambda|$. In the
+experiments the three coincide to $6.8\cdot10^{-13}$. We show why.
+
+For the periodic problem we expand in plane waves $\phi_k\propto e^{ik\cdot x}$, $k$ being the wave vector. The operator $A$,
+having constant coefficients, multiplies each wave by a number. A red--black sweep is unchanged by the displacements
+$(2,0)$, $(0,2)$ and $(1,1)$, which preserve the colouring; it therefore couples the wave $k$ only with the wave
+$k+(\pi,\pi)$, which takes the same values on all red points and the opposite values on all black points. Moreover, a
+red-then-black sweep overwrites the red values from the black ones, so that $T$ sees only the black values: $T=TJ$, where $J$
+retains the black values and sets the red ones to zero. Since multiplication by $(-1)^{i+j}$ turns $\phi_k$ into
+$\phi_{k+(\pi,\pi)}$, we have $J=\frac12(1-(-1)^{i+j})$, and on the pair of waves
+\begin{equation}\label{eq:J}
+  J=\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix},
+\end{equation}
+which maps the pair onto a single direction. Hence on each pair $T$ has the form $T^a{}_b=u^av^*_b$. \emph{The largest
+principal axis of $TT^\dagger$, the eigenvector of $T$, and the corresponding axis in the metric $A$ are then all directed
+along $u$}, and the three solutions coincide as soon as they select the same $n_c$ pairs. For Dirichlet conditions the
+same holds with standing waves; we have verified it only numerically.
+
+%=====================================================================
+\Sec{Many cycles. Tensors mapping into a plane}{s:kcycles}
+%=====================================================================
+Since $\|E^k\|\le\|E\|^k$, we have $c_k\le c_1$; and, expanding an arbitrary vector in eigenvectors of $E$, one sees that
+$c_k$ tends, as $k\to\infty$, to the largest modulus $\rho$ of the eigenvalues of $E$.\footnote{For an $E$ without a complete
+set of eigenvectors the statement remains true (Gelfand's formula), but the proof lies outside the Course.} Thus
+\begin{equation}\label{eq:chain}
+  \rho\le c_k\le c_1 .
+\end{equation}
+The classical solution minimises $c_1$, i.e.\ the upper limit, and not $c_k$. We shall see in \S\ref{s:motion} that the
+variation of $F_k$ nevertheless vanishes there, but that $F_k$ decreases to second order along certain variations.
+
+The bound of the paper (\S4) has an elementary meaning. Since $E^k=T^k-X_k$, where $X_k$ maps all vectors into a plane of at
+most $r=kn_c$ dimensions, we assert that
+\begin{equation}\label{eq:EY}
+  \|E^k\|\ge\sigma_{r+1}(T^k).
+\end{equation}
+Indeed, the plane spanned by the first $r+1$ principal axes of $(T^k)^\dagger T^k$ contains a vector $e\neq0$ with $X_ke=0$
+(the $r+1$ images $X_ke$ of its basis vectors are dependent). For it $|E^ke|=|T^ke|\ge\sigma_{r+1}|e|$.
+
+The bound is far from attained. A tensor mapping into a plane of $r$ dimensions is fixed by $r(2n-r)$ quantities, while the
+tensors $(\Pi T)^k$ depend on at most the $2n_c(n-n_c)$ quantities \eqref{eq:count}. For $k=2$, $n=961$: $662\,400$ against
+$331\,200$. The bound is $8.9\cdot10^{-4}$, the minimum found $0.35$. For $k=12$, $r>n$, the bound is zero, and the minimum
+found is $3.1\cdot10^{-13}$.
+
+%=====================================================================
+\Sec{The position of the minimum}{s:min}
+%=====================================================================
+For Dirichlet, $\varepsilon=0.01$, $n=961$, we compare the minimum $Q_\star$ of $F_{12}$ found without restriction of the
+pattern with the classical solution $Q^{(1)}$:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & $Q^{(1)}$ & $Q_\star$\\
+\midrule
+$\|Q\|=\|\Pi\|$ & 1 & 3.860\\
+$\theta_{\min}$ between $\Uc$ and $\Wc$ & $90^\circ$ & $15.0^\circ$\\
+$\rho$; \ $c_{12}$; \ $\|E\|$ & 0.499; 0.522; 0.865 & 0.081; 0.091; 3.37\\
+\bottomrule
+\end{tabular}
+\end{center}
+The angle $15.0^\circ$ reproduces $\|Q_\star\|$ through \eqref{eq:angle} to all digits. \emph{The minimum is reached with the
+planes $\Uc$ and $\Wc$ strongly inclined to each other}, and the growth of the error in the first cycle is paid for by this
+inclination: $\|E\|=3.37\le\|\Pi\|\|T\|=3.86\cdot1.40=5.42$. Of the 736 angles between the old and new planes $\Wc$ at least
+half are zero: $W$ changed only in the directions which affect $E$ (\S\ref{s:var}).
+
+The value $\rho(E_\star)=0.081$ lies below the largest modulus $0.499$ of the eigenvalues of $T$ left after removing $n_c$
+of them (periodic: $0.068$ against $0.490$). That value is attained by the spectral solution but is not the least possible;
+the paper's Table~5.1 shows the same ($\rho=0.4017<0.4667$).
+
+%=====================================================================
+\Sec{Anisotropy. Quartets of waves}{s:quartets}
+%=====================================================================
+The displacements $(2,0)$ and $(0,2)$ leave the coarse grid unchanged. On the coarse points the four waves
+$k,\ k+(\pi,0),\ k+(0,\pi),\ k+(\pi,\pi)$, $0\le k_x,k_y<\pi$, take proportional values; the coarse grid couples precisely
+these four. $T$ therefore acts in each quartet separately, as a $4\times4$ tensor $T_k$ which maps the quartet into a
+plane of two dimensions (two pairs of \S\ref{s:waves}). There are $n_c$ quartets.
+
+A plane $\Uc$ unchanged by the displacements is the sum of planes $\Uc_k$ lying in the quartets, of $d(k)$ dimensions,
+with $\sum_kd(k)=n_c$. An interpolation given by one stencil with one coarse unknown per $2\times2$ cell has $d(k)=1$ for all
+$k$; its amplitudes in each quartet, as functions of $k$, are trigonometric polynomials of the first degree for a
+$3\times3$ stencil, and so vary smoothly with $k$.
+
+For such interpolation there is a lower bound. Expansion in plane waves leaves lengths unchanged, so that
+$\|E\|=\max_k\|(1-Q_k)T_k\|$; in each quartet $Q_kT_k$ maps into a single direction, and by the argument of \eqref{eq:EY}
+\begin{equation}\label{eq:stencil}
+  \|E\|\ge\max_k\sigma_2(T_k)\qquad(d\equiv1).
+\end{equation}
+For the periodic problems ($n=1024$) the right side is $0.559$, $1.229$, $1.393$, $1.412$ for $\varepsilon=1,\,0.1,\,0.01,\,0.001$.
+Bilinear interpolation attains it at $\varepsilon=1$ to $10^{-15}$; for $\varepsilon\le0.1$ it exceeds unity, and \emph{every
+such interpolation enlarges some error in the first cycle}. The classical solution ($\|E\|=0.388$, $0.764$, $0.855$, $0.865$)
+has, for $\varepsilon\le0.1$, $d=2$ in 112 quartets, $d=0$ in 112 and $d=1$ in 32. The quartets with $d=2$ are those with large
+$\sigma_2(T_k)$ (correlation $0.93$; mean $\sigma_2=1.23$ there, $0.35$ for $d=0$): they contain the waves smooth in the
+direction of strong coupling, which the smoother leaves almost untouched for both $k_x$ and $k_x+\pi$. The minimum found
+without restriction of the pattern (periodic, $\varepsilon=0.01$) shows the same distribution ($112$ quartets with weight below
+$0.5$, $32$ between $1$ and $1.5$, $112$ between $1.5$ and $2$). Fig.~\ref{fig:fibres} shows these quantities as functions of $k$.
+
+The bound \eqref{eq:stencil} concerns a single cycle. For $k\ge2$ cycles the corresponding bound in a quartet vanishes, and the
+failure of the restricted operators at $k=12$ is consistent with, but not implied by, the picture: both minima require
+$d(k)$ to jump between 0 and 2, which a first-degree stencil cannot do.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_fibres.pdf}
+  \caption{Periodic problem, $\varepsilon=0.01$; quantities as functions of the wave vector $k$ of the quartet,
+  $0\le k_x,k_y<\pi$. (a) $\sigma_2(T_k)$, the bound \eqref{eq:stencil}. (b)--(d) Number $d(k)$ of coarse directions in the
+  quartet (or its weight $w(k)$): bilinear interpolation has $d\equiv1$; both minima jump between 0 and 2, following (a).}
+  \label{fig:fibres}
+\end{figure}
+
+On the starting point: Adam scales each component of $P$ and $W$ separately and is not gauge invariant. Starting from
+$P=U$, $W=U^\top$ gives $WP=1$; starting from bilinear interpolation gives a $WP$ whose largest and smallest principal values
+differ by a factor $10^2$ (Dirichlet) or $10^6$ (periodic, because of the nearly constant mode). The periodic runs started
+there are the ones that failed ($c_{12}=0.70$, $0.30$, $1.02$).
+
+%=====================================================================
+\Sec{Equations of motion. Integrals of the motion. Convergence}{s:motion}
+%=====================================================================
+\emph{The vectors $V$.} Let $\lambda_1\ge\lambda_2\ge\dots$ be the principal values of $C=(E^k)^\dagger E^k$ and $\Uc_r$ the plane of the
+first $r$ principal axes. Expanding $V$ along the axes, $V=\Uc_rB_1+\Uc_\perp B_2$, the tangent of the largest angle between
+$V$ and $\Uc_r$ is $\|B_2B_1^{-1}\|$. Since $CV=\Uc_r\Lambda_1B_1+\Uc_\perp\Lambda_2B_2$, replacing $V$ by the orthogonalised $CV$
+multiplies this tangent by at most
+\begin{equation}\label{eq:si}
+  \kappa=\lambda_{r+1}/\lambda_r .
+\end{equation}
+The step of the method uses the principal values of $C$ restricted to the plane of $V$ and $CV$, which contains the plane
+of $CV$; by the extremal property of principal values it is at least as good. Measured: $\kappa=0.7174$, observed $0.7173$;
+the method's step $0.452$.
+
+If the plane $\Uc_r$ itself turns by $\delta_j$ per step\footnote{$^\dagger$An estimate of $\delta_j$ by the change of $C$ divided by
+$\lambda_r-\lambda_{r+1}$ (Davis and Kahan, 1970) lies outside the Course.} and all angles stay below $\phi_0$, the lag
+$e_j$ of $V$ satisfies $e_{j+1}\le\kappa'(e_j+\delta_j)$, $\kappa'=\kappa/\cos^2\phi_0$, so that it remains of order
+$\kappa'\delta/(1-\kappa')$.
+
+\emph{The random vectors.} For Gaussian vectors $z$ the mean values are $\langle z^az^b\rangle=\delta^{ab}$ and
+$\langle z^az^bz^cz^d\rangle=\delta^{ab}\delta^{cd}+\delta^{ac}\delta^{bd}+\delta^{ad}\delta^{bc}$. Hence, for a symmetric $M_{ab}$,
+$\langle M_{ab}z^az^b\rangle=M_{aa}$ and the mean square deviation is $2M_{ab}M_{ab}$. The estimate (2.10) of
+\texttt{method.pdf} is therefore exact on average, with mean square deviation
+\begin{equation}\label{eq:var}
+  \tfrac2s\,M_{ab}M_{ab},\qquad M=QC^qQ .
+\end{equation}
+Measured: $1.47\cdot10^{-37}$ against $1.52\cdot10^{-37}$; without the vectors $V$, $3.04\cdot10^{-29}$ against
+$2.98\cdot10^{-29}$.
+
+\emph{Equations of motion.} Let $P$ and $W$ evolve according to
+\begin{equation}\label{eq:eom}
+  \frac{dP}{dt}=-\frac{\partial F}{\partial P},\qquad\frac{dW}{dt}=-\frac{\partial F}{\partial W},
+\end{equation}
+$F$ being the exact functional with even $p$. Then $dF/dt=-|\partial F/\partial P|^2-|\partial F/\partial W|^2\le0$. Gauge invariance
+gives integrals of the motion. By \eqref{eq:moment},
+\begin{equation}\label{eq:integrals}
+  \frac{d}{dt}(P^\top P)=-\Big(\frac{\partial F}{\partial P}\Big)^{\!\top}P-P^\top\frac{\partial F}{\partial P}=0,\qquad
+  \frac{d}{dt}(WW^\top)=0:
+\end{equation}
+\emph{the tensors $(P^\top P)_{\alpha\beta}$ and $(WW^\top)^{\alpha\beta}$ are conserved}, one for each of the two gauge freedoms. In the
+discrete form $\theta_{j+1}=\theta_j-\eta_j\nabla F$, with steps chosen so that $F$ decreases by at least $c\,\eta_j|\nabla F|^2$, the
+same identities give exactly
+\begin{equation}\label{eq:noether}
+  P_j^\top P_j=P_0^\top P_0+\sum_{i<j}\eta_i^2\,\nabla_P^{(i)\top}\nabla_P^{(i)},\qquad
+  W_jW_j^\top=W_0W_0^\top+\sum_{i<j}\eta_i^2\,\nabla_W^{(i)}\nabla_W^{(i)\top},
+\end{equation}
+and since $\sum\eta_i|\nabla F|^2\le(F_0-\inf F)/c$, the components of $P$ and $W$ remain bounded. If $\det WP$ also stays away
+from zero, the steps are bounded below and $\min_{i<J}|\nabla F_i|^2\le(F_0-F_J)/(c\,\eta_{\min}J)$. That the iterates then
+converge to a single point where $\nabla F=0$ follows from a property of analytic functions not treated in the
+Course.$^\dagger$\footnote{$^\dagger$S.~\L ojasiewicz (1963); P.-A.~Absil, R.~Mahony, B.~Andrews (2005).} Measured ($n=225$,
+400 steps): \eqref{eq:noether} holds to $5.6\cdot10^{-14}$ and $1.8\cdot10^{-14}$; $F$ decreased monotonically from $-6.88$ to
+$-12.14$; the principal values of $WP$ stayed within a factor $1.35$.
+
+\emph{The classical solution.} Let $Q$ project orthogonally onto $\Uc$, and suppose
+\begin{equation}\label{eq:saddle3}
+  \text{(a)}\ \Pi TQ=0,\qquad\text{(b)}\ QTE=0,\qquad\text{(c)}\ QTE^\dagger=0 .
+\end{equation}
+We assert that the first variation of $F_k$ then vanishes for every $k$ and $p$. Indeed, $\delta F_k$ is a sum of contractions
+of $\Phi^\dagger E^a\,\delta Q\,TE^b$, $a+b=k-1$, where $\Phi=E^kh(E^{k\dagger}E^k)$, so that $\Phi^\dagger=E^{k\dagger}h'(E^kE^{k\dagger})$.
+By \eqref{eq:TP} $\delta Q=\Pi XQ+QY\Pi$. In the $QY\Pi$ part, $E^aQ=0$ for $a\ge1$ by (a), and $\Phi^\dagger Q=0$ for $a=0$
+since $Q\Pi=0$. In the $\Pi XQ$ part, $QTE^b=0$ for $b\ge1$ by (b), and $QT\Phi^\dagger=0$ for $b=0$ by (c). In the periodic
+case (a)--(c) follow from \S\ref{s:waves}: on the selected pairs $Q$ projects onto $u$ and $E=(1-Q)u\,v^*=0$; on the others
+$Q=0$. Measured at $Q^{(1)}$: (a)--(c) hold to $2\cdot10^{-15}$, $|\nabla F_{12}|\le3.5\cdot10^{-14}$, while the quadratic form of
+the second-order terms of $F_{12}$ has the least principal value $-1.68$ ($\varepsilon=0.01$) and $-41.1$ ($\varepsilon=1$).
+\emph{The classical solution is a stationary point of $F_k$ at which $F_k$ is not a minimum}; the descent leaves it along the
+directions of negative second variation. Started exactly there, the descent stalls until rounding errors grow along those
+directions (13 steps); the random vectors of the method remove the stall.
+
+The method as run uses Adam, which scales each component separately so that \eqref{eq:noether} fails, accepts small increases
+of $F$, and renews the random vectors every 25 steps; these statements apply to the plain descent only.
+
+\begin{problems}
+\begin{problem}Obtain $P^\top\partial F/\partial P=0$ from the invariance of $F$ under $P\to P(1+\epsilon h)$.\end{problem}
+\begin{solution}$0=dF/d\epsilon=(\partial F/\partial P)_a{}^\alpha P^a{}_\beta h^\beta{}_\alpha$ for all $h$.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{Estimates of the error}{s:est}
+%=====================================================================
+\emph{Energy.} In the metric $A$, by \eqref{eq:angle}, $\|E\|_A\le\|\Pi\|_A\|T\|_A=\|T\|_A/\sin\theta^A_{\min}$. In the Galerkin
+case $\theta^A_{\min}=\pi/2$ and $\|E^m\|_A\le\|T\|_A^m$; for smoothers of Gauss--Seidel type $\|T\|_A<1$. \emph{The Galerkin
+two-grid iteration therefore reduces the energy of the error in every cycle, whatever the interpolation.} Here
+$\|T\|_A=0.9952$:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dirichlet, $\varepsilon=0.01$ & $\theta^A_{\min}$ & $\|T\|_A/\sin\theta^A_{\min}$ & $\|E\|_A$ & $\|E^{12}\|_A^{1/12}$\\
+\midrule
+bilinear (Galerkin) & $90^\circ$ & 0.995 & 0.985 & 0.972\\
+classical (Galerkin, energy) & $90^\circ$ & 0.995 & 0.706 & 0.514\\
+classical (Euclidean) & $71.6^\circ$ & 1.049 & 0.706 & 0.514\\
+unrestricted, $k=12$ & $7.0^\circ$ & 8.177 & 7.969 & 0.098\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Many cycles.} Writing $m=qk+s$, $0\le s<k$, we have $\|E^m\|\le\|E^k\|^q\|E^s\|$, whence
+\begin{equation}\label{eq:envelope}
+  \|E^m\|\le K_kc_k^{\,m},\qquad K_k=\max_{0\le s<k}\|E^s\|/c_k^{\,s};
+\end{equation}
+the error is reduced by a factor $\mathrm{tol}$ in at most $\log(\mathrm{tol}/K_k)/\log c_k$ cycles. For $\mathrm{tol}=10^{-10}$,
+Dirichlet $\varepsilon=0.01$: unrestricted $k=12$, $K_{12}=106$, at most 12 cycles (10 observed); classical, 37; sparse
+$P,R,M$, 71; bilinear, $440\,655$. Periodic: 12 (11 observed), 36, and 445 for the sparse Galerkin operator. Verified on all 40
+curves for $m\le24$.
+
+\emph{Lower bounds.} By \eqref{eq:chain}, \eqref{eq:EY} and \eqref{eq:stencil}. For the growth in the first cycles, a lower bound
+is given by $\sup_{|w|>r}(|w|-r)\|(w-E)^{-1}\|\le\sup_m\|E^m\|/r^m$ for $r>\rho$.$^\dagger$\footnote{$^\dagger$Kreiss's theorem;
+L.~N.~Trefethen, M.~Embree, \emph{Spectra and Pseudospectra} (2005), Ch.~18.} With $r=c_{12}$: classical $1.26\le1.66$;
+unrestricted $19.8\le106$. The growth of the unrestricted minimum to twenty times its asymptotic level is thus unavoidable.
+
+%=====================================================================
+\Sec{The construction of the paper in this language}{s:paper}
+%=====================================================================
+The optima of the paper (\S5) minimise $c_1$; in the metrics $\delta$ and $A$ they have $\Wc$ orthogonal to $\Uc$, and the
+spectral one has $\Uc$ spanned by eigenvectors of $T$. The bound (4.13) is \eqref{eq:EY}, a minimum over all tensors mapping
+into a plane of $kn_c$ dimensions, far more than those of the form $(\Pi T)^k$. The unrestricted optimisation of
+\texttt{method.pdf} (\S8) integrates the equations of motion \eqref{eq:eom} from the classical solution, which is a
+stationary point but not a minimum; the restricted one keeps only the components \eqref{eq:grad} on the pattern.
+
+%=====================================================================
+\appendix\LLappendix
+\Sec{Numerical realisation}{s:code}
+%=====================================================================
+\begin{lstlisting}
+G  = inv(W @ P); Q = P @ G @ W; Pi = I - Q          # (*\eqref{eq:Q}*)
+th = subspace_angles(orth(Q), null_space(Q)).min()  # (*$\theta_{\min}$; check $1/\sin\theta=\|Q\|$, \eqref{eq:angle}*)
+dQ = Pi @ dP @ G @ W + P @ G @ dW @ Pi              # (*\eqref{eq:dQ}*)
+gP -= (Pi.T @ y) @ (G @ W @ T @ x).T                # (*\eqref{eq:grad}*)
+gW -= (G.T @ P.T @ y) @ (Pi @ T @ x).T
+assert norm(P.T @ gP) < 1e-15 and norm(gW @ W.T) < 1e-15   # (*\eqref{eq:moment}*)
+s2 = [svd(Th[f][:, f])[1] for f in quartets]        # (*$\sigma_2(T_k)$, \eqref{eq:stencil}*)
+SP += eta**2 * gP.T @ gP; P = P - eta * gP          # (*\eqref{eq:noether}*)
+K12 = max(nrm[s] / c12**s for s in range(12))       # (*\eqref{eq:envelope}*)
+\end{lstlisting}
+
+\Sec{Numerical verification}{s:checks}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+statement & measured\\
+\midrule
+\eqref{eq:moment} & $5.2\cdot10^{-17}$, $1.0\cdot10^{-16}$\\
+\eqref{eq:TP} for \eqref{eq:dQ}; \eqref{eq:dQ} against differences & $1.9\cdot10^{-15}$; $1.2\cdot10^{-9}$\\
+\eqref{eq:angle} & $3.860027155747$, $3.860027155747$\\
+\eqref{eq:stencil} attained by bilinear, $\varepsilon=1$ & $0.5590168266699$, $0.5590168266699$\\
+three classical solutions & $6.8\cdot10^{-13}$\\
+\eqref{eq:si} & $0.7173$, $0.7174$\\
+\eqref{eq:var} & $1.47$, $1.52\ (\times10^{-37})$\\
+\eqref{eq:noether} & $5.6\cdot10^{-14}$, $1.8\cdot10^{-14}$\\
+\eqref{eq:saddle3}; least second-variation value & $\le2\cdot10^{-15}$; $-1.68$, $-41.1$\\
+\eqref{eq:envelope}, 40 curves & $1.0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

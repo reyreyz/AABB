@@ -1,0 +1,22 @@
+% ll.sty -- Landau--Lifshitz-style sectioning and problems
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ll}[2026/12/03 Landau-Lifshitz style]
+\RequirePackage{amsmath}
+
+% consecutive paragraphs: \Sec{Title}{label} -> "§ 3.  Title", equations (3.n)
+\newcommand{\Sec}[2]{\refstepcounter{section}\label{#2}%
+  \section*{\S\,\thesection.\quad #1}\addcontentsline{toc}{section}{\S\,\thesection.\ #1}}
+\numberwithin{equation}{section}
+
+% plain dotted table of contents
+\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.4em}}\makeatother
+
+% problems at the end of a paragraph, in small type
+\newcounter{problem}[section]
+\newenvironment{problems}{\par\medskip\begin{center}\small\textsc{Problems}\end{center}\small}{\par\normalsize}
+\newenvironment{problem}{\par\smallskip\refstepcounter{problem}\noindent\textsc{Problem \theproblem.}\ }{\par}
+\newenvironment{solution}{\par\noindent\textit{Solution.}\ }{\par}
+
+% appendices continue with letters: \appendix\LLappendix then \Sec{...}{...}
+\newcommand{\LLappendix}{\renewcommand{\thesection}{\Alph{section}}\setcounter{section}{0}}
+\endinput
