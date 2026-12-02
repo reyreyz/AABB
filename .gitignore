@@ -9,3 +9,4 @@ amgopt/tex/*.fls
 amgopt/tex/*.fdb_latexmk
 amgopt/tex/*.out
 amgopt/aniso_results.json
+amgopt/aniso_dense.json
