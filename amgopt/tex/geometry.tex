@@ -1,579 +1,571 @@
 \documentclass[10pt]{article}
-\usepackage[margin=2.2cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,bm,mathtools}
 \usepackage{booktabs,graphicx,xcolor}
 \usepackage{listings}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
 
+% ---- Landau--Lifshitz-style sectioning: consecutive paragraphs, equations (S.n) ----------------
+\newcommand{\Sec}[2]{\refstepcounter{section}\label{#2}%
+  \section*{\S\,\thesection.\quad #1}\addcontentsline{toc}{section}{\S\,\thesection.\ #1}}
 \numberwithin{equation}{section}
-\newtheorem{proposition}{Proposition}
-\newtheorem{lemma}[proposition]{Lemma}
-\newtheorem{theorem}[proposition]{Theorem}
-\theoremstyle{definition}
-\newtheorem{definition}[proposition]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[proposition]{Remark}
+\newcounter{problem}[section]
+\newenvironment{problems}{\par\medskip\begin{center}\small\textsc{Problems}\end{center}\small}{\par\normalsize}
+\newenvironment{problem}{\par\smallskip\refstepcounter{problem}\noindent\textsc{Problem \theproblem.}\ }{\par}
+\newenvironment{solution}{\par\noindent\textit{Solution.}\ }{\par}
 
+\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.4em}}\makeatother  % plain dotted contents
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\Gr}{\operatorname{Gr}}
 \newcommand{\GL}{\operatorname{GL}}
-\newcommand{\End}{\operatorname{End}}
 \newcommand{\Hom}{\operatorname{Hom}}
-\newcommand{\St}{\operatorname{St}}
 \newcommand{\Pc}{\mathcal{P}}
 \newcommand{\Sc}{\mathcal{S}}
 \newcommand{\Uc}{\mathcal{U}}
 \newcommand{\Wc}{\mathcal{W}}
 \newcommand{\Gc}{\mathcal{G}}
 \newcommand{\Nc}{\mathcal{N}}
-\newcommand{\Samp}{\mathcal{P}_S}
 
 \lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
   commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},escapeinside={(*}{*)},
   frame=single,framerule=0.3pt,rulecolor=\color{black!25},aboveskip=6pt,belowskip=6pt}
 
-\title{The geometry of two-grid optimisation:\\ projector manifolds, gauge symmetry and fibre strata}
-\author{}\date{}
-
 \begin{document}
-\maketitle
-\vspace{-3.2em}
-\begin{abstract}\noindent
-The two-grid correction is a point $Q$ of the manifold $\Pc$ of rank-$n_c$ idempotents; $(P,R)$ is a
-$\GL(n_c)$-gauge representative of it. Interpolation moves $\im Q$, restriction moves $\ker Q$. The objective
-$F_k=\log\|E^k\|$ is a function on $\Pc$; its gradient is a horizontal covector. Sparse operators live on a
-submanifold carrying $\approx1\%$ of its dimensions; Galerkin operators on a compact one. Under the coarse translation group the
-coarse space splits into fibres, and stencil interpolation is confined to the stratum ``one direction per fibre''.
-The optima of the anisotropic study lie in a different stratum (0 or 2 directions per fibre). This explains, with
-numbers, every observation of \S\S7--8 of \texttt{method.pdf}. \S\S10--11 add convergence proofs for the
-optimiser (Rayleigh--Ritz rate, unbiased estimator, a Noether identity that bounds the iterates, \L ojasiewicz
-convergence, the classical optimum as a strict saddle) and convergence estimates for the optimised cycles
-(energy contraction, a $k$-cycle envelope with guaranteed cycle counts, Kreiss lower bounds on the transient).
-\end{abstract}
-
-%=====================================================================
-\section{Objects}\label{sec:objects}
-%=====================================================================
-Fine space $V\cong\R^n$, indices $a,b,c,\dots$; coarse space $V_c\cong\R^{n_c}$, indices $\alpha,\beta,\gamma,\dots$;
-summation over repeated indices.
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-object & type & meaning\\
-\midrule
-$A_{ab}$ & $S^2V^*$, positive definite & bilinear form; $r_a=A_{ab}e^b$ is a residual (covector)\\
-$M^{ab}$ & $V\otimes V$ & smoother (approximate inverse $V^*\to V$)\\
-$T^a{}_b=\delta^a{}_b-M^{ac}A_{cb}$ & $\End V$ & smoothing propagator\\
-$P^a{}_\alpha$ & $\Hom(V_c,V)$ & interpolation\\
-$R^{\alpha a}$ & $\Hom(V^*,V_c)$ & restriction (acts on residuals)\\
-$W^\alpha{}_b:=R^{\alpha a}A_{ab}$ & $\Hom(V,V_c)$ & restriction of errors\\
-$G^\alpha{}_\beta:=\big((WP)^{-1}\big)^\alpha{}_\beta$ & $\End V_c$ & inverse coarse operator $(RAP)^{-1}$\\
-$Q^a{}_b:=P^a{}_\alpha G^\alpha{}_\beta W^\beta{}_b$ & $\End V$ & coarse-grid projector\\
-$\Pi^a{}_b:=\delta^a{}_b-Q^a{}_b$ & $\End V$ & coarse-grid correction\\
-$E^a{}_b:=\Pi^a{}_cT^c{}_b$ & $\End V$ & two-grid propagator (paper eq.~2.5)\\
-$g_{ab}$ & $S^2V^*$ & measuring metric: $\delta_{ab}$ (Euclidean) or $A_{ab}$ (energy)\\
-\bottomrule
-\end{tabular}
+\begin{center}
+{\large\textsc{The Geometry of Two-Grid Iteration}}\\[4pt]
+{\small with an application to anisotropic diffusion}
 \end{center}
-Norms of $(1,1)$-tensors use $g$: $X^\dagger{}^a{}_b=g^{ac}X^d{}_cg_{db}$,
-$\|X\|_{S_p,g}=\big(\tr(X^\dagger X)^{p/2}\big)^{1/p}$, and
+\vspace{-0.5em}
+{\small\tableofcontents}
+\vspace{0.5em}
+
+%=====================================================================
+\Sec{The configuration space}{s:config}
+%=====================================================================
+Let $V$ be the $n$-dimensional space of fine-grid errors and $V_c$ the $n_c$-dimensional coarse space. Vectors of $V$
+carry Latin indices $a,b,c,\dots$, those of $V_c$ Greek indices $\alpha,\beta,\gamma,\dots$; summation over
+repeated indices is implied throughout. An error $e$ has contravariant components $e^a$. The residual
+$r_a=A_{ab}e^b$, obtained by contracting with the bilinear form $A_{ab}$, is a covariant vector.\footnote{The
+distinction is not a formality: interpolation acts on errors and restriction on residuals, and the two
+transform oppositely.}
+
+The smoother is a tensor $M^{ab}$, mapping residuals back to errors, and the smoothing propagator is
+\begin{equation}\label{eq:T}
+  T^a{}_b=\delta^a{}_b-M^{ac}A_{cb}.
+\end{equation}
+The interpolation $P^a{}_\alpha$ maps coarse errors to fine ones; the restriction $R^{\alpha a}$ maps fine residuals to
+coarse ones. Only the combination
+\begin{equation}\label{eq:W}
+  W^\alpha{}_b=R^{\alpha a}A_{ab}
+\end{equation}
+will enter: it restricts errors. The coarse operator is $(WP)^\alpha{}_\beta=R^{\alpha a}A_{ab}P^b{}_\beta$, and we denote its
+inverse by $G^\alpha{}_\beta$. The coarse-grid projector, the correction and the two-grid propagator (paper eq.~2.5) are
+\begin{equation}\label{eq:QE}
+  Q^a{}_b=P^a{}_\alpha G^\alpha{}_\beta W^\beta{}_b,\qquad \Pi^a{}_b=\delta^a{}_b-Q^a{}_b,\qquad E^a{}_b=\Pi^a{}_cT^c{}_b .
+\end{equation}
+That $Q$ is a projector follows at once: $QQ=PG(WP)GW=PGW=Q$.
+
+Lengths are measured with a metric $g_{ab}$, either the Euclidean $\delta_{ab}$ or the energy metric $A_{ab}$. The adjoint
+of a mixed tensor is $X^{\dagger a}{}_b=g^{ac}X^d{}_cg_{db}$, and $\|X\|_{S_p,g}=\big(\tr(X^\dagger X)^{p/2}\big)^{1/p}$. The
+quantity to be minimised is
 \begin{equation}\label{eq:F}
-  F_k:=\log\|E^k\|_{S_p,g},\qquad c_k:=\|E^k\|_{2,g}^{1/k}=e^{F_k/k}\ (p=\infty).
+  F_k=\log\|E^k\|_{S_p,g},\qquad c_k=\|E^k\|_{2,g}^{1/k}=e^{F_k/k}\quad(p=\infty),
 \end{equation}
-$F_k$ is not $\GL(V)$-invariant: it depends on $g$ (paper eq.~4.6: changing $g$ is a similarity transform).
+$c_k$ being the average contraction per cycle over $k$ cycles. We emphasise that $F_k$ is not invariant under
+$\GL(V)$: a change of $g$ amounts to a similarity transformation of $E$ (paper eq.~4.6).
 
 %=====================================================================
-\section{Gauge symmetry: the bundle $\Sc\to\Pc$}\label{sec:bundle}
+\Sec{Gauge transformations}{s:gauge}
 %=====================================================================
-\begin{definition}
-$\Sc:=\{(P,W):\det(WP)\neq0\}\subset\Hom(V_c,V)\times\Hom(V,V_c)$ (open). $\GL(V_c)$ acts on the right,
+The pair $(P,W)$ enters $E$ only through $Q$. Indeed, let
 \begin{equation}\label{eq:gauge}
-  P^a{}_\alpha\mapsto P^a{}_\beta h^\beta{}_\alpha,\qquad W^\alpha{}_b\mapsto(h^{-1})^\alpha{}_\beta W^\beta{}_b,
-  \qquad G\mapsto h^{-1}Gh,\qquad Q\mapsto Q .
+  P^a{}_\alpha\to P^a{}_\beta h^\beta{}_\alpha,\qquad W^\alpha{}_b\to k^\alpha{}_\beta W^\beta{}_b,\qquad h,k\in\GL(n_c)
 \end{equation}
-$\Pc:=\{Q\in\End V:\ Q^2=Q,\ \operatorname{rank}Q=n_c\}$, \ $\pi:\Sc\to\Pc$, $\pi(P,W)=PGW$.
-\end{definition}
-\begin{proposition}\label{prop:bundle}
-$\pi$ is a principal $\GL(n_c)$-bundle, and
-\begin{equation}\label{eq:Pdiff}
-  \Pc\ \xrightarrow{\ \cong\ }\ \{(\Uc,\Wc)\in\Gr(n_c,V)\times\Gr(n-n_c,V):\ \Uc\cap\Wc=0\},\qquad
-  Q\mapsto(\im Q,\ker Q)=(\im P,\ker W),
+independently. Then $WP\to k\,WP\,h$, $G\to h^{-1}Gk^{-1}$, and $Q=PGW\to Ph\,h^{-1}Gk^{-1}\,kW=Q$. We call
+\eqref{eq:gauge} gauge transformations; the gauge group is $\GL(n_c)\times\GL(n_c)$, of dimension $2n_c^2$.
+
+The admissible pairs form the open set $\Sc=\{(P,W):\det WP\neq0\}$ of dimension $2nn_c$. The gauge group acts on it
+freely ($P$ has full column rank, $W$ full row rank), and the quotient is the manifold $\Pc$ of idempotents of rank
+$n_c$, of dimension
+\begin{equation}\label{eq:dimP}
+  \dim\Pc=2nn_c-2n_c^2=2n_c(n-n_c).
 \end{equation}
-an open dense subset; $\dim\Pc=2n_c(n-n_c)$.
-\end{proposition}
-\noindent So the method is a point $(\Uc,\Wc)$: \emph{$P$ chooses the coarse space $\Uc$, $R$ (through $W=RA$) chooses
-its complement $\Wc=\ker RA$}, and $\Pi$ is the oblique projector onto $\Wc$ along $\Uc$. Galerkin $R=P^\top$ means
-$\Wc=\Uc^{\perp_A}$.
+An idempotent is determined by its range and kernel,
+\begin{equation}\label{eq:UW}
+  Q\ \longmapsto\ (\Uc,\Wc)=(\im Q,\ker Q)=(\im P,\ker W),\qquad \Uc\cap\Wc=0,
+\end{equation}
+so that $\Pc$ is an open dense part of $\Gr(n_c,V)\times\Gr(n-n_c,V)$. \emph{Thus the interpolation chooses the coarse
+space $\Uc$, the restriction chooses its complement $\Wc=\ker RA$, and the correction $\Pi$ projects onto $\Wc$ along $\Uc$.}
+The Galerkin choice $R=P^\top$ is the statement $\Wc=\Uc^{\perp_A}$.
 
 %=====================================================================
-\section{Tangent geometry}\label{sec:tangent}
+\Sec{Tangent vectors. Variation of the projector}{s:tangent}
 %=====================================================================
-\paragraph{Tangent space of $\Pc$.} Differentiating $Q^2=Q$: $X=QX+XQ$. Multiplying by $Q$ or $\Pi$ on both sides
-gives $QXQ=0=\Pi X\Pi$, hence
+Varying $Q^2=Q$ we have $\delta Q=Q\,\delta Q+\delta Q\,Q$. Multiplying on both sides by $Q$ gives $Q\,\delta Q\,Q=0$, and by
+$\Pi$ gives $\Pi\,\delta Q\,\Pi=0$. Hence
 \begin{equation}\label{eq:TP}
-  T_Q\Pc=\{X:\ X=\Pi XQ+QX\Pi\}\ \cong\ \Hom(\Uc,\Wc)\oplus\Hom(\Wc,\Uc)\ \cong\ T_\Uc\Gr(n_c)\oplus T_\Wc\Gr(n-n_c).
+  \delta Q=\Pi\,\delta Q\,Q+Q\,\delta Q\,\Pi:
 \end{equation}
+a tangent vector of $\Pc$ is a pair of maps $\Uc\to\Wc$ and $\Wc\to\Uc$, i.e.\ an element of
+$T_\Uc\Gr(n_c)\oplus T_\Wc\Gr(n-n_c)$.
 
-\paragraph{Differential of $\pi$.} With $dG=-G(dW\,P+W\,dP)G$:
+To express $\delta Q$ through $\delta P$ and $\delta W$ we use $\delta G=-G(\delta W\,P+W\,\delta P)G$. Collecting terms,
 \begin{equation}\label{eq:dQ}
-  dQ^a{}_b=\underbrace{\Pi^a{}_c\,dP^c{}_\alpha\,G^\alpha{}_\beta W^\beta{}_b}_{\in\Hom(\Uc,\Wc):\ \text{moves }\Uc}
-  \;+\;\underbrace{P^a{}_\alpha G^\alpha{}_\beta\,dW^\beta{}_c\,\Pi^c{}_b}_{\in\Hom(\Wc,\Uc):\ \text{moves }\Wc}.
+  \delta Q^a{}_b=\Pi^a{}_c\,\delta P^c{}_\alpha\,G^\alpha{}_\beta W^\beta{}_b+P^a{}_\alpha G^\alpha{}_\beta\,\delta W^\beta{}_c\,\Pi^c{}_b .
 \end{equation}
-The first block depends only on $dP$, the second only on $dW$: interpolation and restriction act on the two
-Grassmann factors separately. ($\Pi\,dP\,GW$ vanishes on $\Wc=\ker W$ and maps into $\Wc=\im\Pi$; $PG\,dW\,\Pi$ vanishes
-on $\Uc$ and maps into $\Uc$.)
+The first term vanishes on $\Wc=\ker W$ and takes values in $\Wc=\im\Pi$: it rotates $\Uc$. The second vanishes on $\Uc$
+and takes values in $\Uc$: it rotates $\Wc$. \emph{The variation of the interpolation moves only the coarse space, the
+variation of the restriction only its complement.}
 
-\paragraph{Vertical space.} $\ker d\pi=\{(Ph,-hW):h\in\mathfrak{gl}(n_c)\}$: insert in \eqref{eq:dQ}, use
-$\Pi P=0$, $W\Pi=0$.
+For a gauge variation $\delta P=Ph$, $\delta W=kW$ both terms of \eqref{eq:dQ} vanish, because $\Pi P=0$ and $W\Pi=0$; these
+$2n_c^2$ directions are vertical. There are further directions along which $F_k$ is constant. Since
+$E=T-PGWT$ depends on $W$ only through $WT$ and $WP$, any $\delta W$ with $\delta W\,T=0=\delta W\,P$ leaves $E$ unchanged. Their
+number is $n_c\big(n-\dim(\im T+\im P)\big)$; for red--black Gauss--Seidel $\operatorname{rank}T=n_{\text{black}}$
+($480$ for $n=961$), and there are at least $225\cdot256=57\,600$ such directions. Only $\Wc\cap(\im T+\im P)$ matters.
 
-\paragraph{Extra flat directions of $F_k$.} $E=T-PGWT$ depends on $W$ only through $WT$ and $WP$. Hence $F_k$ is
-constant along $W\mapsto W+Z$ with $ZT=0$, $ZP=0$: $n_c\,(n-\dim(\im T+\im P))$ further directions.
-For red--black Gauss--Seidel $\operatorname{rank}T=n_{\text{black}}$ ($=480$ for $n=961$), so at least
-$225\cdot(961-705)=57\,600$ directions are flat: only $\Wc\cap(\im T+\im P)$ matters.
+\begin{problems}
+\begin{problem}Show that the tangent space \eqref{eq:TP} has the dimension \eqref{eq:dimP}.\end{problem}
+\begin{solution}The map $X\mapsto(\Pi XQ,\,QX\Pi)$ identifies $T_Q\Pc$ with $\Hom(\Uc,\Wc)\oplus\Hom(\Wc,\Uc)$, each of dimension
+$n_c(n-n_c)$.\end{solution}
+\begin{problem}Verify that the vertical directions exhaust the kernel of $(\delta P,\delta W)\mapsto\delta Q$.\end{problem}
+\begin{solution}The kernel has dimension $2nn_c-\dim\Pc=2n_c^2$, and the $2n_c^2$ directions $(Ph,kW)$ are independent and lie in
+it.\end{solution}
+\end{problems}
 
 %=====================================================================
-\section{The objective and its gradient}\label{sec:gradient}
+\Sec{The functional and its variation}{s:variation}
 %=====================================================================
-\paragraph{Saddle form.} $V\in\St(n,r)$ enters through $\operatorname{span}V\in\Gr(r,n)$ ($f(\theta,VO)=f(\theta,V)$,
-$O\in O(r)$). The method of \texttt{method.pdf} solves
-$\min_{Q\in\Pc}\max_{[V]\in\Gr(r,n)}f(Q,V)$, $f=\log\|E^kV\|_{S_p}$: Rayleigh--Ritz is an ascent step on $\Gr(r,n)$,
-Danskin is the envelope theorem on $\Pc\times\Gr(r,n)$.
+In the method we minimise $F_k$ in the saddle form
+\begin{equation}\label{eq:saddle}
+  \min_{Q\in\Pc}\ \max_{V}\ \log\|E^kV\|_{S_p},\qquad V^\top V=I_r .
+\end{equation}
+The block $V$ enters only through its span, so the maximum is over $\Gr(r,n)$. The Rayleigh--Ritz step ascends on
+$\Gr(r,n)$; by Danskin's theorem the derivative with respect to $Q$ may be taken with $V$ frozen at the maximiser.
 
-\paragraph{Covector.} Freeze $V$ and the cotangent $\Omega=\partial f/\partial(E^kV)$; $\psi=\tr(\Omega^\top E^kV)$.
-With $x_t=E^tV$, $y_{t+1}=(E^\top)^{k-1-t}\Omega$ and $dE=-dQ\,T$:
+With $V$ and the cotangent $\Omega=\partial f/\partial(E^kV)$ held fixed, let $\psi=\tr(\Omega^\top E^kV)$. From
+$\delta E^k=\sum_tE^{k-1-t}\delta E\,E^t$ and $\delta E=-\delta Q\,T$ we have
+\begin{equation}\label{eq:dpsi}
+  \delta\psi=-\sum_{t=0}^{k-1}y_{t+1}^\top\,\delta Q\,T\,x_t,\qquad x_t=E^tV,\quad y_{t+1}=(E^\top)^{k-1-t}\Omega .
+\end{equation}
+Substituting \eqref{eq:dQ} and introducing
 \begin{equation}\label{eq:inter}
-  a_t=Tx_t,\quad e_t^\alpha=G^\alpha{}_\beta W^\beta{}_b a_t^b,\quad b_t=\Pi a_t,\quad
+  a_t=Tx_t,\quad e_t^\alpha=G^\alpha{}_\beta W^\beta{}_ba_t^b,\quad b_t=\Pi a_t,\quad
   \hat y_{t,a}=y_{t+1,c}\Pi^c{}_a,\quad z_{t,\alpha}=y_{t+1,a}P^a{}_\beta G^\beta{}_\alpha,
 \end{equation}
+we find
 \begin{equation}\label{eq:grad}
   \frac{\partial\psi}{\partial P^a{}_\alpha}=-\sum_t\hat y_{t,a}\,e_t^\alpha,\qquad
-  \frac{\partial\psi}{\partial W^\alpha{}_b}=-\sum_t z_{t,\alpha}\,b_t^b .
+  \frac{\partial\psi}{\partial W^\alpha{}_b}=-\sum_tz_{t,\alpha}\,b_t^b .
 \end{equation}
-$e_t\in V_c$ is the coarse correction, $b_t\in\Wc$ the error after it, $\hat y_t\in\Uc^0$ (annihilates $\Uc$) the adjoint
-after it, $z_t\in V_c^*$ the coarse adjoint.
+Here $e_t$ is the coarse correction, $b_t\in\Wc$ the error remaining after it, $\hat y_t$ (which annihilates $\Uc$) the
+adjoint after it, and $z_t$ the coarse adjoint.
 
-\begin{proposition}[horizontality]\label{prop:horiz}
-The gradient annihilates the vertical space, term by term:
+Gauge invariance imposes identities on these derivatives. Since $\psi$ does not change under $\delta P=Ph$ and, separately,
+under $\delta W=kW$, for arbitrary $h$ and $k$,
 \begin{equation}\label{eq:moment}
-  P^a{}_\beta\,\frac{\partial\psi}{\partial P^a{}_\alpha}=0,\qquad
-  \frac{\partial\psi}{\partial W^\alpha{}_b}\,W^\beta{}_b=0 .
+  P^a{}_\beta\,\frac{\partial\psi}{\partial P^a{}_\alpha}=0,\qquad \frac{\partial\psi}{\partial W^\alpha{}_b}\,W^\beta{}_b=0 ;
 \end{equation}
-\end{proposition}
-\begin{proof}$\hat y_{t,a}P^a{}_\beta=(y^\top\Pi P)_\beta=0$ and $W^\beta{}_bb_t^b=(W\Pi a_t)^\beta=0$.\end{proof}
-\noindent The $\GL(n_c)$ moment map $\mu=P^\top\nabla_P-\nabla_WW^\top$ vanishes identically (Noether), so the
-gradient is the horizontal lift of $dF_k\in T^*_Q\Pc$.
+directly, $\hat y_{t,a}P^a{}_\beta=(y^\top\Pi P)_\beta=0$ and $W^\beta{}_bb_t^b=(W\Pi a_t)^\beta=0$. \emph{The gradient is horizontal:
+it is orthogonal to the gauge orbits, and each factor of the gauge group gives its own identity.}
 
-\paragraph{Sparsity as a pull-back.} For a linear subspace $\iota_S:L_S\hookrightarrow\Hom(V_c,V)\times\Hom(V,V_c)$
-(fixed patterns), $\iota_S^*\,d\psi=\Samp\,d\psi$: the sampling operator. \emph{Lifting the sparsity removes
-$\iota_S^*$}; \eqref{eq:grad} is then the full covector (\texttt{method.pdf}, eq.~8.3).
+Restricting $P$ and $R$ to fixed sparsity patterns amounts to keeping only the components of \eqref{eq:grad} on the
+pattern (the sampling operator $\mathcal P_S$ of \texttt{method.pdf}). Lifting the sparsity restores the full derivative.
 
 %=====================================================================
-\section{Submanifolds, compactness, angles}\label{sec:sub}
+\Sec{Special submanifolds. The boundary at infinity}{s:sub}
 %=====================================================================
-\paragraph{Sparse submanifold.} $\Nc_S:=\pi(L_S\cap\Sc)$. Diagonal $h\in(\R^\times)^{n_c}$ preserves the patterns, so
+The sparse configurations form the image $\Nc_S$ of a linear subspace of $\Sc$. Diagonal $h$ and $k$ preserve the
+patterns, so
 \begin{equation}\label{eq:dimS}
-  \dim\Nc_S\le|S(P)|+|S(R)|-n_c=2025+2025-225=3825\ \ll\ \dim\Pc=331\,200\qquad(n=961):
+  \dim\Nc_S\le|S(P)|+|S(R)|-2n_c=2025+2025-450=3600\ \ll\ \dim\Pc=331\,200\qquad(n=961):
 \end{equation}
-sparse methods explore $1.2\%$ of the dimensions.
+sparse methods explore about $1.1\%$ of the dimensions. The Galerkin configurations form
+$\Gc_g=\{Q=Q^\dagger\}=\{\Wc=\Uc^{\perp_g}\}\cong\Gr(n_c,n)$, a compact submanifold of half the dimension of $\Pc$.
 
-\paragraph{Galerkin locus.} $\Gc_g:=\{Q:Q^\dagger=Q\}=\{\Wc=\Uc^{\perp_g}\}\cong\Gr(n_c,n)$, compact,
-$\dim=n_c(n-n_c)$. $R=P^\top\Leftrightarrow Q\in\Gc_A$.
-
-\begin{lemma}[non-compactness; standard]\label{lem:angle}
-For $0\neq Q\neq I$: $\ \|Q\|_g=\|\Pi\|_g=1/\sin\theta^g_{\min}(\Uc,\Wc)$, with $\theta_{\min}^g$ the smallest principal
-angle in the metric $g$. On $\Gc_g$: $\theta=\pi/2$, $\|\Pi\|_g=1$. $\|\Pi\|\to\infty$ at
-$\partial\Pc=\{\Uc\cap\Wc\neq0\}=\{\det WP=0\}$.
-\end{lemma}
-\noindent Since $\|E\|\le\|\Pi\|\,\|T\|$, every observed $\|E\|_2$ bounds the angle:
-$\sin\theta_{\min}\le\|T\|_2/\|E\|_2$.
-\begin{center}\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-free-$R$ sparse run (max over variants) & $\|E\|_2$ & $\|T\|_2$ & $\theta_{\min}\le$\\
-\midrule
-Dirichlet $\varepsilon=0.1$ & 20.9 & 1.404 & $3.9^\circ$\\
-periodic $\varepsilon=0.01$ & 86.1 & 1.414 & $0.94^\circ$\\
-periodic $\varepsilon=0.001$ & 2699.9 & 1.414 & $0.030^\circ$\\
-\bottomrule
-\end{tabular}
-\end{center}
-Free $R$ drives $(\Uc,\Wc)$ towards $\partial\Pc$ (near-singular periodic $A$ makes this direction cheap); the Galerkin
-variant lives on the compact $\Gc_A$ and cannot. This is the consistency result of \S7 in geometric form.
+The manifold $\Pc$ itself is not compact. For $0\neq Q\neq I$ one has\footnote{A standard identity; see e.g.\ D.~B.~Szyld,
+\emph{Numer.\ Algorithms} 42 (2006) 309.}
+\begin{equation}\label{eq:angle}
+  \|Q\|_g=\|\Pi\|_g=1/\sin\theta^g_{\min}(\Uc,\Wc),
+\end{equation}
+where $\theta^g_{\min}$ is the smallest principal angle in the metric $g$. On $\Gc_g$ the angle is $\pi/2$ and $\|\Pi\|_g=1$;
+as $\Uc$ and $\Wc$ come together, $\|\Pi\|\to\infty$. The set $\{\Uc\cap\Wc\neq0\}=\{\det WP=0\}$ is thus a boundary at
+infinity. Since $\|E\|\le\|\Pi\|\,\|T\|$, every observed $\|E\|_2$ bounds the angle from above,
+\begin{equation}\label{eq:anglebound}
+  \sin\theta_{\min}\le\|T\|_2/\|E\|_2 .
+\end{equation}
+For the free-$R$ sparse runs this gives $\theta_{\min}\le3.9^\circ$ (Dirichlet, $\varepsilon=0.1$, $\|E\|_2=20.9$),
+$0.94^\circ$ (periodic, $\varepsilon=0.01$, $86.1$) and $0.030^\circ$ (periodic, $\varepsilon=0.001$, $2700$), with
+$\|T\|_2=1.40$--$1.41$. \emph{The free-$R$ configurations run off towards the boundary; the Galerkin ones are confined to the
+compact $\Gc_A$ and cannot.} This is the geometric content of the observation that only the Galerkin operators behaved
+consistently under both boundary conditions.
 
 %=====================================================================
-\section{Distinguished points and the coincidence of the three $k=1$ optima}\label{sec:points}
+\Sec{Symmetry. Coincidence of the classical solutions}{s:sym}
 %=====================================================================
-Paper \S5: $Q^{(1)}_\delta=UU^\top\in\Gc_\delta$ (Eckart--Young, $U$ = top-$n_c$ left singular vectors of $T$);
-$Q^{(1)}_A\in\Gc_A$ (same in the $A$-metric); $Q_\rho$ with $[Q_\rho,T]=0$ (spectral projector).
+The classical solutions of the paper (\S5) are three points of $\Pc$: the Euclidean optimum $Q^{(1)}_\delta=UU^\top$, the
+orthogonal projector onto the top $n_c$ left singular vectors of $T$; the energy optimum $Q^{(1)}_A\in\Gc_A$; and the spectral
+solution $Q_\rho$, characterised by $[Q_\rho,T]=0$. In the experiments the three coincide to $6.8\cdot10^{-13}$. We show why.
 
-\begin{proposition}\label{prop:coincide}
-Periodic case. Let $\Gamma=\langle(2,0),(0,2),(1,1)\rangle$ (translations preserving the red--black colouring). $\Gamma$
-commutes with $A$, $M$, $T$; its isotypic components are $V_\vartheta=\operatorname{span}\{\phi_\vartheta,\phi_{\vartheta+(\pi,\pi)}\}$,
-and $T|_{V_\vartheta}=u_\vartheta\otimes v_\vartheta^*$ has rank $\le1$. Hence the left singular vector, the eigenvector and the
-$A$-singular direction of each block are all $u_\vartheta$, and the three optima coincide whenever their block rankings
-($\|u\|\|v\|$, $|v^*u|$, $\|A^{1/2}u\|\|A^{-1/2}v\|$) select the same $n_c$ blocks.
-\end{proposition}
-\begin{proof}
-The annihilator of $\Gamma$ in the dual torus is $\{0,(\pi,\pi)\}$, giving the 2-dimensional components. A
-red-then-black sweep overwrites red values from black ones, so $T=TJ_{\text{black}}$; multiplication by
-$(-1)^{i+j}$ maps $\phi_\vartheta\mapsto\phi_{\vartheta+(\pi,\pi)}$, so
-$J_{\text{black}}|_{V_\vartheta}=\tfrac12\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)$, rank one. $A$ is diagonal in
-the Fourier basis, so $A^{1/2}T_\vartheta A^{-1/2}=(A^{1/2}u)\otimes(A^{-1/2}v)^*$, whose left singular direction maps
-back to $A^{-1/2}A^{1/2}u=u$.
-\end{proof}
-\noindent Observed: the three curves $c_j$ agree to $6.8\cdot10^{-13}$ in all 8 cases (Dirichlet: sine modes, numerical).
+Consider the periodic problem and the group $\Gamma$ generated by the shifts $(2,0)$, $(0,2)$ and $(1,1)$, which preserve the
+red--black colouring. $\Gamma$ commutes with $A$, $M$ and $T$. Its annihilator in the dual torus is $\{0,(\pi,\pi)\}$, so the
+isotypic components are the planes
+\begin{equation}\label{eq:Vtheta}
+  V_\vartheta=\operatorname{span}\{\phi_\vartheta,\phi_{\vartheta+(\pi,\pi)}\},
+\end{equation}
+$\phi_\vartheta$ being Fourier modes. A red-then-black sweep overwrites the red values from the black ones, so the propagator
+sees only the black values,
+\begin{equation}\label{eq:TJ}
+  T=T\,J_{\text{black}} .
+\end{equation}
+In each plane $J_{\text{black}}$ has rank one (Problem~1); hence $T|_{V_\vartheta}=u_\vartheta\otimes v^*_\vartheta$ is of rank at most
+one. Since $A$ is diagonal in the Fourier basis, $A^{1/2}T_\vartheta A^{-1/2}=(A^{1/2}u_\vartheta)\otimes(A^{-1/2}v_\vartheta)^*$. \emph{In
+every plane the left singular direction, the eigendirection and the energy-singular direction are therefore all
+$u_\vartheta$}, and the three solutions coincide as soon as their rankings of the planes ($\|u\|\|v\|$, $|v^*u|$,
+$\|A^{1/2}u\|\|A^{-1/2}v\|$) select the same $n_c$ of them. For Dirichlet conditions the same structure holds with sine
+harmonics; we have verified it only numerically.
+
+\begin{problems}
+\begin{problem}Show that $J_{\text{black}}|_{V_\vartheta}=\frac12\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)$.\end{problem}
+\begin{solution}$J_{\text{black}}=\frac12(1-D)$, where $D$ is multiplication by $(-1)^{i+j}=e^{i(\pi,\pi)\cdot x}$; and
+$D\phi_\vartheta=\phi_{\vartheta+(\pi,\pi)}$.\end{solution}
+\end{problems}
 
 %=====================================================================
-\section{Why $k$-cycle optimisation leaves $Q^{(1)}$}\label{sec:k}
+\Sec{The $k$-cycle functional. The determinantal variety}{s:kcycle}
 %=====================================================================
-\paragraph{Majorant.} Submultiplicativity and Gelfand's formula:
+By submultiplicativity and Gelfand's formula,
 \begin{equation}\label{eq:chain}
-  \log\rho(E)\ \le\ \tfrac1kF_k\ \le\ F_1,\qquad \tfrac1kF_k\downarrow\log\rho .
+  \log\rho(E)\le\tfrac1kF_k\le F_1,\qquad \tfrac1kF_k\downarrow\log\rho .
 \end{equation}
-$Q^{(1)}$ minimises the majorant $kF_1$. It is a critical point of every $F_k$ here, but a strict saddle
-(Proposition~\ref{prop:saddle}, \S\ref{sec:convopt}); descent leaves it along a negative-curvature direction:
-$c_{12}$ falls from $0.52$ to $0.09$ (Dirichlet $\varepsilon=0.01$).
+The classical solution minimises the majorant $kF_1$, not $F_k$. It will be shown in \S\ref{s:motion} that it is
+nevertheless a critical point of every $F_k$, but a strict saddle; the descent leaves it along a direction of negative
+curvature. For Dirichlet, $\varepsilon=0.01$, $c_{12}$ falls from $0.52$ to $0.09$.
 
-\paragraph{Determinantal geometry (paper \S4).} $E^k=T^k-X_k$ with $X_k$ on the determinantal variety
-$\Sigma_{\le r}=\{\operatorname{rank}\le r\}$, $r=kn_c$, $\dim\Sigma_{\le r}=r(2n-r)$. The bound
-$\sigma_{r+1}(T^k)=\operatorname{dist}_2(T^k,\Sigma_{\le r})$ (Eckart--Young) is the distance to the whole variety; the
-method reaches only $\Phi_k(\Pc)$, $\Phi_k(Q)=(\Pi T)^k$, with $\dim\Phi_k(\Pc)\le\dim\Pc$.
-\begin{center}\small
-\begin{tabular}{@{}lrrll@{}}
-\toprule
-$k$ & $\dim\Pc$ & $\dim\Sigma_{\le kn_c}$ & bound $\sigma_{kn_c+1}(T^k)$ & measured $\|E^k\|_2$\\
-\midrule
-2 & 331\,200 & 662\,400 & $8.9\cdot10^{-4}$ & $0.35$\\
-12 & 331\,200 & $n^2$ (all) & $0$ & $3.1\cdot10^{-13}$\\
-\bottomrule
-\end{tabular}
-\end{center}
-At $k=2$ the reachable set has half the dimension of the variety (for $n_c\approx n/4$:
-$2n_c(n-n_c)\approx\tfrac38n^2$ vs.\ $2n_c(2n-2n_c)\approx\tfrac34n^2$), so the Eckart--Young point is generically not
-reachable; this matches the gap.
+The bound of the paper (\S4) has a simple meaning. Since $E^k=T^k-X_k$ with $\operatorname{rank}X_k\le kn_c$,
+\begin{equation}\label{eq:det}
+  \|E^k\|_2\ \ge\ \sigma_{kn_c+1}(T^k)=\operatorname{dist}_2\big(T^k,\Sigma_{\le kn_c}\big),
+\end{equation}
+the distance from $T^k$ to the determinantal variety $\Sigma_{\le r}$ of matrices of rank $\le r$, of dimension $r(2n-r)$.
+But the method reaches only the image $\Phi_k(\Pc)$, $\Phi_k(Q)=(\Pi T)^k$, of dimension at most $\dim\Pc$. For $k=2$ and
+$n_c\approx n/4$ this is $2n_c(n-n_c)\approx\frac38n^2$, against $2n_c(2n-2n_c)\approx\frac34n^2$ for the variety
+($331\,200$ against $662\,400$ for $n=961$). The Eckart--Young point is then generically unreachable: the bound is
+$8.9\cdot10^{-4}$, the measured minimum $0.35$. For $k=12$ the variety is the whole space, the bound is zero, and the
+measured value is $3.1\cdot10^{-13}$.
 
 %=====================================================================
-\section{Where the dense optimum sits}\label{sec:where}
+\Sec{The position of the minimum}{s:min}
 %=====================================================================
-Dirichlet, $\varepsilon=0.01$, $n=961$, dense $k=12$ optimum $Q_\star$ vs.\ $Q^{(1)}$:
+For Dirichlet, $\varepsilon=0.01$, $n=961$, let $Q_\star$ be the dense $k=12$ minimum and $Q^{(1)}$ the classical solution.
+One finds:
 \begin{center}\small
 \begin{tabular}{@{}lrr@{}}
 \toprule
-quantity & $Q^{(1)}$ & $Q_\star$\\
+ & $Q^{(1)}$ & $Q_\star$\\
 \midrule
 $\|Q\|_2=\|\Pi\|_2$ & 1 & 3.860\\
-$\theta_{\min}(\Uc,\Wc)$ (Lemma~\ref{lem:angle}; $1/\sin\theta=3.860$) & $90^\circ$ & $15.0^\circ$\\
-Euclidean defect $\|Q-Q^\top\|/\|Q\|$ & 0 & 1.16\\
-Galerkin defect $\|AQ-(AQ)^\top\|/\|AQ\|$ & -- & 1.37\\
-principal angles $\Uc_\star$ vs.\ $\Uc^{(1)}$: max / median & -- & $38.7^\circ$ / $13.3^\circ$\\
-principal angles $\Wc_\star$ vs.\ $\Wc^{(1)}$: max / median & -- & $52.2^\circ$ / $0^\circ$\\
-$\rho(E)$ \ / \ $c_{12}$ \ / \ $\|E\|_2$ & 0.499 / 0.522 / 0.865 & 0.081 / 0.091 / 3.37\\
+$\theta_{\min}(\Uc,\Wc)$ & $90^\circ$ & $15.0^\circ$\\
+$\|Q-Q^\top\|/\|Q\|$; \ $\|AQ-(AQ)^\top\|/\|AQ\|$ & 0; \ -- & 1.16; \ 1.37\\
+principal angles to $Q^{(1)}$, $\Uc$: max/median; $\Wc$: max/median & -- & $38.7^\circ/13.3^\circ$; \ $52.2^\circ/0^\circ$\\
+$\rho(E)$; \ $c_{12}$; \ $\|E\|_2$ & 0.499; 0.522; 0.865 & 0.081; 0.091; 3.37\\
 \bottomrule
 \end{tabular}
 \end{center}
-\begin{itemize}\setlength\itemsep{0pt}
-  \item $Q_\star$ is far from both compact loci $\Gc_\delta$, $\Gc_A$: a genuinely oblique projector. The transient is
-    bought with obliqueness: $\|E\|_2=3.37\le\|\Pi\|_2\|T\|_2=3.86\cdot1.40=5.42$.
-  \item At least half of the 736 angles between $\Wc_\star$ and $\Wc^{(1)}$ vanish: $W$ moved only inside
-    $\im T+\im P$ (flat directions, \S\ref{sec:tangent}).
-  \item $\rho(E_\star)=0.081<|\lambda_{n_c+1}(T)|=0.499$ (periodic: $0.068<0.490$). The $T$-invariant projectors
-    $\{[Q,T]=0\}$ are a finite set of points of $\Pc$; their value $|\lambda_{n_c+1}(T)|$ is attained there but is not
-    the minimum of $\rho$ over $\Pc$ (cf.\ paper Table~5.1: the $G=A$ pair has $\rho=0.4017<0.4667$).
-\end{itemize}
+$Q_\star$ is a genuinely oblique projector, far from both compact loci $\Gc_\delta$ and $\Gc_A$; the angle of $15.0^\circ$
+reproduces $\|Q_\star\|_2$ through \eqref{eq:angle} to all digits. The transient is paid for with this obliqueness:
+$\|E\|_2=3.37\le\|\Pi\|_2\|T\|_2=3.86\cdot1.40=5.42$. At least half of the 736 angles between $\Wc_\star$ and $\Wc^{(1)}$
+vanish: $W$ moved only within $\im T+\im P$, as the flat directions of \S\ref{s:tangent} require.
+
+Finally, $\rho(E_\star)=0.081$ lies below $|\lambda_{n_c+1}(T)|=0.499$ (periodic: $0.068$ against $0.490$). The projectors
+commuting with $T$ form a finite set of points of $\Pc$; the value $|\lambda_{n_c+1}(T)|$ is attained there but is not the
+minimum of $\rho$ over $\Pc$. The same is visible in the paper's Table~5.1, where the energy pair has $\rho=0.4017<0.4667$.
 
 %=====================================================================
-\section{Anisotropy: the fibre stratification}\label{sec:fibres}
+\Sec{Anisotropy. The fibre strata}{s:fibres}
 %=====================================================================
-\paragraph{Fibres.} Coarse translations $\Gamma_c=\langle(2,0),(0,2)\rangle\cong(\mathbb Z_{N/2})^2$ commute with $A$, $T$.
-With $B_c$ the coarse Brillouin torus ($|B_c|=n_c$),
+The coarse translations $\Gamma_c=\langle(2,0),(0,2)\rangle$ also commute with $A$ and $T$. If $B_c$ is the coarse
+Brillouin torus ($|B_c|=n_c$), then
 \begin{equation}\label{eq:fibres}
-  V=\bigoplus_{q\in B_c}F_q,\quad F_q=\operatorname{span}\{\phi_{q+(\pi s_1,\pi s_2)}\}_{s\in\{0,1\}^2}\ (\dim4),\qquad
-  T=\bigoplus_qT_q,\ \operatorname{rank}T_q=2 .
+  V=\bigoplus_{q\in B_c}F_q,\qquad F_q=\operatorname{span}\{\phi_{q+(\pi s_1,\pi s_2)}\}_{s\in\{0,1\}^2},\qquad
+  T=\bigoplus_qT_q,\quad\operatorname{rank}T_q=2,
 \end{equation}
-(Measured: off-block part $3\cdot10^{-16}$; ranks $\{2:255,\ 0:1\}$ for $\varepsilon\le0.1$.) A $\Gamma_c$-invariant coarse
-space is $\Uc=\bigoplus_q\Uc_q$, $\Uc_q\in\Gr(d(q),F_q)$, $\sum_qd(q)=n_c$: the space of such $\Uc$ is
-\emph{stratified by the fibre-dimension function} $d:B_c\to\{0,\dots,4\}$.
+each fibre $F_q$ being four-dimensional and each $T_q$ the sum of two rank-one blocks of \S\ref{s:sym}. A
+$\Gamma_c$-invariant coarse space has the form $\Uc=\bigoplus_q\Uc_q$ with $\Uc_q\in\Gr(d(q),F_q)$ and $\sum_qd(q)=n_c$.
+\emph{Such spaces are stratified by the fibre-dimension function $d:B_c\to\{0,\dots,4\}$.}
 
-\paragraph{Stencils.} A translation-invariant $P$ (and $R$) with one coarse unknown per $2\times2$ cell has a symbol
-$p(q)\in F_q$: $d\equiv1$, a section of the $\Gr(1,4)$-bundle over $B_c$; a $3\times3$ stencil makes $p$ a trigonometric
-polynomial of degree $\le1$, i.e.\ a smooth section.
+A translation-invariant $P$ (and $R$) with one coarse unknown per $2\times2$ cell has a symbol $p(q)\in F_q$; it belongs to
+the stratum $d\equiv1$ and is a section of the $\Gr(1,4)$-bundle over $B_c$. A $3\times3$ stencil makes $p$ a
+trigonometric polynomial of degree $\le1$: the section is smooth.
 
-\begin{proposition}[stencil bound]\label{prop:stencil}
-If $Q$ commutes with $\Gamma_c$ and $d\equiv1$, then $\ \|E\|_2=\max_q\|(I-Q_q)T_q\|_2\ \ge\ \max_q\sigma_2(T_q)$.
-\end{proposition}
-\begin{proof}The unitary DFT block-diagonalises $E$; in each fibre $Q_qT_q$ has rank $\le1$; Eckart--Young.\end{proof}
+On the stratum $d\equiv1$ there is a lower bound. The discrete Fourier transform, being unitary, block-diagonalises $E$, and
+in each fibre $Q_qT_q$ has rank at most one. By the Eckart--Young theorem
+\begin{equation}\label{eq:stencil}
+  \|E\|_2=\max_q\|(I-Q_q)T_q\|_2\ \ge\ \max_q\sigma_2(T_q)\qquad(d\equiv1).
+\end{equation}
+For the periodic problems ($n=1024$) the right side equals $0.559$, $1.229$, $1.393$, $1.412$ for
+$\varepsilon=1,\,0.1,\,0.01,\,0.001$. The bilinear interpolation attains the bound at $\varepsilon=1$ to $10^{-15}$; for
+$\varepsilon\le0.1$ the bound exceeds unity, and \emph{every stencil coarse space has $\|E\|_2>1$}. The classical solution
+($\|E\|_2=\sigma_{n_c+1}(T)=0.388$, $0.764$, $0.855$, $0.865$) is not in this stratum: for $\varepsilon\le0.1$ it carries two
+directions in 112 fibres, none in another 112, and one in 32 (the weights are integers, so $\Uc^{(1)}$ is exactly
+$\Gamma_c$-invariant). The doubly-occupied fibres are those with large $\sigma_2(T_q)$ (correlation $0.93$; mean
+$\sigma_2=1.23$ on $d=2$ fibres and $0.35$ on $d=0$ fibres); they contain the $y$-smooth harmonics, which are slow for
+both $x$-aliases $a$ and $a+\pi$. The dense $k=12$ minimum (periodic, $\varepsilon=0.01$) has fibre weights
+$w_q=\|\mathrm{Pr}_{F_q}\Uc_\star\|_F^2$ with the same pattern ($112$ in $[0,0.5)$, $32$ in $[1,1.5)$, $112$ in $[1.5,2)$),
+the subspace being approximately invariant (defect $0.35$). Fig.~\ref{fig:fibres} shows these functions on $B_c$.
 
-\begin{center}\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-periodic, $n=1024$ & $\varepsilon=1$ & $0.1$ & $0.01$ & $0.001$\\
-\midrule
-stencil bound $\max_q\sigma_2(T_q)$ & 0.559 & 1.229 & 1.393 & 1.412\\
-$\|E\|_2$ bilinear (a stencil) & 0.559 & 1.481 & 1.921 & 1.951\\
-$\|E\|_2$ optimal $k{=}1$ $=\sigma_{n_c+1}(T)$ & 0.388 & 0.764 & 0.855 & 0.865\\
-fibres of $Q^{(1)}$ with $d=0\,/\,1\,/\,2$ & 29 / 193 / 26 (+8) & 112 / 32 / 112 & 112 / 32 / 112 & 112 / 32 / 112\\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{itemize}\setlength\itemsep{0pt}
-  \item ($+8$ at $\varepsilon=1$: fibres with non-integer weight, where the cut at $n_c$ splits a degenerate cluster.)
-  \item Bilinear attains the bound at $\varepsilon=1$ (to $10^{-15}$). For $\varepsilon\le0.1$ the bound exceeds 1:
-    \emph{every} stencil coarse space has $\|E\|_2>1$.
-  \item The $k=1$ optimum leaves the stratum $d\equiv1$: 112 fibres carry two directions, 112 none (integer weights,
-    so $\Uc^{(1)}$ is exactly $\Gamma_c$-invariant). The doubly-slow fibres are those with large $\sigma_2(T_q)$
-    (correlation $0.93$; mean $\sigma_2=1.23$ on $d=2$ fibres, $0.35$ on $d=0$ fibres): $y$-smooth harmonics, slow for
-    both $x$-aliases $a$ and $a+\pi$.
-  \item The dense $k=12$ optimum (periodic, $\varepsilon=0.01$) has fibre weights
-    $w_q=\|\mathrm{Pr}_{F_q}\Uc_\star\|_F^2$ distributed $112\in[0,0.5)$, $32\in[1,1.5)$, $112\in[1.5,2)$: the same
-    jump pattern, approximately invariant (invariance defect $0.35$).
-  \item The bound is a $k=1$ statement. For $k\ge2$ the per-fibre rank bound $\sigma_{k+1}(T_q^k)$ is $0$
-    ($\operatorname{rank}T_q=2\le k$), so the sparse failure at $k=12$ is \emph{consistent with}, not implied by,
-    the stratum picture: both optima use rank-jumping fibre assignments, which a local (degree-1 symbol) $P$ cannot
-    produce.
-\end{itemize}
+The bound \eqref{eq:stencil} is a statement about one cycle. For $k\ge2$ the corresponding fibre bound
+$\sigma_{k+1}(T_q^k)$ vanishes ($\operatorname{rank}T_q=2\le k$), so the failure of the sparse operators at $k=12$ is
+consistent with the stratum picture but not implied by it: both minima use fibre assignments that jump between 0 and 2,
+which a local, degree-one symbol cannot produce.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig_fibres.pdf}
-  \caption{Periodic, $\varepsilon=0.01$, functions on the coarse Brillouin torus $B_c=[0,\pi)^2$. (a) $\sigma_2(T_q)$,
-  the per-fibre stencil bound. (b)--(d) fibre dimension $d(q)$ (or weight $w(q)$) of the coarse space: bilinear is
-  the stratum $d\equiv1$; both optima jump between 0 and 2, following (a).}
+  \caption{Periodic problem, $\varepsilon=0.01$; functions on the coarse Brillouin torus $B_c=[0,\pi)^2$. (a) $\sigma_2(T_q)$,
+  the fibre bound \eqref{eq:stencil}. (b)--(d) Fibre dimension $d(q)$, or weight $w(q)$, of the coarse space: bilinear
+  interpolation is the stratum $d\equiv1$; both minima jump between 0 and 2, following (a).}
   \label{fig:fibres}
 \end{figure}
 
-\paragraph{Gauge conditioning and the starting point.} Adam is a coordinate-diagonal metric on $\Sc$, not
-$\GL(n_c)$-invariant, so the descent depends on the representative. Start at $Q^{(1)}$: $P=U$, $W=U^\top$,
-$WP=I$ ($\operatorname{cond}=1$). Bilinear start: $\operatorname{cond}(WP)=\operatorname{cond}(P^\top AP)=1.0$--$1.7\cdot10^2$
-(Dirichlet) but $1.0\cdot10^6$ (periodic, near-null constant mode). The periodic bilinear starts are the runs that
-failed ($c_{12}=0.70,\,0.30,\,1.02$).
+A remark on the starting point. Adam is a coordinate-diagonal metric on $\Sc$; it is not gauge invariant, and the
+descent depends on the representative. Starting at $Q^{(1)}$ with $P=U$, $W=U^\top$ gives $WP=I$. Starting from bilinear
+interpolation gives $\operatorname{cond}(WP)=\operatorname{cond}(P^\top AP)=1.0$--$1.7\cdot10^2$ for Dirichlet but
+$1.0\cdot10^6$ for periodic conditions (the near-null constant mode); the periodic runs started there are exactly the ones
+that failed ($c_{12}=0.70$, $0.30$, $1.02$).
 
 %=====================================================================
-\section{Convergence of the optimiser}\label{sec:convopt}
+\Sec{The equations of motion. Convergence of the descent}{s:motion}
 %=====================================================================
-Notation: $C=X^\dagger X$, $X=E^k$, eigenvalues $\lambda_1\ge\lambda_2\ge\dots$; $\Uc_r$ the top-$r$ eigenspace;
-$d(\cdot,\cdot)$ the largest principal angle, a metric on $\Gr(r,n)$.
+The optimiser is a discrete gradient flow on $\Sc$ coupled to an ascent on $\Gr(r,n)$. We write $C=X^\dagger X$, $X=E^k$,
+with eigenvalues $\lambda_1\ge\lambda_2\ge\dots$ and top-$r$ eigenspace $\Uc_r$, and denote by $d(\cdot,\cdot)$ the largest
+principal angle, which is a metric on $\Gr(r,n)$.
 
-\subsection{Ascent in $V$ at fixed $\theta$}
-\begin{proposition}[Rayleigh--Ritz rate]\label{prop:rr}
-Let $\lambda_r>\lambda_{r+1}$, $\kappa:=\lambda_{r+1}/\lambda_r$, and $V^{\mathrm{SI}}=\operatorname{orth}(CV)$. Then
+\emph{Ascent at fixed $Q$.} Write $V=\Uc_rB_1+\Uc_\perp B_2$ with $B_1$ invertible; then $\tan d(V,\Uc_r)=\|B_2B_1^{-1}\|_2$, and
+$CV=\Uc_r\Lambda_1B_1+\Uc_\perp\Lambda_2B_2$. Hence for $V^{\mathrm{SI}}=\operatorname{orth}(CV)$
 \begin{equation}\label{eq:si}
-  \tan d(V^{\mathrm{SI}},\Uc_r)\le\kappa\,\tan d(V,\Uc_r).
+  \tan d(V^{\mathrm{SI}},\Uc_r)\le\kappa\tan d(V,\Uc_r),\qquad\kappa=\lambda_{r+1}/\lambda_r .
 \end{equation}
-The Rayleigh--Ritz block $V^+$ of \texttt{method.pdf}~(2.8), computed on $\operatorname{span}[V,CV]\supseteq\operatorname{span}CV$,
-has Ritz values $\vartheta_i^+\ge\vartheta_i^{\mathrm{SI}}$, $i\le r$; hence $f(\theta,V^+)\ge f(\theta,V^{\mathrm{SI}})$, and
-$0\le\lambda_i-\vartheta_i\le(\lambda_1-\lambda_n)\tan^2d$.
-\end{proposition}
-\begin{proof}
-In an eigenbasis write $V=\Uc_rB_1+\Uc_\perp B_2$, $B_1$ invertible; $\tan d(V,\Uc_r)=\|B_2B_1^{-1}\|_2$. Then
-$CV=\Uc_r\Lambda_1B_1+\Uc_\perp\Lambda_2B_2$ and $\|\Lambda_2B_2B_1^{-1}\Lambda_1^{-1}\|_2\le\kappa\|B_2B_1^{-1}\|_2$.
-Ritz values: Courant--Fischer on $\operatorname{span}CV\subseteq\operatorname{span}[V,CV]$; the error bound is the standard
-one for Rayleigh--Ritz~\cite{parlett,saad}.
-\end{proof}
-\noindent Measured (bilinear $E^{12}$, $n=225$, $r=16$): $\kappa=0.7174$; subspace iteration contracts at
-$0.7173$ per step, Rayleigh--Ritz at $0.452$; \eqref{eq:si} holds at every step; Ritz error of $\lambda_{16}$ after 5
-Rayleigh--Ritz steps $2.4\cdot10^{-5}$.
+The Rayleigh--Ritz step works on $\operatorname{span}[V,CV]\supseteq\operatorname{span}CV$, so by the Courant--Fischer principle
+its Ritz values are no smaller, and the objective at the new block is at least that of subspace
+iteration.\footnote{The Ritz values then satisfy $0\le\lambda_i-\vartheta_i\le(\lambda_1-\lambda_n)\tan^2d$; see
+B.~N.~Parlett, \emph{The Symmetric Eigenvalue Problem}, and Y.~Saad, \emph{Numerical Methods for Large Eigenvalue Problems}.}
+For the bilinear $E^{12}$ ($n=225$, $r=16$) one has $\kappa=0.7174$; subspace iteration contracts at $0.7173$ per step and
+Rayleigh--Ritz at $0.452$.
 
-\subsection{Tracking a moving maximiser}
-\begin{lemma}[tracking]\label{lem:track}
-Let $e_j:=d(V_j,\Uc_r(\theta_j))$ and $\delta_j:=d(\Uc_r(\theta_{j+1}),\Uc_r(\theta_j))
-\le\arcsin\big(\|C(\theta_{j+1})-C(\theta_j)\|_2/(\lambda_r-\lambda_{r+1})\big)$ (Davis--Kahan~\cite{daviskahan}).
-If all angles stay in $[0,\phi_0]$, $\phi_0<\pi/2$, and one step satisfies \eqref{eq:si}, then with
-$\kappa'=\kappa/\cos^2\phi_0$:
+\emph{Tracking.} Let $e_j=d(V_j,\Uc_r(\theta_j))$, and let the maximiser move by
+\[
+  \delta_j=d\big(\Uc_r(\theta_{j+1}),\Uc_r(\theta_j)\big)\le\arcsin\frac{\|C(\theta_{j+1})-C(\theta_j)\|_2}{\lambda_r-\lambda_{r+1}}
+  \qquad\text{(Davis--Kahan).}
+\] If all angles remain below $\phi_0<\pi/2$, then $x\le\tan x\le x/\cos^2\phi_0$, and the triangle inequality
+with \eqref{eq:si} gives
 \begin{equation}\label{eq:track}
-  e_{j+1}\le\kappa'(e_j+\delta_j),\qquad \limsup_je_j\le\frac{\kappa'\sup_j\delta_j}{1-\kappa'}\quad(\kappa'<1).
+  e_{j+1}\le\kappa'(e_j+\delta_j),\qquad\limsup e_j\le\frac{\kappa'\sup\delta_j}{1-\kappa'},\qquad\kappa'=\kappa/\cos^2\phi_0<1 .
 \end{equation}
-\end{lemma}
-\begin{proof}Triangle inequality for $d$ at $\theta_{j+1}$, then \eqref{eq:si} with $x\le\tan x\le x/\cos^2\phi_0$ on $[0,\phi_0]$.\end{proof}
-\noindent The Danskin gradient is then exact up to $L_Ve_j$ ($f$ is $C^1$ in $V$ near the maximiser). $\delta_j$ is
-$\mathcal O(\eta\,\|\partial_\theta C\|/\text{gap})$; the lemma degrades when the gap closes, which is the
-flattening of the top singular values seen in \texttt{method.pdf}, Fig.~5a. Not measured in-run.
+The Danskin gradient is then exact up to a term proportional to $e_j$. The estimate degrades as the gap closes, which is
+the flattening of the top singular values seen in \texttt{method.pdf}, Fig.~5a. We have not measured $e_j$ during a run.
 
-\subsection{The probe estimator}
-\begin{lemma}\label{lem:hutch}
-For $z\sim\mathcal N(0,I_n)$ and symmetric $M$: $\mathbb E\,z^\top Mz=\tr M$ and
-$\operatorname{Var}z^\top Mz=2\|M\|_F^2$. Hence for \texttt{method.pdf}~(2.10), $\mathbb E\hat\tau=\tr C^q$ and
-$\operatorname{Var}\hat\tau=\tfrac2s\|QC^qQ\|_F^2$ exactly.
-\end{lemma}
-\noindent Measured ($q=1$, $s=8$, $6000$ draws): mean error $6\cdot10^{-7}$; variance $1.47\cdot10^{-37}$ vs.\ formula
-$1.52\cdot10^{-37}$; without deflation $3.04\cdot10^{-29}$ vs.\ $2.98\cdot10^{-29}$: deflation by $V$ cuts the variance by
-$2\cdot10^{8}$.
+\emph{The probe estimator.} For Gaussian $z$ and symmetric $M$, $\mathbb E\,z^\top Mz=\tr M$ and
+$\operatorname{Var}z^\top Mz=2\|M\|_F^2$. The deflated estimator of \texttt{method.pdf}~(2.10) is therefore unbiased, with
+\begin{equation}\label{eq:var}
+  \operatorname{Var}\hat\tau=\tfrac2s\|QC^qQ\|_F^2
+\end{equation}
+exactly. With $q=1$, $s=8$ and $6000$ draws: mean error $6\cdot10^{-7}$; variance $1.47\cdot10^{-37}$ against
+$1.52\cdot10^{-37}$; without deflation $3.04\cdot10^{-29}$ against $2.98\cdot10^{-29}$. Deflation by $V$ thus reduces the
+variance by a factor $2\cdot10^8$.
 
-\subsection{Descent in $\theta$: a Noether identity and convergence}
-Consider plain gradient descent on $\Sc$ for the exact even Schatten objective
-$F=\frac1{2q}\log\tr\big((E^{k\dagger}E^k)^q\big)$,
+\emph{Descent. A conservation law.} Consider plain gradient descent on $\Sc$ for the exact even Schatten functional
+$F=\frac1{2q}\log\tr(E^{k\dagger}E^k)^q$, with the Armijo rule
 \begin{equation}\label{eq:gd}
-  \theta_{j+1}=\theta_j-\eta_j\nabla F(\theta_j),\qquad
-  F(\theta_{j+1})\le F(\theta_j)-c\,\eta_j\|\nabla F(\theta_j)\|^2\ \ (\text{Armijo}),\quad\eta_j\le\eta_{\max}.
+  \theta_{j+1}=\theta_j-\eta_j\nabla F(\theta_j),\qquad F(\theta_{j+1})\le F(\theta_j)-c\,\eta_j\|\nabla F(\theta_j)\|^2,\qquad
+  \eta_j\le\eta_{\max}.
 \end{equation}
-\begin{theorem}\label{thm:gd}
-\begin{enumerate}\setlength\itemsep{0pt}
-  \item[(i)] $F(\theta_j)$ is nonincreasing and $\sum_j\eta_j\|\nabla F(\theta_j)\|^2\le(F(\theta_0)-\inf F)/c$.
-  \item[(ii)] (Noether identity.) Exactly,
-  \begin{equation}\label{eq:noether}
-    P_j^\top P_j=P_0^\top P_0+\sum_{i<j}\eta_i^2\,\nabla_P^{(i)\top}\nabla_P^{(i)},\qquad
-    W_jW_j^\top=W_0W_0^\top+\sum_{i<j}\eta_i^2\,\nabla_W^{(i)}\nabla_W^{(i)\top};
-  \end{equation}
-  hence $\|P_j\|_F^2+\|W_j\|_F^2\le\|P_0\|_F^2+\|W_0\|_F^2+\eta_{\max}(F(\theta_0)-\inf F)/c$: the iterates are bounded.
-  The continuous gradient flow conserves $P^\top P$ and $WW^\top$.
-  \item[(iii)] If the iterates stay in a compact $K\subset\Sc\setminus\{E^k=0\}$ (i.e.\ $\sigma_{\min}(W_jP_j)\ge\gamma>0$,
-  not implied by (ii)), then $\eta_j\ge\eta_{\min}>0$, $\min_{i<J}\|\nabla F(\theta_i)\|^2\le(F(\theta_0)-F(\theta_J))/(c\,\eta_{\min}J)$,
-  and $\theta_j$ converges to a single critical point $\theta_\star$; $Q_j=\pi(\theta_j)\to Q_\star$, critical for $F$ on $\Pc$.
-\end{enumerate}
-\end{theorem}
-\begin{proof}
-(i) Sum the Armijo inequalities. (ii) $P_{j+1}^\top P_{j+1}=P_j^\top P_j-\eta_j(\nabla_P^\top P_j+P_j^\top\nabla_P)+\eta_j^2\nabla_P^\top\nabla_P$,
-and $P_j^\top\nabla_P=0$ by Proposition~\ref{prop:horiz} (the exact objective has the form \eqref{eq:grad} with $V=I$,
-$\Omega=\partial F/\partial E^k$); likewise $\nabla_WW_j^\top=0$. The bound uses $\eta_i^2\le\eta_{\max}\eta_i$ and (i).
-(iii) On $K$, $\nabla F$ is Lipschitz, so backtracking stops at $\eta_j\ge\eta_{\min}$; (i) gives the rate. $F$ is
-real-analytic on $\Sc\setminus\{E^k=0\}$ (a rational map composed with $\log$ of a polynomial), so it satisfies the
-\L ojasiewicz gradient inequality on $K$~\cite{lojasiewicz}; for descent sequences with sufficient decrease and
-bounded iterates this gives convergence of the whole sequence~\cite{absil}. Non-isolated critical sets (the gauge
-orbits, the flat directions of \S\ref{sec:tangent}) are allowed.
-\end{proof}
-\noindent Measured ($n=225$, Dirichlet $\varepsilon=0.01$, $q=1$, $k=12$, $c=0.1$, 400 steps from $Q^{(1)}$):
-\eqref{eq:noether} holds to $5.6\cdot10^{-14}$ ($P$) and $1.8\cdot10^{-14}$ ($W$); $\|P^\top P\|$ and $\|WW^\top\|$ grew by
-$6.8\%$ and $5.4\%$; $\operatorname{cond}(WP)\le1.35$ along the path (the hypothesis of (iii) holds observed);
-$F$ decreased monotonically from $-6.88$ to $-12.14$ ($\|E^{12}\|_F^{1/12}$: $0.564\to0.364$); effective Armijo ratio
-$\ge0.1001$; $\sum\eta_j\|\nabla F_j\|^2=10.4\le(F_0-F_J)/c=52.7$; horizontality $6.5\cdot10^{-11}$.
+Summing the inequalities, $F(\theta_j)$ decreases and $\sum_j\eta_j\|\nabla F(\theta_j)\|^2\le(F(\theta_0)-\inf F)/c$.
 
-\subsection{The classical optimum is a strict saddle}
-\begin{proposition}\label{prop:saddle}
-Let $Q=Q^\dagger$ be the $g$-orthogonal projector onto $\Uc$, $E=\Pi T$, and assume
-\begin{equation}\label{eq:saddlecond}
-  \text{(a)}\ \Pi TQ=0\ (T\Uc\subseteq\Uc),\qquad \text{(b)}\ QTE=0,\qquad \text{(c)}\ QTE^\dagger=0 .
+Gauge invariance has a further consequence, analogous to Noether's theorem. Along the continuous flow
+$\dot\theta=-\nabla F$ we have $\frac d{dt}(P^\top P)=-(\nabla_P^\top P+P^\top\nabla_P)=0$ by \eqref{eq:moment}, and likewise
+$\frac d{dt}(WW^\top)=0$: \emph{the matrices $P^\top P$ and $WW^\top$ are integrals of the motion, one for each factor of the
+gauge group.} For the discrete iteration the cross term vanishes for the same reason, and there remains the exact
+identity
+\begin{equation}\label{eq:noether}
+  P_j^\top P_j=P_0^\top P_0+\sum_{i<j}\eta_i^2\,\nabla_P^{(i)\top}\nabla_P^{(i)},\qquad
+  W_jW_j^\top=W_0W_0^\top+\sum_{i<j}\eta_i^2\,\nabla_W^{(i)}\nabla_W^{(i)\top}.
 \end{equation}
-Then $dF_k(Q)=0$ for every $k\ge1$ and every Schatten index $p$.
-\end{proposition}
-\begin{proof}
-$dF_k\propto\sum_{a+b=k-1}\tr\big(\Phi^\dagger E^a\,dQ\,T\,E^b\big)$ with $\Phi=E^kh(E^{k\dagger}E^k)$, so
-$\Phi^\dagger=h(\cdot)E^{k\dagger}=E^{k\dagger}h'(E^kE^{k\dagger})$ (push-through). By \eqref{eq:TP}, $dQ=\Pi XQ+QY\Pi$.
-\emph{$QY\Pi$-part:} $\tr(Y\Pi TE^b\Phi^\dagger E^aQ)$; for $a\ge1$, $E^aQ=E^{a-1}\Pi TQ=0$ by (a); for $a=0$,
-$\Phi^\dagger Q=h(\cdot)(QE^k)^\dagger=0$ since $Q\Pi=0$. \emph{$\Pi XQ$-part:} $\tr(XQTE^b\Phi^\dagger E^a\Pi)$; for
-$b\ge1$, $QTE^b=(QTE)E^{b-1}=0$ by (b); for $b=0$, $QT\Phi^\dagger=QTE^\dagger(E^{k-1})^\dagger h'=0$ by (c).
-\end{proof}
-\noindent In the periodic case (a)--(c) follow from Proposition~\ref{prop:coincide}: on selected blocks $Q_\vartheta$
-projects onto $u_\vartheta$ and $E_\vartheta=(I-Q_\vartheta)u_\vartheta\otimes v_\vartheta^*=0$; on the others $Q_\vartheta=0$ and $T$ maps
-them into themselves. Measured at $Q^{(1)}$ (all four cases tested, Dirichlet and periodic): (a), (b), (c) hold to
-$\le2\cdot10^{-15}$ although $Q^{(1)}$ is not $T$-reducing ($\|QT\Pi\|/\|T\|=0.67$--$0.76$);
-$\|\nabla F_{12}(Q^{(1)})\|=0.9$--$3.5\cdot10^{-14}$; Hessian $\lambda_{\min}=-1.68$ ($\varepsilon=0.01$) and $-41.1$
-($\varepsilon=1$), $\lambda_{\max}=2.99$, $71.7$ ($n=225$): \emph{strict saddles}.
+With $\eta_i^2\le\eta_{\max}\eta_i$ it follows that
+$\|P_j\|_F^2+\|W_j\|_F^2\le\|P_0\|_F^2+\|W_0\|_F^2+\eta_{\max}(F(\theta_0)-\inf F)/c$: \emph{the iterates remain bounded.}
 
-\noindent Consequences. (1) Gradient descent started exactly at $Q^{(1)}$ stalls until round-off grows along the
-unstable direction (13 steps until $\|\nabla F\|>10^{-6}$ above); a random perturbation or the probe noise of the
-implemented method removes the stall, and gradient methods with random starts avoid strict saddles almost
-surely~\cite{lee}. (2) ``$k$-cycle optimal beats $k=1$ optimal'' is escape from a strict saddle of $F_k$.
+Boundedness does not keep $\det WP$ away from zero. If, however, the iterates remain in a compact $K\subset\Sc$ on which
+$E^k\neq0$ (that is, $\sigma_{\min}(W_jP_j)\ge\gamma>0$), then $\nabla F$ is Lipschitz on $K$, the backtracking stops at some
+$\eta_j\ge\eta_{\min}>0$, and
+\begin{equation}\label{eq:rate}
+  \min_{i<J}\|\nabla F(\theta_i)\|^2\le\frac{F(\theta_0)-F(\theta_J)}{c\,\eta_{\min}J}.
+\end{equation}
+Moreover $F$ is real-analytic on $\Sc\setminus\{E^k=0\}$, being a rational map composed with the logarithm of a polynomial;
+it therefore satisfies the \L ojasiewicz gradient inequality on $K$, and for descent sequences with sufficient decrease and
+bounded iterates this implies that \emph{the whole sequence $\theta_j$ converges to a single critical point}
+$\theta_\star$, and $Q_j\to Q_\star$.\footnote{S.~\L ojasiewicz (1963); P.-A.~Absil, R.~Mahony, B.~Andrews, \emph{SIAM J.\ Optim.}\
+16 (2005) 531. Non-isolated critical sets (gauge orbits, flat directions) are admitted.}
 
-\subsection{What is not covered}
-The implemented optimiser uses Adam (a coordinate-diagonal metric: $P^\top D\nabla_P\neq0$, so \eqref{eq:noether} fails),
-a nonmonotone acceptance tolerance $\tau=0.05$, and probes resampled every 25 steps. Theorem~\ref{thm:gd} applies to
-the deterministic Euclidean variant on each fixed-probe block; no convergence claim is made for Adam itself.
+In the experiment ($n=225$, Dirichlet, $\varepsilon=0.01$, $q=1$, $k=12$, $c=0.1$, 400 steps from $Q^{(1)}$): \eqref{eq:noether}
+holds to $5.6\cdot10^{-14}$ and $1.8\cdot10^{-14}$; $\|P^\top P\|$ and $\|WW^\top\|$ grew by $6.8\%$ and $5.4\%$;
+$\operatorname{cond}(WP)\le1.35$ along the path, so the compactness hypothesis held; $F$ decreased monotonically from $-6.88$
+to $-12.14$ (that is, $\|E^{12}\|_F^{1/12}$ from $0.564$ to $0.364$); the effective Armijo ratio was $\ge0.1001$; and
+$\sum\eta_j\|\nabla F_j\|^2=10.4\le(F_0-F_J)/c=52.7$.
+
+\emph{The classical solution as a strict saddle.} Let $Q=Q^\dagger$ be the orthogonal projector onto $\Uc$, and suppose that
+\begin{equation}\label{eq:saddle3}
+  \text{(a)}\ \Pi TQ=0\quad(T\Uc\subseteq\Uc),\qquad\text{(b)}\ QTE=0,\qquad\text{(c)}\ QTE^\dagger=0 .
+\end{equation}
+We assert that then $dF_k(Q)=0$ for every $k\ge1$ and every Schatten index. Indeed,
+\[
+  dF_k\propto\sum_{a+b=k-1}\tr\big(\Phi^\dagger E^a\,dQ\,T\,E^b\big),\qquad \Phi=E^kh(E^{k\dagger}E^k),\quad
+  \Phi^\dagger=E^{k\dagger}h'(E^kE^{k\dagger}),
+\]
+and by \eqref{eq:TP} $dQ=\Pi XQ+QY\Pi$. The $QY\Pi$ part gives
+$\tr(Y\Pi TE^b\Phi^\dagger E^aQ)$: for $a\ge1$ it vanishes since $E^aQ=E^{a-1}\Pi TQ=0$ by (a), and for $a=0$ since
+$\Phi^\dagger Q=h(\cdot)(QE^k)^\dagger=0$, because $Q\Pi=0$. The $\Pi XQ$ part gives $\tr(XQTE^b\Phi^\dagger E^a\Pi)$: for $b\ge1$
+it vanishes by (b), and for $b=0$ by (c).
+
+In the periodic case (a)--(c) follow from \S\ref{s:sym}: on the selected planes $Q_\vartheta$ projects onto $u_\vartheta$, so
+$E_\vartheta=(I-Q_\vartheta)u_\vartheta\otimes v^*_\vartheta=0$; on the others $Q_\vartheta=0$ and $T$ maps them into themselves. Note that
+$Q^{(1)}$ is not $T$-reducing ($\|QT\Pi\|/\|T\|=0.67$--$0.76$), so this is a weaker condition. At $Q^{(1)}$ we find, in all four
+cases tested (Dirichlet and periodic): (a)--(c) hold to $2\cdot10^{-15}$; $\|\nabla F_{12}\|=0.9$--$3.5\cdot10^{-14}$; and the
+Hessian has $\lambda_{\min}=-1.68$ ($\varepsilon=0.01$) and $-41.1$ ($\varepsilon=1$), against $\lambda_{\max}=2.99$, $71.7$
+($n=225$). \emph{The classical solution is a strict saddle of $F_k$.}
+
+Two consequences follow. Descent started exactly at $Q^{(1)}$ stalls until round-off grows along the unstable direction
+(13 steps before $\|\nabla F\|>10^{-6}$ above); a random perturbation, or the probe noise of the actual method, removes the
+stall, and gradient methods with random initialisation avoid strict saddles almost surely.\footnote{J.~D.~Lee,
+M.~Simchowitz, M.~I.~Jordan, B.~Recht, COLT 2016.} And the statement that $k$-cycle optimal operators beat the $k=1$ optimum
+is, in this language, escape from a strict saddle of $F_k$.
+
+None of this covers the optimiser as actually run. Adam uses a coordinate-diagonal metric, for which
+$P^\top D\nabla_P\neq0$ and \eqref{eq:noether} fails; the acceptance tolerance $\tau=0.05$ makes the method nonmonotone;
+and the probes are resampled every 25 steps. The results above apply to the deterministic Euclidean variant on each
+fixed-probe block.
+
+\begin{problems}
+\begin{problem}Derive the conservation law for $P^\top P$ directly from the invariance of $F$ under $P\to P(I+\epsilon h)$.\end{problem}
+\begin{solution}$0=\frac{d}{d\epsilon}F=\tr(\nabla_P^\top Ph)$ for all $h$, so $P^\top\nabla_P=0$; then
+$\frac d{dt}P^\top P=-\nabla_P^\top P-P^\top\nabla_P=0$.\end{solution}
+\begin{problem}Show that the Euclidean metric on $\Sc$ is invariant under the orthogonal subgroup $O(n_c)\times O(n_c)$ of the
+gauge group but not under the whole group, and explain why \eqref{eq:noether} nevertheless holds for the whole group.\end{problem}
+\begin{solution}$\|Ph\|_F=\|P\|_F$ only for orthogonal $h$. But \eqref{eq:noether} uses only the identities \eqref{eq:moment},
+which follow from invariance of $F$ alone, not of the metric.\end{solution}
+\end{problems}
 
 %=====================================================================
-\section{Convergence estimates for the optimised cycles}\label{sec:convest}
+\Sec{Estimates for the propagator}{s:est}
 %=====================================================================
-\subsection{Energy contraction and an angle criterion}
-\begin{proposition}\label{prop:energy}
-$\|E\|_A\le\|\Pi\|_A\|T\|_A=\|T\|_A/\sin\theta^A_{\min}(\Uc,\Wc)$. On the Galerkin locus $\Gc_A$: $\|E^m\|_A\le\|T\|_A^m$,
-and $\|T\|_A<1$ for Gauss--Seidel-type smoothers on SPD $A$ ($M^{-1}+M^{-\dagger}-A\succ0$). Off $\Gc_A$, one cycle
-contracts in energy if $\sin\theta^A_{\min}>\|T\|_A$.
-\end{proposition}
-\begin{proof}Submultiplicativity and Lemma~\ref{lem:angle} in the metric $g=A$; on $\Gc_A$, $\theta^A=\pi/2$.\end{proof}
+\emph{Energy contraction.} By submultiplicativity and \eqref{eq:angle} in the metric $g=A$,
+\begin{equation}\label{eq:energy}
+  \|E\|_A\le\|\Pi\|_A\|T\|_A=\|T\|_A/\sin\theta^A_{\min}(\Uc,\Wc).
+\end{equation}
+On the Galerkin locus $\Gc_A$ the angle is a right angle and $\|E^m\|_A\le\|T\|_A^m$. For smoothers of Gauss--Seidel type on
+a positive definite $A$ one has $\|T\|_A<1$ (equivalently $M^{-1}+M^{-\dagger}-A\succ0$). \emph{Every Galerkin two-grid
+method with such a smoother therefore converges monotonically in the energy norm, whatever $P$.} Off $\Gc_A$, one cycle is
+guaranteed to contract only when $\sin\theta^A_{\min}>\|T\|_A$. For Dirichlet, $\varepsilon=0.01$, $n=961$, where
+$\|T\|_A=0.9952$:
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Dirichlet $\varepsilon=0.01$, $n=961$, $\|T\|_A=0.9952$ & $\|\Pi\|_A$ & $\theta^A_{\min}$ & bound & $\|E\|_A$ & $\|E^{12}\|_A^{1/12}$\\
+ & $\|\Pi\|_A$ & $\theta^A_{\min}$ & bound \eqref{eq:energy} & $\|E\|_A$ & $\|E^{12}\|_A^{1/12}$\\
 \midrule
 bilinear (Galerkin) & 1 & $90^\circ$ & 0.995 & 0.985 & 0.972\\
-optimal $k{=}1$, energy (Galerkin) & 1 & $90^\circ$ & 0.995 & 0.706 & 0.514\\
-optimal $k{=}1$, Euclidean & 1.054 & $71.6^\circ$ & 1.049 & 0.706 & 0.514\\
-dense $k{=}12$ & 8.217 & $7.0^\circ$ & 8.177 & 7.969 & 0.098\\
+classical, energy (Galerkin) & 1 & $90^\circ$ & 0.995 & 0.706 & 0.514\\
+classical, Euclidean & 1.054 & $71.6^\circ$ & 1.049 & 0.706 & 0.514\\
+dense $k=12$ & 8.217 & $7.0^\circ$ & 8.177 & 7.969 & 0.098\\
 \bottomrule
 \end{tabular}
 \end{center}
-One-cycle energy contraction is guaranteed only for $\theta^A_{\min}>84.4^\circ$ here. The two $k=1$ optima have
-different $\Pi$ but the same $E$: they differ along flat directions (\S\ref{sec:tangent}). For the dense optimum the
-bound is nearly attained ($7.97\le8.18$): its transient is the obliqueness of $(\Uc,\Wc)$.
+One-cycle contraction requires $\theta^A_{\min}>84.4^\circ$ here. The two classical solutions have different $\Pi$ but the same
+$E$: they differ along flat directions (\S\ref{s:tangent}). For the dense minimum the bound is nearly attained
+($7.97\le8.18$): its transient is the obliqueness of $(\Uc,\Wc)$.
 
-\subsection{A $k$-cycle envelope}
-\begin{proposition}\label{prop:envelope}
-For every $m\ge0$: $\ \|E^m\|\le K_k\,c_k^{\,m}$, with $K_k:=\max_{0\le s<k}\|E^s\|/c_k^{\,s}$. Hence
-$\|e^{(m)}\|\le\mathrm{tol}\,\|e^{(0)}\|$ for $m\ge\big\lceil\log(\mathrm{tol}/K_k)/\log c_k\big\rceil$ ($c_k<1$).
-\end{proposition}
-\begin{proof}$m=qk+s$: $\|E^m\|\le\|E^k\|^q\|E^s\|=c_k^{qk}\|E^s\|\le K_kc_k^{qk+s}$.\end{proof}
+\emph{The $k$-cycle envelope.} Write $m=qk+s$ with $0\le s<k$. Then
+$\|E^m\|\le\|E^k\|^q\|E^s\|=c_k^{qk}\|E^s\|$, and therefore
+\begin{equation}\label{eq:envelope}
+  \|E^m\|\le K_k\,c_k^{\,m},\qquad K_k=\max_{0\le s<k}\|E^s\|/c_k^{\,s},
+\end{equation}
+for every $m$. The error is reduced by $\mathrm{tol}$ in at most $\lceil\log(\mathrm{tol}/K_k)/\log c_k\rceil$ cycles
+($c_k<1$). For $\mathrm{tol}=10^{-10}$:
 \begin{center}\small
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-case & method & $c_{12}$ & $K_{12}$ & guaranteed $m$ (tol $10^{-10}$) & observed $m$ & cycles/digit\\
+case & method & $c_{12}$ & $K_{12}$ & guaranteed & observed & cycles per digit\\
 \midrule
 Dirichlet $\varepsilon=0.01$ & bilinear & 1.000 & 1.43 & 440\,655 & $>24$ & 43\,388\\
- & optimal $k{=}1$ & 0.522 & 1.66 & 37 & $>24$ & 3.55\\
- & ours sparse $P,R,M$ & 0.689 & 27.9 & 71 & $>24$ & 6.17\\
- & ours dense $k{=}12$ & 0.091 & 106.1 & 12 & 10 & 0.96\\
-periodic $\varepsilon=0.01$ & optimal $k{=}1$ & 0.513 & 1.66 & 36 & $>24$ & 3.45\\
- & ours sparse $R{=}P^\top\!,M$ & 0.941 & 44.4 & 445 & $>24$ & 38.2\\
- & ours dense $k{=}12$ & 0.092 & 137.7 & 12 & 11 & 0.96\\
+ & classical $k=1$ & 0.522 & 1.66 & 37 & $>24$ & 3.55\\
+ & sparse $P,R,M$ & 0.689 & 27.9 & 71 & $>24$ & 6.17\\
+ & dense $k=12$ & 0.091 & 106.1 & 12 & 10 & 0.96\\
+periodic $\varepsilon=0.01$ & classical $k=1$ & 0.513 & 1.66 & 36 & $>24$ & 3.45\\
+ & sparse $R=P^\top\!,M$ & 0.941 & 44.4 & 445 & $>24$ & 38.2\\
+ & dense $k=12$ & 0.092 & 137.7 & 12 & 11 & 0.96\\
 Dirichlet $\varepsilon=1$ & bilinear & 0.265 & 2.10 & 18 & 18 & 1.73\\
- & optimal $k{=}1$ & 0.160 & 2.57 & 14 & 13 & 1.25\\
- & ours dense $k{=}12$ & 0.019 & 267.1 & 8 & 7 & 0.58\\
+ & classical $k=1$ & 0.160 & 2.57 & 14 & 13 & 1.25\\
+ & dense $k=12$ & 0.019 & 267.1 & 8 & 7 & 0.58\\
 \bottomrule
 \end{tabular}
 \end{center}
-Checked: $\|E^m\|\le K_{12}c_{12}^m$ for all $m\le24$ on all 40 (method, case) curves (max ratio $1.0000$).
-The dense operators have large $K_{12}$ but reach $10^{-10}$ $3\times$ faster than the $k=1$ optimum.
-Transient length (first $m$ with $\|E^m\|\le1$): dense 2 (Dirichlet) and 3 (periodic) cycles,
-$\|E^m\|=3.37,\,0.86,\,0.079,\,0.0025$ for $m=1..4$; sparse Galerkin 9 cycles.
+\eqref{eq:envelope} was checked for all $m\le24$ on all 40 curves (largest ratio $1.0000$). The dense operators have large
+$K_{12}$, yet reach $10^{-10}$ three times sooner than the classical solution. The transient is short: $\|E^m\|\le1$ from
+$m=2$ (Dirichlet) or $m=3$ (periodic), with $\|E^m\|=3.37$, $0.86$, $0.079$, $0.0025$ for $m=1,\dots,4$; the sparse Galerkin
+operator needs $9$ cycles.
 
-\subsection{Lower bounds}
-\begin{itemize}\setlength\itemsep{0pt}
-  \item $c_k\ge\rho(E)$ (\eqref{eq:chain}); $\|E^k\|_2\ge\sigma_{kn_c+1}(T^k)$ (paper~4.13, \S\ref{sec:k}); stencil
-    coarse spaces: $\|E\|_2\ge\max_q\sigma_2(T_q)$ (Proposition~\ref{prop:stencil}).
-  \item \emph{Transient (Kreiss~\cite{trefethen}).} For $r>\rho(E)$, with
-    $K_r:=\sup_{|w|>r}(|w|-r)\,\|(w-E)^{-1}\|_2$,
-    \begin{equation}\label{eq:kreiss}
-      K_r\ \le\ \sup_{m\ge0}\|E^m\|_2/r^m\ \le\ e\,n\,K_r .
-    \end{equation}
-    A large resolvent just outside $|w|=r$, i.e.\ pseudospectra reaching beyond $r$, forces a transient. Measured
-    (Dirichlet $\varepsilon=0.01$, $r=c_{12}$, $K_r$ sampled on $81$ points, a lower estimate): optimal $k=1$:
-    $K_r\ge1.26\le\sup_{m\le24}=1.66$; dense $k=12$: $K_r\ge19.8\le106$. The dense optimum's transient of $\ge20\times$
-    its asymptotic envelope is forced by its pseudospectra; the upper bound $e\,nK_r\approx5\cdot10^4$ is not informative.
-\end{itemize}
+\emph{Lower bounds.} We have $c_k\ge\rho(E)$ by \eqref{eq:chain}, $\|E^k\|_2\ge\sigma_{kn_c+1}(T^k)$ by \eqref{eq:det}, and, for
+stencil coarse spaces, \eqref{eq:stencil}. The transient itself is bounded from below through the resolvent. For $r>\rho(E)$
+let $K_r=\sup_{|w|>r}(|w|-r)\|(w-E)^{-1}\|_2$. Then, by the Kreiss matrix theorem,\footnote{L.~N.~Trefethen, M.~Embree,
+\emph{Spectra and Pseudospectra}, Princeton 2005, Ch.~18.}
+\begin{equation}\label{eq:kreiss}
+  K_r\ \le\ \sup_{m\ge0}\|E^m\|_2/r^m\ \le\ e\,n\,K_r .
+\end{equation}
+A large resolvent just outside $|w|=r$, that is, pseudospectra reaching beyond $r$, forces a transient. For Dirichlet,
+$\varepsilon=0.01$, with $r=c_{12}$ and $K_r$ sampled at $81$ points (a lower estimate): for the classical solution
+$K_r\ge1.26$, against $\sup_{m\le24}\|E^m\|/r^m=1.66$; for the dense minimum $K_r\ge19.8$, against $106$. \emph{The dense
+minimum's transient of at least twenty times its asymptotic envelope is forced by its pseudospectra.} The upper bound,
+$e\,nK_r\approx5\cdot10^4$, is not informative.
+
+\begin{problems}
+\begin{problem}Show that $K_k$ in \eqref{eq:envelope} is the smallest constant for which the estimate holds for $m<k$, so that
+\eqref{eq:envelope} is sharp at the maximising $s$.\end{problem}
+\begin{solution}For $m=s<k$, \eqref{eq:envelope} reads $\|E^s\|\le K_kc_k^s$, i.e.\ $K_k\ge\|E^s\|/c_k^s$, with equality at the
+maximising $s$ by definition.\end{solution}
+\end{problems}
 
 %=====================================================================
-\section{Code (\texttt{amgopt/geom\_checks.py}, \texttt{geom\_fig.py}, \texttt{conv\_checks.py})}
+\Sec{The construction of the paper in this language}{s:paper}
 %=====================================================================
+The optima of \S5 of the paper are the minima of $F_1$ on $\Pc$; for $g=\delta$ and $g=A$ they lie on the compact loci
+$\Gc_\delta$ and $\Gc_A$, and the spectral solution is a point commuting with $T$. The bound (4.13) is the distance from
+$T^k$ to the determinantal variety $\Sigma_{\le kn_c}$, a set twice as large as the reachable $\Phi_k(\Pc)$ at $k=2$. The
+dense optimisation of \texttt{method.pdf} (\S8) is a gradient descent of $F_k$ on $\Pc$, lifted to $\Sc$ through the
+horizontal covector \eqref{eq:grad} and started at a strict saddle; the sparse optimisation restricts it to $\Nc_S$.
+
+%=====================================================================
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\Sec{Numerical realisation}{s:code}
+%=====================================================================
+The quantities above are computed by \texttt{amgopt/geom\_checks.py}, \texttt{geom\_fig.py} and \texttt{conv\_checks.py}:
 \begin{lstlisting}
-G  = inv(W @ P); Q = P @ G @ W; Pi = I - Q          # (*$G=(WP)^{-1}$, $Q=PGW$, $\Pi=I-Q$*)
-th = subspace_angles(orth(Q), null_space(Q)).min()  # (*$\theta_{\min}(\Uc,\Wc)$*); check (*$1/\sin\theta=\|Q\|_2$*)
+G  = inv(W @ P); Q = P @ G @ W; Pi = I - Q          # (*$G=(WP)^{-1}$, $Q=PGW$, $\Pi=I-Q$, \eqref{eq:QE}*)
+th = subspace_angles(orth(Q), null_space(Q)).min()  # (*$\theta_{\min}(\Uc,\Wc)$; check $1/\sin\theta=\|Q\|_2$, \eqref{eq:angle}*)
 dQ = Pi @ dP @ G @ W + P @ G @ dW @ Pi              # (*\eqref{eq:dQ}*)
-assert norm(Q @ dQ + dQ @ Q - dQ) < 1e-14 * norm(dQ)   # (*$dQ\in T_Q\Pc$*), (*\eqref{eq:TP}*)
-gP -= (Pi.T @ y) @ (G @ W @ T @ x).T                # (*$\partial\psi/\partial P=-\sum_t\hat y_te_t^\top$*)
+assert norm(Q @ dQ + dQ @ Q - dQ) < 1e-14 * norm(dQ)   # (*$\delta Q$ tangent, \eqref{eq:TP}*)
+gP -= (Pi.T @ y) @ (G @ W @ T @ x).T                # (*$\partial\psi/\partial P=-\sum_t\hat y_te_t^\top$, \eqref{eq:grad}*)
 gW -= (G.T @ P.T @ y) @ (Pi @ T @ x).T              # (*$\partial\psi/\partial W=-\sum_tz_tb_t^\top$*)
 assert norm(P.T @ gP) < 1e-15 and norm(gW @ W.T) < 1e-15   # (*horizontality \eqref{eq:moment}*)
-Th = F @ T @ F.conj().T                             # (*DFT: $T=\bigoplus_qT_q$*), (*\eqref{eq:fibres}*)
-s2 = [svd(Th[f][:, f])[1] for f in fibres]          # (*$\sigma_2(T_q)$*): stencil bound
+Th = F @ T @ F.conj().T                             # (*DFT: $T=\bigoplus_qT_q$, \eqref{eq:fibres}*)
+s2 = [svd(Th[f][:, f])[1] for f in fibres]          # (*$\sigma_2(T_q)$: fibre bound \eqref{eq:stencil}*)
 w  = [norm((F @ orth(P))[f])**2 for f in fibres]    # (*fibre weight $w_q$; $=d(q)$ if $\Gamma_c$-invariant*)
-SP += eta**2 * gP.T @ gP; P = P - eta * gP          # (*Noether \eqref{eq:noether}: $P_j^\top P_j-P_0^\top P_0=\sum\eta^2\nabla_P^\top\nabla_P$*)
-K12 = max(nrm[s] / c12**s for s in range(12))       # (*$K_k$ of Proposition~\ref{prop:envelope}*)
-m_tol = ceil(log(tol / K12) / log(c12))             # (*guaranteed cycles to tol*)
+SP += eta**2 * gP.T @ gP; P = P - eta * gP          # (*conservation law \eqref{eq:noether}*)
+K12 = max(nrm[s] / c12**s for s in range(12))       # (*$K_k$, \eqref{eq:envelope}*)
 Kr = max((abs(w)-r) / svdvals(w*I - E)[-1] for w in grid)   # (*Kreiss $K_r$, \eqref{eq:kreiss}*)
 \end{lstlisting}
 
 %=====================================================================
-\section{What the paper's construction is, in this language}
-%=====================================================================
-\begin{itemize}\setlength\itemsep{0pt}
-  \item \S5 optima: the minimisers of $F_1$ on $\Pc$; for $g=\delta$ and $g=A$ they lie on the compact loci
-    $\Gc_\delta$, $\Gc_A$; the spectral one is a $T$-invariant point.
-  \item Eq.~4.13: the distance from $T^k$ to the determinantal variety $\Sigma_{\le kn_c}$, a bound over a set of
-    twice the dimension of the reachable $\Phi_k(\Pc)$ at $k=2$.
-  \item The dense optimisation of \texttt{method.pdf} \S8: gradient descent of $F_k$ on $\Pc$, lifted to $\Sc$ through
-    the horizontal covector \eqref{eq:grad}, started at $Q^{(1)}$; the sparse one restricts it to $\Nc_S$.
-\end{itemize}
-
-%=====================================================================
-\section{Checks}
+\Sec{Numerical verification}{s:checks}
 %=====================================================================
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
@@ -581,34 +573,24 @@ Kr = max((abs(w)-r) / svdvals(w*I - E)[-1] for w in grid)   # (*Kreiss $K_r$, \e
 statement & measured\\
 \midrule
 horizontality \eqref{eq:moment}, relative & $5.2\cdot10^{-17}$, $1.0\cdot10^{-16}$\\
-$dQ\in T_Q\Pc$ \eqref{eq:TP}, $\|QdQ+dQQ-dQ\|/\|dQ\|$ & $1.9\cdot10^{-15}$\\
-\eqref{eq:dQ} vs.\ finite differences & $1.2\cdot10^{-9}$\\
-vertical directions give $dQ=0$ & $6.8\cdot10^{-16}$\\
-\eqref{eq:grad} vs.\ finite differences of $\psi$ & $1.6\cdot10^{-5}$ ($h=10^{-6}$)\\
-Lemma~\ref{lem:angle}: $\|Q_\star\|_2$ vs.\ $1/\sin\theta_{\min}$ & $3.860027155747$ vs.\ $3.860027155747$\\
-$\operatorname{rank}T=n_{\text{black}}$ & 480 = 480\\
-$T=\bigoplus_qT_q$ (off-block part) & $3\cdot10^{-16}$\\
-Proposition~\ref{prop:stencil} attained by bilinear, $\varepsilon=1$ & $0.5590168266699$ vs.\ $0.5590168266699$\\
-Proposition~\ref{prop:coincide}: three $k=1$ optima, $\max|\Delta c_j|$ & $6.8\cdot10^{-13}$\\
-Proposition~\ref{prop:rr}: rate vs.\ $\kappa$ (subspace iteration) & $0.7173$ vs.\ $0.7174$\\
-Lemma~\ref{lem:hutch}: variance vs.\ formula & $1.47$ vs.\ $1.52\ (\times10^{-37})$\\
-Noether identity \eqref{eq:noether} & $5.6\cdot10^{-14}$, $1.8\cdot10^{-14}$\\
-Proposition~\ref{prop:saddle}: (a), (b), (c); $\|\nabla F_{12}(Q^{(1)})\|$ & $\le2\cdot10^{-15}$; $\le3.5\cdot10^{-14}$\\
-strict saddle: Hessian $\lambda_{\min}$ at $Q^{(1)}$ & $-1.68$, $-41.1$\\
-Proposition~\ref{prop:envelope} on 40 curves, $\max\|E^m\|/(K_{12}c_{12}^m)$ & $1.0000$\\
-Kreiss \eqref{eq:kreiss} left inequality & $1.26\le1.66$; $19.8\le106$\\
+$\delta Q$ tangent \eqref{eq:TP}: $\|Q\delta Q+\delta QQ-\delta Q\|/\|\delta Q\|$ & $1.9\cdot10^{-15}$\\
+\eqref{eq:dQ} against finite differences & $1.2\cdot10^{-9}$\\
+vertical directions give $\delta Q=0$ & $6.8\cdot10^{-16}$\\
+\eqref{eq:grad} against finite differences of $\psi$ & $1.6\cdot10^{-5}$ ($h=10^{-6}$)\\
+\eqref{eq:angle}: $\|Q_\star\|_2$ against $1/\sin\theta_{\min}$ & $3.860027155747$, $3.860027155747$\\
+$\operatorname{rank}T=n_{\text{black}}$ & $480=480$\\
+$T=\bigoplus_qT_q$, off-block part & $3\cdot10^{-16}$\\
+\eqref{eq:stencil} attained by bilinear interpolation, $\varepsilon=1$ & $0.5590168266699$, $0.5590168266699$\\
+coincidence of the three classical solutions, $\max|\Delta c_j|$ & $6.8\cdot10^{-13}$\\
+\eqref{eq:si}: rate against $\kappa$ & $0.7173$, $0.7174$\\
+\eqref{eq:var}: variance against formula & $1.47$, $1.52$ ($\times10^{-37}$)\\
+\eqref{eq:noether} & $5.6\cdot10^{-14}$, $1.8\cdot10^{-14}$\\
+\eqref{eq:saddle3} at $Q^{(1)}$; $\|\nabla F_{12}(Q^{(1)})\|$ & $\le2\cdot10^{-15}$; $\le3.5\cdot10^{-14}$\\
+Hessian $\lambda_{\min}$ at $Q^{(1)}$ & $-1.68$, $-41.1$\\
+\eqref{eq:envelope} on 40 curves, $\max\|E^m\|/(K_{12}c_{12}^m)$ & $1.0000$\\
+\eqref{eq:kreiss}, left inequality & $1.26\le1.66$; \ $19.8\le106$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-
-\begin{thebibliography}{9}\small
-\bibitem{absil} P.-A.~Absil, R.~Mahony, B.~Andrews, Convergence of the iterates of descent methods for analytic cost functions, \emph{SIAM J.\ Optim.}\ 16 (2005) 531--547.
-\bibitem{daviskahan} C.~Davis, W.~M.~Kahan, The rotation of eigenvectors by a perturbation III, \emph{SIAM J.\ Numer.\ Anal.}\ 7 (1970) 1--46.
-\bibitem{lee} J.~D.~Lee, M.~Simchowitz, M.~I.~Jordan, B.~Recht, Gradient descent only converges to minimizers, \emph{COLT} 2016.
-\bibitem{lojasiewicz} S.~\L ojasiewicz, Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels, 1963.
-\bibitem{parlett} B.~N.~Parlett, \emph{The Symmetric Eigenvalue Problem}, SIAM, 1998.
-\bibitem{saad} Y.~Saad, \emph{Numerical Methods for Large Eigenvalue Problems}, 2nd ed., SIAM, 2011.
-\bibitem{trefethen} L.~N.~Trefethen, M.~Embree, \emph{Spectra and Pseudospectra}, Princeton, 2005.
-\end{thebibliography}
 \end{document}
