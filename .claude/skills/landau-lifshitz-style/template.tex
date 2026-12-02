@@ -1,0 +1,32 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\usepackage{ll}
+
+\begin{document}
+\begin{center}
+{\large\textsc{Title of the Note}}\\[4pt]
+{\small subtitle}
+\end{center}
+{\small\tableofcontents}
+
+\Sec{The objects}{s:objects}
+Let $V$ be \dots, and let Latin indices $a,b,\dots$ refer to $V$. We write
+\begin{equation}\label{eq:first}
+  T^a{}_b=\delta^a{}_b-M^{ac}A_{cb},
+\end{equation}
+where $M^{ab}$ is \dots\ \emph{Thus \dots}\footnote{A remark or reference.}
+
+\begin{problems}
+\begin{problem}Show that \dots\end{problem}
+\begin{solution}By \eqref{eq:first}, \dots\end{solution}
+\end{problems}
+
+\Sec{The next step. A second phrase}{s:next}
+Substituting \eqref{eq:first} into \dots, we find \dots
+
+\appendix\LLappendix
+\Sec{Numerical realisation}{s:code}
+Code and checks, with comments tied to equation numbers.
+\end{document}
