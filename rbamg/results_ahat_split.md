@@ -32,3 +32,21 @@ Rotated diffusion  split on D^-1 A    ok     109.5 WU  15 cyc  op.cx 3.70  C-fra
 Rotated diffusion  split on I - T^2   FAIL  1727.4 WU 300 cyc  op.cx 2.83  C-fraction 0.500  differs from RS(A) at 16200 points
 Rotated diffusion  split on I - T^3   ok     115.7 WU  19 cyc  op.cx 3.31  C-fraction 0.500  level-0 split identical to RS(A)
 ```
+
+## All levels (m = 180 and 720): RS(A) vs RS(D^{-1}A), level by level
+```
+m= 180 Stagnation         levels 11 / 11   differing points per level: none   min diagonal over levels 9.16e-05   coarsest operator identical: True
+m= 180 Curved             levels 12 / 12   differing points per level: none   min diagonal over levels 5.68e-03   coarsest operator identical: True
+m= 180 Jump               levels 13 / 13   differing points per level: none   min diagonal over levels 1.43e-02   coarsest operator identical: True
+m= 180 Wind_neg e6        levels 12 / 12   differing points per level: none   min diagonal over levels 1.25e-04   coarsest operator identical: True
+m= 180 Oscillating e6     levels 13 / 13   differing points per level: none   min diagonal over levels 1.20e-03   coarsest operator identical: True
+m= 180 Rotated diffusion  levels 11 / 11   differing points per level: none   min diagonal over levels 1.06e-01   coarsest operator identical: True
+m= 720 Stagnation         levels 15 / 15   differing points per level: none   min diagonal over levels 5.77e-06   coarsest operator identical: True
+m= 720 Curved             levels 16 / 16   differing points per level: none   min diagonal over levels 1.40e-03   coarsest operator identical: True
+m= 720 Jump               levels 15 / 15   differing points per level: none   min diagonal over levels 3.58e-03   coarsest operator identical: True
+m= 720 Wind_neg e6        levels 16 / 16   differing points per level: none   min diagonal over levels 1.04e-05   coarsest operator identical: True
+m= 720 Oscillating e6     levels 18 / 18   differing points per level: none   min diagonal over levels 2.85e-04   coarsest operator identical: True
+m= 720 Rotated diffusion  levels 15 / 15   differing points per level: none   min diagonal over levels 4.95e-02   coarsest operator identical: True
+```
+Identical splittings on every level of every hierarchy; every diagonal entry is positive (smallest 5.8e-6, stagnation
+m = 720), which is the condition for the row-scaling argument on coarse levels.
