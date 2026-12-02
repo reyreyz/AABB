@@ -1,0 +1,397 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs,graphicx,xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\St}{\operatorname{St}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Sc}{\mathcal{S}}
+\newcommand{\Uc}{\mathcal{U}}
+\newcommand{\Wc}{\mathcal{W}}
+\newcommand{\Gc}{\mathcal{G}}
+\newcommand{\Nc}{\mathcal{N}}
+\newcommand{\Samp}{\mathcal{P}_S}
+
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},escapeinside={(*}{*)},
+  frame=single,framerule=0.3pt,rulecolor=\color{black!25},aboveskip=6pt,belowskip=6pt}
+
+\title{The geometry of two-grid optimisation:\\ projector manifolds, gauge symmetry and fibre strata}
+\author{}\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3.2em}
+\begin{abstract}\noindent
+The two-grid correction is a point $Q$ of the manifold $\Pc$ of rank-$n_c$ idempotents; $(P,R)$ is a
+$\GL(n_c)$-gauge representative of it. Interpolation moves $\im Q$, restriction moves $\ker Q$. The objective
+$F_k=\log\|E^k\|$ is a function on $\Pc$; its gradient is a horizontal covector. Sparse operators live on a
+submanifold carrying $\approx1\%$ of its dimensions; Galerkin operators on a compact one. Under the coarse translation group the
+coarse space splits into fibres, and stencil interpolation is confined to the stratum ``one direction per fibre''.
+The optima of the anisotropic study lie in a different stratum (0 or 2 directions per fibre). This explains, with
+numbers, every observation of \S\S7--8 of \texttt{method.pdf}.
+\end{abstract}
+
+%=====================================================================
+\section{Objects}\label{sec:objects}
+%=====================================================================
+Fine space $V\cong\R^n$, indices $a,b,c,\dots$; coarse space $V_c\cong\R^{n_c}$, indices $\alpha,\beta,\gamma,\dots$;
+summation over repeated indices.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+object & type & meaning\\
+\midrule
+$A_{ab}$ & $S^2V^*$, positive definite & bilinear form; $r_a=A_{ab}e^b$ is a residual (covector)\\
+$M^{ab}$ & $V\otimes V$ & smoother (approximate inverse $V^*\to V$)\\
+$T^a{}_b=\delta^a{}_b-M^{ac}A_{cb}$ & $\End V$ & smoothing propagator\\
+$P^a{}_\alpha$ & $\Hom(V_c,V)$ & interpolation\\
+$R^{\alpha a}$ & $\Hom(V^*,V_c)$ & restriction (acts on residuals)\\
+$W^\alpha{}_b:=R^{\alpha a}A_{ab}$ & $\Hom(V,V_c)$ & restriction of errors\\
+$G^\alpha{}_\beta:=\big((WP)^{-1}\big)^\alpha{}_\beta$ & $\End V_c$ & inverse coarse operator $(RAP)^{-1}$\\
+$Q^a{}_b:=P^a{}_\alpha G^\alpha{}_\beta W^\beta{}_b$ & $\End V$ & coarse-grid projector\\
+$\Pi^a{}_b:=\delta^a{}_b-Q^a{}_b$ & $\End V$ & coarse-grid correction\\
+$E^a{}_b:=\Pi^a{}_cT^c{}_b$ & $\End V$ & two-grid propagator (paper eq.~2.5)\\
+$g_{ab}$ & $S^2V^*$ & measuring metric: $\delta_{ab}$ (Euclidean) or $A_{ab}$ (energy)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Norms of $(1,1)$-tensors use $g$: $X^\dagger{}^a{}_b=g^{ac}X^d{}_cg_{db}$,
+$\|X\|_{S_p,g}=\big(\tr(X^\dagger X)^{p/2}\big)^{1/p}$, and
+\begin{equation}\label{eq:F}
+  F_k:=\log\|E^k\|_{S_p,g},\qquad c_k:=\|E^k\|_{2,g}^{1/k}=e^{F_k/k}\ (p=\infty).
+\end{equation}
+$F_k$ is not $\GL(V)$-invariant: it depends on $g$ (paper eq.~4.6: changing $g$ is a similarity transform).
+
+%=====================================================================
+\section{Gauge symmetry: the bundle $\Sc\to\Pc$}\label{sec:bundle}
+%=====================================================================
+\begin{definition}
+$\Sc:=\{(P,W):\det(WP)\neq0\}\subset\Hom(V_c,V)\times\Hom(V,V_c)$ (open). $\GL(V_c)$ acts on the right,
+\begin{equation}\label{eq:gauge}
+  P^a{}_\alpha\mapsto P^a{}_\beta h^\beta{}_\alpha,\qquad W^\alpha{}_b\mapsto(h^{-1})^\alpha{}_\beta W^\beta{}_b,
+  \qquad G\mapsto h^{-1}Gh,\qquad Q\mapsto Q .
+\end{equation}
+$\Pc:=\{Q\in\End V:\ Q^2=Q,\ \operatorname{rank}Q=n_c\}$, \ $\pi:\Sc\to\Pc$, $\pi(P,W)=PGW$.
+\end{definition}
+\begin{proposition}\label{prop:bundle}
+$\pi$ is a principal $\GL(n_c)$-bundle, and
+\begin{equation}\label{eq:Pdiff}
+  \Pc\ \xrightarrow{\ \cong\ }\ \{(\Uc,\Wc)\in\Gr(n_c,V)\times\Gr(n-n_c,V):\ \Uc\cap\Wc=0\},\qquad
+  Q\mapsto(\im Q,\ker Q)=(\im P,\ker W),
+\end{equation}
+an open dense subset; $\dim\Pc=2n_c(n-n_c)$.
+\end{proposition}
+\noindent So the method is a point $(\Uc,\Wc)$: \emph{$P$ chooses the coarse space $\Uc$, $R$ (through $W=RA$) chooses
+its complement $\Wc=\ker RA$}, and $\Pi$ is the oblique projector onto $\Wc$ along $\Uc$. Galerkin $R=P^\top$ means
+$\Wc=\Uc^{\perp_A}$.
+
+%=====================================================================
+\section{Tangent geometry}\label{sec:tangent}
+%=====================================================================
+\paragraph{Tangent space of $\Pc$.} Differentiating $Q^2=Q$: $X=QX+XQ$. Multiplying by $Q$ or $\Pi$ on both sides
+gives $QXQ=0=\Pi X\Pi$, hence
+\begin{equation}\label{eq:TP}
+  T_Q\Pc=\{X:\ X=\Pi XQ+QX\Pi\}\ \cong\ \Hom(\Uc,\Wc)\oplus\Hom(\Wc,\Uc)\ \cong\ T_\Uc\Gr(n_c)\oplus T_\Wc\Gr(n-n_c).
+\end{equation}
+
+\paragraph{Differential of $\pi$.} With $dG=-G(dW\,P+W\,dP)G$:
+\begin{equation}\label{eq:dQ}
+  dQ^a{}_b=\underbrace{\Pi^a{}_c\,dP^c{}_\alpha\,G^\alpha{}_\beta W^\beta{}_b}_{\in\Hom(\Uc,\Wc):\ \text{moves }\Uc}
+  \;+\;\underbrace{P^a{}_\alpha G^\alpha{}_\beta\,dW^\beta{}_c\,\Pi^c{}_b}_{\in\Hom(\Wc,\Uc):\ \text{moves }\Wc}.
+\end{equation}
+The first block depends only on $dP$, the second only on $dW$: interpolation and restriction act on the two
+Grassmann factors separately. ($\Pi\,dP\,GW$ vanishes on $\Wc=\ker W$ and maps into $\Wc=\im\Pi$; $PG\,dW\,\Pi$ vanishes
+on $\Uc$ and maps into $\Uc$.)
+
+\paragraph{Vertical space.} $\ker d\pi=\{(Ph,-hW):h\in\mathfrak{gl}(n_c)\}$: insert in \eqref{eq:dQ}, use
+$\Pi P=0$, $W\Pi=0$.
+
+\paragraph{Extra flat directions of $F_k$.} $E=T-PGWT$ depends on $W$ only through $WT$ and $WP$. Hence $F_k$ is
+constant along $W\mapsto W+Z$ with $ZT=0$, $ZP=0$: $n_c\,(n-\dim(\im T+\im P))$ further directions.
+For red--black Gauss--Seidel $\operatorname{rank}T=n_{\text{black}}$ ($=480$ for $n=961$), so at least
+$225\cdot(961-705)=57\,600$ directions are flat: only $\Wc\cap(\im T+\im P)$ matters.
+
+%=====================================================================
+\section{The objective and its gradient}\label{sec:gradient}
+%=====================================================================
+\paragraph{Saddle form.} $V\in\St(n,r)$ enters through $\operatorname{span}V\in\Gr(r,n)$ ($f(\theta,VO)=f(\theta,V)$,
+$O\in O(r)$). The method of \texttt{method.pdf} solves
+$\min_{Q\in\Pc}\max_{[V]\in\Gr(r,n)}f(Q,V)$, $f=\log\|E^kV\|_{S_p}$: Rayleigh--Ritz is an ascent step on $\Gr(r,n)$,
+Danskin is the envelope theorem on $\Pc\times\Gr(r,n)$.
+
+\paragraph{Covector.} Freeze $V$ and the cotangent $\Omega=\partial f/\partial(E^kV)$; $\psi=\tr(\Omega^\top E^kV)$.
+With $x_t=E^tV$, $y_{t+1}=(E^\top)^{k-1-t}\Omega$ and $dE=-dQ\,T$:
+\begin{equation}\label{eq:inter}
+  a_t=Tx_t,\quad e_t^\alpha=G^\alpha{}_\beta W^\beta{}_b a_t^b,\quad b_t=\Pi a_t,\quad
+  \hat y_{t,a}=y_{t+1,c}\Pi^c{}_a,\quad z_{t,\alpha}=y_{t+1,a}P^a{}_\beta G^\beta{}_\alpha,
+\end{equation}
+\begin{equation}\label{eq:grad}
+  \frac{\partial\psi}{\partial P^a{}_\alpha}=-\sum_t\hat y_{t,a}\,e_t^\alpha,\qquad
+  \frac{\partial\psi}{\partial W^\alpha{}_b}=-\sum_t z_{t,\alpha}\,b_t^b .
+\end{equation}
+$e_t\in V_c$ is the coarse correction, $b_t\in\Wc$ the error after it, $\hat y_t\in\Uc^0$ (annihilates $\Uc$) the adjoint
+after it, $z_t\in V_c^*$ the coarse adjoint.
+
+\begin{proposition}[horizontality]\label{prop:horiz}
+The gradient annihilates the vertical space, term by term:
+\begin{equation}\label{eq:moment}
+  P^a{}_\beta\,\frac{\partial\psi}{\partial P^a{}_\alpha}=0,\qquad
+  \frac{\partial\psi}{\partial W^\alpha{}_b}\,W^\beta{}_b=0 .
+\end{equation}
+\end{proposition}
+\begin{proof}$\hat y_{t,a}P^a{}_\beta=(y^\top\Pi P)_\beta=0$ and $W^\beta{}_bb_t^b=(W\Pi a_t)^\beta=0$.\end{proof}
+\noindent The $\GL(n_c)$ moment map $\mu=P^\top\nabla_P-\nabla_WW^\top$ vanishes identically (Noether), so the
+gradient is the horizontal lift of $dF_k\in T^*_Q\Pc$.
+
+\paragraph{Sparsity as a pull-back.} For a linear subspace $\iota_S:L_S\hookrightarrow\Hom(V_c,V)\times\Hom(V,V_c)$
+(fixed patterns), $\iota_S^*\,d\psi=\Samp\,d\psi$: the sampling operator. \emph{Lifting the sparsity removes
+$\iota_S^*$}; \eqref{eq:grad} is then the full covector (\texttt{method.pdf}, eq.~8.3).
+
+%=====================================================================
+\section{Submanifolds, compactness, angles}\label{sec:sub}
+%=====================================================================
+\paragraph{Sparse submanifold.} $\Nc_S:=\pi(L_S\cap\Sc)$. Diagonal $h\in(\R^\times)^{n_c}$ preserves the patterns, so
+\begin{equation}\label{eq:dimS}
+  \dim\Nc_S\le|S(P)|+|S(R)|-n_c=2025+2025-225=3825\ \ll\ \dim\Pc=331\,200\qquad(n=961):
+\end{equation}
+sparse methods explore $1.2\%$ of the dimensions.
+
+\paragraph{Galerkin locus.} $\Gc_g:=\{Q:Q^\dagger=Q\}=\{\Wc=\Uc^{\perp_g}\}\cong\Gr(n_c,n)$, compact,
+$\dim=n_c(n-n_c)$. $R=P^\top\Leftrightarrow Q\in\Gc_A$.
+
+\begin{lemma}[non-compactness; standard]\label{lem:angle}
+For $0\neq Q\neq I$: $\ \|Q\|_g=\|\Pi\|_g=1/\sin\theta^g_{\min}(\Uc,\Wc)$, with $\theta_{\min}^g$ the smallest principal
+angle in the metric $g$. On $\Gc_g$: $\theta=\pi/2$, $\|\Pi\|_g=1$. $\|\Pi\|\to\infty$ at
+$\partial\Pc=\{\Uc\cap\Wc\neq0\}=\{\det WP=0\}$.
+\end{lemma}
+\noindent Since $\|E\|\le\|\Pi\|\,\|T\|$, every observed $\|E\|_2$ bounds the angle:
+$\sin\theta_{\min}\le\|T\|_2/\|E\|_2$.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+free-$R$ sparse run (max over variants) & $\|E\|_2$ & $\|T\|_2$ & $\theta_{\min}\le$\\
+\midrule
+Dirichlet $\varepsilon=0.1$ & 20.9 & 1.404 & $3.9^\circ$\\
+periodic $\varepsilon=0.01$ & 86.1 & 1.414 & $0.94^\circ$\\
+periodic $\varepsilon=0.001$ & 2699.9 & 1.414 & $0.030^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Free $R$ drives $(\Uc,\Wc)$ towards $\partial\Pc$ (near-singular periodic $A$ makes this direction cheap); the Galerkin
+variant lives on the compact $\Gc_A$ and cannot. This is the consistency result of \S7 in geometric form.
+
+%=====================================================================
+\section{Distinguished points and the coincidence of the three $k=1$ optima}\label{sec:points}
+%=====================================================================
+Paper \S5: $Q^{(1)}_\delta=UU^\top\in\Gc_\delta$ (Eckart--Young, $U$ = top-$n_c$ left singular vectors of $T$);
+$Q^{(1)}_A\in\Gc_A$ (same in the $A$-metric); $Q_\rho$ with $[Q_\rho,T]=0$ (spectral projector).
+
+\begin{proposition}\label{prop:coincide}
+Periodic case. Let $\Gamma=\langle(2,0),(0,2),(1,1)\rangle$ (translations preserving the red--black colouring). $\Gamma$
+commutes with $A$, $M$, $T$; its isotypic components are $V_\vartheta=\operatorname{span}\{\phi_\vartheta,\phi_{\vartheta+(\pi,\pi)}\}$,
+and $T|_{V_\vartheta}=u_\vartheta\otimes v_\vartheta^*$ has rank $\le1$. Hence the left singular vector, the eigenvector and the
+$A$-singular direction of each block are all $u_\vartheta$, and the three optima coincide whenever their block rankings
+($\|u\|\|v\|$, $|v^*u|$, $\|A^{1/2}u\|\|A^{-1/2}v\|$) select the same $n_c$ blocks.
+\end{proposition}
+\begin{proof}
+The annihilator of $\Gamma$ in the dual torus is $\{0,(\pi,\pi)\}$, giving the 2-dimensional components. A
+red-then-black sweep overwrites red values from black ones, so $T=TJ_{\text{black}}$; multiplication by
+$(-1)^{i+j}$ maps $\phi_\vartheta\mapsto\phi_{\vartheta+(\pi,\pi)}$, so
+$J_{\text{black}}|_{V_\vartheta}=\tfrac12\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)$, rank one. $A$ is diagonal in
+the Fourier basis, so $A^{1/2}T_\vartheta A^{-1/2}=(A^{1/2}u)\otimes(A^{-1/2}v)^*$, whose left singular direction maps
+back to $A^{-1/2}A^{1/2}u=u$.
+\end{proof}
+\noindent Observed: the three curves $c_j$ agree to $6.8\cdot10^{-13}$ in all 8 cases (Dirichlet: sine modes, numerical).
+
+%=====================================================================
+\section{Why $k$-cycle optimisation leaves $Q^{(1)}$}\label{sec:k}
+%=====================================================================
+\paragraph{Majorant.} Submultiplicativity and Gelfand's formula:
+\begin{equation}\label{eq:chain}
+  \log\rho(E)\ \le\ \tfrac1kF_k\ \le\ F_1,\qquad \tfrac1kF_k\downarrow\log\rho .
+\end{equation}
+$Q^{(1)}$ minimises the majorant $kF_1$, not $F_k$; $dF_k(Q^{(1)})\neq0$. Observed: starting at $Q^{(1)}$,
+$c_{12}$ falls from $0.52$ to $0.09$ (Dirichlet $\varepsilon=0.01$).
+
+\paragraph{Determinantal geometry (paper \S4).} $E^k=T^k-X_k$ with $X_k$ on the determinantal variety
+$\Sigma_{\le r}=\{\operatorname{rank}\le r\}$, $r=kn_c$, $\dim\Sigma_{\le r}=r(2n-r)$. The bound
+$\sigma_{r+1}(T^k)=\operatorname{dist}_2(T^k,\Sigma_{\le r})$ (Eckart--Young) is the distance to the whole variety; the
+method reaches only $\Phi_k(\Pc)$, $\Phi_k(Q)=(\Pi T)^k$, with $\dim\Phi_k(\Pc)\le\dim\Pc$.
+\begin{center}\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+$k$ & $\dim\Pc$ & $\dim\Sigma_{\le kn_c}$ & bound $\sigma_{kn_c+1}(T^k)$ & measured $\|E^k\|_2$\\
+\midrule
+2 & 331\,200 & 662\,400 & $8.9\cdot10^{-4}$ & $0.35$\\
+12 & 331\,200 & $n^2$ (all) & $0$ & $3.1\cdot10^{-13}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $k=2$ the reachable set has half the dimension of the variety (for $n_c\approx n/4$:
+$2n_c(n-n_c)\approx\tfrac38n^2$ vs.\ $2n_c(2n-2n_c)\approx\tfrac34n^2$), so the Eckart--Young point is generically not
+reachable; this matches the gap.
+
+%=====================================================================
+\section{Where the dense optimum sits}\label{sec:where}
+%=====================================================================
+Dirichlet, $\varepsilon=0.01$, $n=961$, dense $k=12$ optimum $Q_\star$ vs.\ $Q^{(1)}$:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+quantity & $Q^{(1)}$ & $Q_\star$\\
+\midrule
+$\|Q\|_2=\|\Pi\|_2$ & 1 & 3.860\\
+$\theta_{\min}(\Uc,\Wc)$ (Lemma~\ref{lem:angle}; $1/\sin\theta=3.860$) & $90^\circ$ & $15.0^\circ$\\
+Euclidean defect $\|Q-Q^\top\|/\|Q\|$ & 0 & 1.16\\
+Galerkin defect $\|AQ-(AQ)^\top\|/\|AQ\|$ & -- & 1.37\\
+principal angles $\Uc_\star$ vs.\ $\Uc^{(1)}$: max / median & -- & $38.7^\circ$ / $13.3^\circ$\\
+principal angles $\Wc_\star$ vs.\ $\Wc^{(1)}$: max / median & -- & $52.2^\circ$ / $0^\circ$\\
+$\rho(E)$ \ / \ $c_{12}$ \ / \ $\|E\|_2$ & 0.499 / 0.522 / 0.865 & 0.081 / 0.091 / 3.37\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength\itemsep{0pt}
+  \item $Q_\star$ is far from both compact loci $\Gc_\delta$, $\Gc_A$: a genuinely oblique projector. The transient is
+    bought with obliqueness: $\|E\|_2=3.37\le\|\Pi\|_2\|T\|_2=3.86\cdot1.40=5.42$.
+  \item At least half of the 736 angles between $\Wc_\star$ and $\Wc^{(1)}$ vanish: $W$ moved only inside
+    $\im T+\im P$ (flat directions, \S\ref{sec:tangent}).
+  \item $\rho(E_\star)=0.081<|\lambda_{n_c+1}(T)|=0.499$ (periodic: $0.068<0.490$). The $T$-invariant projectors
+    $\{[Q,T]=0\}$ are a finite set of points of $\Pc$; their value $|\lambda_{n_c+1}(T)|$ is attained there but is not
+    the minimum of $\rho$ over $\Pc$ (cf.\ paper Table~5.1: the $G=A$ pair has $\rho=0.4017<0.4667$).
+\end{itemize}
+
+%=====================================================================
+\section{Anisotropy: the fibre stratification}\label{sec:fibres}
+%=====================================================================
+\paragraph{Fibres.} Coarse translations $\Gamma_c=\langle(2,0),(0,2)\rangle\cong(\mathbb Z_{N/2})^2$ commute with $A$, $T$.
+With $B_c$ the coarse Brillouin torus ($|B_c|=n_c$),
+\begin{equation}\label{eq:fibres}
+  V=\bigoplus_{q\in B_c}F_q,\quad F_q=\operatorname{span}\{\phi_{q+(\pi s_1,\pi s_2)}\}_{s\in\{0,1\}^2}\ (\dim4),\qquad
+  T=\bigoplus_qT_q,\ \operatorname{rank}T_q=2 .
+\end{equation}
+(Measured: off-block part $3\cdot10^{-16}$; ranks $\{2:255,\ 0:1\}$ for $\varepsilon\le0.1$.) A $\Gamma_c$-invariant coarse
+space is $\Uc=\bigoplus_q\Uc_q$, $\Uc_q\in\Gr(d(q),F_q)$, $\sum_qd(q)=n_c$: the space of such $\Uc$ is
+\emph{stratified by the fibre-dimension function} $d:B_c\to\{0,\dots,4\}$.
+
+\paragraph{Stencils.} A translation-invariant $P$ (and $R$) with one coarse unknown per $2\times2$ cell has a symbol
+$p(q)\in F_q$: $d\equiv1$, a section of the $\Gr(1,4)$-bundle over $B_c$; a $3\times3$ stencil makes $p$ a trigonometric
+polynomial of degree $\le1$, i.e.\ a smooth section.
+
+\begin{proposition}[stencil bound]\label{prop:stencil}
+If $Q$ commutes with $\Gamma_c$ and $d\equiv1$, then $\ \|E\|_2=\max_q\|(I-Q_q)T_q\|_2\ \ge\ \max_q\sigma_2(T_q)$.
+\end{proposition}
+\begin{proof}The unitary DFT block-diagonalises $E$; in each fibre $Q_qT_q$ has rank $\le1$; Eckart--Young.\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+periodic, $n=1024$ & $\varepsilon=1$ & $0.1$ & $0.01$ & $0.001$\\
+\midrule
+stencil bound $\max_q\sigma_2(T_q)$ & 0.559 & 1.229 & 1.393 & 1.412\\
+$\|E\|_2$ bilinear (a stencil) & 0.559 & 1.481 & 1.921 & 1.951\\
+$\|E\|_2$ optimal $k{=}1$ $=\sigma_{n_c+1}(T)$ & 0.388 & 0.764 & 0.855 & 0.865\\
+fibres of $Q^{(1)}$ with $d=0\,/\,1\,/\,2$ & 29 / 193 / 26 (+8) & 112 / 32 / 112 & 112 / 32 / 112 & 112 / 32 / 112\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength\itemsep{0pt}
+  \item ($+8$ at $\varepsilon=1$: fibres with non-integer weight, where the cut at $n_c$ splits a degenerate cluster.)
+  \item Bilinear attains the bound at $\varepsilon=1$ (to $10^{-15}$). For $\varepsilon\le0.1$ the bound exceeds 1:
+    \emph{every} stencil coarse space has $\|E\|_2>1$.
+  \item The $k=1$ optimum leaves the stratum $d\equiv1$: 112 fibres carry two directions, 112 none (integer weights,
+    so $\Uc^{(1)}$ is exactly $\Gamma_c$-invariant). The doubly-slow fibres are those with large $\sigma_2(T_q)$
+    (correlation $0.93$; mean $\sigma_2=1.23$ on $d=2$ fibres, $0.35$ on $d=0$ fibres): $y$-smooth harmonics, slow for
+    both $x$-aliases $a$ and $a+\pi$.
+  \item The dense $k=12$ optimum (periodic, $\varepsilon=0.01$) has fibre weights
+    $w_q=\|\mathrm{Pr}_{F_q}\Uc_\star\|_F^2$ distributed $112\in[0,0.5)$, $32\in[1,1.5)$, $112\in[1.5,2)$: the same
+    jump pattern, approximately invariant (invariance defect $0.35$).
+  \item The bound is a $k=1$ statement. For $k\ge2$ the per-fibre rank bound $\sigma_{k+1}(T_q^k)$ is $0$
+    ($\operatorname{rank}T_q=2\le k$), so the sparse failure at $k=12$ is \emph{consistent with}, not implied by,
+    the stratum picture: both optima use rank-jumping fibre assignments, which a local (degree-1 symbol) $P$ cannot
+    produce.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_fibres.pdf}
+  \caption{Periodic, $\varepsilon=0.01$, functions on the coarse Brillouin torus $B_c=[0,\pi)^2$. (a) $\sigma_2(T_q)$,
+  the per-fibre stencil bound. (b)--(d) fibre dimension $d(q)$ (or weight $w(q)$) of the coarse space: bilinear is
+  the stratum $d\equiv1$; both optima jump between 0 and 2, following (a).}
+  \label{fig:fibres}
+\end{figure}
+
+\paragraph{Gauge conditioning and the starting point.} Adam is a coordinate-diagonal metric on $\Sc$, not
+$\GL(n_c)$-invariant, so the descent depends on the representative. Start at $Q^{(1)}$: $P=U$, $W=U^\top$,
+$WP=I$ ($\operatorname{cond}=1$). Bilinear start: $\operatorname{cond}(WP)=\operatorname{cond}(P^\top AP)=1.0$--$1.7\cdot10^2$
+(Dirichlet) but $1.0\cdot10^6$ (periodic, near-null constant mode). The periodic bilinear starts are the runs that
+failed ($c_{12}=0.70,\,0.30,\,1.02$).
+
+%=====================================================================
+\section{Code (\texttt{amgopt/geom\_checks.py}, \texttt{geom\_fig.py})}
+%=====================================================================
+\begin{lstlisting}
+G  = inv(W @ P); Q = P @ G @ W; Pi = I - Q          # (*$G=(WP)^{-1}$, $Q=PGW$, $\Pi=I-Q$*)
+th = subspace_angles(orth(Q), null_space(Q)).min()  # (*$\theta_{\min}(\Uc,\Wc)$*); check (*$1/\sin\theta=\|Q\|_2$*)
+dQ = Pi @ dP @ G @ W + P @ G @ dW @ Pi              # (*\eqref{eq:dQ}*)
+assert norm(Q @ dQ + dQ @ Q - dQ) < 1e-14 * norm(dQ)   # (*$dQ\in T_Q\Pc$*), (*\eqref{eq:TP}*)
+gP -= (Pi.T @ y) @ (G @ W @ T @ x).T                # (*$\partial\psi/\partial P=-\sum_t\hat y_te_t^\top$*)
+gW -= (G.T @ P.T @ y) @ (Pi @ T @ x).T              # (*$\partial\psi/\partial W=-\sum_tz_tb_t^\top$*)
+assert norm(P.T @ gP) < 1e-15 and norm(gW @ W.T) < 1e-15   # (*horizontality \eqref{eq:moment}*)
+Th = F @ T @ F.conj().T                             # (*DFT: $T=\bigoplus_qT_q$*), (*\eqref{eq:fibres}*)
+s2 = [svd(Th[f][:, f])[1] for f in fibres]          # (*$\sigma_2(T_q)$*): stencil bound
+w  = [norm((F @ orth(P))[f])**2 for f in fibres]    # (*fibre weight $w_q$; $=d(q)$ if $\Gamma_c$-invariant*)
+\end{lstlisting}
+
+%=====================================================================
+\section{What the paper's construction is, in this language}
+%=====================================================================
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \S5 optima: the minimisers of $F_1$ on $\Pc$; for $g=\delta$ and $g=A$ they lie on the compact loci
+    $\Gc_\delta$, $\Gc_A$; the spectral one is a $T$-invariant point.
+  \item Eq.~4.13: the distance from $T^k$ to the determinantal variety $\Sigma_{\le kn_c}$, a bound over a set of
+    twice the dimension of the reachable $\Phi_k(\Pc)$ at $k=2$.
+  \item The dense optimisation of \texttt{method.pdf} \S8: gradient descent of $F_k$ on $\Pc$, lifted to $\Sc$ through
+    the horizontal covector \eqref{eq:grad}, started at $Q^{(1)}$; the sparse one restricts it to $\Nc_S$.
+\end{itemize}
+
+%=====================================================================
+\section{Checks}
+%=====================================================================
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+statement & measured\\
+\midrule
+horizontality \eqref{eq:moment}, relative & $5.2\cdot10^{-17}$, $1.0\cdot10^{-16}$\\
+$dQ\in T_Q\Pc$ \eqref{eq:TP}, $\|QdQ+dQQ-dQ\|/\|dQ\|$ & $1.9\cdot10^{-15}$\\
+\eqref{eq:dQ} vs.\ finite differences & $1.2\cdot10^{-9}$\\
+vertical directions give $dQ=0$ & $6.8\cdot10^{-16}$\\
+\eqref{eq:grad} vs.\ finite differences of $\psi$ & $1.6\cdot10^{-5}$ ($h=10^{-6}$)\\
+Lemma~\ref{lem:angle}: $\|Q_\star\|_2$ vs.\ $1/\sin\theta_{\min}$ & $3.860027155747$ vs.\ $3.860027155747$\\
+$\operatorname{rank}T=n_{\text{black}}$ & 480 = 480\\
+$T=\bigoplus_qT_q$ (off-block part) & $3\cdot10^{-16}$\\
+Proposition~\ref{prop:stencil} attained by bilinear, $\varepsilon=1$ & $0.5590168266699$ vs.\ $0.5590168266699$\\
+Proposition~\ref{prop:coincide}: three $k=1$ optima, $\max|\Delta c_j|$ & $6.8\cdot10^{-13}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
