@@ -82,11 +82,12 @@ def adam_step(th, g, st, lr, b1=0.9, b2=0.999, eps=1e-12):
 
 
 def optimise(X, XT, th, n, r=16, p=32.0, n_probe=0, iters=500, lr=3e-3, rr_per_step=1,
-             warm=20, seed=0, log_every=50, callback=None, tol=0.05, resample=25):
+             warm=20, seed=0, log_every=50, callback=None, tol=0.05, resample=25, freeze=()):
     """min_theta max_V f(theta, V): alternate Rayleigh-Ritz ascent and Adam descent.
     Safeguard: a step that raises f by > tol (in log) is undone and the step size halved
     (backtracking on the Adam direction). Probes Z are held fixed for `resample` steps so
-    that f-values are comparable within a block (sample-average approximation)."""
+    that f-values are comparable within a block (sample-average approximation).
+    freeze: parameter groups held fixed (e.g. ("Mpre", "Mpost") to optimise P, R only)."""
     f = make_objective(X, XT, p, n_probe)
     vg = jax.jit(jax.value_and_grad(f))
     rr = jax.jit(make_rr(X, XT))
@@ -102,7 +103,8 @@ def optimise(X, XT, th, n, r=16, p=32.0, n_probe=0, iters=500, lr=3e-3, rr_per_s
             key, sk = jax.random.split(key)
             Z, prev = jax.random.normal(sk, (n, n_probe)), None    # new probes: reset comparison
         val, g = vg(th, V, Z)                                      # Danskin gradient
-        if prev is not None and val > prev[0] + tol:               # step went uphill:
+        g = {key: ([jnp.zeros_like(x) for x in gs] if key in freeze else gs) for key, gs in g.items()}
+        if prev is not None and not (val <= prev[0] + tol):        # uphill or non-finite:
             val, g, th, st, V, s = prev                            #   undo it
             scale *= 0.5                                           #   and halve the step
         else:

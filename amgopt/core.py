@@ -80,11 +80,18 @@ def galerkin_structure(Rp, Ap, Pp):
 # ----------------------------------------------------------------------------
 # model problem: 2D (anisotropic) Poisson, geometric coarsening, bilinear P
 # ----------------------------------------------------------------------------
-def poisson2d(N, eps=1.0):
+def poisson2d(N, eps=1.0, bc="dirichlet", shift=0.0):
+    """5-point  -eps u_xx - u_yy (+ shift u),  x along the first grid index.
+    bc='dirichlet': N x N interior points;  bc='periodic': N x N torus (shift > 0 removes the
+    constant null space)."""
     idx = np.arange(N * N).reshape(N, N)
-    r, c, v = [idx.ravel()], [idx.ravel()], [np.full(N * N, 2 + 2 * eps)]
+    r, c, v = [idx.ravel()], [idx.ravel()], [np.full(N * N, 2 + 2 * eps + shift)]
     for (di, dj, w) in [(1, 0, -eps), (-1, 0, -eps), (0, 1, -1.0), (0, -1, -1.0)]:
         I, J = np.meshgrid(np.arange(N), np.arange(N), indexing="ij")
+        if bc == "periodic":
+            m = np.ones_like(I, bool)
+            r.append(idx[I, J].ravel()); c.append(idx[(I + di) % N, (J + dj) % N].ravel())
+            v.append(np.full(m.sum(), w)); continue
         m = (I + di >= 0) & (I + di < N) & (J + dj >= 0) & (J + dj < N)
         r.append(idx[I[m], J[m]]); c.append(idx[I[m] + di, J[m] + dj]); v.append(np.full(m.sum(), w))
     r, c, v = map(np.concatenate, (r, c, v))
@@ -92,16 +99,22 @@ def poisson2d(N, eps=1.0):
     return p, v[p.order]
 
 
-def bilinear(N):
-    """P: (N x N fine) <- (Nc x Nc coarse), N = 2 Nc + 1, coarse (I,J) at fine (2I+1, 2J+1)."""
-    Nc = (N - 1) // 2
+def bilinear(N, bc="dirichlet"):
+    """P: (N x N fine) <- (Nc x Nc coarse).
+    dirichlet: N = 2 Nc + 1, coarse (I,J) at fine (2I+1, 2J+1);
+    periodic : N = 2 Nc,     coarse (I,J) at fine (2I, 2J), indices mod N."""
+    per = bc == "periodic"
+    Nc, o = (N // 2, 0) if per else ((N - 1) // 2, 1)
     w = {-1: 0.5, 0: 1.0, 1: 0.5}
     r, c, v = [], [], []
     for I in range(Nc):
         for J in range(Nc):
             for di in (-1, 0, 1):
                 for dj in (-1, 0, 1):
-                    r.append((2 * I + 1 + di) * N + 2 * J + 1 + dj); c.append(I * Nc + J)
+                    fi, fj = 2 * I + o + di, 2 * J + o + dj
+                    if per:
+                        fi, fj = fi % N, fj % N
+                    r.append(fi * N + fj); c.append(I * Nc + J)
                     v.append(w[di] * w[dj])
     p = Pat(r, c, (N * N, Nc * Nc))
     return p, np.asarray(v)[p.order]
@@ -110,15 +123,19 @@ def bilinear(N):
 class Hierarchy:
     """Static structure + initial parameters of an L-level method."""
 
-    def __init__(self, N, L, eps=1.0, tie_R=False, smoother="rbgs"):
-        assert (N + 1) % 2 ** (L - 1) == 0, "N = 2^m - 1 with enough levels"
-        self.L, self.tie_R = L, tie_R
-        self.Ap0, self.Av0 = poisson2d(N, eps)
+    def __init__(self, N, L, eps=1.0, tie_R=False, smoother="rbgs", bc="dirichlet", shift=0.0,
+                 normalize_P=False):
+        if bc == "periodic":
+            assert N % 2 ** (L - 1) == 0, "periodic: N divisible by 2^(L-1)"
+        else:
+            assert (N + 1) % 2 ** (L - 1) == 0, "dirichlet: N = 2^m - 1 with enough levels"
+        self.L, self.tie_R, self.bc, self.N, self.normP = L, tie_R, bc, N, normalize_P
+        self.Ap0, self.Av0 = poisson2d(N, eps, bc, shift)
         self.Apat, self.Ppat, self.Rpat, self.gal = [self.Ap0], [], [], []
         theta = {"P": [], "R": [], "Mpre": [], "Mpost": []}
         Ap, Av, Nl = self.Ap0, self.Av0, N
         for l in range(L - 1):
-            Pp, Pv = bilinear(Nl)
+            Pp, Pv = bilinear(Nl, bc)
             Rp = Pp.T()                                   # R pattern = P^T pattern
             Rv = Pv[Rp.order]
             Acp, iR, iA, iP, iC = galerkin_structure(Rp, Ap, Pp)
@@ -130,7 +147,7 @@ class Hierarchy:
             self.Ppat.append(Pp); self.Rpat.append(Rp)
             self.gal.append((iR, iA, iP, iC, Acp.nnz))
             Av = np.bincount(iC, Rv[iR] * Av[iA] * Pv[iP], minlength=Acp.nnz)
-            Ap, Nl = Acp, (Nl - 1) // 2
+            Ap, Nl = Acp, (Nl // 2 if bc == "periodic" else (Nl - 1) // 2)
             self.Apat.append(Ap)
         self.theta0 = theta
         self.n = N * N
@@ -138,18 +155,28 @@ class Hierarchy:
         self.Rperm = [Rp.order for Rp in self.Rpat]
 
     # -- parameters -> operators ------------------------------------------------
+    def Pvals(self, th, l):
+        """Effective P_l values; normalize_P: P <- P / rowsum(P), so P 1_c = 1 (constants exact)."""
+        Pv = th["P"][l]
+        if not self.normP:
+            return Pv
+        pat = self.Ppat[l]
+        rs = jax.ops.segment_sum(Pv, pat.rows, num_segments=pat.shape[0], indices_are_sorted=True)
+        return Pv / rs[pat.rows]
+
     def operators(self, th):
-        """A_l values by Galerkin recursion, plus R_l values (tied or free)."""
+        """A_l values by Galerkin recursion, plus R_l, P_l values (tied / normalised as set)."""
         A = [jnp.asarray(self.Av0)]
-        R = []
+        R, P = [], []
         for l in range(self.L - 1):
-            Rv = th["P"][l][self.Rperm[l]] if self.tie_R else th["R"][l]
+            Pv = self.Pvals(th, l)
+            Rv = Pv[self.Rperm[l]] if self.tie_R else th["R"][l]
             iR, iA, iP, iC, m = self.gal[l]
             # A_{l+1} = R_l A_l P_l  (entrywise triple sums on the fixed pattern)
-            A.append(jax.ops.segment_sum(Rv[iR] * A[l][iA] * th["P"][l][iP], iC, num_segments=m))
-            R.append(Rv)
+            A.append(jax.ops.segment_sum(Rv[iR] * A[l][iA] * Pv[iP], iC, num_segments=m))
+            R.append(Rv); P.append(Pv)
         Ainv = jnp.linalg.inv(to_dense(self.Apat[-1], A[-1]))   # coarsest: direct solve
-        return A, R, Ainv
+        return A, R, P, Ainv
 
 
 def init_smoother(Ap, Av, N, kind, omega=0.8):
@@ -176,7 +203,7 @@ def make_E(H, kind="V", nu=(1, 1), k=1, remat=True):
     L = H.L
 
     def mg(ops, th, l, b, x, kd):
-        A, R, Ainv = ops
+        A, R, P, Ainv = ops
         if l == L - 1:
             return Ainv @ b                                       # exact coarsest solve
         Ap = H.Apat[l]
@@ -194,7 +221,7 @@ def make_E(H, kind="V", nu=(1, 1), k=1, remat=True):
         else:  # F: an F-cycle followed by a V-cycle on the coarse level
             xc = mg(ops, th, l + 1, rc, None, "F")
             xc = mg(ops, th, l + 1, rc, xc, "V")
-        x = x + spmm(H.Ppat[l], th["P"][l], xc)                   # x <- x + P x_c
+        x = x + spmm(H.Ppat[l], P[l], xc)                         # x <- x + P x_c
         for s in range(nu[1]):                                    # x <- x + M_post (b - A x)
             x = x + spmm(Ap, th["Mpost"][l], b - Amul(x))
         return x
