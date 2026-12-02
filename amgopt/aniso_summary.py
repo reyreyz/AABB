@@ -66,7 +66,8 @@ def legend(fig, ax, ncol, y=-0.01):
 
 
 # ---- (A) summary: c_12 vs eps ---------------------------------------------------------------
-show = ["bilinear", "ideal", "opt", "sparse", "dense"]
+same_bi = max(abs(r["bilinear"][K - 1] - r["ideal"][K - 1]) for r in rows) < 5e-3
+show = (["bilinear"] if same_bi else ["bilinear", "ideal"]) + ["opt", "sparse", "dense"]
 fig, axs = plt.subplots(1, 2, figsize=(6.8, 2.75), sharey=True)
 for ax, bc in zip(axs, ["dirichlet", "periodic"]):
     rr = sorted([r for r in rows if r["bc"] == bc], key=lambda r: -r["eps"])
@@ -74,14 +75,15 @@ for ax, bc in zip(axs, ["dirichlet", "periodic"]):
         ax.set_visible(False); continue
     x = [r["eps"] for r in rr]
     for m in show:
+        lbl = "bilinear ≈ ideal" if (m == "bilinear" and same_bi) else NAME[m]
         ax.semilogx(x, [r[m][K - 1] for r in rr], color=COL[m], ls=LS[m], marker=MK[m], ms=3.5,
-                    lw=1.4, label=NAME[m])
+                    lw=1.4, label=lbl)
     ax.invert_xaxis(); ax.set_xticks(x); ax.set_xticklabels([f"{v:g}" for v in x])
     ax.set_xlabel("ε   (stronger anisotropy →)")
     ax.axhline(1.0, color=axis, lw=0.7)
     style(ax, bc)
 axs[0].set_ylabel(r"$\|E^{12}\|_2^{1/12}$"); axs[0].set_ylim(0, 1.1)
-legend(fig, axs[0], 5)
+legend(fig, axs[0], len(show))
 fig.tight_layout(rect=(0, 0.09, 1, 1))
 fig.savefig("tex/fig_dense_summary.pdf"); fig.savefig("tex/fig_dense_summary.png", dpi=200)
 
@@ -132,6 +134,17 @@ if os.path.exists(f_th):
                    edgecolor=COL[m], lw=0.6, label=f"{NAME[m]}: ρ={rho:.3f}, ‖E‖₂={nE:.2f}")
         a2.plot(rho * np.cos(th_), rho * np.sin(th_), color=COL[m], lw=0.9, ls="--")
     a2.set_aspect("equal"); a2.set_xlim(-0.6, 0.6); a2.set_ylim(-0.6, 0.6)
+    ins = a2.inset_axes([0.6, 0.6, 0.38, 0.38])                      # zoom on the dense spectrum
+    lamd = np.linalg.eigvals(Es["dense"]); rd = np.abs(lamd).max()
+    ins.scatter(lamd.real, lamd.imag, s=3, marker="v", color=COL["dense"], lw=0)
+    ins.plot(rd * np.cos(th_), rd * np.sin(th_), color=COL["dense"], lw=0.8, ls="--")
+    ins.set_xlim(-1.15 * rd, 1.15 * rd); ins.set_ylim(-1.15 * rd, 1.15 * rd); ins.set_aspect("equal")
+    tk = float(f"{0.7 * rd:.2g}")
+    ins.set_xticks([-tk, tk]); ins.set_yticks([])
+    ins.tick_params(labelsize=5.5, colors=ink2, length=2)
+    for sp in ins.spines.values():
+        sp.set_color(axis); sp.set_linewidth(0.5)
+    ins.set_title(f"zoom ×{0.6 / (1.15 * rd):.0f}", fontsize=6, color=ink2, pad=2)
     a2.set_xlabel("Re λ"); a2.set_ylabel("Im λ"); style(a2, r"(b) eigenvalues of $E$,  $|z|=\rho(E)$ dashed")
     h1, l1 = a1.get_legend_handles_labels(); h2, l2 = a2.get_legend_handles_labels()
     a1.legend(h1, l1, frameon=False, fontsize=6.8, labelcolor=ink2, loc="lower left")

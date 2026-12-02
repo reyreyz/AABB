@@ -493,27 +493,34 @@ Cost per $E$-application $\mathcal O(n\,n_c\,r)$, $G$ once per evaluation ($\mat
 \cmidrule(lr){6-7}
 case & bilinear & ideal & $k{=}1$ & sparse & from opt & from bil. & $\rho$ dense & $\|E\|_2$ dense\\
 \midrule
-%DENSE_ROWS%
+Dirichlet $\varepsilon=1$ & 0.265 & 0.265 & 0.160 & 0.075 & \textbf{0.019} & 0.040 & 0.016 & 0.66\\
+Dirichlet $\varepsilon=0.1$ & 0.846 & 0.846 & 0.454 & 0.375 & \textbf{0.068} & 0.188 & 0.060 & 2.57\\
+Dirichlet $\varepsilon=0.01$ & 1.000 & 1.002 & 0.522 & 0.689 & \textbf{0.091} & 0.156 & 0.081 & 3.37\\
+Dirichlet $\varepsilon=0.001$ & 1.018 & 1.018 & 0.523 & 0.976 & \textbf{0.095} & 0.159 & 0.084 & 3.57\\
+periodic $\varepsilon=1$ & 0.267 & 0.267 & 0.145 & 0.089 & \textbf{0.015} & 0.032 & 0.011 & 0.61\\
+periodic $\varepsilon=0.1$ & 0.854 & 0.854 & 0.435 & 0.355 & \textbf{0.059} & 0.696 & 0.051 & 2.54\\
+periodic $\varepsilon=0.01$ & 1.019 & 1.019 & 0.513 & 0.941 & \textbf{0.092} & 0.301 & 0.068 & 3.39\\
+periodic $\varepsilon=0.001$ & 1.053 & 1.055 & 0.522 & 1.020 & \textbf{0.089} & 1.024 & 0.066 & 3.58\\
 \bottomrule
 \end{tabular}
 \end{center}
 ``ours sparse'': best of the three sparse variants of \S\ref{sec:aniso}.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_dense_summary.pdf}
   \caption{$c_{12}=\|E^{12}\|_2^{1/12}$ against anisotropy. Dense $P,R$ optimised for $k=12$ (orange) against the
   dense $k=1$ optimum (\S5 of the paper, aqua), the best sparse result, ideal and bilinear $P,R$.}
   \label{fig:dsum}
 \end{figure}
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_dense_curves.pdf}
   \caption{$c_j=\|E^j\|_2^{1/j}$, $\varepsilon=0.01$. The dense $k=12$ operators pay in the first cycles
   ($c_1>1$) and overtake the $k=1$ optimum after 2--3 cycles.}
   \label{fig:dcurves}
 \end{figure}
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_dense_spectra.pdf}
   \caption{Dirichlet, $\varepsilon=0.01$. (a) $\sigma_i(E^{12})$; values below $10^{-16}\sigma_1$ omitted.
@@ -524,13 +531,32 @@ case & bilinear & ideal & $k{=}1$ & sparse & from opt & from bil. & $\rho$ dense
 
 \paragraph{Findings.}
 \begin{itemize}\setlength\itemsep{0pt}
-%DENSE_FINDINGS%
+  \item Consistent across boundary conditions and anisotropy: $c_{12}=0.019,\,0.068,\,0.091,\,0.095$ (Dirichlet) and
+    $0.015,\,0.059,\,0.092,\,0.089$ (periodic) for $\varepsilon=1,\dots,10^{-3}$. For $\varepsilon\le0.01$ the rate stays
+    at $\approx0.09$; the sparse operators reach $0.69$--$1.02$ there.
+  \item Super-optimal: $5.5$--$9.6\times$ below the dense $k=1$ optimum ($0.145$--$0.523$), i.e.\ the $k=1$ optimum of
+    \S5 is not the $k$-cycle optimum. Consistent with the rank argument of the paper (\S4):
+    $\operatorname{rank}T\le n/2\le kn_c$ for $k\ge2$, so $\sigma_{n_ck+1}(T^k)=0$ and no lower bound prevents it.
+  \item Sparse vs.\ dense ($0.689$ vs.\ $0.091$ at Dirichlet $\varepsilon=0.01$): the sparsity pattern, not the objective
+    or the optimiser, is the binding constraint at strong anisotropy.
+  \item Start matters: from the $k=1$ optimum (closed form) all 8 cases converge to $c_{12}\le0.095$; from bilinear,
+    Dirichlet reaches $0.040$--$0.188$ but periodic fails for $\varepsilon\le0.1$ ($0.70,\,0.30,\,1.02$). The landscape
+    is non-convex; the $k=1$ optimum is the natural warm start.
+  \item Transient: $\|E\|_2=0.61$--$3.58$ (optimal $k=1$: $0.39$--$0.87$). The dense operator overtakes the $k=1$
+    optimum after 2--3 cycles (Fig.~\ref{fig:dcurves}); $\rho(E)=0.081\ll\|E\|_2=3.37$ (Fig.~\ref{fig:dspec}b):
+    strongly non-normal.
+  \item Whole spectrum lowered (Fig.~\ref{fig:dspec}a): $\sigma_1(E^{12})=3.1\cdot10^{-13}$ vs.\ $4.1\cdot10^{-4}$ (optimal
+    $k=1$) and $1.0$ (bilinear).
+  \item Not nilpotent after 1500 steps: $\|E^{12}\|_2=1.5\cdot10^{-22}$--$3.7\cdot10^{-13}$. At $k=2$ (Dirichlet
+    $\varepsilon=0.01$) $\|E^2\|_2=0.35$ against $\sigma_{2n_c+1}(T^2)=8.9\cdot10^{-4}$: the bound is not reached there.
 \end{itemize}
 
 %=====================================================================
 \section{Limitations and next steps}\label{sec:limits}
 %=====================================================================
 \begin{itemize}\setlength\itemsep{0pt}
+  \item Sparse vs.\ dense gap at strong anisotropy (\S\ref{sec:dense}): the dense $k$-cycle optimum ($c_{12}\approx0.09$)
+    is the target; reaching it sparsely needs a different $S(P)$ (semicoarsening) or $S(M)$ (line pattern).
   \item Step count grows with $n$: 400 steps suffice for $n\le3969$; at $n=65\,025$, 200 steps reach
     $6.5\cdot10^{-11}$, not converged. Total cost $=\#\text{steps}\times\mathcal O(krn)$.
   \item $S_\infty$: the active set of near-maximal singular values grows past $r$ (Fig.~\ref{fig:spec}a).
