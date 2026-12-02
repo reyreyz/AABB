@@ -26,6 +26,7 @@ ap.add_argument("--iters", type=int, default=1500); ap.add_argument("--lr", type
 ap.add_argument("--init", nargs="+", default=["opt", "bilinear"])
 ap.add_argument("--bc", nargs="+", default=["dirichlet", "periodic"])
 ap.add_argument("--shift", type=float, default=1e-6); ap.add_argument("--out", default="aniso_dense.json")
+ap.add_argument("--theta_dir", default=".")
 a = ap.parse_args()
 
 
@@ -80,6 +81,8 @@ for bc in a.bc:
                 Ed = E_dense(T, np.asarray(th["P"][0]), np.asarray(th["W"][0]))
                 c, rho = rates(Ed, a.J)
                 res[f"dense k={k} init={ini}"] = [c.tolist(), rho]
+                np.savez_compressed(f"{a.theta_dir}/dense_{tag}_k{k}_{ini}.npz",
+                                    P=np.asarray(th["P"][0]), W=np.asarray(th["W"][0]))
                 res[f"dense k={k} init={ini} time"] = time.time() - t0
                 print(f"{tag:22s} k={k:2d} init={ini:8s}: c1={c[0]:.3f} c{k}={c[k-1]:.3e} "
                       f"c12={c[11]:.3e} rho={rho:.3e}  ||E^k||={c[k-1]**k:.2e}  "

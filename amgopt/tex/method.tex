@@ -459,6 +459,75 @@ $\varepsilon=1$), up to $96$; free-$R$ variants up to $2700$ (periodic $\varepsi
 \end{itemize}
 
 %=====================================================================
+\section{Lifting the sparsity: dense $P$, $R$}\label{sec:dense}
+%=====================================================================
+\paragraph{Objects.} Same problems and $T$ as \S\ref{sec:aniso}; $P\in\R^{n\times n_c}$, $R\in\R^{n_c\times n}$ dense.
+$\Pi$ depends only on $\operatorname{range}P$ and $\ker RA$: $(P,R)\to(PH,GR)$, $H,G\in GL(n_c)$, leaves it unchanged.
+$R$ enters only through
+\begin{equation}\label{eq:W}
+  W:=RA\in\R^{n_c\times n},\qquad \Pi=I-P\,G\,W,\qquad G:=(WP)^{-1},\qquad E=T-P\,G\,W\,T,
+\end{equation}
+so $(P,W)$ are optimised ($R=WA^{-1}$ never formed; avoids the $\|A^{-1}\|\approx10^6$ scale of the periodic case).
+$M$ is not lifted: $M=A^{-1}$ gives $T=0$.
+
+\paragraph{Gradient.} From $dG=-G(dW\,P+W\,dP)G$:
+\begin{equation}\label{eq:dPiW}
+  d\Pi=-dP\,GW+PG(dW\,P+W\,dP)GW-PG\,dW=-\Pi\,dP\,GW-PG\,dW\,\Pi .
+\end{equation}
+With $a_t=Tx_t$, $e_t=GWa_t$ (coarse correction), $b_t=\Pi a_t$, $\hat y_t=\Pi^\top y_{t+1}$,
+$z_t=G^\top P^\top y_{t+1}$ in \eqref{eq:adj}:
+\begin{equation}\label{eq:graddense}
+  \nabla_P\psi=-\sum_t\hat y_t\,e_t^\top,\qquad \nabla_W\psi=-\sum_t z_t\,b_t^\top\quad(\nabla_R\psi=\nabla_W\psi\,A^\top).
+\end{equation}
+This is \eqref{eq:grad} with $T_2=I$ and the sampling $\Samp_S$ removed: lifting the sparsity $=$ dropping $\Samp_S$.
+Cost per $E$-application $\mathcal O(n\,n_c\,r)$, $G$ once per evaluation ($\mathcal O(n\,n_c^2)$).
+
+\paragraph{Setting.} Saddle method of \S2, $S_2$ objective, $k=12$, 1500 Adam steps ($\eta_0=10^{-3}$), two starts:
+(i) the $k=1$ optimum $P=U_{n_c}$, $W=U_{n_c}^\top$; (ii) bilinear $P_0$, $W=P_0^\top A$.
+
+\paragraph{Average rate $c_{12}=\|E^{12}\|_2^{1/12}$.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & optimal & ours & \multicolumn{2}{c}{ours dense $k{=}12$} & & \\
+\cmidrule(lr){6-7}
+case & bilinear & ideal & $k{=}1$ & sparse & from opt & from bil. & $\rho$ dense & $\|E\|_2$ dense\\
+\midrule
+%DENSE_ROWS%
+\bottomrule
+\end{tabular}
+\end{center}
+``ours sparse'': best of the three sparse variants of \S\ref{sec:aniso}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_dense_summary.pdf}
+  \caption{$c_{12}=\|E^{12}\|_2^{1/12}$ against anisotropy. Dense $P,R$ optimised for $k=12$ (orange) against the
+  dense $k=1$ optimum (\S5 of the paper, aqua), the best sparse result, ideal and bilinear $P,R$.}
+  \label{fig:dsum}
+\end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_dense_curves.pdf}
+  \caption{$c_j=\|E^j\|_2^{1/j}$, $\varepsilon=0.01$. The dense $k=12$ operators pay in the first cycles
+  ($c_1>1$) and overtake the $k=1$ optimum after 2--3 cycles.}
+  \label{fig:dcurves}
+\end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_dense_spectra.pdf}
+  \caption{Dirichlet, $\varepsilon=0.01$. (a) $\sigma_i(E^{12})$; values below $10^{-16}\sigma_1$ omitted.
+  (b) Eigenvalues of $E$ with $|z|=\rho(E)$ (dashed). The dense $k=12$ operator has $\rho\ll\|E\|_2$:
+  strongly non-normal.}
+  \label{fig:dspec}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{itemize}\setlength\itemsep{0pt}
+%DENSE_FINDINGS%
+\end{itemize}
+
+%=====================================================================
 \section{Limitations and next steps}\label{sec:limits}
 %=====================================================================
 \begin{itemize}\setlength\itemsep{0pt}
