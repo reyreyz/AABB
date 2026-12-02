@@ -8,6 +8,7 @@
 \numberwithin{equation}{section}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
 \theoremstyle{definition}
 \newtheorem{definition}[proposition]{Definition}
 \theoremstyle{remark}
@@ -46,7 +47,10 @@ $F_k=\log\|E^k\|$ is a function on $\Pc$; its gradient is a horizontal covector.
 submanifold carrying $\approx1\%$ of its dimensions; Galerkin operators on a compact one. Under the coarse translation group the
 coarse space splits into fibres, and stencil interpolation is confined to the stratum ``one direction per fibre''.
 The optima of the anisotropic study lie in a different stratum (0 or 2 directions per fibre). This explains, with
-numbers, every observation of \S\S7--8 of \texttt{method.pdf}.
+numbers, every observation of \S\S7--8 of \texttt{method.pdf}. \S\S10--11 add convergence proofs for the
+optimiser (Rayleigh--Ritz rate, unbiased estimator, a Noether identity that bounds the iterates, \L ojasiewicz
+convergence, the classical optimum as a strict saddle) and convergence estimates for the optimised cycles
+(energy contraction, a $k$-cycle envelope with guaranteed cycle counts, Kreiss lower bounds on the transient).
 \end{abstract}
 
 %=====================================================================
@@ -228,7 +232,8 @@ back to $A^{-1/2}A^{1/2}u=u$.
 \begin{equation}\label{eq:chain}
   \log\rho(E)\ \le\ \tfrac1kF_k\ \le\ F_1,\qquad \tfrac1kF_k\downarrow\log\rho .
 \end{equation}
-$Q^{(1)}$ minimises the majorant $kF_1$, not $F_k$; $dF_k(Q^{(1)})\neq0$. Observed: starting at $Q^{(1)}$,
+$Q^{(1)}$ minimises the majorant $kF_1$. It is a critical point of every $F_k$ here, but a strict saddle
+(Proposition~\ref{prop:saddle}, \S\ref{sec:convopt}); descent leaves it along a negative-curvature direction:
 $c_{12}$ falls from $0.52$ to $0.09$ (Dirichlet $\varepsilon=0.01$).
 
 \paragraph{Determinantal geometry (paper \S4).} $E^k=T^k-X_k$ with $X_k$ on the determinantal variety
@@ -345,7 +350,198 @@ $WP=I$ ($\operatorname{cond}=1$). Bilinear start: $\operatorname{cond}(WP)=\oper
 failed ($c_{12}=0.70,\,0.30,\,1.02$).
 
 %=====================================================================
-\section{Code (\texttt{amgopt/geom\_checks.py}, \texttt{geom\_fig.py})}
+\section{Convergence of the optimiser}\label{sec:convopt}
+%=====================================================================
+Notation: $C=X^\dagger X$, $X=E^k$, eigenvalues $\lambda_1\ge\lambda_2\ge\dots$; $\Uc_r$ the top-$r$ eigenspace;
+$d(\cdot,\cdot)$ the largest principal angle, a metric on $\Gr(r,n)$.
+
+\subsection{Ascent in $V$ at fixed $\theta$}
+\begin{proposition}[Rayleigh--Ritz rate]\label{prop:rr}
+Let $\lambda_r>\lambda_{r+1}$, $\kappa:=\lambda_{r+1}/\lambda_r$, and $V^{\mathrm{SI}}=\operatorname{orth}(CV)$. Then
+\begin{equation}\label{eq:si}
+  \tan d(V^{\mathrm{SI}},\Uc_r)\le\kappa\,\tan d(V,\Uc_r).
+\end{equation}
+The Rayleigh--Ritz block $V^+$ of \texttt{method.pdf}~(2.8), computed on $\operatorname{span}[V,CV]\supseteq\operatorname{span}CV$,
+has Ritz values $\vartheta_i^+\ge\vartheta_i^{\mathrm{SI}}$, $i\le r$; hence $f(\theta,V^+)\ge f(\theta,V^{\mathrm{SI}})$, and
+$0\le\lambda_i-\vartheta_i\le(\lambda_1-\lambda_n)\tan^2d$.
+\end{proposition}
+\begin{proof}
+In an eigenbasis write $V=\Uc_rB_1+\Uc_\perp B_2$, $B_1$ invertible; $\tan d(V,\Uc_r)=\|B_2B_1^{-1}\|_2$. Then
+$CV=\Uc_r\Lambda_1B_1+\Uc_\perp\Lambda_2B_2$ and $\|\Lambda_2B_2B_1^{-1}\Lambda_1^{-1}\|_2\le\kappa\|B_2B_1^{-1}\|_2$.
+Ritz values: Courant--Fischer on $\operatorname{span}CV\subseteq\operatorname{span}[V,CV]$; the error bound is the standard
+one for Rayleigh--Ritz~\cite{parlett,saad}.
+\end{proof}
+\noindent Measured (bilinear $E^{12}$, $n=225$, $r=16$): $\kappa=0.7174$; subspace iteration contracts at
+$0.7173$ per step, Rayleigh--Ritz at $0.452$; \eqref{eq:si} holds at every step; Ritz error of $\lambda_{16}$ after 5
+Rayleigh--Ritz steps $2.4\cdot10^{-5}$.
+
+\subsection{Tracking a moving maximiser}
+\begin{lemma}[tracking]\label{lem:track}
+Let $e_j:=d(V_j,\Uc_r(\theta_j))$ and $\delta_j:=d(\Uc_r(\theta_{j+1}),\Uc_r(\theta_j))
+\le\arcsin\big(\|C(\theta_{j+1})-C(\theta_j)\|_2/(\lambda_r-\lambda_{r+1})\big)$ (Davis--Kahan~\cite{daviskahan}).
+If all angles stay in $[0,\phi_0]$, $\phi_0<\pi/2$, and one step satisfies \eqref{eq:si}, then with
+$\kappa'=\kappa/\cos^2\phi_0$:
+\begin{equation}\label{eq:track}
+  e_{j+1}\le\kappa'(e_j+\delta_j),\qquad \limsup_je_j\le\frac{\kappa'\sup_j\delta_j}{1-\kappa'}\quad(\kappa'<1).
+\end{equation}
+\end{lemma}
+\begin{proof}Triangle inequality for $d$ at $\theta_{j+1}$, then \eqref{eq:si} with $x\le\tan x\le x/\cos^2\phi_0$ on $[0,\phi_0]$.\end{proof}
+\noindent The Danskin gradient is then exact up to $L_Ve_j$ ($f$ is $C^1$ in $V$ near the maximiser). $\delta_j$ is
+$\mathcal O(\eta\,\|\partial_\theta C\|/\text{gap})$; the lemma degrades when the gap closes, which is the
+flattening of the top singular values seen in \texttt{method.pdf}, Fig.~5a. Not measured in-run.
+
+\subsection{The probe estimator}
+\begin{lemma}\label{lem:hutch}
+For $z\sim\mathcal N(0,I_n)$ and symmetric $M$: $\mathbb E\,z^\top Mz=\tr M$ and
+$\operatorname{Var}z^\top Mz=2\|M\|_F^2$. Hence for \texttt{method.pdf}~(2.10), $\mathbb E\hat\tau=\tr C^q$ and
+$\operatorname{Var}\hat\tau=\tfrac2s\|QC^qQ\|_F^2$ exactly.
+\end{lemma}
+\noindent Measured ($q=1$, $s=8$, $6000$ draws): mean error $6\cdot10^{-7}$; variance $1.47\cdot10^{-37}$ vs.\ formula
+$1.52\cdot10^{-37}$; without deflation $3.04\cdot10^{-29}$ vs.\ $2.98\cdot10^{-29}$: deflation by $V$ cuts the variance by
+$2\cdot10^{8}$.
+
+\subsection{Descent in $\theta$: a Noether identity and convergence}
+Consider plain gradient descent on $\Sc$ for the exact even Schatten objective
+$F=\frac1{2q}\log\tr\big((E^{k\dagger}E^k)^q\big)$,
+\begin{equation}\label{eq:gd}
+  \theta_{j+1}=\theta_j-\eta_j\nabla F(\theta_j),\qquad
+  F(\theta_{j+1})\le F(\theta_j)-c\,\eta_j\|\nabla F(\theta_j)\|^2\ \ (\text{Armijo}),\quad\eta_j\le\eta_{\max}.
+\end{equation}
+\begin{theorem}\label{thm:gd}
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item[(i)] $F(\theta_j)$ is nonincreasing and $\sum_j\eta_j\|\nabla F(\theta_j)\|^2\le(F(\theta_0)-\inf F)/c$.
+  \item[(ii)] (Noether identity.) Exactly,
+  \begin{equation}\label{eq:noether}
+    P_j^\top P_j=P_0^\top P_0+\sum_{i<j}\eta_i^2\,\nabla_P^{(i)\top}\nabla_P^{(i)},\qquad
+    W_jW_j^\top=W_0W_0^\top+\sum_{i<j}\eta_i^2\,\nabla_W^{(i)}\nabla_W^{(i)\top};
+  \end{equation}
+  hence $\|P_j\|_F^2+\|W_j\|_F^2\le\|P_0\|_F^2+\|W_0\|_F^2+\eta_{\max}(F(\theta_0)-\inf F)/c$: the iterates are bounded.
+  The continuous gradient flow conserves $P^\top P$ and $WW^\top$.
+  \item[(iii)] If the iterates stay in a compact $K\subset\Sc\setminus\{E^k=0\}$ (i.e.\ $\sigma_{\min}(W_jP_j)\ge\gamma>0$,
+  not implied by (ii)), then $\eta_j\ge\eta_{\min}>0$, $\min_{i<J}\|\nabla F(\theta_i)\|^2\le(F(\theta_0)-F(\theta_J))/(c\,\eta_{\min}J)$,
+  and $\theta_j$ converges to a single critical point $\theta_\star$; $Q_j=\pi(\theta_j)\to Q_\star$, critical for $F$ on $\Pc$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Sum the Armijo inequalities. (ii) $P_{j+1}^\top P_{j+1}=P_j^\top P_j-\eta_j(\nabla_P^\top P_j+P_j^\top\nabla_P)+\eta_j^2\nabla_P^\top\nabla_P$,
+and $P_j^\top\nabla_P=0$ by Proposition~\ref{prop:horiz} (the exact objective has the form \eqref{eq:grad} with $V=I$,
+$\Omega=\partial F/\partial E^k$); likewise $\nabla_WW_j^\top=0$. The bound uses $\eta_i^2\le\eta_{\max}\eta_i$ and (i).
+(iii) On $K$, $\nabla F$ is Lipschitz, so backtracking stops at $\eta_j\ge\eta_{\min}$; (i) gives the rate. $F$ is
+real-analytic on $\Sc\setminus\{E^k=0\}$ (a rational map composed with $\log$ of a polynomial), so it satisfies the
+\L ojasiewicz gradient inequality on $K$~\cite{lojasiewicz}; for descent sequences with sufficient decrease and
+bounded iterates this gives convergence of the whole sequence~\cite{absil}. Non-isolated critical sets (the gauge
+orbits, the flat directions of \S\ref{sec:tangent}) are allowed.
+\end{proof}
+\noindent Measured ($n=225$, Dirichlet $\varepsilon=0.01$, $q=1$, $k=12$, $c=0.1$, 400 steps from $Q^{(1)}$):
+\eqref{eq:noether} holds to $5.6\cdot10^{-14}$ ($P$) and $1.8\cdot10^{-14}$ ($W$); $\|P^\top P\|$ and $\|WW^\top\|$ grew by
+$6.8\%$ and $5.4\%$; $\operatorname{cond}(WP)\le1.35$ along the path (the hypothesis of (iii) holds observed);
+$F$ decreased monotonically from $-6.88$ to $-12.14$ ($\|E^{12}\|_F^{1/12}$: $0.564\to0.364$); effective Armijo ratio
+$\ge0.1001$; $\sum\eta_j\|\nabla F_j\|^2=10.4\le(F_0-F_J)/c=52.7$; horizontality $6.5\cdot10^{-11}$.
+
+\subsection{The classical optimum is a strict saddle}
+\begin{proposition}\label{prop:saddle}
+Let $Q=Q^\dagger$ be the $g$-orthogonal projector onto $\Uc$, $E=\Pi T$, and assume
+\begin{equation}\label{eq:saddlecond}
+  \text{(a)}\ \Pi TQ=0\ (T\Uc\subseteq\Uc),\qquad \text{(b)}\ QTE=0,\qquad \text{(c)}\ QTE^\dagger=0 .
+\end{equation}
+Then $dF_k(Q)=0$ for every $k\ge1$ and every Schatten index $p$.
+\end{proposition}
+\begin{proof}
+$dF_k\propto\sum_{a+b=k-1}\tr\big(\Phi^\dagger E^a\,dQ\,T\,E^b\big)$ with $\Phi=E^kh(E^{k\dagger}E^k)$, so
+$\Phi^\dagger=h(\cdot)E^{k\dagger}=E^{k\dagger}h'(E^kE^{k\dagger})$ (push-through). By \eqref{eq:TP}, $dQ=\Pi XQ+QY\Pi$.
+\emph{$QY\Pi$-part:} $\tr(Y\Pi TE^b\Phi^\dagger E^aQ)$; for $a\ge1$, $E^aQ=E^{a-1}\Pi TQ=0$ by (a); for $a=0$,
+$\Phi^\dagger Q=h(\cdot)(QE^k)^\dagger=0$ since $Q\Pi=0$. \emph{$\Pi XQ$-part:} $\tr(XQTE^b\Phi^\dagger E^a\Pi)$; for
+$b\ge1$, $QTE^b=(QTE)E^{b-1}=0$ by (b); for $b=0$, $QT\Phi^\dagger=QTE^\dagger(E^{k-1})^\dagger h'=0$ by (c).
+\end{proof}
+\noindent In the periodic case (a)--(c) follow from Proposition~\ref{prop:coincide}: on selected blocks $Q_\vartheta$
+projects onto $u_\vartheta$ and $E_\vartheta=(I-Q_\vartheta)u_\vartheta\otimes v_\vartheta^*=0$; on the others $Q_\vartheta=0$ and $T$ maps
+them into themselves. Measured at $Q^{(1)}$ (all four cases tested, Dirichlet and periodic): (a), (b), (c) hold to
+$\le2\cdot10^{-15}$ although $Q^{(1)}$ is not $T$-reducing ($\|QT\Pi\|/\|T\|=0.67$--$0.76$);
+$\|\nabla F_{12}(Q^{(1)})\|=0.9$--$3.5\cdot10^{-14}$; Hessian $\lambda_{\min}=-1.68$ ($\varepsilon=0.01$) and $-41.1$
+($\varepsilon=1$), $\lambda_{\max}=2.99$, $71.7$ ($n=225$): \emph{strict saddles}.
+
+\noindent Consequences. (1) Gradient descent started exactly at $Q^{(1)}$ stalls until round-off grows along the
+unstable direction (13 steps until $\|\nabla F\|>10^{-6}$ above); a random perturbation or the probe noise of the
+implemented method removes the stall, and gradient methods with random starts avoid strict saddles almost
+surely~\cite{lee}. (2) ``$k$-cycle optimal beats $k=1$ optimal'' is escape from a strict saddle of $F_k$.
+
+\subsection{What is not covered}
+The implemented optimiser uses Adam (a coordinate-diagonal metric: $P^\top D\nabla_P\neq0$, so \eqref{eq:noether} fails),
+a nonmonotone acceptance tolerance $\tau=0.05$, and probes resampled every 25 steps. Theorem~\ref{thm:gd} applies to
+the deterministic Euclidean variant on each fixed-probe block; no convergence claim is made for Adam itself.
+
+%=====================================================================
+\section{Convergence estimates for the optimised cycles}\label{sec:convest}
+%=====================================================================
+\subsection{Energy contraction and an angle criterion}
+\begin{proposition}\label{prop:energy}
+$\|E\|_A\le\|\Pi\|_A\|T\|_A=\|T\|_A/\sin\theta^A_{\min}(\Uc,\Wc)$. On the Galerkin locus $\Gc_A$: $\|E^m\|_A\le\|T\|_A^m$,
+and $\|T\|_A<1$ for Gauss--Seidel-type smoothers on SPD $A$ ($M^{-1}+M^{-\dagger}-A\succ0$). Off $\Gc_A$, one cycle
+contracts in energy if $\sin\theta^A_{\min}>\|T\|_A$.
+\end{proposition}
+\begin{proof}Submultiplicativity and Lemma~\ref{lem:angle} in the metric $g=A$; on $\Gc_A$, $\theta^A=\pi/2$.\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Dirichlet $\varepsilon=0.01$, $n=961$, $\|T\|_A=0.9952$ & $\|\Pi\|_A$ & $\theta^A_{\min}$ & bound & $\|E\|_A$ & $\|E^{12}\|_A^{1/12}$\\
+\midrule
+bilinear (Galerkin) & 1 & $90^\circ$ & 0.995 & 0.985 & 0.972\\
+optimal $k{=}1$, energy (Galerkin) & 1 & $90^\circ$ & 0.995 & 0.706 & 0.514\\
+optimal $k{=}1$, Euclidean & 1.054 & $71.6^\circ$ & 1.049 & 0.706 & 0.514\\
+dense $k{=}12$ & 8.217 & $7.0^\circ$ & 8.177 & 7.969 & 0.098\\
+\bottomrule
+\end{tabular}
+\end{center}
+One-cycle energy contraction is guaranteed only for $\theta^A_{\min}>84.4^\circ$ here. The two $k=1$ optima have
+different $\Pi$ but the same $E$: they differ along flat directions (\S\ref{sec:tangent}). For the dense optimum the
+bound is nearly attained ($7.97\le8.18$): its transient is the obliqueness of $(\Uc,\Wc)$.
+
+\subsection{A $k$-cycle envelope}
+\begin{proposition}\label{prop:envelope}
+For every $m\ge0$: $\ \|E^m\|\le K_k\,c_k^{\,m}$, with $K_k:=\max_{0\le s<k}\|E^s\|/c_k^{\,s}$. Hence
+$\|e^{(m)}\|\le\mathrm{tol}\,\|e^{(0)}\|$ for $m\ge\big\lceil\log(\mathrm{tol}/K_k)/\log c_k\big\rceil$ ($c_k<1$).
+\end{proposition}
+\begin{proof}$m=qk+s$: $\|E^m\|\le\|E^k\|^q\|E^s\|=c_k^{qk}\|E^s\|\le K_kc_k^{qk+s}$.\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+case & method & $c_{12}$ & $K_{12}$ & guaranteed $m$ (tol $10^{-10}$) & observed $m$ & cycles/digit\\
+\midrule
+Dirichlet $\varepsilon=0.01$ & bilinear & 1.000 & 1.43 & 440\,655 & $>24$ & 43\,388\\
+ & optimal $k{=}1$ & 0.522 & 1.66 & 37 & $>24$ & 3.55\\
+ & ours sparse $P,R,M$ & 0.689 & 27.9 & 71 & $>24$ & 6.17\\
+ & ours dense $k{=}12$ & 0.091 & 106.1 & 12 & 10 & 0.96\\
+periodic $\varepsilon=0.01$ & optimal $k{=}1$ & 0.513 & 1.66 & 36 & $>24$ & 3.45\\
+ & ours sparse $R{=}P^\top\!,M$ & 0.941 & 44.4 & 445 & $>24$ & 38.2\\
+ & ours dense $k{=}12$ & 0.092 & 137.7 & 12 & 11 & 0.96\\
+Dirichlet $\varepsilon=1$ & bilinear & 0.265 & 2.10 & 18 & 18 & 1.73\\
+ & optimal $k{=}1$ & 0.160 & 2.57 & 14 & 13 & 1.25\\
+ & ours dense $k{=}12$ & 0.019 & 267.1 & 8 & 7 & 0.58\\
+\bottomrule
+\end{tabular}
+\end{center}
+Checked: $\|E^m\|\le K_{12}c_{12}^m$ for all $m\le24$ on all 40 (method, case) curves (max ratio $1.0000$).
+The dense operators have large $K_{12}$ but reach $10^{-10}$ $3\times$ faster than the $k=1$ optimum.
+Transient length (first $m$ with $\|E^m\|\le1$): dense 2 (Dirichlet) and 3 (periodic) cycles,
+$\|E^m\|=3.37,\,0.86,\,0.079,\,0.0025$ for $m=1..4$; sparse Galerkin 9 cycles.
+
+\subsection{Lower bounds}
+\begin{itemize}\setlength\itemsep{0pt}
+  \item $c_k\ge\rho(E)$ (\eqref{eq:chain}); $\|E^k\|_2\ge\sigma_{kn_c+1}(T^k)$ (paper~4.13, \S\ref{sec:k}); stencil
+    coarse spaces: $\|E\|_2\ge\max_q\sigma_2(T_q)$ (Proposition~\ref{prop:stencil}).
+  \item \emph{Transient (Kreiss~\cite{trefethen}).} For $r>\rho(E)$, with
+    $K_r:=\sup_{|w|>r}(|w|-r)\,\|(w-E)^{-1}\|_2$,
+    \begin{equation}\label{eq:kreiss}
+      K_r\ \le\ \sup_{m\ge0}\|E^m\|_2/r^m\ \le\ e\,n\,K_r .
+    \end{equation}
+    A large resolvent just outside $|w|=r$, i.e.\ pseudospectra reaching beyond $r$, forces a transient. Measured
+    (Dirichlet $\varepsilon=0.01$, $r=c_{12}$, $K_r$ sampled on $81$ points, a lower estimate): optimal $k=1$:
+    $K_r\ge1.26\le\sup_{m\le24}=1.66$; dense $k=12$: $K_r\ge19.8\le106$. The dense optimum's transient of $\ge20\times$
+    its asymptotic envelope is forced by its pseudospectra; the upper bound $e\,nK_r\approx5\cdot10^4$ is not informative.
+\end{itemize}
+
+%=====================================================================
+\section{Code (\texttt{amgopt/geom\_checks.py}, \texttt{geom\_fig.py}, \texttt{conv\_checks.py})}
 %=====================================================================
 \begin{lstlisting}
 G  = inv(W @ P); Q = P @ G @ W; Pi = I - Q          # (*$G=(WP)^{-1}$, $Q=PGW$, $\Pi=I-Q$*)
@@ -358,6 +554,10 @@ assert norm(P.T @ gP) < 1e-15 and norm(gW @ W.T) < 1e-15   # (*horizontality \eq
 Th = F @ T @ F.conj().T                             # (*DFT: $T=\bigoplus_qT_q$*), (*\eqref{eq:fibres}*)
 s2 = [svd(Th[f][:, f])[1] for f in fibres]          # (*$\sigma_2(T_q)$*): stencil bound
 w  = [norm((F @ orth(P))[f])**2 for f in fibres]    # (*fibre weight $w_q$; $=d(q)$ if $\Gamma_c$-invariant*)
+SP += eta**2 * gP.T @ gP; P = P - eta * gP          # (*Noether \eqref{eq:noether}: $P_j^\top P_j-P_0^\top P_0=\sum\eta^2\nabla_P^\top\nabla_P$*)
+K12 = max(nrm[s] / c12**s for s in range(12))       # (*$K_k$ of Proposition~\ref{prop:envelope}*)
+m_tol = ceil(log(tol / K12) / log(c12))             # (*guaranteed cycles to tol*)
+Kr = max((abs(w)-r) / svdvals(w*I - E)[-1] for w in grid)   # (*Kreiss $K_r$, \eqref{eq:kreiss}*)
 \end{lstlisting}
 
 %=====================================================================
@@ -390,8 +590,25 @@ $\operatorname{rank}T=n_{\text{black}}$ & 480 = 480\\
 $T=\bigoplus_qT_q$ (off-block part) & $3\cdot10^{-16}$\\
 Proposition~\ref{prop:stencil} attained by bilinear, $\varepsilon=1$ & $0.5590168266699$ vs.\ $0.5590168266699$\\
 Proposition~\ref{prop:coincide}: three $k=1$ optima, $\max|\Delta c_j|$ & $6.8\cdot10^{-13}$\\
+Proposition~\ref{prop:rr}: rate vs.\ $\kappa$ (subspace iteration) & $0.7173$ vs.\ $0.7174$\\
+Lemma~\ref{lem:hutch}: variance vs.\ formula & $1.47$ vs.\ $1.52\ (\times10^{-37})$\\
+Noether identity \eqref{eq:noether} & $5.6\cdot10^{-14}$, $1.8\cdot10^{-14}$\\
+Proposition~\ref{prop:saddle}: (a), (b), (c); $\|\nabla F_{12}(Q^{(1)})\|$ & $\le2\cdot10^{-15}$; $\le3.5\cdot10^{-14}$\\
+strict saddle: Hessian $\lambda_{\min}$ at $Q^{(1)}$ & $-1.68$, $-41.1$\\
+Proposition~\ref{prop:envelope} on 40 curves, $\max\|E^m\|/(K_{12}c_{12}^m)$ & $1.0000$\\
+Kreiss \eqref{eq:kreiss} left inequality & $1.26\le1.66$; $19.8\le106$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+
+\begin{thebibliography}{9}\small
+\bibitem{absil} P.-A.~Absil, R.~Mahony, B.~Andrews, Convergence of the iterates of descent methods for analytic cost functions, \emph{SIAM J.\ Optim.}\ 16 (2005) 531--547.
+\bibitem{daviskahan} C.~Davis, W.~M.~Kahan, The rotation of eigenvectors by a perturbation III, \emph{SIAM J.\ Numer.\ Anal.}\ 7 (1970) 1--46.
+\bibitem{lee} J.~D.~Lee, M.~Simchowitz, M.~I.~Jordan, B.~Recht, Gradient descent only converges to minimizers, \emph{COLT} 2016.
+\bibitem{lojasiewicz} S.~\L ojasiewicz, Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels, 1963.
+\bibitem{parlett} B.~N.~Parlett, \emph{The Symmetric Eigenvalue Problem}, SIAM, 1998.
+\bibitem{saad} Y.~Saad, \emph{Numerical Methods for Large Eigenvalue Problems}, 2nd ed., SIAM, 2011.
+\bibitem{trefethen} L.~N.~Trefethen, M.~Embree, \emph{Spectra and Pseudospectra}, Princeton, 2005.
+\end{thebibliography}
 \end{document}
