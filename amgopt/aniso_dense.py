@@ -11,7 +11,7 @@ import argparse, json, time, sys
 import numpy as np
 import jax
 import jax.numpy as jnp
-from core import Hierarchy, make_E, to_dense
+from core import Hierarchy, make_E, to_dense, spmm
 from objective import optimise
 
 sys.argv, _argv = sys.argv[:1], sys.argv                      # reuse helpers from the sparse study
@@ -29,18 +29,20 @@ ap.add_argument("--shift", type=float, default=1e-6); ap.add_argument("--out", d
 a = ap.parse_args()
 
 
-def make_X_dense(A, T, k):
-    A, T = jnp.asarray(A), jnp.asarray(T)
+def make_X_dense(H, k):
+    Ap, Av, Mv = H.Ap0, jnp.asarray(H.Av0), H.theta0["Mpre"][0]
+    Tmul = lambda Y: Y - spmm(Ap, Mv, spmm(Ap, Av, Y))        # T Y = Y - M A Y   (sparse)
 
-    def E1(th, V):
-        P, W = th["P"][0], th["W"][0]
-        TV = T @ V                                             # T V
-        return TV - P @ jnp.linalg.solve(W @ P, W @ TV)        # (I - P (WP)^{-1} W) T V
+    def E1(P, W, G, V):
+        TV = Tmul(V)
+        return TV - P @ (G @ (W @ TV))                         # (I - P (WP)^{-1} W) T V
 
     E1c = jax.checkpoint(E1)
 
     def X(th, V):
-        return jax.lax.fori_loop(0, k, lambda i, Y: E1c(th, Y), V)   # E^k V
+        P, W = th["P"][0], th["W"][0]
+        G = jnp.linalg.inv(W @ P)                              # (WP)^{-1}, once per evaluation
+        return jax.lax.fori_loop(0, k, lambda i, Y: E1c(P, W, G, Y), V)   # E^k V
 
     def XT(th, U):
         _, vjp = jax.vjp(lambda V: X(th, V), jnp.zeros_like(U))
@@ -69,7 +71,7 @@ for bc in a.bc:
         for k in a.k:
             lb = sT[k][nc * k] if nc * k < n else 0.0
             res[f"lower bound k={k}"] = float(lb)
-            X, XT = make_X_dense(A, T, k)
+            X, XT = make_X_dense(H, k)
             for ini in a.init:
                 P, W = inits[ini]
                 th0 = {"P": [jnp.asarray(P)], "W": [jnp.asarray(W)]}
