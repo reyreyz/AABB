@@ -8,3 +8,4 @@ amgopt/tex/*.log
 amgopt/tex/*.fls
 amgopt/tex/*.fdb_latexmk
 amgopt/tex/*.out
+amgopt/aniso_results.json
