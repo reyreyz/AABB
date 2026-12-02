@@ -383,6 +383,82 @@ $n$ & cycle & objective & target norm & $\|E^{12}\|_2$ & $\|E^{12}\|_2^{1/12}$ &
 \end{figure}
 
 %=====================================================================
+\section{Two-grid study: anisotropic diffusion, Dirichlet vs.\ periodic}\label{sec:aniso}
+%=====================================================================
+\paragraph{Objects.} $-\varepsilon u_{xx}-u_{yy}$, 5-point, $\varepsilon\in\{1,10^{-1},10^{-2},10^{-3}\}$.
+Dirichlet: $31\times31$ ($n=961$, $n_c=225$); periodic: $32\times32$ ($n=1024$, $n_c=256$), $A+10^{-6}I$
+(removes the constant null space). Full coarsening. Two-grid, one pre-smoothing sweep (paper eq.~2.5):
+\begin{equation}\label{eq:tg}
+  E=\Pi T,\qquad \Pi=I-P(RAP)^{-1}RA,\qquad T=I-M_{\mathrm{RBGS}}A,\qquad c_j:=\|E^j\|_2^{1/j}.
+\end{equation}
+All methods share $T$ except where $M$ is optimised.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+method & $P$, $R$\\
+\midrule
+bilinear & $P$ bilinear, $R=P^\top$\\
+ideal & $P=\big[-A_{ff}^{-1}A_{fc};\,I\big]$, $R=P^\top=\big[-A_{cf}A_{ff}^{-1},\,I\big]$ (dense)\\
+optimal, $k=1$ & $\|\cdot\|_2$: $P=U_{n_c}$, $R=U_{n_c}^\top A^{-1}$; $\|\cdot\|_A$: $P=A^{-\frac12}U^A_{n_c}$, $R=P^\top$;
+  $\rho$: $P=V_{n_c}$, $R=(V^{-1})_{n_c}A^{-1}$ (dense)\\
+ours $P,R$ & sparse $P$ (bilinear pattern), $R$ ($P^\top$ pattern), $M$ fixed; $S_2$ objective, $k=12$\\
+ours $P,R,M$ & $+$ $M$ on $S(A)$\\
+ours $R{=}P^\top\!,M$ & Galerkin, $P$ and $M$ optimised\\
+\bottomrule
+\end{tabular}
+\end{center}
+Periodic: $P\leftarrow P/\mathrm{rowsum}(P)$ (constants exact, $\Pi\mathbf 1=0$ for any $R$). 1500 Adam steps,
+2 seeds; median reported.
+
+\paragraph{Average rate $c_{12}=\|E^{12}\|_2^{1/12}$.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+case & bilinear & ideal & optimal $k{=}1$ & ours $P,R$ & ours $P,R,M$ & ours $R{=}P^\top\!,M$\\
+\midrule
+Dirichlet $\varepsilon=1$     & 0.265 & 0.265 & 0.160 & 0.180 & \textbf{0.075} & 0.081\\
+Dirichlet $\varepsilon=0.1$   & 0.846 & 0.846 & 0.454 & 0.586 & \textbf{0.375} & 0.398\\
+Dirichlet $\varepsilon=0.01$  & 1.000 & 1.002 & \textbf{0.522} & 0.992 & 0.689 & 0.853\\
+Dirichlet $\varepsilon=0.001$ & 1.018 & 1.018 & \textbf{0.523} & 1.018 & 0.977 & 0.976\\
+periodic $\varepsilon=1$      & 0.267 & 0.267 & 0.145 & 0.273 & 0.217 & \textbf{0.089}\\
+periodic $\varepsilon=0.1$    & 0.854 & 0.854 & 0.435 & 0.895 & 0.849 & \textbf{0.355}\\
+periodic $\varepsilon=0.01$   & 1.019 & 1.019 & \textbf{0.513} & 1.029 & 0.985 & 0.941\\
+periodic $\varepsilon=0.001$  & 1.053 & 1.055 & \textbf{0.522} & 1.054 & 1.023 & 1.020\\
+\bottomrule
+\end{tabular}
+\end{center}
+First cycle $c_1=\|E\|_2$: optimal $0.39$--$0.87$; ours $R{=}P^\top\!,M$ $0.85$ (Dirichlet $\varepsilon=1$), $0.63$ (periodic
+$\varepsilon=1$), up to $96$; free-$R$ variants up to $2700$ (periodic $\varepsilon=10^{-3}$). Seed spread of $c_{12}\le0.02$
+(Dirichlet), $\le0.034$ (periodic).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_aniso.pdf}
+  \caption{$c_j=\|E^j\|_2^{1/j}$, $j=1,\dots,24$, two-grid \eqref{eq:tg}. Values above 2 clipped. Vertical line:
+  optimisation horizon $k=12$.}
+  \label{fig:aniso}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{itemize}\setlength\itemsep{0pt}
+  \item The three $k=1$ optima coincide ($\max_j|c_j|$ difference $6.8\cdot10^{-13}$): for constant coefficients $T$
+    is block-diagonalised by the same Fourier pairs in its SVD, in $A^{1/2}TA^{-1/2}$ and in its eigendecomposition.
+    $c_\infty=|\lambda_{n_c+1}(T)|\to0.5$ as $\varepsilon\to0$.
+  \item Ideal $=$ bilinear in rate ($c_{12}$ equal to 3 digits; $\|E\|_2$ differs): with pointwise RB-GS and full
+    coarsening both ranges miss the same slow modes.
+  \item $\varepsilon\ge0.1$: optimising for $k=12$ beats the dense $k=1$ optimum with sparse operators
+    (Dirichlet $0.075$ vs.\ $0.160$; periodic $0.089$ vs.\ $0.145$).
+  \item Consistent across BCs only with Galerkin $R=P^\top$: $0.081/0.398$ (Dirichlet) vs.\ $0.089/0.355$ (periodic).
+    Free $R$ fails in the periodic case: $A$ near-singular $\Rightarrow$ $(RAP)^{-1}$ ill-conditioned and
+    $\Pi$ unbounded; with $R=P^\top$, $\|\Pi\|_A=1$.
+  \item $\varepsilon\le0.01$: all sparse variants stay near 1 (best $0.689$). Structural: under full coarsening,
+    $x$-modes $a$ and $a+\pi$ alias at C-points, so a 3$\times$3-support $P$ cannot hold the $y$-smooth,
+    $x$-oscillatory near-null family; a 5-point $M$ cannot emulate line relaxation. The dense optimum chooses
+    $U_{n_c}$ globally ($c=0.52$). Remedy within the method: change $S(P)$ (semicoarsening along the strong
+    direction) or $S(M)$ (line pattern).
+\end{itemize}
+
+%=====================================================================
 \section{Limitations and next steps}\label{sec:limits}
 %=====================================================================
 \begin{itemize}\setlength\itemsep{0pt}
