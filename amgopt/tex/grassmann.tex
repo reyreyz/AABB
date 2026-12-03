@@ -1,6 +1,6 @@
 \documentclass[10pt]{article}
 \usepackage[margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
 \usepackage{listings}
 \usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
 \usepackage{ll}
@@ -510,5 +510,88 @@ $E$ unchanged to $4\cdot10^{-13}$; transforming $P_1$, $R_1$ but keeping the lev
 \eqref{eq:balance} hold to $9\cdot10^{-16}$ ($P$) and $1.1\cdot10^{-15}$ ($R$), and at the coarsest level $P_1^\top\partial F/\partial P_1=0$ to
 $2\cdot10^{-16}$. Along the flow to $t=1$ the invariants \eqref{eq:balanced} change by $7.4$, $3.0$, $1.4\cdot10^{-4}$ (level 0) and $4.4$,
 $2.0$, $0.96\cdot10^{-6}$ (level 1) for $\eta=0.02,0.01,0.005$: they too are conserved in the continuous limit.
+
+%=====================================================================
+\Sec{Application: anisotropic diffusion}{s:aniso}
+%=====================================================================
+We now follow the sparse optimisation on a family of test problems and record how it changes the convergence measures of
+$E$: the mean contraction $c_{12}=\|E^{12}\|_2^{1/12}$, the spectral radius $\rho(E)$, and the first-cycle growth $\|E\|_2$. The
+problems are $-\varepsilon u_{xx}-u_{yy}$, five-point, $\varepsilon=1,\,0.1,\,0.01,\,0.001$, with Dirichlet conditions on a $31\times31$ grid
+($n=961$, $n_c=225$) and periodic conditions on a $32\times32$ grid ($n=1024$, $n_c=256$, $A+10^{-6}$, constant-preserving $P$), two
+levels and one red--black Gauss--Seidel pre-smoothing step. The coordinates are sparse: $P$ on the bilinear pattern and $R$
+on that of $P^\top$, either free or tied as $R=P^\top$; the smoother $M$ is optimised on the pattern of $A$. In the language of the
+note, the flow is restricted to the submanifold of $\M$ reached by these sparse coordinates (of dimension at most
+$N_P+N_R-2n_c$), or of the Galerkin locus $\M_A$ in the tied case, while $M$ changes $T$ itself. The functional is the
+Frobenius estimate with $k=12$, minimised by the Adam iteration of \texttt{method.pdf} for 1500 steps from bilinear
+interpolation (script \texttt{amgopt/aniso\_sparse\_history.py}).
+
+Fig.~\ref{fig:hist} shows the three measures along the iteration, and the table their initial and final values.
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{$c_{12}$} & \multicolumn{3}{c}{$\rho(E)$} & \multicolumn{3}{c}{$\|E\|_2$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+BC & $\varepsilon$ & bilinear & $P,R,M$ & $R{=}P^\top\!,M$ & bilinear & $P,R,M$ & $R{=}P^\top\!,M$ & bilinear & $P,R,M$ & $R{=}P^\top\!,M$\\
+\midrule
+Dirichlet & $1$ & 0.265 & 0.075 & 0.081 & 0.248 & 0.060 & 0.065 & 0.56 & 2.58 & 0.91\\
+Dirichlet & $0.1$ & 0.846 & 0.354 & 0.389 & 0.819 & 0.286 & 0.310 & 1.31 & 8.83 & 4.86\\
+Dirichlet & $0.01$ & 1.000 & 0.689 & 0.849 & 0.971 & 0.572 & 0.821 & 1.43 & 9.26 & 8.02\\
+Dirichlet & $0.001$ & 1.018 & 0.974 & 0.975 & 0.988 & 0.972 & 0.973 & 1.40 & 12.02 & 7.41\\
+periodic & $1$ & 0.267 & 0.210 & 0.089 & 0.250 & 0.177 & 0.087 & 0.56 & 1.96 & 0.65\\
+periodic & $0.1$ & 0.854 & 0.849 & 0.352 & 0.826 & 0.792 & 0.304 & 1.48 & 5.68 & 6.73\\
+periodic & $0.01$ & 1.019 & 0.985 & 0.941 & 0.980 & 0.977 & 0.936 & 1.92 & 45.93 & 38.18\\
+periodic & $0.001$ & 1.053 & 1.023 & 1.020 & 0.998 & 0.998 & 0.997 & 1.95 & 386.73 & 94.89\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_sparse_history.pdf}
+  \caption{The convergence measures of $E$ along the sparse optimisation; iteration 0 is bilinear interpolation with
+  $R=P^\top$ and red--black Gauss--Seidel. Solid: Galerkin $R=P^\top$ with $M$ optimised; dashed: $P$, $R$, $M$ optimised.}
+  \label{fig:hist}
+\end{figure}
+
+For mild anisotropy the improvement is large and comes early. At $\varepsilon=1$, $c_{12}$ falls from $0.265$ to $0.075$--$0.081$
+(Dirichlet) and from $0.267$ to $0.089$ (periodic, Galerkin) within about 100 steps, and $\rho$ with it. At $\varepsilon=0.1$ it falls
+from $0.846$ to $0.354$--$0.389$ and from $0.854$ to $0.352$. \emph{The Galerkin variant behaves alike under both boundary
+conditions, the free one does not}: in the periodic case the free restriction gains little ($0.849$ at $\varepsilon=0.1$), its first
+steps drive $\|E\|_2$ to $10^3$ (Fig.~\ref{fig:hist}), and by \eqref{eq:angle} the planes $\Uc$ and $\Wc$ nearly meet. This is the
+approach to the boundary of $\M$ which the Galerkin locus excludes (\S\ref{s:angles}).
+
+For strong anisotropy, $\varepsilon\le0.01$, the measures hardly move: $c_{12}$ stays between $0.85$ and $1.02$, except $0.689$ for the free
+variant with Dirichlet conditions at $\varepsilon=0.01$. The sparse coordinates confine $\Uc$ to coarse spaces built from local
+stencils, while the coarse spaces of the one-cycle and $k$-cycle optima need two directions in some alias sets of plane waves
+and none in others (\texttt{geometry.pdf}, \S9); the sparse submanifold does not reach them.
+
+In nearly every case $\|E\|_2$ grows while $c_{12}$ and $\rho$ fall: the optimisation of the twelve-cycle average accepts a larger
+error after the first cycle. The growth is smallest on the Galerkin locus at $\varepsilon=1$ ($0.56\to0.91$ and $0.65$), where
+$\|\Pi\|_A=1$. Fig.~\ref{fig:cj} shows the same trade-off cycle by cycle: the optimised curves start higher and cross below
+the bilinear ones after a few cycles.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_aniso.pdf}
+  \caption{$c_j=\|E^j\|_2^{1/j}$ against the number of cycles $j$, for bilinear and ideal interpolation, the one-cycle optimum
+  (dense), and the three sparse optimisations (from \texttt{method.pdf}, \S7). Values above 2 clipped.}
+  \label{fig:cj}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_sparse_spectra.pdf}
+  \caption{Dirichlet, $\varepsilon=0.01$. (a) Singular values of $E^{12}$; values below $10^{-16}\sigma_1$ omitted. (b) Eigenvalues of $E$
+  for bilinear interpolation, the one-cycle optimum, the sparse optimum ($P,R,M$) and the dense $k=12$ optimum.}
+  \label{fig:sspec}
+\end{figure}
+
+Fig.~\ref{fig:sspec} shows how the improvement is achieved, for Dirichlet conditions at $\varepsilon=0.01$. Bilinear interpolation leaves
+the largest singular values of $E^{12}$ near unity and its eigenvalues on the segment $[0,0.97]$. The sparse optimum lowers the
+largest singular value by two decades ($c_{12}=0.689$, $\sigma_1=0.011$) by spreading the singular values of $E^{12}$ over some 700
+directions, and moves the eigenvalues off the real axis into a disc of radius $0.572$; its first-cycle growth is $\|E\|_2=9.26$.
+The one-cycle optimum reaches $\rho=0.499$ with $\|E\|_2=0.865$, and the dense $k=12$ optimum, outside the sparse submanifold,
+$\rho=0.081$ and $\sigma_1(E^{12})=3\cdot10^{-13}$.
 
 \end{document}

@@ -11,6 +11,7 @@ import jax, jax.numpy as jnp
 from core import Hierarchy, make_E, to_dense
 
 R = json.load(open("results/aniso_sparse_history.json"))
+S0 = json.load(open("results/aniso_twogrid_n1000.json"))
 ink, ink2, grid, axis = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 plt.rcParams.update({"font.size": 7.5, "axes.edgecolor": axis, "axes.labelcolor": ink2,
                      "xtick.color": ink2, "ytick.color": ink2, "axes.linewidth": 0.6})
@@ -32,7 +33,9 @@ for i, bc in enumerate(["dirichlet", "periodic"]):
                 tag = f"{bc}_eps{e}_{v}"
                 if tag not in R: continue
                 h = R[tag]
-                ax.plot(h["it"], h[key], color=col, ls=ls, lw=1.3,
+                b = S0[f"{bc}_eps{e}"]["bilinear"]                    # true starting point (bilinear)
+                init = {"c12": b[0][11], "rho": b[1], "normE": b[0][0]}[key]
+                ax.plot([0] + [t + 1 for t in h["it"]], [init] + h[key], color=col, ls=ls, lw=1.3,
                         label=f"ε={e}" if v == "R=P^T,M" else None)
         if key == "normE": ax.set_yscale("log")
         if key != "normE": ax.axhline(1.0, color=axis, lw=0.7)
@@ -64,7 +67,7 @@ COL = {"bilinear": "#257de0", "dense k=12": "#f47230", "optimal k=1 (dense)": "#
        "sparse P,R,M": "#f2a600", "sparse Galerkin R=Pᵀ,M": "#ee7fac"}
 LS = {"bilinear": "-", "dense k=12": "-", "optimal k=1 (dense)": "-", "sparse P,R,M": "--", "sparse Galerkin R=Pᵀ,M": "-."}
 fig = plt.figure(figsize=(7.0, 4.3))
-ax0 = fig.add_axes([0.08, 0.56, 0.88, 0.38])
+ax0 = fig.add_axes([0.08, 0.60, 0.88, 0.35])
 stats = {}
 for m, E in Es.items():
     sv = np.linalg.svd(np.linalg.matrix_power(E, 12), compute_uv=False); keep = sv >= 1e-16 * sv[0]
@@ -75,14 +78,14 @@ ax0.set_xlabel("i"); style(ax0, r"(a) singular values $\sigma_i(E^{12})$, Dirich
 ax0.legend(frameon=False, fontsize=6.5, labelcolor=ink2, ncol=3, loc="lower left")
 th_ = np.linspace(0, 2 * np.pi, 300)
 for i, m in enumerate(["bilinear", "optimal k=1 (dense)", "sparse P,R,M", "dense k=12"]):
-    ax = fig.add_axes([0.08 + i * 0.235, 0.07, 0.19, 0.33])
+    ax = fig.add_axes([0.08 + i * 0.235, 0.05, 0.19, 0.29])
     rho, nE, c12, lam = stats[m]
     ax.scatter(lam.real, lam.imag, s=3, color=COL[m], lw=0)
     ax.plot(rho * np.cos(th_), rho * np.sin(th_), color=COL[m], lw=0.8, ls="--")
     ax.set_xlim(-1.05, 1.05); ax.set_ylim(-1.05, 1.05); ax.set_aspect("equal")
     style(ax, f"{m}\nρ={rho:.3f}, ‖E‖={nE:.2f}")
     ax.title.set_fontsize(6.8)
-fig.text(0.08, 0.43, r"(b) eigenvalues of $E$; dashed: $|z|=\rho(E)$", fontsize=8, color=ink)
+fig.text(0.08, 0.475, r"(b) eigenvalues of $E$; dashed: $|z|=\rho(E)$", fontsize=8, color=ink)
 fig.savefig("tex/fig_sparse_spectra.pdf"); fig.savefig("tex/fig_sparse_spectra.png", dpi=200)
 for m, (rho, nE, c12, _) in stats.items():
     print(f"{m:26s} rho={rho:.4f} ||E||={nE:.3f} c12={c12:.4f}")
