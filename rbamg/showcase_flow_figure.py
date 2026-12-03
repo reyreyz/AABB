@@ -21,6 +21,18 @@ if kind == 'catseye':
     psi = s.log(s.cosh(s.pi * y) - s.Rational(6, 10) * s.cos(2 * s.pi * x)); nlev = 22
     label = r'$\psi=\ln\!\left(\cosh\pi y-0.6\cos 2\pi x\right)$'
     saddles = [(-1, 0), (0, 0), (1, 0)]; centres = [(-0.5, 0), (0.5, 0)]
+elif kind.startswith('random'):
+    rng = np.random.default_rng(int(kind[6:]))
+    terms = []
+    for _ in range(9):                                    # random Gaussian vortices of random strength and size
+        a_, b_ = rng.uniform(-1.1, 1.1, 2); g_ = rng.normal(0, 1); sg = rng.uniform(0.18, 0.45)
+        terms.append(s.Float(g_) * s.exp(-((x - s.Float(a_))**2 + (y - s.Float(b_))**2) / (2 * s.Float(sg)**2)))
+    for _ in range(6):                                    # random large-scale Fourier modes, decaying spectrum
+        kx, ky = rng.uniform(0.5, 2.2, 2); ph1, ph2 = rng.uniform(0, 2 * np.pi, 2); amp = rng.normal(0, 0.35) / (kx * kx + ky * ky)
+        terms.append(s.Float(amp) * s.sin(s.Float(kx) * s.pi * x + s.Float(ph1)) * s.sin(s.Float(ky) * s.pi * y + s.Float(ph2)))
+    th = rng.uniform(0, 2 * np.pi)
+    psi = s.Float(0.25) * (s.Float(np.cos(th)) * y - s.Float(np.sin(th)) * x) + sum(terms); nlev = 26
+    label = 'random'; saddles = []; centres = []
 else:
     vort = [(-0.55, 0.30, 1.0), (0.0, -0.28, -1.0), (0.55, 0.30, 1.0)]; sig = 0.24
     psi = s.Rational(35, 100) * y + sum(g * s.exp(-((x - a)**2 + (y - b)**2) / (2 * sig**2)) for a, b, g in vort) * s.Rational(45, 100)
@@ -67,11 +79,7 @@ for c0 in cand:
 print('stagnation points:', [tuple(np.round(t, 3)) for t in stag])
 for p in stag: ax.plot(*p, marker='o', ms=3.0, color=RED, mec='white', mew=0.4, zorder=5, clip_on=False)
 ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect('equal')
-ax.set_xticks([-1, 0, 1]); ax.set_yticks([-1, 0, 1]); ax.set_xlabel('$x$', labelpad=1); ax.set_ylabel('$y$', labelpad=0)
-cax = ax.inset_axes([1.04, 0.0, 0.045, 1.0])
-cb = fig.colorbar(cm.ScalarMappable(norm=NORM, cmap=CMAP), cax=cax)
-cb.set_label(r'$|\vec v|\,/\,\|\vec v\|_\infty$', fontsize=7.2, labelpad=3); cb.ax.tick_params(labelsize=6.5, width=0.5, length=2)
-cb.outline.set_linewidth(0.5)
-fig.subplots_adjust(left=0.13, right=0.80, bottom=0.12, top=0.97)
+ax.set_xticks([]); ax.set_yticks([]); ax.axis("off")
+fig.set_size_inches(3.0, 3.0); fig.subplots_adjust(0, 0, 1, 1)
 for out in sys.argv[2:]:
     fig.savefig(out, dpi=300 if out.endswith('.png') else None, bbox_inches='tight', pad_inches=0.02); print('saved', out)
