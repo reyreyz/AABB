@@ -442,4 +442,73 @@ P  = P - eta * gP                                    # (*retraction step; Gram d
 vel = -D * gP                                        # (*Adam velocity \eqref{eq:adamflow}*)
 vel -= P @ solve(P.T @ P, P.T @ vel)                 # (*horizontal projection, \S\ref{s:adam}*)
 \end{lstlisting}
+
+%=====================================================================
+\Sec{Numerical tests}{s:tests}
+%=====================================================================
+The statements of the note were tested on a model problem: the five-point Laplacian on a $15\times15$ grid with Dirichlet
+conditions ($n=225$), one red--black Gauss--Seidel pre-smoothing step, bilinear interpolation as the initial frame, two
+levels ($n_c=49$) and three levels ($225\to49\to9$), and $F=\frac12\log\|E^k\|_F^2$ with $k=4$. The scripts are
+\texttt{amgopt/grassmann\_checks.py} and \texttt{grassmann\_checks\_small.py}.
+
+\emph{1. Coordinates, metric and gradient.} For a random horizontal $\delta P$ at the (non-orthonormal) bilinear frame,
+\eqref{eq:gP} holds to rounding, the tangent identity of \S\ref{s:tangent} ($\Pi\,\delta P(WP)^{-1}W=\Pi\Delta$ on $\Uc$) to
+$8\cdot10^{-16}$, and $(WP)^{-1}WY=S_P^{-1}$ to $4\cdot10^{-16}$. The coordinate gradient is horizontal to $4\cdot10^{-16}$, and
+the canonical gradient \eqref{eq:Gcan} agrees with a centred difference along a geodesic direction of $\Gr$ to $9\cdot10^{-9}$.
+
+\emph{2. Angles.} At a random oblique point, $\|Q\|$ agrees with $1/\sigma_{\min}(ZY)$ to $7\cdot10^{-15}$ and with
+$1/\sin\theta_{\min}(\Uc,\Wc)$ to $10^{-11}$, \eqref{eq:normQ}--\eqref{eq:angle}.
+
+\emph{3. Holonomy.} On $\Gr(2,4)$ we transported a frame horizontally, $\dot Y=(1-YY^\top)KY$, round the closed loop
+$\operatorname{span}(e^{tK}Y_0)$, $0\le t\le2\pi$, with $K$ skew and $e^{2\pi K}=1$. The loop closes on $\Gr$ to $2\cdot10^{-14}$, but the
+frame returns rotated by $69.2099107687^\circ$, against $69.2099107687^\circ$ predicted by $e^{-2\pi Y_0^\top KY_0}$. A weight
+$S^2=\operatorname{diag}(1,4)$ carried round the loop changes by $96\%$: \emph{the induced metric \eqref{eq:gP} is defined along
+the flow, not on $\Gr$}, as stated in \S\ref{s:flow}.
+
+\emph{4. Conservation of the Gram matrices.} Integrating \eqref{eq:flow} to $t=2$ by Euler steps $\eta$, the relative change of
+$P^\top P$ (and of $WW^\top$ on $\M$) is
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\eta$ & $0.02$ & $0.01$ & $0.005$\\
+\midrule
+Galerkin locus & $1.11\cdot10^{-4}$ & $5.54\cdot10^{-5}$ & $2.77\cdot10^{-5}$\\
+$\M$ & $7.11\cdot10^{-5}$ & $3.55\cdot10^{-5}$ & $1.77\cdot10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+It halves with $\eta$ (ratios $2.003$--$2.007$): the drift is the second-order term \eqref{eq:gramdrift}, and the continuous flow
+conserves \eqref{eq:conserved} exactly.
+
+\emph{5. Convergence of the descent.} Armijo descent on $\Phi=\|E^k\|_F^2$ on the Galerkin locus ($c=0.1$), from the bilinear frame:
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & steps & $\Phi$ & $|\nabla\Phi|$ & path length\\
+\midrule
+$n=49$, $k=2$ & $10^3,\,10^4,\,4\cdot10^4$ & $0.02077$ (constant) & $6.6\cdot10^{-5},\ 3.5\cdot10^{-7},\ 8.3\cdot10^{-8}$ & $4.056,\ 4.149,\ 4.160$\\
+$n=225$, $k=4$ & $10^3,\,10^4,\,2\cdot10^4$ & $1.7\cdot10^{-4},\ 1.5\cdot10^{-5},\ 7.0\cdot10^{-6}$ & $5.3\cdot10^{-6},\ 4.4\cdot10^{-6},\ 9.7\cdot10^{-7}$ & $2.50,\ 11.39,\ 17.34$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In every run $\Phi$ decreased monotonically, and the frames stayed bounded and of full rank (trace of $P^\top P$ up by $0.4\%$, its
+smallest eigenvalue never below the initial one), as \S\ref{s:convergence} asserts. In the first case the path length levels off
+and the iterates converge, as the \L ojasiewicz argument predicts. In the second, $\Phi$ was still falling after $2\cdot10^4$ steps and
+the path length still growing: the run had not reached its limit. The same was true for $n=49$, $k=4$ after $4\cdot10^4$ steps.
+Finite length is guaranteed, but the rate can be slow.
+
+\emph{6. The Adam flow and its projection.} For $\dot\theta=-D\circ\nabla F$ with a fixed $D$ drawn uniformly from $[0.5,2]$, the
+initial rates of decrease of $F$ with and without the projection of \S\ref{s:adam} agree to all digits ($-28.9846302896$). The
+change of $P^\top P$ at $t=0.5$ for steps $\eta=0.01,0.005,0.0025$ is $3.842$, $3.839$, $3.837\cdot10^{-3}$ without projection, which tends to
+a non-zero limit: the gauge drift \eqref{eq:gramadam} of the continuous flow. With projection it is $2.05$, $1.02$,
+$0.51\cdot10^{-5}$, tending to zero. With the actual Adam scaling and large steps ($\eta=2\cdot10^{-3}$, 400 steps) the second-order
+drift dominates both variants, and the Gram matrix changes by a factor of order unity.
+
+\emph{7. Three levels.} A random change of frame at level 0, with the next-level tensors transformed by \eqref{eq:cascade}, leaves
+$E$ unchanged to $4\cdot10^{-13}$; transforming $P_1$, $R_1$ but keeping the level-1 smoother fixed changes $E$ by $560\%$. The identities
+\eqref{eq:balance} hold to $9\cdot10^{-16}$ ($P$) and $1.1\cdot10^{-15}$ ($R$), and at the coarsest level $P_1^\top\partial F/\partial P_1=0$ to
+$2\cdot10^{-16}$. Along the flow to $t=1$ the invariants \eqref{eq:balanced} change by $7.4$, $3.0$, $1.4\cdot10^{-4}$ (level 0) and $4.4$,
+$2.0$, $0.96\cdot10^{-6}$ (level 1) for $\eta=0.02,0.01,0.005$: they too are conserved in the continuous limit.
+
 \end{document}
