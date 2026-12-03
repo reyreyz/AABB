@@ -1,0 +1,30 @@
+% Table of velocity fields next to an illustrative flow.  Needs \usepackage{booktabs,graphicx,caption}.
+\begin{table}[ht]
+\centering
+\begin{minipage}[c]{0.56\textwidth}
+\centering
+\captionof{table}{Velocity fields $\vec v(x,y)$ and diffusion parameters of the model problems.}\label{tab:flows}
+{\small\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{lll}
+\toprule
+problem & $\vec v(x,y)$ & $\varepsilon$ or $\mathrm{Pe}_h$ \\
+\midrule
+stagnation    & $(x,\,-y)$                          & $\varepsilon=0$ \\
+curved        & $(1+\tfrac y2,\,\tfrac12\sin\pi x)$ & $\varepsilon=0$ \\
+jump          & $(\operatorname{sign}y,\,0.3)$      & $\varepsilon=10^{-6}$ \\
+wind\_neg     & $(-y,\,-x)$                         & $\varepsilon=10^{-6}$ \\
+oscillating   & $(\cos(y/0.05),\,0.1)$              & $\varepsilon=10^{-6}$ \\
+shear         & $(-y,\,0.3)$                        & $\mathrm{Pe}_h=20$ \\
+constant      & $(\cos0.4,\,\sin0.4)$               & $\mathrm{Pe}_h=20$, $6$ \\
+recirculating & $(2y(1-x^2),\,-2x(1-y^2))$          & $\mathrm{Pe}_h=20$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/showcase_flow.pdf}
+\captionof{figure}{An illustrative divergence-free field $\vec v=(\psi_y,-\psi_x)$ with
+$\psi=0.35\,y+0.45\sum_{i}\Gamma_i\,e^{-|\mathbf x-\mathbf x_i|^2/(2\sigma^2)}$ (three vortices, $\sigma=0.24$).
+Streamlines are level sets of $\psi$, coloured by speed; dots mark stagnation points.}\label{fig:showcase}
+\end{minipage}
+\end{table}
