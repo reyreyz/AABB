@@ -47,6 +47,10 @@ def draw_flow(ax, v, psi, levels, k_panel):
     for li, lev in enumerate(levels):
         for P in gen.lines(lev):
             if len(P) < 3: continue
+            s0 = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+            if s0[-1] < 1e-9: continue
+            sn = np.unique(np.concatenate([np.arange(0, s0[-1], 0.012), [s0[-1]]]))          # resample: ~170 pts per unit length
+            P = np.column_stack([np.interp(sn, s0, P[:, 0]), np.interp(sn, s0, P[:, 1])])
             u, w = v(P[:, 0], P[:, 1]); sp_ = np.hypot(u, w) / vmax
             segs = np.stack([P[:-1], P[1:]], axis=1)
             lc = LineCollection(segs, cmap=CMAP, norm=NORM, linewidths=0.8, capstyle='round', joinstyle='round', zorder=2)
@@ -63,7 +67,7 @@ def draw_flow(ax, v, psi, levels, k_panel):
                 rgb = np.array(CMAP(NORM(np.hypot(uu, ww) / vmax))[:3]) * 0.55
                 ax.plot(q[0], q[1], marker=mk, ms=3.9, color=rgb, mew=0, zorder=3)
 
-def rotated_green(m=201):
+def rotated_green(m=151):
     st = pyamg.gallery.diffusion.diffusion_stencil_2d(epsilon=1e-3, theta=np.pi / 6, type='FE')
     A = sp.csc_matrix(pyamg.gallery.stencil_grid(st, (m, m), format='csr'))
     e = np.zeros(m * m); e[(m // 2) * m + m // 2] = 1.0
