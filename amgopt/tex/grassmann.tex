@@ -175,9 +175,12 @@ frame moves with velocity $\dot Y=\dot P\,S_P^{-1}=-G_\Uc S_P^{-2}$, by \eqref{e
 \begin{equation}\label{eq:induced}
   \dot\Uc=-\operatorname{grad}_{g_P}F,\qquad\dot\Wc=-\operatorname{grad}_{g_W}F .
 \end{equation}
-\emph{The coordinate gradient flow is the Riemannian gradient flow on $\M$ for the product of the metrics \eqref{eq:gP}, whose
-weights $P^\top P$ and $WW^\top$ are fixed once and for all by the initial frames.} If the initial frames are orthonormal, it is the
-gradient flow for the canonical metric of $\Gr(n_c,n)\times\Gr(n-n_c,n)$.
+\emph{The coordinate gradient flow is the Riemannian gradient flow on $\M$ for the metrics \eqref{eq:gP}, whose weights
+$P^\top P$ and $WW^\top$ stay constant in the frames carried along by the flow.} The weights are fixed in the transported frame,
+not in an absolute one: horizontal transport of a frame round a closed path on $\Gr$ may return it rotated, so that
+\eqref{eq:gP} defines a single metric on $\Gr$ only when $P^\top P$ is a multiple of the unit matrix. If the initial frames are
+orthonormal (or orthonormal up to a factor), the flow is the gradient flow for the canonical metric of
+$\Gr(n_c,n)\times\Gr(n-n_c,n)$.
 
 \emph{Discrete steps.} The step $P\to P-\eta\,\partial F/\partial P$ followed by taking the span is a retraction on $\Gr(n_c,n)$, i.e.\ a
 first-order approximation of motion along a geodesic. By \eqref{eq:horiz} it changes the Gram matrix only at second order,
@@ -265,6 +268,145 @@ $A$-invariant planes on each of which $T$ has rank one, the one-cycle optimal po
 every $F_k$. Whether it is a minimum is decided by the Riemannian Hessian on $\M$; where this has a negative eigenvalue the point
 is a saddle, and every flow of \S\S\ref{s:flow}--\ref{s:adam} started near it leaves it along the corresponding geodesic direction.
 
+%=====================================================================
+\Sec{Convergence of the flows}{s:convergence}
+%=====================================================================
+We use, besides $F_k$, the function $\Phi=\|E^k\|_p^p$ with $p$ even. In the coordinates $(P,W)$ it is a rational function,
+regular wherever $WP$ is invertible, hence real-analytic there, including where $E^k=0$. Since
+$\partial F/\partial\theta=(\partial\Phi/\partial\theta)/(p\Phi)$, the gradient flows of $F$ and of $\Phi$ have the same trajectories, run at speeds in
+the ratio $1/(p\Phi)$, as long as $\Phi>0$. We shall prove statements for $\Phi$ and transfer them to $F$.
+
+\emph{The continuous flow on the Galerkin locus.} On $\M_A$ the coordinates are $P$ alone, $W=P^\top A$, and $\Phi(P)$ is
+unchanged under $P\to Ph$ (the coframe changes by $h^\top$). Hence $P^\top\partial\Phi/\partial P=0$ and, as in \eqref{eq:conserved},
+$P^\top P$ is conserved along $\dot P=-\partial\Phi/\partial P$. The trajectory therefore stays in the compact set
+$K=\{P:P^\top P=P_0^\top P_0\}$, all of whose points have full rank, so that $P^\top AP$ is invertible and $\Phi$ is analytic on a
+neighbourhood of $K$. Along the flow $\dot\Phi=-|\partial\Phi/\partial P|^2$, so $\int_0^\infty|\partial\Phi/\partial P|^2dt\le\Phi(0)$. An analytic function
+satisfies, in a neighbourhood of each of its critical points $P_\star$, the \L ojasiewicz inequality
+\begin{equation}\label{eq:loj}
+  |\Phi(P)-\Phi(P_\star)|^{1-\vartheta}\le C\,|\partial\Phi/\partial P|,\qquad 0<\vartheta\le\tfrac12 ,
+\end{equation}
+and on the compact $K$ finitely many such neighbourhoods suffice. Writing $\Phi_\star$ for the limit of $\Phi(t)$ (which exists,
+$\Phi$ being decreasing and non-negative), we have
+$\frac{d}{dt}(\Phi-\Phi_\star)^\vartheta=-\vartheta(\Phi-\Phi_\star)^{\vartheta-1}|\partial\Phi/\partial P|^2\le-(\vartheta/C)|\dot P|$, so that the length
+$\int|\dot P|\,dt$ is finite. \emph{Every trajectory of the coordinate gradient flow on the Galerkin locus therefore converges to a
+single critical point of $\Phi$; the subspace $\Uc(t)$ converges on $\Gr(n_c,n)$.} No assumption is needed beyond the positivity
+of $A$. The limit is either a critical point of $F_k$ or a point with $E^k=0$, which is a global minimum.
+
+The rate follows from \eqref{eq:loj}. If $\vartheta=\frac12$, which is the case when the Hessian of $\Phi$ is non-degenerate on the
+directions transverse to the set of critical points (the gauge orbits being contained in that set), then
+$\Phi-\Phi_\star$ decays exponentially, with exponent twice the smallest non-zero eigenvalue of that Hessian; otherwise
+$\Phi-\Phi_\star=O(t^{-1/(1-2\vartheta)})$.
+
+\emph{The continuous flow on $\M$.} Both $P^\top P$ and $WW^\top$ are conserved, so the frames stay bounded and of full rank. What
+can fail is transversality: $\det WP$ may tend to zero while the frames stay bounded, i.e.\ $(\Uc,\Wc)$ may approach the boundary
+of $\M$. \emph{If $\sigma_{\min}(WP)\ge\gamma>0$ along the trajectory, the argument above applies verbatim and the trajectory
+converges to a single critical point.} By \eqref{eq:normQ} and \eqref{eq:angle} the condition is that $\theta_{\min}(\Uc,\Wc)$ stays
+bounded away from zero.
+
+\emph{Saddles.} At a critical point where the Riemannian Hessian has a negative eigenvalue, the points converging to it form,
+by the stable-manifold theorem, a set of lower dimension. A trajectory started at random therefore converges to a point at
+which the Hessian has no negative eigenvalue. The one-cycle optimal point of \S\ref{s:critical}, when it is a saddle, is
+left by almost every nearby trajectory.
+
+\emph{Discrete steps.} Let $\theta_{j+1}=\theta_j-\eta_j\nabla F(\theta_j)$ with $\eta_j\le\eta_{\max}$ chosen by halving until
+$F(\theta_{j+1})\le F(\theta_j)-c\,\eta_j|\nabla F(\theta_j)|^2$. By \eqref{eq:gramdrift} the Gram matrices only increase, and
+\[
+  P_j^\top P_j-P_0^\top P_0=\sum_{i<j}\eta_i^2\nabla_P^{(i)\top}\nabla_P^{(i)}\le\eta_{\max}\,\frac{F_0-F_j}{c}
+\]
+in trace. Unless $E^k\to0$ (so that $F\to-\infty$), $F$ is bounded below on the region visited, and the frames remain in a compact
+set of full-rank matrices: bounded above by this inequality and below by $P_0^\top P_0$. On the Galerkin locus that set lies in
+the region where $\Phi$ is analytic, so the gradient is Lipschitz there, the halving stops at $\eta_j\ge\eta_{\min}>0$,
+$\min_{i<J}|\nabla F_i|^2\le(F_0-F_J)/(c\,\eta_{\min}J)$, and, since each step satisfies
+$F_j-F_{j+1}\ge c\,|\nabla F_j|\,|\theta_{j+1}-\theta_j|$, the iterates converge to a single critical point.\footnote{P.-A.~Absil,
+R.~Mahony, B.~Andrews, \emph{SIAM J.\ Optim.}\ 16 (2005) 531, for the discrete form of the \L ojasiewicz argument.} On $\M$ the
+same holds under the transversality condition.
+
+\emph{The Adam flow.} Let $\dot\theta=-D(t)\circ\nabla F$ with $\delta_-\le D\le\delta_+$ componentwise (the history of the second moments
+enters only through $D$). Then $\dot F=-\nabla F\cdot(D\circ\nabla F)\le-\delta_-|\nabla F|^2$ and $|\dot\theta|\le\delta_+|\nabla F|$, so that
+\begin{equation}\label{eq:anglecond}
+  -\dot F\ge\frac{\delta_-}{\delta_+}\,|\nabla F|\,|\dot\theta| .
+\end{equation}
+This is all the \L ojasiewicz argument needs, the flow being allowed to depend on $t$: in any compact region of analyticity the
+trajectory has finite length and converges. But the vertical part of $\dot\theta$ changes the Gram matrices by \eqref{eq:gramadam},
+and nothing keeps the frames bounded or of full rank. \emph{For the Adam flow convergence must therefore be assumed in the
+form ``the frames stay in a compact set of full-rank, transversal coordinates''.}
+
+The horizontal projection of \S\ref{s:adam} removes this assumption. With $\dot P=-\Pi^h_P(D_P\circ\nabla_PF)$,
+$\Pi^h_P=1-P(P^\top P)^{-1}P^\top$, the Gram matrix is conserved (Problem~3), and, since $\nabla_PF$ is itself horizontal and $\Pi^h_P$
+symmetric,
+\[
+  \dot F=-\nabla_PF\cdot\Pi^h_P(D_P\circ\nabla_PF)=-\nabla_PF\cdot(D_P\circ\nabla_PF)\le-\delta_-|\nabla_PF|^2 :
+\]
+\emph{the projection costs nothing in the rate of decrease.} With $|\dot P|\le\delta_+|\nabla_PF|$, \eqref{eq:anglecond} holds again, the frames
+remain on $\{P^\top P=P_0^\top P_0\}$, and the projected Adam flow converges on the Galerkin locus unconditionally, and on $\M$ under
+the transversality condition. Momentum is not covered by these statements.
+
+%=====================================================================
+\Sec{The multilevel manifold}{s:multilevel}
+%=====================================================================
+With $L$ levels of dimensions $n=n_0>n_1>\dots>n_{L-1}$, the coarse space of level $l+1$ is embedded in that of level $l$. A
+multilevel method is therefore described by a flag of coarse spaces and a complement at every level:
+\begin{equation}\label{eq:flag}
+  \Uc_{L-2}\subset\dots\subset\Uc_1\subset\Uc_0\subset V,\quad\dim\Uc_l=n_{l+1};\qquad
+  \Wc_l\subset\Uc_{l-1},\quad\dim\Wc_l=n_l-n_{l+1},\quad\Uc_l\cap\Wc_l=0,
+\end{equation}
+with $\Uc_{-1}=V$. The flags form the flag manifold $\mathrm{Fl}(n_{L-1},\dots,n_1;n)$, compact, of dimension
+$\sum_ln_{l+1}(n_l-n_{l+1})$; the complements add as many dimensions again, each $\Wc_l$ ranging over an open subset of
+$\Gr(n_l-n_{l+1},\Uc_{l-1})$. The configuration manifold $\M_L$ is the bundle of transversal complements over the flag manifold,
+\begin{equation}\label{eq:dimML}
+  \dim\M_L=2\sum_{l=0}^{L-2}n_{l+1}(n_l-n_{l+1}).
+\end{equation}
+For $L=2$ it is \eqref{eq:M}.
+
+\emph{Coordinates and their gauge.} The transfer matrices $P_l\in\mathbb R^{n_l\times n_{l+1}}$, $R_l\in\mathbb R^{n_{l+1}\times n_l}$ are
+coordinates: $P_0P_1\cdots P_l$ is a frame of $\Uc_l$ in $V$, and $P_l$ is a frame of $\Uc_l$ in the coordinates of $\Uc_{l-1}$
+provided by $P_0\cdots P_{l-1}$. A change of frame at level $l$, $P_l\to P_lh_l$, $R_l\to k_lR_l$, changes the coordinates of the
+next level. The coarse operator $A_{l+1}=R_lA_lP_l$ becomes $k_lA_{l+1}h_l$, and the method is unchanged if the next-level tensors
+transform as tensors under this change of basis of $V_{l+1}$:
+\begin{equation}\label{eq:cascade}
+  P_{l+1}\to h_l^{-1}P_{l+1},\qquad R_{l+1}\to R_{l+1}k_l^{-1},\qquad M_{l+1}\to h_l^{-1}M_{l+1}k_l^{-1}.
+\end{equation}
+Indeed, then $T_{l+1}\to h_l^{-1}T_{l+1}h_l$, $E_{l+1}\to h_l^{-1}E_{l+1}h_l$, the coarse operation
+$C_{l+1}=(1-E^\gamma_{l+1})A^{-1}_{l+1}\to h_l^{-1}C_{l+1}k_l^{-1}$, and $P_lC_{l+1}R_l$ is invariant. The gauge group is
+$\prod_l\GL(n_{l+1})\times\GL(n_{l+1})$, of dimension $2\sum_ln_{l+1}^2$; with $2\sum_ln_ln_{l+1}$ coordinates this reproduces
+\eqref{eq:dimML}. \emph{A smoother given by fixed numbers in a particular basis (for example Jacobi) breaks the gauge invariance at
+its level}: only smoothers that are themselves coordinates, transforming by \eqref{eq:cascade}, or that are defined from $A_l$
+invariantly, preserve it.
+
+\emph{The Galerkin locus.} With $R_l=P_l^\top$ at every level and symmetric positive $A$, $A_l$ is the restriction of $A$ to $\Uc_{l-1}$
+and $\Wc_l$ is the $A$-orthogonal complement of $\Uc_l$ in $\Uc_{l-1}$. \emph{The multilevel Galerkin locus is the flag manifold
+itself}, compact.
+
+\emph{Tangent vectors.} A variation $\delta P_m$ moves $\Uc_m$ within $\Uc_{m-1}$ and carries all coarser $\Uc_l$, $l>m$, with it:
+the composite frame of $\Uc_l$ varies by $\sum_{m\le l}P_0\cdots\delta P_m\cdots P_l$. The tangent space of the flag manifold at a flag is
+$\bigoplus_l\Hom(\Uc_l,\Uc_{l-1}/\Uc_l)$, and $\delta P_m$, made horizontal, is its $m$-th component.
+
+\emph{Gradients and balancedness.} The coordinate gradients are computed by the backward run of the cycle, the Galerkin rule
+carrying the variation down the levels ($\partial\psi/\partial P_l\mathrel{+}=A_l^\top R_l^\top\bar G_{l+1}$, and so on; $\bar G_{l+1}=\partial\psi/\partial A_{l+1}$).
+Invariance under \eqref{eq:cascade} gives, for each level, instead of \eqref{eq:horiz},
+\begin{equation}\label{eq:balance}
+  P_l^\top\frac{\partial\psi}{\partial P_l}=\frac{\partial\psi}{\partial P_{l+1}}P_{l+1}^\top+\frac{\partial\psi}{\partial M_{l+1}}M_{l+1}^\top,\qquad
+  \frac{\partial\psi}{\partial R_l}R_l^\top=R_{l+1}^\top\frac{\partial\psi}{\partial R_{l+1}}+M_{l+1}^\top\frac{\partial\psi}{\partial M_{l+1}},
+\end{equation}
+the terms in $P_{l+1}$, $R_{l+1}$, $M_{l+1}$ being absent at the coarsest level (direct solve), where \eqref{eq:horiz} is recovered.
+Along the coordinate gradient flow \eqref{eq:balance} implies that the matrices
+\begin{equation}\label{eq:balanced}
+  P_l^\top P_l-P_{l+1}P_{l+1}^\top-M_{l+1}M_{l+1}^\top,\qquad R_lR_l^\top-R_{l+1}^\top R_{l+1}-M_{l+1}^\top M_{l+1}
+\end{equation}
+are integrals of the motion. These are the balancedness invariants familiar from products of matrices: a change of scale at
+one level must be compensated at the next.
+
+\emph{Convergence.} The coarsest frame's Gram matrix is conserved, and the invariants \eqref{eq:balanced} then bound the traces of
+the finer Gram matrices by those of the coarser frames and smoothers. If the smoothers are not coordinates, their gauge is broken
+and the corresponding invariant is lost. In general, therefore, the multilevel statement takes the form: \emph{if the
+coordinates remain bounded and every $W_lP_l$ (and $A_{L-1}$) remains uniformly invertible, the coordinate gradient flow, the
+Armijo iteration and the projected Adam flow converge to a single critical point of $\Phi$ on $\M_L$}, by the arguments of
+\S\ref{s:convergence}, $\Phi$ being analytic wherever these matrices are invertible. On the Galerkin locus with smoothers that are
+coordinates, the balancedness invariants and the compactness of the flag manifold reduce the assumption to the boundedness of
+the smoothers.
+
+The block $V$ and the probe vectors are unchanged: they live on $\Gr(r,n)$ of the finest level, since only $E=E_0$ enters $F_k$.
+
 \begin{problems}
 \begin{problem}Show that $\dim\M=2n_c(n-n_c)$ by counting coordinates.\end{problem}
 \begin{solution}$P$ and $W$ have $2nn_c$ entries; the fibres of $(P,W)\mapsto(\Uc,\Wc)$ are orbits of $\GL(n_c)\times\GL(n_c)$, of dimension
@@ -274,6 +416,16 @@ $2n_c^2$.\end{solution}
 permutation and transposition.\end{solution}
 \begin{problem}Show that the horizontal projection of the Adam velocity preserves $P^\top P$ along the continuous flow.\end{problem}
 \begin{solution}If $\dot P=(1-P(P^\top P)^{-1}P^\top)X$, then $P^\top\dot P=0$, so $\frac d{dt}(P^\top P)=\dot P^\top P+P^\top\dot P=0$.\end{solution}
+\begin{problem}Verify \eqref{eq:dimML} by counting coordinates and gauge freedoms.\end{problem}
+\begin{solution}$\sum_l2n_ln_{l+1}$ coordinates minus $\sum_l2n_{l+1}^2$ gauge parameters gives $2\sum_ln_{l+1}(n_l-n_{l+1})$.\end{solution}
+\begin{problem}Derive the first identity \eqref{eq:balance} from invariance under $P_l\to P_l(1+\epsilon h)$,
+$P_{l+1}\to(1-\epsilon h)P_{l+1}$, $M_{l+1}\to(1-\epsilon h)M_{l+1}$.\end{problem}
+\begin{solution}$0=\frac{d\psi}{d\epsilon}=\tr\big(\partial_{P_l}\psi^\top P_lh\big)-\tr\big(\partial_{P_{l+1}}\psi^\top hP_{l+1}\big)-\tr\big(\partial_{M_{l+1}}\psi^\top hM_{l+1}\big)$
+for all $h$, i.e.\ $P_l^\top\partial_{P_l}\psi=\partial_{P_{l+1}}\psi\,P_{l+1}^\top+\partial_{M_{l+1}}\psi\,M_{l+1}^\top$.\end{solution}
+\begin{problem}Show that \eqref{eq:balanced} is conserved along the coordinate gradient flow.\end{problem}
+\begin{solution}$\frac d{dt}P_l^\top P_l=-(P_l^\top\partial_{P_l}\Phi+\mathrm{T})$, $\frac d{dt}P_{l+1}P_{l+1}^\top=-(\partial_{P_{l+1}}\Phi\,P_{l+1}^\top+\mathrm{T})$,
+$\frac d{dt}M_{l+1}M_{l+1}^\top=-(\partial_{M_{l+1}}\Phi\,M_{l+1}^\top+\mathrm{T})$, T denoting the transpose; subtract and use
+\eqref{eq:balance}.\end{solution}
 \end{problems}
 
 %=====================================================================
