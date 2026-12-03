@@ -1,0 +1,167 @@
+{
+ "stag-Mprime": {
+  "ok": true,
+  "wu": 19.292472118959108,
+  "cyc": 4
+ },
+ "stag-M": {
+  "ok": true,
+  "wu": 90.96638785625774,
+  "cyc": 40
+ },
+ "stag-RS": {
+  "ok": true,
+  "wu": 178.15101197852127,
+  "cyc": 16
+ },
+ "stag-SA": {
+  "ok": false,
+  "wu": 18.88003923998348,
+  "cyc": 1
+ },
+ "stag-rootnode": {
+  "ok": true,
+  "wu": 169.91342420487402,
+  "cyc": 16
+ },
+ "stag-pairwise": {
+  "ok": true,
+  "wu": 100.74610698058653,
+  "cyc": 13
+ },
+ "stag-AIR": {
+  "ok": true,
+  "wu": 79.38096860801322,
+  "cyc": 7
+ },
+ "curv-Mprime": {
+  "ok": true,
+  "wu": 21.119785212722014,
+  "cyc": 4
+ },
+ "curv-M": {
+  "ok": true,
+  "wu": 89.85622676579926,
+  "cyc": 41
+ },
+ "curv-RS": {
+  "ok": true,
+  "wu": 159.14677819083025,
+  "cyc": 14
+ },
+ "curv-SA": {
+  "ok": false,
+  "wu": 18.090448161916562,
+  "cyc": 1
+ },
+ "curv-rootnode": {
+  "ok": true,
+  "wu": 189.88066914498143,
+  "cyc": 18
+ },
+ "curv-pairwise": {
+  "ok": true,
+  "wu": 116.08333333333333,
+  "cyc": 15
+ },
+ "curv-AIR": {
+  "ok": true,
+  "wu": 90.66568566707971,
+  "cyc": 7
+ },
+ "jump-Mprime": {
+  "ok": true,
+  "wu": 13.049534970238096,
+  "cyc": 4
+ },
+ "jump-M": {
+  "ok": true,
+  "wu": 55.723406498015876,
+  "cyc": 30
+ },
+ "jump-RS": {
+  "ok": true,
+  "wu": 252.86038566468255,
+  "cyc": 23
+ },
+ "jump-SA": {
+  "ok": false,
+  "wu": 31.803571428571427,
+  "cyc": 4
+ },
+ "jump-rootnode": {
+  "ok": true,
+  "wu": 205.4649677579365,
+  "cyc": 26
+ },
+ "jump-pairwise": {
+  "ok": true,
+  "wu": 100.73263888888889,
+  "cyc": 14
+ },
+ "jump-AIR": {
+  "ok": true,
+  "wu": 47.25647941468254,
+  "cyc": 5
+ },
+ "wneg-Mprime": {
+  "ok": true,
+  "wu": 20.704234871031748,
+  "cyc": 5
+ },
+ "wneg-RS": {
+  "ok": true,
+  "wu": 221.5467509920635,
+  "cyc": 20
+ },
+ "wneg-SA": {
+  "ok": true,
+  "wu": 165.95247395833334,
+  "cyc": 21
+ },
+ "wneg-rootnode": {
+  "ok": true,
+  "wu": 173.85497271825398,
+  "cyc": 22
+ },
+ "wneg-pairwise": {
+  "ok": true,
+  "wu": 117.54585193452381,
+  "cyc": 15
+ },
+ "wneg-AIR": {
+  "ok": true,
+  "wu": 73.30004340277777,
+  "cyc": 7
+ },
+ "osc-Mprime": {
+  "ok": true,
+  "wu": 29.769475446428572,
+  "cyc": 9
+ },
+ "osc-RS": {
+  "ok": true,
+  "wu": 185.06324404761904,
+  "cyc": 15
+ },
+ "osc-SA": {
+  "ok": false,
+  "wu": 727.0298859126984,
+  "cyc": 92
+ },
+ "osc-rootnode": {
+  "ok": true,
+  "wu": 308.19745163690476,
+  "cyc": 39
+ },
+ "osc-pairwise": {
+  "ok": true,
+  "wu": 112.72786458333333,
+  "cyc": 15
+ },
+ "osc-AIR": {
+  "ok": true,
+  "wu": 83.08116319444444,
+  "cyc": 7
+ }
+}

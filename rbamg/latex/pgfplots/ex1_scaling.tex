@@ -1,0 +1,23 @@
+% Example 1: work and work per V-cycle against unknowns, M' vs PyAMG's default AIR. Needs ex1_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.75cm},
+                  exone, width=6.1cm, height=4.3cm, xmode=log, log basis x=10, xlabel={unknowns $n$}, ymin=0,
+                  xmin=5e3, xmax=1.3e7]
+\nextgroupplot[title={(a) total work to residual $10^{-10}$}, ylabel={work units (WU)}, ymax=160,
+               legend to name=exoneLegendScaling, legend columns=3]
+  \addplot[cAIR, densely dashed, line width=0.8pt, mark=*, mark size=1.1pt, mark options={solid}] table[x=n,y=WU]{\exonedata/sc_stag_AIR.dat}; \addlegendentry{default AIR, stagnation}
+  \addplot[cRN, densely dashed, line width=0.8pt, mark=square*, mark size=1.1pt, mark options={solid}] table[x=n,y=WU]{\exonedata/sc_curv_AIR.dat}; \addlegendentry{default AIR, curved}
+  \addplot[cRS, densely dashed, line width=0.8pt, mark=triangle*, mark size=1.4pt, mark options={solid}] table[x=n,y=WU]{\exonedata/sc_jump_AIR.dat}; \addlegendentry{default AIR, jump}
+  \addplot[cMp!75!black, line width=1.2pt, mark=*, mark size=1.1pt] table[x=n,y=WU]{\exonedata/sc_stag_Mprime.dat}; \addlegendentry{M$'$ (Markovian), stagnation}
+  \addplot[cMp, line width=1.2pt, mark=square*, mark size=1.1pt] table[x=n,y=WU]{\exonedata/sc_curv_Mprime.dat}; \addlegendentry{M$'$ (Markovian), curved}
+  \addplot[cMp!55!white, line width=1.2pt, mark=triangle*, mark size=1.4pt] table[x=n,y=WU]{\exonedata/sc_jump_Mprime.dat}; \addlegendentry{M$'$ (Markovian), jump}
+\nextgroupplot[title={(b) work per V-cycle}, ylabel={work units per cycle}, ymax=17]
+  \addplot[cAIR, densely dashed, line width=0.8pt, mark=*, mark size=1.1pt, mark options={solid}] table[x=n,y=WUcyc]{\exonedata/sc_stag_AIR.dat};
+  \addplot[cRN, densely dashed, line width=0.8pt, mark=square*, mark size=1.1pt, mark options={solid}] table[x=n,y=WUcyc]{\exonedata/sc_curv_AIR.dat};
+  \addplot[cRS, densely dashed, line width=0.8pt, mark=triangle*, mark size=1.4pt, mark options={solid}] table[x=n,y=WUcyc]{\exonedata/sc_jump_AIR.dat};
+  \addplot[cMp!75!black, line width=1.2pt, mark=*, mark size=1.1pt] table[x=n,y=WUcyc]{\exonedata/sc_stag_Mprime.dat};
+  \addplot[cMp, line width=1.2pt, mark=square*, mark size=1.1pt] table[x=n,y=WUcyc]{\exonedata/sc_curv_Mprime.dat};
+  \addplot[cMp!55!white, line width=1.2pt, mark=triangle*, mark size=1.4pt] table[x=n,y=WUcyc]{\exonedata/sc_jump_Mprime.dat};
+\end{groupplot}
+\path (group c1r1.north east) -- (group c2r1.north west) node[midway, above=0.55cm] {\pgfplotslegendfromname{exoneLegendScaling}};
+\end{tikzpicture}

@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}
+\begin{document}
+\input{ex1_styles}
+\begin{figure}[ht]\centering
+\input{ex1_scaling}
+\caption{Example~1: total work to residual $10^{-10}$ (a) and work per V-cycle (b) against the number of unknowns,
+for M$'$ (Markovian, fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}\label{fig:scaling-ex1}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{ex1_errwork_main}
+\caption{Example~1 ($m=180$): relative error against work for M$'$ (Markovian), M (direct) and the best run of each
+PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{ex1_errwork_further}
+\caption{Example~1, further problems ($m=180$): relative error against work for M$'$ (Markovian) and the best run of
+each PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1b}
+\end{figure}
+\end{document}

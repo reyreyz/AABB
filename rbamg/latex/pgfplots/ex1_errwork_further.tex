@@ -1,0 +1,22 @@
+% Example 1, further problems, m = 180: relative error against work. Needs ex1_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.45cm, y descriptions at=edge left},
+                  errwork, xlabel={work units (WU)}, ylabel={$\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$}]
+\nextgroupplot[title={wind\_neg}, legend to name=exoneLegendFurther, legend columns=4]
+  \addplot[pRS] table[x=W,y=E]{\exonedata/ew_wneg_RS.dat}; \addlegendentry{RS}
+  \addplot[pSA] table[x=W,y=E]{\exonedata/ew_wneg_SA.dat}; \addlegendentry{smoothed aggr.}
+  \addplot[pRN] table[x=W,y=E]{\exonedata/ew_wneg_rootnode.dat}; \addlegendentry{root-node}
+  \addplot[pPW] table[x=W,y=E]{\exonedata/ew_wneg_pairwise.dat}; \addlegendentry{pairwise}
+  \addplot[pAIR] table[x=W,y=E]{\exonedata/ew_wneg_AIR.dat}; \addlegendentry{AIR}
+  \addplot[pMp] table[x=W,y=E]{\exonedata/ew_wneg_Mprime.dat}; \addlegendentry{M$'$ (Markovian)}
+  \addlegendimage{black!60, line width=0.9pt, densely dashed}\addlegendentry{dashed: diverges}
+\nextgroupplot[title={oscillating}]
+  \addplot[pRS] table[x=W,y=E]{\exonedata/ew_osc_RS.dat};
+  \addplot[pSA,pDiv] table[x=W,y=E]{\exonedata/ew_osc_SA.dat};
+  \addplot[pRN] table[x=W,y=E]{\exonedata/ew_osc_rootnode.dat};
+  \addplot[pPW] table[x=W,y=E]{\exonedata/ew_osc_pairwise.dat};
+  \addplot[pAIR] table[x=W,y=E]{\exonedata/ew_osc_AIR.dat};
+  \addplot[pMp] table[x=W,y=E]{\exonedata/ew_osc_Mprime.dat};
+\end{groupplot}
+\path (group c1r1.north east) -- (group c2r1.north west) node[midway, above=0.55cm] {\pgfplotslegendfromname{exoneLegendFurther}};
+\end{tikzpicture}
