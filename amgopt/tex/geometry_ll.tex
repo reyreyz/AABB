@@ -149,6 +149,125 @@ When $P$ and $R$ are restricted to prescribed patterns of non-zero components, o
 the pattern are retained; lifting the restriction restores all of them.
 
 %=====================================================================
+\Sec{The multilevel cycle}{s:cycle}
+%=====================================================================
+The two-grid propagator \eqref{eq:Q} is the case $L=2$ of a hierarchy of levels $l=0,\dots,L-1$, of dimensions
+$n_0=n>n_1>\dots>n_{L-1}$, with transfer tensors $P_l$, $R_l$ and smoothers $M_l^{\text{pre}}$, $M_l^{\text{post}}$ between levels $l$ and
+$l+1$. The coarse tensors are formed by the Galerkin rule
+\begin{equation}\label{eq:galerkin}
+  A_{l+1}=R_lA_lP_l ,
+\end{equation}
+so that every $A_l$ is determined by $A_0$ and the transfer tensors. One cycle on level $l$ is a linear operation
+$x=B_lb$, defined recursively. On the coarsest level $B_{L-1}=A_{L-1}^{-1}$. On level $l$ one performs $\nu_1$ steps
+$x\to x+M^{\text{pre}}_l(b-A_lx)$ starting from $x=0$, forms the coarse residual $r_c=R_l(b-A_lx)$, computes a coarse
+correction $x_c=C_{l+1}r_c$, sets $x\to x+P_lx_c$, and performs $\nu_2$ steps with $M^{\text{post}}_l$. The coarse operation is
+one cycle of level $l+1$ (V-cycle), two cycles (W-cycle), or an F-cycle followed by a V-cycle (F-cycle). Since $\gamma$ cycles
+starting from zero leave the error $E^\gamma_{l+1}A_{l+1}^{-1}r_c$, we have
+\begin{equation}\label{eq:cycle}
+  E_l\equiv1-B_lA_l=(T^{\text{post}}_l)^{\nu_2}\big(1-P_lC_{l+1}R_lA_l\big)(T^{\text{pre}}_l)^{\nu_1},\qquad
+  C_{l+1}=(1-E_{l+1}^\gamma)A_{l+1}^{-1},
+\end{equation}
+with $T_l=1-M_lA_l$. No inverse other than $A_{L-1}^{-1}$ is ever required: $C_{l+1}r_c$ is obtained by running the cycles.
+The propagator of the method is $E=E_0$; for $L=2$, $C_1=A_1^{-1}$ and \eqref{eq:cycle} reduces to \eqref{eq:Q}.
+
+The tensor $E$ is never formed. A set $V$ of $r$ vectors is carried through $k$ cycles by $E^kV=V-B_0A_0V$ applied $k$ times;
+the cost of one cycle on one vector is proportional to the number of non-zero components of the tensors involved, so that
+$E^kV$ costs a number of operations proportional to $k\,r\,n$. The transpose $(E^k)^\top U$ is obtained by running the same
+operations in reverse order on $U$.
+
+The variation of $\psi$ with respect to all the tensors of all levels is found in the same way as in \S\ref{s:grad}, by
+running the cycles backwards: each operation of the forward cycle contributes, as in \eqref{eq:grad}, a product of a
+backward (adjoint) vector with the corresponding forward vector. The Galerkin rule \eqref{eq:galerkin} carries the variation
+down the levels: if $\bar G_{l+1}=\partial\psi/\partial A_{l+1}$, then from $\delta A_{l+1}=\delta R_l\,A_lP_l+R_l\,\delta A_l\,P_l+R_lA_l\,\delta P_l$,
+\begin{equation}\label{eq:galgrad}
+  \frac{\partial\psi}{\partial P_l}\mathrel{+}=A_l^\top R_l^\top\bar G_{l+1},\qquad
+  \frac{\partial\psi}{\partial R_l}\mathrel{+}=\bar G_{l+1}P_l^\top A_l^\top,\qquad
+  \frac{\partial\psi}{\partial A_l}\mathrel{+}=R_l^\top\bar G_{l+1}P_l^\top,
+\end{equation}
+each retained only on the prescribed pattern. The whole set of derivatives costs a fixed multiple (about three) of the
+forward computation, independently of the number of components varied. To avoid storing all intermediate vectors, only
+the inputs of each cycle are kept and the cycle is recomputed during the backward run; the memory is then proportional to
+$k\,r\,n$.
+
+%=====================================================================
+\Sec{The algorithm}{s:algorithm}
+%=====================================================================
+\emph{The functional.} Let $Y=E^kV$ and let $s_i$ be the principal values of the symmetric $r\times r$ tensor $Y^\top Y$. The
+functional of the block is
+\begin{equation}\label{eq:fblock}
+  f=\frac1p\log\sum_{i=1}^rs_i^{p/2}.
+\end{equation}
+For large $p$ ($p=32$, $r=16$) it is a smoothed form of $\log\|E^k\|$: it lies between $\log\|E^k\|$ and
+$\log\|E^k\|+\frac1p\log r$ when $V$ spans the first $r$ principal axes, and, unlike $\log\sigma_1$, it varies smoothly when
+several $\sigma_i$ coincide. Its derivative with respect to $Y$ follows from $\delta s_i=2w_i^\top Y^\top\delta Y\,w_i$, $w_i$ being the
+principal axes of $Y^\top Y$:
+\begin{equation}\label{eq:Omega}
+  \Omega=\frac{\partial f}{\partial Y}=Y\,W\,D\,W^\top,\qquad D=\operatorname{diag}\big(s_i^{p/2-1}/\textstyle\sum_js_j^{p/2}\big).
+\end{equation}
+For even $p=2q$ (in particular $p=2$) we use instead the estimate of $\|E^k\|_p^p$ of \S\ref{s:motion}: with $H$ such that
+$H^\top H=C^q$ ($H=E^k$ for $q=1$) and $s$ Gaussian vectors $z_j$,
+\begin{equation}\label{eq:tauhat}
+  f=\frac1p\log\Big(|HV|^2+\frac1s\sum_{j=1}^s|H\,\Pi_Vz_j|^2\Big),
+\end{equation}
+$|HV|^2$ denoting the sum of squares of all components. The vectors $z_j$ are kept for 25 steps and then renewed, so that
+values of $f$ are comparable within each group of steps.
+
+\emph{One step.} The parameters $\theta$ are the components of $P_l$, $R_l$ and, if desired, $M_l$ on their patterns (or, without
+patterns, $P$ and $W=RA$; \S\ref{s:grad}). One step consists of the following operations.
+
+(i) \emph{Turning of $V$.} With $C=(E^k)^\top E^k$ applied as in \S\ref{s:cycle}, let $Z$ be an orthonormal set spanning $V$ and
+$CV$, and let $E^kZ=U\Sigma\mathcal W^\top$ be the reduction of $(E^kZ)^\top E^kZ$ to principal axes; then
+\begin{equation}\label{eq:rr}
+  V\to Z\,\mathcal W_{\cdot,1..r}.
+\end{equation}
+By the extremal property of principal values this never decreases $f$ (\S\ref{s:motion}). Before the first step it is
+repeated twenty times.
+
+(ii) \emph{Derivative.} With $V$ fixed, $f$ and $g=\partial f/\partial\theta$ are computed by the forward and backward runs of
+\S\ref{s:cycle}, starting the backward run from \eqref{eq:Omega}.
+
+(iii) \emph{Acceptance.} If $f$ exceeds its value at the previous step by more than $\tau=0.05$, or is not finite, the previous
+step is undone ($\theta$, the auxiliary quantities of (iv) and $V$ are restored) and the step-size factor $\mu$ is halved;
+otherwise $\mu\to\min(1,\,1.25\,\mu)$.
+
+(iv) \emph{Change of $\theta$.} With $j$ the step number and $\beta_1=0.9$, $\beta_2=0.999$,
+\begin{equation}\label{eq:adam}
+  m\to\beta_1m+(1-\beta_1)g,\qquad v\to\beta_2v+(1-\beta_2)g^2,\qquad
+  \theta\to\theta-\eta_j\,\frac{m/(1-\beta_1^j)}{\sqrt{v/(1-\beta_2^j)}+10^{-12}},
+\end{equation}
+componentwise, with $\eta_j=\eta_0\,\mu\,\big(0.02+0.49\,(1+\cos\pi j/J)\big)$ over $J$ steps. Components held fixed (for instance
+the smoothers) simply have $g$ set to zero.
+
+The rule \eqref{eq:adam} scales each component by its own past derivatives. It is therefore insensitive to the very
+different magnitudes of the components of $P$, $R$ and $M$, but it is not gauge invariant (\S\ref{s:motion}). Since every
+component moves by about $\eta_j$ in the first steps, the total change grows with the number of components; the acceptance
+rule (iii) is what keeps the method stable when that number is large.
+
+\emph{Parametrisations.} Four forms are used. (a) Prescribed patterns for $P_l$, $R_l$, with the smoothers fixed or varied on
+the pattern of $A_l$. (b) The Galerkin form $R_l=P_l^\top$, which keeps $\Wc$ orthogonal to $\Uc$ in the metric $A$
+(\S\ref{s:angles}). (c) For problems with a nearly constant null vector, the interpolation normalised by
+$P^a{}_\alpha\to P^a{}_\alpha/\sum_\beta P^a{}_\beta$, so that constants are interpolated exactly and $\Pi$ annihilates them whatever $R$.
+(d) Without patterns, $P$ and $W=RA$ for two levels, with $G=(WP)^{-1}$ computed once per evaluation of $E^kV$.
+
+\emph{Starting points.} The method starts either from a conventional choice (for instance bilinear interpolation with
+$R=P^\top$) or from the one-cycle optimum $P=U$, $W=U^\top$, which has $WP=1$. By \S\ref{s:motion} the latter is a stationary
+point of $F_k$ under the condition of \S\ref{s:classical}; the renewal of the random vectors displaces it.
+
+\emph{Cost.} Step (i) requires $E^kV$, $(E^k)^\top E^kV$ and $E^kZ$, that is $4k\,r$ cycle applications; step (ii) about
+$3k\,r$. One step therefore costs a number of operations proportional to $7\,k\,r\,n$, and memory proportional to
+$k\,r\,n$, whatever the number of parameters. Without patterns the cost per application of $E$ is proportional to
+$n\,n_c\,r$.
+
+\begin{problems}
+\begin{problem}Verify \eqref{eq:Omega} for $p=2$ and in the limit $p\to\infty$.\end{problem}
+\begin{solution}For $p=2$, $D=1/\sum_js_j$ and $\Omega=Y/|Y|^2$, the derivative of $\frac12\log|Y|^2$. As $p\to\infty$, $D$ retains only
+$1/s_1$, and $\Omega=Yw_1w_1^\top/s_1=u_1w_1^\top/\sigma_1$, the derivative of $\log\sigma_1$.\end{solution}
+\begin{problem}Show that in the two-level case without patterns the derivatives \eqref{eq:galgrad} reduce to \eqref{eq:grad}.\end{problem}
+\begin{solution}With $C_1=A_1^{-1}=G$ and $R$ entering through $W=RA$, the chain rule through $G=(WP)^{-1}$ gives
+$\delta(PGW)=\Pi\,\delta P\,GW+PG\,\delta W\,\Pi$, which is \eqref{eq:dQ}; substituting in \eqref{eq:dpsi} yields \eqref{eq:grad}.\end{solution}
+\end{problems}
+
+%=====================================================================
 \Sec{Angles between the planes. Special choices}{s:angles}
 %=====================================================================
 Let $\theta_{\min}$ be the smallest angle between a vector of $\Uc$ and a vector of $\Wc$. We assert that
@@ -356,5 +475,18 @@ gW -= (G.T @ P.T @ y) @ (Pi @ T @ x).T
 assert norm(P.T @ gP) < 1e-15 and norm(gW @ W.T) < 1e-15   # (*\eqref{eq:moment}*)
 SP += eta**2 * gP.T @ gP; P = P - eta * gP          # (*\eqref{eq:noether}*)
 K = max(nrm[s] / ck**s for s in range(k))           # (*\eqref{eq:envelope}*)
+
+def mg(l, b, x):                                    # (*$x=B_lb$, \eqref{eq:cycle}*)
+    if l == L - 1: return Ainv @ b                  # (*$B_{L-1}=A_{L-1}^{-1}$*)
+    x = x + Mpre[l] @ (b - A[l] @ x)                # (*$T^{\rm pre}_l$*)
+    xc = mg(l + 1, R[l] @ (b - A[l] @ x), 0)        # (*$x_c=C_{l+1}r_c$*)
+    x = x + P[l] @ xc
+    return x + Mpost[l] @ (b - A[l] @ x)            # (*$T^{\rm post}_l$*)
+for j in range(J):
+    V = rr(theta, V)                                # (*(i), \eqref{eq:rr}*)
+    f, g = value_and_grad(f_block)(theta, V)        # (*(ii), \eqref{eq:fblock}, \eqref{eq:Omega}*)
+    if not f <= f_prev + tau: restore(); mu /= 2    # (*(iii)*)
+    else: mu = min(1, 1.25 * mu)
+    theta = adam(theta, g, eta(j) * mu)             # (*(iv), \eqref{eq:adam}*)
 \end{lstlisting}
 \end{document}
