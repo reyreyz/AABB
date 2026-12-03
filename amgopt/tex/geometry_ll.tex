@@ -409,7 +409,7 @@ from zero, the steps are bounded below and $\min_{i<J}|\nabla F_i|^2\le(F_0-F_J)
 converge to a single point where $\nabla F=0$ follows from a property of analytic functions not treated in the
 Course.\footnote{$^\dagger$S.~\L ojasiewicz (1963); P.-A.~Absil, R.~Mahony, B.~Andrews (2005).} A method which scales each
 component separately (as Adam does) is not gauge invariant, \eqref{eq:noether} fails for it, and its result depends on the
-gauge chosen at the start; a start with $WP=1$ is the natural one.
+gauge chosen at the start; a start with $WP=1$ is the natural one. The Adam iteration is treated in \S\ref{s:adam}.
 
 \emph{Stationary points which are not minima.} Let $Q$ project orthogonally onto $\Uc$, and suppose
 \begin{equation}\label{eq:saddle3}
@@ -432,6 +432,102 @@ errors, or a deliberate random perturbation, displace it.
 \begin{solution}$0=dF/d\epsilon=(\partial F/\partial P)_a{}^\alpha P^a{}_\beta h^\beta{}_\alpha$ for all $h$.\end{solution}
 \begin{problem}Show that \eqref{eq:noether} holds although the Euclidean measure of $P$ is unchanged only by orthogonal $h$.\end{problem}
 \begin{solution}\eqref{eq:noether} uses only \eqref{eq:moment}, which follows from the invariance of $F$, not of the measure.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{Convergence of the Adam iteration}{s:adam}
+%=====================================================================
+We now consider the iteration of \S\ref{s:algorithm} itself. Its parameters change by
+$\Delta\theta=-\eta_j\,\hat m/(\sqrt{\hat v}+\epsilon)$ componentwise, where $\hat m=m/(1-\beta_1^j)$, $\hat v=v/(1-\beta_2^j)$, and $m$, $v$ are the
+exponential averages \eqref{eq:adam} of $g$ and $g^2$.
+
+\emph{Bound on the displacement.} Writing out the averages,
+\[
+  m_j=(1-\beta_1)\sum_{i\le j}\beta_1^{j-i}g_i,\qquad v_j=(1-\beta_2)\sum_{i\le j}\beta_2^{j-i}g_i^2 .
+\]
+By Cauchy's inequality,
+\[
+  |m_j|\le(1-\beta_1)\Big(\sum_{i\le j}\Big(\frac{\beta_1^2}{\beta_2}\Big)^{j-i}\Big)^{1/2}\Big(\sum_{i\le j}\beta_2^{j-i}g_i^2\Big)^{1/2}
+  \le\frac{1-\beta_1}{\sqrt{(1-\beta_2)(1-\beta_1^2/\beta_2)}}\sqrt{v_j},
+\]
+provided $\beta_1^2<\beta_2$. The bias factors contribute $\sqrt{1-\beta_2^j}/(1-\beta_1^j)$, which for the values used one verifies directly never
+exceeds unity (it equals $0.32$ at $j=1$ and tends to $1$ from below; for large $j$ the numerator is $1-\frac12\beta_2^j$ while
+the denominator is $1-\beta_1^j$ with $\beta_1^j\ll\beta_2^j$). Hence every component moves by at most
+\begin{equation}\label{eq:adambound}
+  |\Delta\theta_i|\le\kappa_A\,\eta_j,\qquad \kappa_A=\frac{1-\beta_1}{\sqrt{(1-\beta_2)(1-\beta_1^2/\beta_2)}}=7.27
+  \quad(\beta_1=0.9,\ \beta_2=0.999),
+\end{equation}
+whatever the gradients. \emph{The iterates of a run of $J$ steps therefore stay within $\kappa_A\sum_j\eta_j$ of the starting point
+in every component}, and the Euclidean length of a step is at most $\kappa_A\eta_j\sqrt N$, $N$ being the number of
+parameters. This is the growth with $N$ noted in \S\ref{s:algorithm}. Unlike \eqref{eq:noether}, the bound does not use gauge
+invariance, and it does not keep $\det WP$ away from zero.
+
+\emph{Values of the functional.} With the random vectors fixed, $f$ is a definite function of $\theta$. If the acceptance
+tolerance is $\tau=0$, every accepted step has $f_{j+1}\le f_j$, and since $f$ is bounded below on any set where $E^k\neq0$, the
+accepted values converge. With $\tau>0$, as in the runs, an accepted step may raise $f$ by up to $\tau$ above the last
+accepted value; the method is then not monotone, and nothing prevents a slow upward drift. In the runs it did not occur,
+but it is not excluded.
+
+\emph{Why stationarity cannot be proved for the rule as it stands.} The direction $d=-\hat m/(\sqrt{\hat v}+\epsilon)$ contains past
+gradients, and $g\cdot d$ may be positive: the step then goes uphill whatever its length. Rule (iii) answers by halving
+$\mu$; repeated halving makes the steps vanish without $g$ vanishing. Indeed, Adam with constant $\beta_2$ is known not to
+converge in general.$^\dagger$\footnote{$^\dagger$S.~J.~Reddi, S.~Kale, S.~Kumar, \emph{On the convergence of Adam and beyond},
+ICLR 2018.} We therefore modify the acceptance rule in two respects, which leave the iteration unchanged whenever the Adam
+direction is a reasonable descent direction.
+
+(iii$'$) \emph{Angle and sufficient decrease.} Before the step, if
+\begin{equation}\label{eq:angle_cond}
+  -g\cdot d<c_1|g|\,|d|\qquad\text{or}\qquad|d|<c_2|g|,
+\end{equation}
+the momentum is discarded and $d=-g$ is used for this step ($m$ is reset to $(1-\beta_1)g$). The step of length $\eta=\eta_j\mu$ is
+accepted only if
+\begin{equation}\label{eq:armijo2}
+  f(\theta+\eta d)\le f(\theta)+c\,\eta\,g\cdot d,\qquad 0<c<1;
+\end{equation}
+otherwise $\mu$ is halved and the step is tried again with the same $d$.
+
+We assert that with (iii$'$), for fixed random vectors, $|g_j|\to0$. Let the gradient of $f$ change by at most $\Lambda|\delta\theta|$
+over the region visited (\eqref{eq:adambound} bounds that region for a finite run; for an infinite one we assume that the
+iterates remain in a region where $\det WP$ is bounded away from zero). Expanding to second order,
+$f(\theta+\eta d)\le f(\theta)+\eta\,g\cdot d+\frac12\Lambda\eta^2|d|^2$, so \eqref{eq:armijo2} holds as soon as
+$\eta\le2(1-c)|g\cdot d|/(\Lambda|d|^2)$. Halving therefore stops at
+\[
+  \eta\ge\min\Big(\eta_j,\ \frac{(1-c)|g\cdot d|}{\Lambda|d|^2}\Big),
+\]
+and the decrease is at least $c\,\eta\,|g\cdot d|$. In the second case it is at least
+$c(1-c)(g\cdot d)^2/(\Lambda|d|^2)\ge c(1-c)c_1^2|g|^2/\Lambda$ by \eqref{eq:angle_cond}; in the first it is at least
+$c\,c_1\eta_j|g||d|\ge c\,c_1c_2\eta_j|g|^2$, again by \eqref{eq:angle_cond} (after a reset $|d|=|g|$, and we take $c_1,c_2\le1$).
+Summing the decreases,
+\begin{equation}\label{eq:adamrate}
+  \sum_j\min\Big(\frac{c(1-c)c_1^2}{\Lambda},\ c\,c_1c_2\,\eta_j\Big)|g_j|^2\le f_0-\inf f .
+\end{equation}
+\emph{If the steps $\eta_j$ are bounded below, $\sum_j|g_j|^2<\infty$ and $g_j\to0$}, with $\min_{j<J}|g_j|^2$ of order $1/J$. With the
+cosine schedule $\eta_j\ge0.02\,\eta_0$, so this holds. If $\eta_j\to0$ with $\sum_j\eta_j=\infty$, one obtains $\liminf|g_j|=0$.
+Since $f$ is analytic and the step satisfies $f(\theta_j)-f(\theta_{j+1})\ge c\,c_1|g_j|\,|\theta_{j+1}-\theta_j|$, the iterates then converge
+to a single stationary point, by the same property of analytic functions as in \S\ref{s:motion}.$^\dagger$
+
+\emph{Renewal of the random vectors.} Every 25 steps $f$ is replaced by another function $f_Z$; within each group of steps the
+above applies to $f_Z$, and the comparison in (iii$'$) is restarted. The expectation of $f_Z$ over $Z$ is the exact functional,
+and its gradient is the expectation of $g$ (\S\ref{s:motion}). Convergence of the expected squared gradient of the exact
+functional is known for Adam with decreasing steps, at the rate $\log J/\sqrt J$ for $\eta_j\propto1/\sqrt J$ and
+$\beta_1<\sqrt{\beta_2}$;$^\dagger$\footnote{$^\dagger$A.~D\'efossez, L.~Bottou, F.~Bach, N.~Usunier, \emph{A simple convergence proof
+of Adam and Adagrad}, TMLR 2022.} with steps that stay at $0.02\,\eta_0$, the gradient can be guaranteed small only up to a
+level proportional to that final step and to the mean square deviation \eqref{eq:var}.
+
+\emph{Summary.} For the iteration as run we can assert the displacement bound \eqref{eq:adambound} and, with $\tau=0$,
+monotone convergence of the values for fixed random vectors. With the acceptance rule replaced by (iii$'$), which changes
+nothing while the Adam direction makes an angle of less than $\arccos c_1$ with $-g$, is not much shorter than $g$, and
+decreases $f$ sufficiently, the
+gradient tends to zero and the iterates converge to a stationary point.
+
+\begin{problems}
+\begin{problem}Show that for $\beta_1=0$ the Adam direction never triggers a reset if $c_1\le\epsilon/(G+\epsilon)$ and
+$c_2\le1/(G+\epsilon)$, $G$ being a bound for the components of $g$.\end{problem}
+\begin{solution}Then $d=-Dg$ with $D$ diagonal, $1/(G+\epsilon)\le D_{ii}\le1/\epsilon$. Hence $-g\cdot d\ge|g|^2/(G+\epsilon)$,
+$|d|\le|g|/\epsilon$ and $|d|\ge|g|/(G+\epsilon)$, so that $-g\cdot d\ge\frac{\epsilon}{G+\epsilon}|g||d|$.\end{solution}
+\begin{problem}Why does \eqref{eq:noether} fail for the Adam step, while \eqref{eq:adambound} holds?\end{problem}
+\begin{solution}\eqref{eq:noether} needs $P^\top\Delta P\propto P^\top\partial F/\partial P=0$; with componentwise scaling,
+$P^\top D\,\partial F/\partial P\neq0$ in general. \eqref{eq:adambound} uses only the averages, not the structure of $F$.\end{solution}
 \end{problems}
 
 %=====================================================================
