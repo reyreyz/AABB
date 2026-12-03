@@ -12,3 +12,4 @@ amgopt/aniso_results.json
 amgopt/aniso_dense.json
 amgopt/log_*.txt
 amgopt/results/aniso_sparse_history.json
+amgopt/tex/*.toc
