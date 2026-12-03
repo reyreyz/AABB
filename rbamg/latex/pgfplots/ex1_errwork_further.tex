@@ -1,7 +1,7 @@
 % Example 1, further problems, m = 180: relative error against work. Needs ex1_styles.tex.
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.45cm, y descriptions at=edge left},
-                  errwork, xlabel={work units (WU)}, ylabel={$\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$}]
+                  errwork, xlabel={work units (WU)}, ylabel={$\|e^{(k)}\|_2/\|e^{(0)}\|_2$}]
 \nextgroupplot[title={wind\_neg}, legend to name=exoneLegendFurther, legend columns=4]
   \addplot[pRS] table[x=W,y=E]{\exonedata/ew_wneg_RS.dat}; \addlegendentry{RS}
   \addplot[pSA] table[x=W,y=E]{\exonedata/ew_wneg_SA.dat}; \addlegendentry{smoothed aggr.}

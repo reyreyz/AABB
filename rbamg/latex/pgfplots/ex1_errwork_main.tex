@@ -1,7 +1,7 @@
 % Example 1, m = 180: relative error against work. Needs ex1_styles.tex.
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.45cm, y descriptions at=edge left},
-                  errwork, xlabel={work units (WU)}, ylabel={$\|x^\ast-x^{(k)}\|_2/\|x^\ast\|_2$}]
+                  errwork, xlabel={work units (WU)}, ylabel={$\|e^{(k)}\|_2/\|e^{(0)}\|_2$}]
 \nextgroupplot[title={stagnation}, legend to name=exoneLegendMain, legend columns=4]
   \addplot[pRS] table[x=W,y=E]{\exonedata/ew_stag_RS.dat}; \addlegendentry{RS}
   \addplot[pSA,pDiv] table[x=W,y=E]{\exonedata/ew_stag_SA.dat}; \addlegendentry{smoothed aggr.\ (diverges)}
