@@ -1,0 +1,24 @@
+% Examples 2 and 3: work and work per V-cycle against unknowns. Needs ex1_styles.tex.
+% PyAMG fails on Example 2 and on 3b at every size; only default AIR on 3a converges.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.75cm},
+                  exone, width=6.1cm, height=4.3cm, xmode=log, ymode=log, log basis x=10, log basis y=10,
+                  xlabel={unknowns $n$}, xmin=2.5e3, xmax=2e6]
+\nextgroupplot[title={(a) total work to residual $10^{-8}$}, ylabel={work units (WU)}, ymin=100, ymax=4000, ytick={100,200,500,1000,2000}, yticklabels={100,200,500,1000,2000},
+               legend to name=extwothreeScaling, legend columns=3]
+  \addplot[cMp, line width=1.2pt, mark=square*, mark size=1.2pt] table[x=n,y=WU]{\exonedata/sc_e2c_S.dat}; \addlegendentry{Ex.~2, S, constant flow}
+  \addplot[cMp!60!white, line width=1.2pt, mark=diamond*, mark size=1.6pt] table[x=n,y=WU]{\exonedata/sc_e2s_S.dat}; \addlegendentry{Ex.~2, S, shear flow}
+  \addplot[cMp!70!black, line width=1.2pt, mark=pentagon*, mark size=1.4pt] table[x=n,y=WU]{\exonedata/sc_e3b_N.dat}; \addlegendentry{Ex.~3b, N}
+  \addplot[cMp, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt, line width=1.2pt, mark=*, mark size=1.2pt, mark options={solid}] table[x=n,y=WU]{\exonedata/sc_e3a_N.dat}; \addlegendentry{Ex.~3a, N}
+  \addplot[cMJF, line width=1.2pt, mark=triangle*, mark size=1.6pt] table[x=n,y=WU]{\exonedata/sc_e3a_MJF.dat}; \addlegendentry{Ex.~3a, MJF (Markovian)}
+  \addplot[cAIR, densely dashed, line width=0.9pt, mark=square*, mark size=1.0pt, mark options={solid}] table[x=n,y=WU]{\exonedata/sc_e3a_AIR.dat}; \addlegendentry{Ex.~3a, default AIR}
+\nextgroupplot[title={(b) work per V-cycle}, ylabel={work units per cycle}, ymin=10, ymax=1000, ytick={10,20,50,100,200,500,1000}, yticklabels={10,20,50,100,200,500,1000}]
+  \addplot[cMp, line width=1.2pt, mark=square*, mark size=1.2pt] table[x=n,y=WUcyc]{\exonedata/sc_e2c_S.dat};
+  \addplot[cMp!60!white, line width=1.2pt, mark=diamond*, mark size=1.6pt] table[x=n,y=WUcyc]{\exonedata/sc_e2s_S.dat};
+  \addplot[cMp!70!black, line width=1.2pt, mark=pentagon*, mark size=1.4pt] table[x=n,y=WUcyc]{\exonedata/sc_e3b_N.dat};
+  \addplot[cMp, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt, line width=1.2pt, mark=*, mark size=1.2pt, mark options={solid}] table[x=n,y=WUcyc]{\exonedata/sc_e3a_N.dat};
+  \addplot[cMJF, line width=1.2pt, mark=triangle*, mark size=1.6pt] table[x=n,y=WUcyc]{\exonedata/sc_e3a_MJF.dat};
+  \addplot[cAIR, densely dashed, line width=0.9pt, mark=square*, mark size=1.0pt, mark options={solid}] table[x=n,y=WUcyc]{\exonedata/sc_e3a_AIR.dat};
+\end{groupplot}
+\path (group c1r1.north east) -- (group c2r1.north west) node[midway, above=0.55cm] {\pgfplotslegendfromname{extwothreeScaling}};
+\end{tikzpicture}

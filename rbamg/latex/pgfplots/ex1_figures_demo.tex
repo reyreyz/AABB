@@ -32,4 +32,11 @@ family. All PyAMG runs diverge (dashed); smoothed aggregation and root-node brea
 best run of each PyAMG family. Dashed: no run of that family converges; in (b) smoothed aggregation and root-node
 break down in the setup.}\label{fig:errwork-ex3}
 \end{figure}
+\begin{figure}[ht]\centering
+\input{ex23_scaling}
+\caption{Examples~2 and~3: total work to residual $10^{-8}$ (a) and work per V-cycle (b) against the number of
+unknowns, for S (Example~2), N and the Markovian MJF (Example~3a), N (Example~3b), and PyAMG's default AIR on
+Example~3a, the only problem on which a PyAMG solver converges. Example~2 uses $m=127$--$1023$, Example~3a
+$m=127$--$1023$ and Example~3b $m=63$--$511$.}\label{fig:scaling-ex23}
+\end{figure}
 \end{document}
