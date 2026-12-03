@@ -1,0 +1,293 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\usepackage{ll}
+
+\newcommand{\Uc}{\mathcal{U}}
+\newcommand{\Wc}{\mathcal{W}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\St}{\operatorname{St}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\M}{\mathcal{M}}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},escapeinside={(*}{*)},
+  frame=single,framerule=0.3pt,rulecolor=\color{black!25},aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{center}
+{\large\textsc{Two-Grid Optimisation on the Grassmannian}}\\[4pt]
+{\small the subspaces as points, interpolation and restriction as coordinates}
+\end{center}
+{\small\tableofcontents}
+
+%=====================================================================
+\Sec{The manifold}{s:manifold}
+%=====================================================================
+Let $V=\mathbb R^n$ be the space of fine-grid errors, $A$ the non-singular matrix of the system, $T=1-MA$ the smoothing
+propagator, and $n_c<n$ the dimension of the coarse space. A two-grid method with exact coarse solve is determined, as
+far as its action on errors is concerned, by two subspaces: the coarse space $\Uc$, of dimension $n_c$, and a
+complementary space $\Wc$, of dimension $n-n_c$, with $\Uc\cap\Wc=0$. Every error decomposes uniquely as $e=u+w$; the
+coarse-grid correction removes $u$ and keeps $w$. We denote by
+\begin{equation}\label{eq:Q}
+  Q=Q(\Uc,\Wc)\quad\text{the projection onto $\Uc$ along $\Wc$},\qquad \Pi=1-Q,\qquad E=\Pi T ,
+\end{equation}
+and $E$ is the two-grid error propagator.
+
+The configuration manifold is therefore
+\begin{equation}\label{eq:M}
+  \M=\{(\Uc,\Wc)\in\Gr(n_c,n)\times\Gr(n-n_c,n):\ \Uc\cap\Wc=0\},
+\end{equation}
+an open dense subset of the product of two Grassmannians, of dimension $2n_c(n-n_c)$. It is not compact: its boundary,
+where $\Uc$ and $\Wc$ meet, lies at infinity in the sense of \S\ref{s:angles}. The quantity to be minimised is a function on
+$\M$,
+\begin{equation}\label{eq:F}
+  F_k(\Uc,\Wc)=\log\|E^k\|_p ,
+\end{equation}
+$\|\cdot\|_p$ denoting the Schatten norm with respect to a fixed inner product on $V$ (Euclidean, or $\langle x,y\rangle_A=x^\top Ay$
+when $A$ is symmetric positive).
+
+A distinguished submanifold is the Galerkin locus. For symmetric positive $A$, the choice $\Wc=\Uc^{\perp_A}$ makes $Q$ the
+$A$-orthogonal projection; the map $\Uc\mapsto(\Uc,\Uc^{\perp_A})$ embeds $\Gr(n_c,n)$ in $\M$ as a compact submanifold
+$\M_A$ of half the dimension.
+
+%=====================================================================
+\Sec{Coordinates}{s:coords}
+%=====================================================================
+A point of $\Gr(n_c,n)$ is described by a frame: an $n\times n_c$ matrix $P$ of full rank with $\operatorname{span}P=\Uc$. Two
+frames describe the same point if and only if $P'=Ph$ with $h\in\GL(n_c)$. The frames form the non-compact Stiefel
+manifold $\St^*(n,n_c)$, and $\Gr(n_c,n)=\St^*(n,n_c)/\GL(n_c)$. The interpolation matrix \emph{is} such a frame.
+
+A point $\Wc\in\Gr(n-n_c,n)$ is described by an $n_c\times n$ matrix $W$ of full rank with $\ker W=\Wc$; its rows span the
+annihilator of $\Wc$, and again $W'=kW$, $k\in\GL(n_c)$, describe the same point. If $R$ is the restriction matrix, then
+$W=RA$: the restriction, multiplied by $A$, \emph{is} a coframe for $\Wc$. The projection in these coordinates is
+\begin{equation}\label{eq:Qcoord}
+  Q=P\,(WP)^{-1}W,
+\end{equation}
+which is unchanged under $P\to Ph$, $W\to kW$, and is defined precisely when $WP$ is invertible, i.e.\ when $\Uc\cap\Wc=0$.
+\emph{Thus $(P,W)$ are homogeneous coordinates on $\M$, and the group $\GL(n_c)\times\GL(n_c)$ of changes of frame plays the
+part of the gauge freedom of the coordinates.} The number of coordinates, $2nn_c$, exceeds $\dim\M$ by $2n_c^2$, the dimension
+of that group. The Galerkin locus in these coordinates is $W=P^\top A$, i.e.\ $R=P^\top$.
+
+A special chart uses orthonormal frames. Every frame has the polar form
+\begin{equation}\label{eq:polar}
+  P=Y S_P,\quad Y^\top Y=1,\quad S_P=(P^\top P)^{1/2};\qquad W=S_WZ,\quad ZZ^\top=1,\quad S_W=(WW^\top)^{1/2},
+\end{equation}
+with $Y\in\St(n,n_c)$ and $Z^\top\in\St(n,n_c)$, the compact Stiefel manifolds; the residual freedom is $O(n_c)\times O(n_c)$. In
+this chart
+\begin{equation}\label{eq:QYZ}
+  Q=Y(ZY)^{-1}Z .
+\end{equation}
+
+%=====================================================================
+\Sec{Tangent vectors}{s:tangent}
+%=====================================================================
+The tangent space of $\Gr(n_c,n)$ at $\Uc$ is $\Hom(\Uc,V/\Uc)$. In an orthonormal frame it is represented by the
+horizontal matrices $\Delta$, $Y^\top\Delta=0$: the map $Yc\mapsto\Delta c$ (mod $\Uc$). In a general frame $P$ a variation $\delta P$
+represents the same tangent vector as its horizontal part, and the vertical variations $\delta P=Ph$ represent zero. With the
+Euclidean inner product on coordinates, the horizontal space at $P$ is
+\begin{equation}\label{eq:horP}
+  \mathcal H_P=\{\delta P:\ P^\top\delta P=0\},
+\end{equation}
+and for $\delta P\in\mathcal H_P$ the corresponding $\Delta$ in the orthonormal frame is, by \eqref{eq:polar} (the terms in $\delta S_P$
+being vertical),
+\begin{equation}\label{eq:DeltaP}
+  \Delta=\delta P\,S_P^{-1}.
+\end{equation}
+Similarly the horizontal space for $W$ is $\{\delta W:\ \delta W\,W^\top=0\}$, and the corresponding tangent vector of the row space
+is $\Delta_Z=S_W^{-1}\delta W$.
+
+The variation of the projection collects both factors. From $\delta(WP)^{-1}=-(WP)^{-1}(\delta W\,P+W\,\delta P)(WP)^{-1}$,
+\begin{equation}\label{eq:dQ}
+  \delta Q=\Pi\,\delta P\,(WP)^{-1}W+P\,(WP)^{-1}\delta W\,\Pi .
+\end{equation}
+The first term vanishes on $\Wc$ and maps $\Uc$ into $\Wc$; restricted to $\Uc$ and written in the orthonormal frame it is
+$Yc\mapsto\Pi\Delta c$, since $(WP)^{-1}WY=S_P^{-1}$. \emph{It is the tangent vector $\Delta\in T_\Uc\Gr$, with $V/\Uc$ modelled by
+$\Wc$ instead of $\Uc^\perp$.} The second term is likewise the tangent vector of $\Wc$. Vertical variations contribute nothing,
+because $\Pi P=0$ and $W\Pi=0$.
+
+%=====================================================================
+\Sec{Metrics induced by the coordinates}{s:metrics}
+%=====================================================================
+The canonical metric of $\Gr(n_c,n)$ is $\langle\Delta_1,\Delta_2\rangle=\tr(\Delta_1^\top\Delta_2)$ on horizontal vectors of an orthonormal frame.
+The coordinates carry the Euclidean metric $\tr(\delta P_1^\top\delta P_2)$; restricted to $\mathcal H_P$ and expressed through
+\eqref{eq:DeltaP} it becomes
+\begin{equation}\label{eq:gP}
+  g_P(\Delta_1,\Delta_2)=\tr\big(\Delta_1\,S_P^2\,\Delta_2^\top\big)=\tr\big(\Delta_1\,(P^\top P)\,\Delta_2^\top\big).
+\end{equation}
+\emph{The Euclidean metric on interpolation matrices induces on the Grassmannian the canonical metric weighted by the coarse
+Gram matrix $P^\top P$.} For an orthonormal frame the two coincide. Likewise the Euclidean metric on $W$ induces on the second
+factor $g_W(\Delta_{Z,1},\Delta_{Z,2})=\tr(\Delta_{Z,1}^\top(WW^\top)\Delta_{Z,2})$.
+
+These metrics depend on the frame and not only on the point: two frames of the same subspace related by a non-orthogonal $h$
+induce different metrics. Changing to orthonormal coordinates (``recharting''), $P\to P(P^\top P)^{-1/2}$,
+$W\to(WW^\top)^{-1/2}W$, does not move the point and restores the canonical metric.
+
+The Riemannian gradient of a function $f$ on $\Gr$ with respect to $g_P$ is related to the canonical one, $G$, by
+$g_P(\operatorname{grad}_Pf,\Delta)=\tr(G^\top\Delta)$ for all horizontal $\Delta$; hence
+\begin{equation}\label{eq:gradP}
+  \operatorname{grad}_Pf=G\,(P^\top P)^{-1}.
+\end{equation}
+
+%=====================================================================
+\Sec{The differential of the functional}{s:grad}
+%=====================================================================
+We compute $F_k$ as a maximum over a third Grassmannian: $F_k=\max_V\log\|E^kV\|_p$, $V$ an orthonormal $n\times r$ frame of a
+point of $\Gr(r,n)$, the value depending only on $\operatorname{span}V$. At the maximum the variation with respect to $V$
+vanishes, so the differential with respect to $(\Uc,\Wc)$ may be taken with $V$ fixed. With the cotangent
+$\Omega=\partial f/\partial(E^kV)$ fixed and $\psi=\tr(\Omega^\top E^kV)$, the variation $\delta E=-\delta Q\,T$ and \eqref{eq:dQ} give, with
+$x_t=E^tV$, $y_{t+1}=(E^\top)^{k-1-t}\Omega$, $a_t=Tx_t$, $e_t=(WP)^{-1}Wa_t$, $b_t=\Pi a_t$, $\hat y_t=\Pi^\top y_{t+1}$,
+$z_t=(WP)^{-\top}P^\top y_{t+1}$,
+\begin{equation}\label{eq:coordgrad}
+  \frac{\partial\psi}{\partial P}=-\sum_{t=0}^{k-1}\hat y_t\,e_t^\top,\qquad\frac{\partial\psi}{\partial W}=-\sum_{t=0}^{k-1}z_t\,b_t^\top .
+\end{equation}
+These coordinate gradients are horizontal,
+\begin{equation}\label{eq:horiz}
+  P^\top\frac{\partial\psi}{\partial P}=0,\qquad\frac{\partial\psi}{\partial W}\,W^\top=0,
+\end{equation}
+because $\hat y_t^\top P=y_{t+1}^\top\Pi P=0$ and $Wb_t=W\Pi a_t=0$. This is no accident: $\psi$ is constant along the vertical
+directions, so its coordinate gradient is orthogonal to them. By \eqref{eq:DeltaP}, the canonical Riemannian gradient on the
+first factor is
+\begin{equation}\label{eq:Gcan}
+  G_\Uc=\frac{\partial\psi}{\partial P}\,S_P ,
+\end{equation}
+and similarly $G_\Wc=S_W\,\partial\psi/\partial W$. \emph{A point of $\M$ is critical if and only if both coordinate gradients vanish,
+in any frame.}
+
+%=====================================================================
+\Sec{The coordinate gradient flow and the flow it induces}{s:flow}
+%=====================================================================
+Let the coordinates evolve by
+\begin{equation}\label{eq:flow}
+  \dot P=-\frac{\partial F}{\partial P},\qquad\dot W=-\frac{\partial F}{\partial W}.
+\end{equation}
+By \eqref{eq:horiz} the velocity is horizontal, and
+\begin{equation}\label{eq:conserved}
+  \frac{d}{dt}(P^\top P)=-\Big(\frac{\partial F}{\partial P}\Big)^{\!\top}P-P^\top\frac{\partial F}{\partial P}=0,\qquad
+  \frac{d}{dt}(WW^\top)=0 .
+\end{equation}
+\emph{The Gram matrices of the two frames are integrals of the motion}; the flow moves the frames horizontally, without
+stretching or shearing them. In the polar form \eqref{eq:polar}, $S_P$ and $S_W$ are therefore constant, and the orthonormal
+frame moves with velocity $\dot Y=\dot P\,S_P^{-1}=-G_\Uc S_P^{-2}$, by \eqref{eq:Gcan}. Comparing with \eqref{eq:gradP}:
+\begin{equation}\label{eq:induced}
+  \dot\Uc=-\operatorname{grad}_{g_P}F,\qquad\dot\Wc=-\operatorname{grad}_{g_W}F .
+\end{equation}
+\emph{The coordinate gradient flow is the Riemannian gradient flow on $\M$ for the product of the metrics \eqref{eq:gP}, whose
+weights $P^\top P$ and $WW^\top$ are fixed once and for all by the initial frames.} If the initial frames are orthonormal, it is the
+gradient flow for the canonical metric of $\Gr(n_c,n)\times\Gr(n-n_c,n)$.
+
+\emph{Discrete steps.} The step $P\to P-\eta\,\partial F/\partial P$ followed by taking the span is a retraction on $\Gr(n_c,n)$, i.e.\ a
+first-order approximation of motion along a geodesic. By \eqref{eq:horiz} it changes the Gram matrix only at second order,
+\begin{equation}\label{eq:gramdrift}
+  P_{j+1}^\top P_{j+1}=P_j^\top P_j+\eta_j^2\Big(\frac{\partial F}{\partial P}\Big)^{\!\top}\frac{\partial F}{\partial P},
+\end{equation}
+exactly; the induced metric thus drifts slowly and monotonically towards larger weights, which shortens the effective step on
+the Grassmannian. Recharting after each step gives the canonical Riemannian gradient descent with the QR retraction. The
+exact geodesic from $\Uc$ in the horizontal direction $\Delta=U\Sigma O^\top$ (thin singular value decomposition) is
+\begin{equation}\label{eq:geodesic}
+  Y(t)=Y O\cos(\Sigma t)O^\top+U\sin(\Sigma t)O^\top ,
+\end{equation}
+and the geodesic distance between two points is $(\sum_i\theta_i^2)^{1/2}$, $\theta_i$ being their principal angles.
+
+%=====================================================================
+\Sec{The Adam flow}{s:adam}
+%=====================================================================
+Adam replaces \eqref{eq:flow} by a componentwise scaled flow. In its continuous form without momentum,
+\begin{equation}\label{eq:adamflow}
+  \dot P=-D_P\circ\frac{\partial F}{\partial P},\qquad\dot W=-D_W\circ\frac{\partial F}{\partial W},
+\end{equation}
+$D$ being positive and $\circ$ the componentwise product. $F$ still decreases,
+\[
+  \dot F=-\sum D_P\Big(\frac{\partial F}{\partial P}\Big)^2-\sum D_W\Big(\frac{\partial F}{\partial W}\Big)^2\le0,
+\]
+so \eqref{eq:adamflow} is a descent flow on $\M$. But the velocity is no
+longer horizontal: it has a vertical part, which moves the frame within the fibre without moving the point, and
+\begin{equation}\label{eq:gramadam}
+  \frac{d}{dt}(P^\top P)=-P^\top\Big(D_P\circ\frac{\partial F}{\partial P}\Big)-\Big(D_P\circ\frac{\partial F}{\partial P}\Big)^{\!\top}P\neq0 .
+\end{equation}
+\emph{The Adam flow wanders in the gauge direction.} The induced motion of the point, $\dot Y=(1-YY^\top)\dot PS_P^{-1}$, is a descent
+direction for a positive operator that depends on the frame and on the coordinate axes, not a gradient for any fixed metric on
+$\M$. Its result therefore depends on the starting frame, not only on the starting point. The conditioning of the coordinates,
+$\operatorname{cond}(WP)=\operatorname{cond}(S_WZYS_P)$, can deteriorate along the flow, and with it the step size that keeps the
+iteration stable.
+
+Two remedies follow from the geometry. One may keep only the horizontal part of the Adam velocity, projecting
+$\dot P\to(1-P(P^\top P)^{-1}P^\top)\dot P$, which preserves $P^\top P$ exactly in the continuous flow and up to terms of second
+order in each discrete step. Or one may rechart periodically to orthonormal
+frames; this does not move the point, but the accumulated Adam moments refer to the old coordinates and must be discarded or
+transformed (the first moment transforms as the gradient, $m\to mh$; the second, being componentwise, does not).
+
+%=====================================================================
+\Sec{Angles, the boundary at infinity and the Galerkin locus}{s:angles}
+%=====================================================================
+In the orthonormal chart \eqref{eq:QYZ}, $Y$ and $Z^\top$ are isometries, so that
+\begin{equation}\label{eq:normQ}
+  \|Q\|=\|(ZY)^{-1}\|=1/\sigma_{\min}(ZY).
+\end{equation}
+The singular values of $ZY$ are the cosines of the principal angles between $\Uc$ and $\Wc^\perp$ (the row space of $Z$); hence
+$\sigma_{\min}(ZY)=\cos\theta_{\max}(\Uc,\Wc^\perp)=\sin\theta_{\min}(\Uc,\Wc)$, and
+\begin{equation}\label{eq:angle}
+  \|Q\|=\|\Pi\|=1/\sin\theta_{\min}(\Uc,\Wc).
+\end{equation}
+As $(\Uc,\Wc)$ approaches the boundary of $\M$, $\theta_{\min}\to0$ and $\|\Pi\|\to\infty$; since $\|E\|\le\|\Pi\|\|T\|$, a large first-cycle
+growth signals proximity to the boundary. On the Galerkin locus $\M_A$, $\Wc=\Uc^{\perp_A}$, the angle in the $A$-inner product is
+$\pi/2$ and $\|\Pi\|_A=1$: $\M_A$ stays at a fixed distance from the boundary. The flows of \S\S\ref{s:flow}--\ref{s:adam} restricted to
+$\M_A$ (coordinates $P$ only, $W=P^\top A$) are flows on the compact manifold $\Gr(n_c,n)$.
+
+In general coordinates $WP=S_W(ZY)S_P$, so that $\operatorname{cond}(WP)$ mixes the angle, through $ZY$, with the conditioning
+$S_P$, $S_W$ of the frames. Recharting separates the geometry of the point from that of the coordinates.
+
+%=====================================================================
+\Sec{The block $V$ and the saddle flow}{s:saddle}
+%=====================================================================
+The block $V$ is a point of $\Gr(r,n)$, and the method is a saddle flow on $\M\times\Gr(r,n)$: descent in $(\Uc,\Wc)$, ascent in
+$\operatorname{span}V$. The ascent step replaces $V$ by the top-$r$ Ritz vectors of $C=(E^k)^\top E^k$ in the span of $V$ and $CV$,
+a retraction on $\Gr(r,n)$ along the canonical gradient of $\tr(V^\top CV)$. If $\lambda_r>\lambda_{r+1}$ are consecutive eigenvalues
+of $C$, the tangent of the largest principal angle between $V$ and the top-$r$ eigenspace contracts per step by at least
+$\lambda_{r+1}/\lambda_r$; the maximiser moves on $\Gr(r,n)$ at a rate proportional to the rate of change of $C$ divided by
+$\lambda_r-\lambda_{r+1}$, and the tracking error stays of the order of their ratio.
+
+%=====================================================================
+\Sec{Critical points}{s:critical}
+%=====================================================================
+By \S\ref{s:grad} a point is critical when \eqref{eq:coordgrad} vanishes. A sufficient condition, valid for every $k$ and every
+Schatten index, is the following. Let $Q$ be an orthogonal projection ($\Wc=\Uc^\perp$) and
+\begin{equation}\label{eq:abc}
+  \text{(a)}\ \Pi TQ=0,\qquad\text{(b)}\ QTE=0,\qquad\text{(c)}\ QTE^\top=0 .
+\end{equation}
+Indeed, the differential is a sum of terms $\tr(\Phi^\top E^a\,\delta Q\,TE^b)$, $a+b=k-1$, with $\Phi=E^kh(E^{k\top}E^k)$ and, by
+\S\ref{s:tangent}, $\delta Q=\Pi XQ+QY\Pi$; (a) removes the $QY\Pi$ terms with $a\ge1$ and $Q\Pi=0$ those with $a=0$; (b) removes the
+$\Pi XQ$ terms with $b\ge1$ and (c) those with $b=0$. In particular, if $V$ splits into mutually orthogonal $T$- and
+$A$-invariant planes on each of which $T$ has rank one, the one-cycle optimal point satisfies (a)--(c) and is critical for
+every $F_k$. Whether it is a minimum is decided by the Riemannian Hessian on $\M$; where this has a negative eigenvalue the point
+is a saddle, and every flow of \S\S\ref{s:flow}--\ref{s:adam} started near it leaves it along the corresponding geodesic direction.
+
+\begin{problems}
+\begin{problem}Show that $\dim\M=2n_c(n-n_c)$ by counting coordinates.\end{problem}
+\begin{solution}$P$ and $W$ have $2nn_c$ entries; the fibres of $(P,W)\mapsto(\Uc,\Wc)$ are orbits of $\GL(n_c)\times\GL(n_c)$, of dimension
+$2n_c^2$.\end{solution}
+\begin{problem}Verify \eqref{eq:gP} directly for $P=YS$ with constant $S$.\end{problem}
+\begin{solution}$\delta P=\Delta S$ with $Y^\top\Delta=0$; then $\tr(\delta P_1^\top\delta P_2)=\tr(S\Delta_1^\top\Delta_2S)=\tr(\Delta_1S^2\Delta_2^\top)$ after cyclic
+permutation and transposition.\end{solution}
+\begin{problem}Show that the horizontal projection of the Adam velocity preserves $P^\top P$ along the continuous flow.\end{problem}
+\begin{solution}If $\dot P=(1-P(P^\top P)^{-1}P^\top)X$, then $P^\top\dot P=0$, so $\frac d{dt}(P^\top P)=\dot P^\top P+P^\top\dot P=0$.\end{solution}
+\end{problems}
+
+%=====================================================================
+\appendix\LLappendix
+\Sec{Numerical realisation}{s:code}
+%=====================================================================
+\begin{lstlisting}
+Q  = P @ inv(W @ P) @ W                              # (*\eqref{eq:Qcoord}*)
+Y  = P @ inv(sqrtm(P.T @ P)); Z = inv(sqrtm(W @ W.T)) @ W   # (*recharting, \eqref{eq:polar}*)
+normQ = 1 / svdvals(Z @ Y).min()                     # (*\eqref{eq:normQ}*)
+gP = -sum(Pi.T @ y_t @ (inv(W @ P) @ W @ T @ x_t).T)  # (*\eqref{eq:coordgrad}*)
+G_U = gP @ sqrtm(P.T @ P)                            # (*canonical gradient, \eqref{eq:Gcan}*)
+P  = P - eta * gP                                    # (*retraction step; Gram drift \eqref{eq:gramdrift}*)
+vel = -D * gP                                        # (*Adam velocity \eqref{eq:adamflow}*)
+vel -= P @ solve(P.T @ P, P.T @ vel)                 # (*horizontal projection, \S\ref{s:adam}*)
+\end{lstlisting}
+\end{document}
