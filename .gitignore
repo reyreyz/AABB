@@ -10,3 +10,5 @@ amgopt/tex/*.fdb_latexmk
 amgopt/tex/*.out
 amgopt/aniso_results.json
 amgopt/aniso_dense.json
+amgopt/log_*.txt
+amgopt/results/aniso_sparse_history.json
