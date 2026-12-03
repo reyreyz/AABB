@@ -46,7 +46,7 @@ All experiments solve a steady convection--diffusion problem
 \begin{equation}\label{eq:cd}
   -\varepsilon\Delta u+b\cdot\nabla u=f\quad\text{in }\Omega=(-1,1)^2,\qquad u=0\quad\text{on }\partial\Omega,
 \end{equation}
-or, in one case, an anisotropic diffusion problem. Every velocity field used below is divergence-free,
+with a given velocity field $b$. Every velocity field used below is divergence-free,
 $\nabla\cdot b=0$, so $b\cdot\nabla u=\nabla\cdot(bu)$ and the convection operator is skew-adjoint on
 $H_0^1(\Omega)$. The operator of \eqref{eq:cd} is therefore non-symmetric with symmetric part $-\varepsilon\Delta$,
 and convection dominates when $\varepsilon\ll|b|$.
@@ -127,17 +127,6 @@ shear with $\omega=0.9$, and $\rho\approx4.5$--$4.7$ for the recirculating flow 
 problems $T^k$ grows geometrically. A cycle that applies $T^k$ to the error, as every Markovian cycle built on this
 smoother does, needs a coarse correction that removes this growth.
 
-\paragraph{Rotated anisotropic diffusion.} The equation is
-\begin{equation}\label{eq:rotated}
-  -\nabla\cdot\bigl(QAQ^T\nabla u\bigr)
-  =-(c^2+\epsilon s^2)u_{xx}-2(1-\epsilon)cs\,u_{xy}-(\epsilon c^2+s^2)u_{yy},
-\end{equation}
-with $Q$ the rotation by $\theta$, $A=\operatorname{diag}(1,\epsilon)$, $c=\cos\theta$, $s=\sin\theta$,
-$\epsilon=10^{-3}$ and $\theta=\pi/6$. It is discretized with bilinear finite elements, which gives a nine-point stencil
-(PyAMG's \texttt{diffusion\_stencil\_2d}). The matrix is symmetric positive definite, but some of its off-diagonal
-entries are positive, so it is not an M-matrix. Its strong couplings follow the rotated direction $\theta$ rather
-than the grid lines, which is the classical difficulty for coarsening based on strength of connection.
-
 \paragraph{Velocity fields.} Table~\ref{tab:flows} lists the flows. Two structural features matter for the solvers:
 \begin{itemize}
   \item whether the flow has stagnation points or sign changes, which create separation lines in the discrete
@@ -167,8 +156,6 @@ than the grid lines, which is the classical difficulty for coarsening based on s
   along $y=-x$ & \raggedright $\varepsilon=10^{-6}$, upwind & \raggedright 1 (further) \tabularnewline
 \raggedright oscillating & \raggedright $(\cos(y/0.05),\,0.1)$ & \raggedright $b_1$ changes sign every
   $0.05\pi\approx0.16$ in $y$ & \raggedright $\varepsilon=10^{-6}$, upwind & \raggedright 1 (further) \tabularnewline
-\raggedright rotated diffusion & \raggedright --- & \raggedright anisotropy $10^{-3}$ at angle $\pi/6$, equation
-  \eqref{eq:rotated} & \raggedright bilinear FE & \raggedright 1 (further) \tabularnewline
 \raggedright shear & \raggedright $(-y,\,0.3)$ & \raggedright $b_1$ changes sign across $y=0$ & \raggedright
   $\mathrm{Pe}_h=20$, centered & \raggedright 2 \tabularnewline
 \raggedright constant & \raggedright $(\cos0.4,\,\sin0.4)$ & \raggedright uniform & \raggedright $\mathrm{Pe}_h=20$
@@ -397,24 +384,19 @@ The Markovian references of Example~3 use the hierarchy of Algorithm~\ref{alg:tr
   \item curved, $b=(1+y/2,\tfrac12\sin\pi x)$, $\varepsilon=0$;
   \item jump, $b=(\operatorname{sign}y,0.3)$, $\varepsilon=10^{-6}$.
 \end{itemize}
-All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns. Three further problems at $m=180$ are compared with
-PyAMG in Section~\ref{sec:num-pyamg}:
-\begin{itemize}
-  \item wind\_neg, $b=(-y,-x)$, and oscillating, $b=(\cos(y/0.05),\,0.1)$, both upwind with $\varepsilon=10^{-6}$;
-  \item rotated anisotropic diffusion: PyAMG's bilinear finite-element stencil with anisotropy $10^{-3}$ rotated by
-    $\pi/6$ (\texttt{diffusion\_stencil\_2d}).
-\end{itemize}
+All are first-order upwind on $(-1,1)^2$, with $m^2$ unknowns. Two further problems at $m=180$ are compared with
+PyAMG in Section~\ref{sec:num-pyamg}: wind\_neg, $b=(-y,-x)$, and oscillating, $b=(\cos(y/0.05),\,0.1)$, both upwind
+with $\varepsilon=10^{-6}$.
 
 \paragraph{Configurations.}
 \begin{itemize}
   \item \textbf{Twin:} $\theta=0.25$, one-point $W_0$, $d_P=\nu=3$, $\tau=10^{-4}$ for all three problems. With
     $d_P=\nu$ this is exactly N (Section~\ref{sec:form-twin}).
-  \item \textbf{Ours on the further problems:} the cheapest of our 324 configurations at $m=180$. All three have
+  \item \textbf{Ours on the further problems:} the cheapest of our 324 configurations at $m=180$. Both have
     $d_P\le\nu$ and no post-smoothing, so by \eqref{eq:twin-dP} each is N with $k=d_P$:
     \begin{itemize}
       \item wind\_neg: $\theta=0.25$, one-point $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-4}$;
-      \item oscillating: $\theta=0.5$, one-point $W_0$, $d_P=\nu=2$, $\tau=10^{-3}$;
-      \item rotated diffusion: $\theta=0.5$, direct $W_0$, $d_P=2$, $\nu=3$, $\tau=10^{-3}$.
+      \item oscillating: $\theta=0.5$, one-point $W_0$, $d_P=\nu=2$, $\tau=10^{-3}$.
     \end{itemize}
   \item \textbf{M:} the best $d_P=0$ configuration (direct $W_0$, $\nu=1$).
   \item \textbf{PyAMG:} the cheapest of PyAMG's five solvers with their default settings and of 41 further
@@ -653,9 +635,8 @@ exact count for the Gauss--Seidel solvers and 1.5$\times$ below it for AIR.
 \begin{table}[t]
 \centering
 \caption{Total work in WU / cycles to the example's tolerance: our methods and the best run of each PyAMG family.
-Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``no conv.'':
-no run reaches the tolerance within 300 cycles; ``setup'': every run breaks down in the setup (singular coarse factor or
-non-finite entries).}\label{tab:pyamg}
+Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``setup'':
+every run breaks down in the setup (singular coarse factor or non-finite entries).}\label{tab:pyamg}
 {\footnotesize\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{llllllll}
 \toprule
@@ -674,7 +655,6 @@ wind\_neg & N & \textbf{20.7} / 5 & 221.5 / 20\textsuperscript{d} & 166.0 / 21\t
   & 173.9 / 22\textsuperscript{d} & 117.5 / 15\textsuperscript{d} & 73.3 / 7\textsuperscript{d} \\
 oscillating & N & \textbf{29.8} / 9 & 185.1 / 15\textsuperscript{d} & div. & 308.2 / 39\textsuperscript{d}
   & 112.7 / 15\textsuperscript{d} & 83.1 / 7\textsuperscript{d} \\
-rotated diff. & N & \textbf{109.5} / 15 & 354.5 / 46 & 1,044.3 / 202 & 485.9 / 102 & no conv. & 429.6 / 21 \\
 \midrule
 \multicolumn{8}{l}{\emph{Example 2}, $m=255$, tolerance $10^{-8}$} \\
 constant flow & S & \textbf{949} / 5 & div. & setup & setup & div. & div. \\
@@ -698,7 +678,7 @@ PyAMG family. Dashed: no run of that family converges.}\label{fig:errwork-ex1}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/err_work_ex1b.pdf}
+\includegraphics[width=0.674\textwidth]{figures/err_work_ex1b.pdf}
 \caption{Example~1, further problems ($m=180$): relative error against work for our cycle (N, the configuration
 listed in Section~\ref{sec:num-twin}) and the best run of each PyAMG family. Dashed: no run of that family
 converges.}\label{fig:errwork-ex1b}
@@ -719,9 +699,7 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
     (direct) first grows, to about $3\cdot10^{2}$ on stagnation, before it decays.
   \item \textbf{Example~1, further problems} (Figure~\ref{fig:errwork-ex1b}). Default AIR is again the strongest
     PyAMG solver on wind\_neg and oscillating (73.3 and 83.1\,WU); our cycle needs 3.5$\times$ and 2.8$\times$ less
-    work. On rotated diffusion RS is the strongest (354.5\,WU, 46 cycles), default AIR fails and our cycle needs
-    3.2$\times$ less work than RS. At the residual tolerance the PyAMG errors are $1.2\cdot10^{-8}$--$1.9\cdot10^{-7}$,
-    while ours is $6.2\cdot10^{-9}$.
+    work. Smoothed aggregation diverges on oscillating.
   \item \textbf{Example~2} (Figure~\ref{fig:errwork-ex23}, top). No PyAMG solver converges. RS, pairwise and AIR
     diverge within a few cycles, and smoothed aggregation and root-node break down in the setup. S reduces the error
     by about $10^{-2}$ per cycle.
@@ -748,7 +726,7 @@ Table~\ref{tab:summary} collects what each example shows.
 \midrule
 \raggedright 1. twin (N with injections) & \raggedright none (history vanishes)
   & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself Markovian (M$'$)
-  & \raggedright best PyAMG solver: 2.2--4.3$\times$ more work (six problems, up to $8.3\cdot10^6$ unknowns) \tabularnewline
+  & \raggedright best PyAMG solver: 2.2--4.3$\times$ more work (five problems, up to $8.3\cdot10^6$ unknowns) \tabularnewline
 \addlinespace
 \raggedright 2. S & \raggedright shift in the interpolation & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
   & \raggedright needs $k+1$ coarse solves per cycle & \raggedright all five families fail \tabularnewline

@@ -1,7 +1,6 @@
 """Publication figure of the model problems.
 Flows: equal-flux streamlines = equally spaced level sets of the stream function psi (v = (psi_y, -psi_x)), coloured by
-|v|/max|v|, with direction arrows at staggered arc-length intervals.  Rotated diffusion: contours of the discrete Green's
-function (response to a unit source at the centre).  Output: vector PDF and 300-dpi PNG."""
+|v|/max|v|, with direction arrows at staggered arc-length intervals.  Output: vector PDF and 300-dpi PNG."""
 import sys, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -30,7 +29,6 @@ FLOWS = [
      np.concatenate([-np.arange(0.025, 0.5, 0.05)[::-1], np.arange(0.025, 0.5, 0.05)])),
     (r'oscillating,  $\varepsilon=10^{-6}$', r'$\vec v=(\cos(y/0.05),\;0.1)$', lambda x, y: (np.cos(y / 0.05), 0.1 + 0 * x),
      lambda x, y: 0.05 * np.sin(y / 0.05) - 0.1 * x, np.arange(-0.135, 0.136, 0.045)),
-    (r'rotated diffusion,  $\theta=\pi/6$', r'$-\nabla\!\cdot\!(QAQ^{T}\nabla u)$,  $A=\mathrm{diag}(1,10^{-3})$', None, None, None),
     (r'shear,  $\mathrm{Pe}_h=20$', r'$\vec v=(-y,\;0.3)$', lambda x, y: (-y, 0.3 + 0 * x), lambda x, y: -y**2 / 2 - 0.3 * x,
      np.arange(-0.775, 0.3, 0.05)),
     (r'constant,  $\mathrm{Pe}_h=20$ and $6$', r'$\vec v=(\cos 0.4,\,\sin 0.4)$', lambda x, y: (c4 + 0 * x, s4 + 0 * y),
@@ -67,35 +65,18 @@ def draw_flow(ax, v, psi, levels, k_panel):
                 rgb = np.array(CMAP(NORM(np.hypot(uu, ww) / vmax))[:3]) * 0.55
                 ax.plot(q[0], q[1], marker=mk, ms=3.9, color=rgb, mew=0, zorder=3)
 
-def rotated_green(m=151):
-    st = pyamg.gallery.diffusion.diffusion_stencil_2d(epsilon=1e-3, theta=np.pi / 6, type='FE')
-    A = sp.csc_matrix(pyamg.gallery.stencil_grid(st, (m, m), format='csr'))
-    e = np.zeros(m * m); e[(m // 2) * m + m // 2] = 1.0
-    u = spla.spsolve(A, e).reshape(m, m).T          # pyamg: first stencil index = x  ->  transpose so rows = y
-    t = -1 + 2 * np.arange(1, m + 1) / (m + 1)
-    return t, u / u.max()
 
 fig, axs = plt.subplots(3, 3, figsize=(6.5, 6.95))
-for k, (ax, (name, sub, v, psi, levels)) in enumerate(zip(axs.flat, FLOWS)):
+for k, (ax, (name, sub, v, psi, levels)) in enumerate(zip(axs.flat[:8], FLOWS)):
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect('equal')
     ax.set_xticks([-1, 0, 1]); ax.set_yticks([-1, 0, 1])
     if k % 3: ax.set_yticklabels([])
     else: ax.set_ylabel('$y$', labelpad=0)
-    if k < 6: ax.set_xticklabels([])
+    if k < 5: ax.set_xticklabels([])
     else: ax.set_xlabel('$x$', labelpad=1)
     ax.set_title('(%s) %s\n%s' % ('abcdefghi'[k], name, sub), fontsize=7.4, pad=3, linespacing=1.25)
     sep = dict(color=RED, lw=0.75, ls=(0, (3, 2)), zorder=4)
     dot = dict(marker='o', ms=3.0, color=RED, mec='white', mew=0.4, zorder=5)
-    if v is None:
-        t, u = rotated_green(); T1, T2 = np.meshgrid(t, t)
-        lev = np.geomspace(2e-3, 0.8, 9)
-        ax.contourf(T1, T2, u, levels=np.concatenate([lev, [1.01]]), cmap='Greys', alpha=0.6, zorder=1)
-        ax.contour(T1, T2, u, levels=lev, colors='k', linewidths=0.45, zorder=2)
-        d = np.array([np.cos(np.pi / 6), np.sin(np.pi / 6)])
-        ax.annotate('', xy=0.92 * d, xytext=-0.92 * d, arrowprops=dict(arrowstyle='<->', lw=0.7, color=RED, shrinkA=0, shrinkB=0), zorder=4)
-        ax.text(0.40, 0.02, r'$\theta$', color=RED, fontsize=7.6)
-        ax.plot(0, 0, **dot)
-        continue
     draw_flow(ax, v, psi, levels, k)
     if name.startswith('stagnation'):
         ax.plot([-1, 1], [0, 0], **sep); ax.plot([0, 0], [-1, 1], **sep); ax.plot(0, 0, **dot)
@@ -107,10 +88,21 @@ for k, (ax, (name, sub, v, psi, levels)) in enumerate(zip(axs.flat, FLOWS)):
         ax.plot([-1, 1], [0, 0], color=RED, lw=0.6, ls=':', zorder=4)
     elif name.startswith('recirculating'):
         ax.plot(0, 0, **dot)
-fig.subplots_adjust(left=0.065, right=0.99, top=0.945, bottom=0.115, wspace=0.07, hspace=0.30)
-cax = fig.add_axes([0.28, 0.042, 0.44, 0.012])
+fig.subplots_adjust(left=0.065, right=0.99, top=0.945, bottom=0.07, wspace=0.07, hspace=0.30)
+from matplotlib.lines import Line2D
+kax = axs.flat[8]; kax.axis('off')
+cax = kax.inset_axes([0.08, 0.22, 0.84, 0.07])
 cb = fig.colorbar(cm.ScalarMappable(norm=NORM, cmap=CMAP), cax=cax, orientation='horizontal')
-cb.set_label(r'normalized speed $|\vec v|\,/\,\|\vec v\|_\infty$', fontsize=7.4, labelpad=2)
+cb.set_label(r'normalized speed $|\vec v|\,/\,\|\vec v\|_\infty$', fontsize=7.2, labelpad=2)
 cb.ax.tick_params(labelsize=6.5, width=0.5, length=2); cb.outline.set_linewidth(0.5)
+arrow = MarkerStyle([(-1, -0.6), (1, 0), (-1, 0.6), (-1, -0.6)])
+handles = [Line2D([], [], color=CMAP(0.55), lw=0.9, marker=arrow, ms=4, mfc=np.array(CMAP(0.55)[:3]) * 0.55, mew=0,
+                  markevery=[1], label='streamline, flow direction'),
+           Line2D([], [], color=RED, lw=0.8, ls=(0, (3, 2)), label=r'separatrix / jump of $v_1$'),
+           Line2D([], [], color=RED, lw=0.7, ls=':', label=r'sign change of $v_1$'),
+           Line2D([], [], color=RED, lw=0, marker='o', ms=3.2, mec='white', mew=0.4, label='stagnation point')]
+handles[0].set_xdata([0, 0.5, 1]); handles[0].set_ydata([0, 0, 0])
+kax.legend(handles=handles, loc='upper center', bbox_to_anchor=(0.5, 0.98), frameon=False, fontsize=7.2,
+           handlelength=2.6, labelspacing=0.7, borderaxespad=0)
 for out in sys.argv[1:]:
     fig.savefig(out, dpi=300 if out.endswith('.png') else None); print('saved', out)
