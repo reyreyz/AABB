@@ -158,6 +158,216 @@ and similarly $G_\Wc=S_W\,\partial\psi/\partial W$. \emph{A point of $\M$ is cri
 in any frame.}
 
 %=====================================================================
+\Sec{Explicit gradients with respect to $P$, $R$ and $M$}{s:explicit}
+%=====================================================================
+We now derive in full the expressions stated in \S\ref{s:grad}, and extend them to the restriction matrix and to the smoothers.
+Let there be one pre-smoothing and one post-smoothing step,
+\begin{equation}\label{eq:E2}
+  E=T_2\,\Pi\,T_1,\qquad T_i=1-M_iA,\qquad \Pi=1-P(WP)^{-1}W,\qquad W=RA ;
+\end{equation}
+for $T_2=1$ this is \eqref{eq:Q}. The quantity to be differentiated is $f=\log\|E^kV\|_p$, with the block $V$ held fixed (\S\ref{s:grad}).
+
+\emph{The norm.} Let $X=E^kV=\sum_i\sigma_iu_iv_i^\top$. Since $\|X\|_p^p=\sum_i\sigma_i^p$ and $\delta\sigma_i=u_i^\top\delta X\,v_i$ (the variations of the unit
+vectors $u_i$, $v_i$ are orthogonal to them and do not contribute), we have $\delta f=\frac1p\,\delta\sum\sigma_i^p\big/\sum\sigma_i^p=\tr(\Omega^\top\delta X)$, where
+\begin{equation}\label{eq:Omega}
+  \Omega=\frac{\sum_i\sigma_i^{p-1}u_iv_i^\top}{\|X\|_p^p}=\frac{X\,(X^\top X)^{p/2-1}}{\|X\|_p^p} .
+\end{equation}
+The second form shows that for even $p$ the cotangent is a polynomial in $X$ divided by $\|X\|_p^p$, so that coincident singular
+values cause no difficulty. For $p=2$, $\Omega=X/\|X\|_F^2$.
+
+\emph{The power.} From $\delta(E^k)=\sum_{t=0}^{k-1}E^{k-1-t}\,\delta E\,E^t$ and the cyclic property of the trace,
+\begin{equation}\label{eq:dfsum}
+  \delta f=\sum_{t=0}^{k-1}\tr\big(y_{t+1}^\top\,\delta E\,x_t\big),\qquad x_t=E^tV,\qquad y_{t+1}=(E^\top)^{k-1-t}\,\Omega .
+\end{equation}
+The $x_t$ are produced by the forward sweep $x_{t+1}=Ex_t$, $x_0=V$, and the $y_t$ by the adjoint sweep $y_t=E^\top y_{t+1}$, $y_k=\Omega$.
+All are $n\times r$ blocks.
+
+\emph{The propagator.} Varying the three factors of \eqref{eq:E2}, with $\delta T_i=-\delta M_i\,A$ and $\delta\Pi=-\delta Q$,
+\begin{equation}\label{eq:dE2}
+  \delta E=-\delta M_2\,A\,\Pi\,T_1-T_2\,\delta Q\,T_1-T_2\,\Pi\,\delta M_1\,A ,
+\end{equation}
+and by \eqref{eq:dQ} with $\delta W=\delta R\,A$,
+\begin{equation}\label{eq:dQR}
+  \delta Q=\Pi\,\delta P\,(WP)^{-1}W+P\,(WP)^{-1}\,\delta R\,A\,\Pi .
+\end{equation}
+
+\emph{Substitution.} We introduce the intermediate blocks
+\begin{equation}\label{eq:inter}
+\begin{gathered}
+  a_t=T_1x_t,\qquad e_t=(WP)^{-1}Wa_t,\qquad b_t=\Pi a_t=a_t-Pe_t;\\
+  \tilde y_t=T_2^\top y_{t+1},\qquad z_t=(WP)^{-\top}P^\top\tilde y_t,\qquad \hat y_t=\Pi^\top\tilde y_t=\tilde y_t-W^\top z_t .
+\end{gathered}
+\end{equation}
+Here $a_t$ is the error after pre-smoothing, $e_t$ its coarse coordinates, $b_t$ the error after the coarse correction, so that
+$x_{t+1}=T_2b_t$; the adjoint blocks are the stages of $y_t=T_1^\top\hat y_t$. Inserting \eqref{eq:dE2}, \eqref{eq:dQR} in \eqref{eq:dfsum} and using
+$\tr(y^\top Xx)=\tr\big((yx^\top)^\top X\big)$, the four terms become
+\[
+\begin{aligned}
+  -\tr\big(y_{t+1}^\top T_2\Pi\,\delta P\,(WP)^{-1}WT_1x_t\big)&=-\tr\big((\hat y_te_t^\top)^\top\delta P\big),\\
+  -\tr\big(y_{t+1}^\top T_2P(WP)^{-1}\delta R\,A\Pi T_1x_t\big)&=-\tr\big((z_t(Ab_t)^\top)^\top\delta R\big),\\
+  -\tr\big(y_{t+1}^\top T_2\Pi\,\delta M_1Ax_t\big)&=-\tr\big((\hat y_t(Ax_t)^\top)^\top\delta M_1\big),\\
+  -\tr\big(y_{t+1}^\top\delta M_2A\Pi T_1x_t\big)&=-\tr\big((y_{t+1}(Ab_t)^\top)^\top\delta M_2\big).
+\end{aligned}
+\]
+Summing over $t$ we obtain the gradients
+\begin{equation}\label{eq:gPR}
+  \frac{\partial f}{\partial P}=-\sum_{t=0}^{k-1}\hat y_t\,e_t^\top,\qquad \frac{\partial f}{\partial R}=-\sum_{t=0}^{k-1}z_t\,(Ab_t)^\top,
+\end{equation}
+\begin{equation}\label{eq:gM}
+  \frac{\partial f}{\partial M_1}=-\sum_{t=0}^{k-1}\hat y_t\,(Ax_t)^\top,\qquad \frac{\partial f}{\partial M_2}=-\sum_{t=0}^{k-1}y_{t+1}\,(Ab_t)^\top .
+\end{equation}
+For $T_2=1$, \eqref{eq:gPR} reproduces \eqref{eq:coordgrad}, with $\partial f/\partial R=(\partial f/\partial W)A^\top$. Each gradient is a correlation, summed
+over the cycles, of an adjoint block with a forward one: $\partial f/\partial P$ correlates the surviving adjoint $\hat y_t$ with the coarse
+coordinates $e_t$; $\partial f/\partial R$ the coarse adjoint $z_t$ with the residual $Ab_t$ left by the coarse correction; $\partial f/\partial M_1$ the surviving
+adjoint with the residual $Ax_t$ before smoothing; $\partial f/\partial M_2$ the adjoint with the residual after the correction.
+
+\emph{Matrix form.} Writing the blocks side by side, $\hat Y=[\hat y_0,\dots,\hat y_{k-1}]$, $\mathsf E=[e_0,\dots,e_{k-1}]$, and similarly $Z$, $B$, $X_\bullet$
+for the $z_t$, $b_t$, $x_t$, and $Y_\bullet=[y_1,\dots,y_k]$,
+\begin{equation}\label{eq:gmat}
+  \frac{\partial f}{\partial P}=-\hat Y\mathsf E^\top,\qquad\frac{\partial f}{\partial R}=-Z(AB)^\top,\qquad
+  \frac{\partial f}{\partial M_1}=-\hat Y(AX_\bullet)^\top,\qquad\frac{\partial f}{\partial M_2}=-Y_\bullet(AB)^\top .
+\end{equation}
+The gradients come in pairs sharing a factor. The columns of $\hat Y$ lie in the range of $\Pi^\top$, which is annihilated by
+$P^\top$ (because $\Pi P=0$); the columns of $AB$ satisfy $R(AB)=WB=0$. Hence
+\begin{equation}\label{eq:horiz4}
+  P^\top\frac{\partial f}{\partial P}=0,\qquad P^\top\frac{\partial f}{\partial M_1}=0,\qquad\frac{\partial f}{\partial R}R^\top=0,\qquad\frac{\partial f}{\partial M_2}R^\top=0 .
+\end{equation}
+The first and third are the horizontality \eqref{eq:horiz}, consequences of the gauge freedom. The second and fourth have
+another origin, which we shall find in \S\ref{s:smoother}.
+
+\emph{The Galerkin locus.} With $R=P^\top$ the matrix $P$ enters twice, and
+\begin{equation}\label{eq:gGal}
+  \frac{\partial f}{\partial P}\Big|_{R=P^\top}=\frac{\partial f}{\partial P}+\Big(\frac{\partial f}{\partial R}\Big)^{\!\top}=-\sum_{t=0}^{k-1}\big(\hat y_t\,e_t^\top+Ab_t\,z_t^\top\big);
+\end{equation}
+it is again horizontal, since $P^\top Ab_t=Wb_t=0$.
+
+\emph{Sparse coordinates.} The parameters are the values of $P$, $R$, $M_i$ on fixed patterns $S_P$, $S_R$, $S_M$:
+$P=\sum_{(ij)\in S_P}\theta^P_{ij}e_ie_j^\top$, and so on. Since $P$ is linear in $\theta^P$, $\partial f/\partial\theta^P_{ij}=(\partial f/\partial P)_{ij}$: \emph{the gradient
+with respect to sparse coordinates is the dense gradient restricted to the pattern}, i.e.\ its orthogonal projection on the
+subspace of matrices with that pattern. Denoting by $u^{(i)}$ the $i$-th row of a block $u$ (a vector of $kr$ components when the
+blocks are placed side by side),
+\begin{equation}\label{eq:gsparse}
+  \frac{\partial f}{\partial\theta^P_{ij}}=-\big\langle\hat Y^{(i)},\mathsf E^{(j)}\big\rangle,\qquad
+  \frac{\partial f}{\partial\theta^R_{ij}}=-\big\langle Z^{(i)},(AB)^{(j)}\big\rangle,\qquad
+  \frac{\partial f}{\partial\theta^{M_1}_{ij}}=-\big\langle\hat Y^{(i)},(AX_\bullet)^{(j)}\big\rangle ,
+\end{equation}
+and similarly for $M_2$.\footnote{With the constant-preserving normalisation $P_{ij}=\theta_{ij}/s_i$, $s_i=\sum_j\theta_{ij}$, used for periodic
+problems, the chain rule gives $\partial f/\partial\theta_{ij}=\big(G_{ij}-\sum_{j'}G_{ij'}P_{ij'}\big)/s_i$, $G=\partial f/\partial P$.} The dense gradients are never formed.
+The restriction does not preserve \eqref{eq:horiz4} as a whole; of the gauge group only the subgroup $\{h:Ph\in S_P\}$ survives in
+sparse coordinates (for the bilinear pattern, the diagonal matrices, which scale each coarse basis function), and the
+restricted gradient is orthogonal to it: $\operatorname{diag}(P^\top\partial f/\partial P)=0$.
+
+\emph{Cost.} The forward sweep $x_{t+1}=T_2(a_t-Pe_t)$ produces $a_t$, $e_t$, $b_t$ as its stages, and the adjoint sweep
+$y_t=T_1^\top(\tilde y_t-W^\top z_t)$ produces $\tilde y_t$, $z_t$, $\hat y_t$. \emph{The gradient with respect to all coordinates therefore costs,
+beyond the two sweeps and one factorisation of $WP$, only the pattern-restricted inner products \eqref{eq:gsparse}}, i.e.\
+$O\big(kr(|S_P|+|S_R|+|S_M|)\big)$ operations. Reverse-mode differentiation of the cycle computes precisely these expressions
+(Appendix~\ref{s:tests}, test~8).
+
+\begin{problems}
+\begin{problem}Find $\partial f/\partial M_1$ for one cycle, $k=1$, no post-smoothing, $p=2$ and $V=1$ (the Frobenius norm of $E$ itself).\end{problem}
+\begin{solution}$x_0=1$, $y_1=\Omega=E/\|E\|_F^2$, $\hat y_0=\Pi^\top E/\|E\|_F^2$; by \eqref{eq:gM},
+$\partial f/\partial M_1=-\Pi^\top\Pi\,T_1A^\top/\|E\|_F^2$.\end{solution}
+\begin{problem}Derive the fourth relation \eqref{eq:horiz4} from the invariance of $E$ under $M_2\to M_2+XR$.\end{problem}
+\begin{solution}$XRA\Pi=XW\Pi=0$, so $E$ is unchanged for every $n\times n_c$ matrix $X$. Hence
+$0=\tr\big((\partial f/\partial M_2)^\top XR\big)=\tr\big(R\,(\partial f/\partial M_2)^\top X\big)$ for all $X$, i.e.\ $(\partial f/\partial M_2)R^\top=0$.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{The smoother as a coordinate}{s:smoother}
+%=====================================================================
+When the smoother is optimised, the configuration space is enlarged. A point is now a pair of subspaces $(\Uc,\Wc)\in\M$
+together with a smoother $M$ ranging over a linear space $\mathcal S$ of matrices, all of $\mathbb R^{n\times n}$ if $M$ is dense and the
+matrices with the pattern $S_M$ if it is sparse; $T=1-MA$ is an affine function of $M$. The factor $\mathcal S$ is flat: the
+Euclidean metric $\tr(\delta M_1^\top\delta M_2)$ is that of a vector space, and the coordinate gradient \eqref{eq:gM} is its Riemannian
+gradient. The geometry of the smoother lies not in its own factor but in the way it is coupled to $(\Uc,\Wc)$. We take
+$T_2=1$ and write $M$ for $M_1$; the post-smoother is dual (see below).
+
+\emph{The part of the smoother that acts.} From \eqref{eq:E2},
+\begin{equation}\label{eq:EN}
+  E=\Pi-\Pi MA ,
+\end{equation}
+so that $E$ depends on $M$ only through $N=\Pi M$, a linear map of $V$ into $\Wc$. A variation $\delta M=PC$, $C$ an arbitrary
+$n_c\times n$ matrix, changes nothing: \emph{whatever the smoother puts into the coarse space is removed by the coarse
+correction.} The smoothers therefore fibre over the maps $V\to\Wc$, the fibres being the affine spaces $M+\Hom(V,\Uc)$, of
+dimension $n_cn$. The Euclidean orthogonal complement of $\{PC\}$ is $\{X:P^\top X=0\}$, and the second relation \eqref{eq:horiz4}
+states that \emph{the smoother gradient is orthogonal to the fibre}; it is the analogue of the horizontality of $\partial f/\partial P$, the
+group now being the additive group $\Hom(V,\Uc)$ acting by $M\to M+PC$. Dually, a post-smoother acts through $M_2A\Pi$ only; the
+variations $\delta M_2=XR$, which read the error only through the restricted residual $RAe=We$, vanishing after the coarse
+correction, change nothing, and the fourth relation \eqref{eq:horiz4} follows.
+
+With a dense smoother the full gauge group is $(h,k,C)$: $P\to Ph$, $W\to kW$, $M\to M+PC$. It has $2n_c^2+n_cn$ parameters, the
+coordinates $(P,W,M)$ have $2nn_c+n^2$, and the effective configuration space has dimension
+\begin{equation}\label{eq:dimS}
+  2n_c(n-n_c)+n(n-n_c):
+\end{equation}
+it is the bundle over $\M$ whose fibre at $(\Uc,\Wc)$ is the vector space $\Hom(V,\Wc)$.
+
+\emph{Division of labour between coarse space and smoother.} Splitting the variation of $E$ according to $V=\Uc\oplus\Wc$, we
+have from \eqref{eq:dE2}, \eqref{eq:dQR}
+\begin{equation}\label{eq:split}
+  Q\,\delta E=-P(WP)^{-1}\delta R\,A\,\Pi T,\qquad
+  \Pi\,\delta E=-\Pi\,\delta P\,(WP)^{-1}WT-\Pi\,\delta M\,A .
+\end{equation}
+The range of $E$ always lies in $\Wc$. The restriction, through $\Wc=\ker RA$, is the only coordinate that moves this range: the
+first equation describes the rotation of $\Wc$. The interpolation and the smoother both change the map into the given $\Wc$, and
+comparison of the two terms of the second equation shows that \emph{a variation $\delta P$ of the coarse space acts exactly as the
+variation of the smoother}
+\begin{equation}\label{eq:dPdM}
+  \delta M=\delta P\,(WP)^{-1}W\,T\,A^{-1} .
+\end{equation}
+For a dense smoother this holds also in the large. If $\Uc'$ is another complement of $\Wc$ and $\Pi'=\Pi(\Uc',\Wc)$, both $\Pi$ and $\Pi'$
+project onto $\Wc$ and $\Pi$ is the unit operator on $\Wc$; hence $\Pi\Pi'=\Pi'$, and $\Pi'T=\Pi T'$ with $T'=\Pi'T$, i.e.\
+$M'=(1-\Pi'T)A^{-1}$. \emph{With a dense smoother the coarse space is pure gauge}: $E$ ranges over all maps of $V$ into $\Wc$, whatever
+$\Uc$, and $E=0$ is reached at $M=A^{-1}$. The coarse space matters only because the smoother is restricted. The equivalent
+variation \eqref{eq:dPdM} has rank $n_c$ but contains $A^{-1}$ and is dense, outside every local pattern. The coarse space thus
+supplies, at each point, the non-local part of the approximation of $A^{-1}$ which a local smoother cannot represent, and the
+smoother the local part.
+
+For a sparse smoother the fibre is $\mathcal S\cap\Hom(V,\Uc)$: the sparse matrices whose columns lie in $\Uc$. The condition separates
+by columns, the $j$-th column being confined to the span of $\Uc$ and of the unit vectors of the $j$-th column of the pattern.
+For a local stencil and a coarse space spanned by functions of wider support this intersection is zero (test~11): \emph{the
+sparse smoother coordinates carry no gauge freedom}, the restriction to the pattern destroys the relation \eqref{eq:dPdM}, and
+the three coordinates $P$, $R$, $M$ become independent. The vertical wandering of the Adam flow (\S\ref{s:adam}) does not arise for
+them.
+
+\emph{The smoother subproblem.} For fixed $(\Uc,\Wc)$, $E$ is an affine function of $M$, and $E^k$ a polynomial of degree $k$. For one
+cycle the functional $\|\Pi-\Pi MA\|_p=\|\Pi(A^{-1}-M)A\|_p$ is a convex function of $M$ on $\mathcal S$, and every local minimum is global.
+\emph{For $k=1$ the optimal smoother is the sparse approximate inverse of $A$ in the seminorm $\|\Pi(\,\cdot\,)A\|_p$, which ignores the
+errors the smoother leaves in the coarse space.} For $p=2$ it is the solution of the normal equations
+\begin{equation}\label{eq:normal}
+  \big(\Pi^\top\Pi\,(1-MA)\,A^\top\big)_{ij}=0,\qquad (ij)\in S_M ,
+\end{equation}
+a linear system in the values of $M$ with the matrix $(\Pi^\top\Pi)_{ii'}(AA^\top)_{j'j}$ (Problem~3). In the ordinary sparse approximate
+inverse, $\Pi=1$, it decouples into independent problems for the rows of $M$; here $\Pi^\top\Pi$ couples them, and the rows of the
+smoother are determined jointly with the coarse space. For $k\ge2$ convexity is lost, and the smoother takes part in the
+nonconvex problem on the same footing as $P$ and $R$, without curvature or gauge of its own.
+
+\emph{The spectrum.} Let $A$ be symmetric positive and $(\Uc,\Wc)$ on the Galerkin locus, so that $\Pi$ is self-adjoint in the
+$A$-inner product. The smoothing operator $T=1-MA$ is $A$-self-adjoint if and only if $AT=A-AMA$ is symmetric, i.e.\ $M=M^\top$.
+The non-zero eigenvalues of $\Pi T=\Pi\cdot\Pi T$ are those of $\Pi T\cdot\Pi=\Pi T\Pi$ (Problem~1), which is $A$-self-adjoint. \emph{On the
+Galerkin locus a symmetric smoother gives a real spectrum.} The optimisation over all $M\in\mathcal S$, and over a free $R$, leaves this
+class, and the eigenvalues move into the complex plane: the optimiser trades a segment $[0,\rho]$ for a disc of smaller radius
+(Fig.~\ref{fig:sspec}). Restricting $M$ to the symmetric matrices of the pattern, a linear subspace of $\mathcal S$, keeps the spectrum
+real.
+
+In a multilevel cycle the coarse correction $1-P_lC_{l+1}R_lA_l$ is not a projection, and the additive freedom $M\to M+PC$
+holds only to the extent that the coarse cycle is exact; at the coarse levels the smoothers transform as tensors under
+\eqref{eq:cascade}.
+
+\begin{problems}
+\begin{problem}Show that $\Pi T$ and $\Pi T\Pi$ have the same non-zero eigenvalues, and that $\Pi T\Pi$ is $A$-self-adjoint if $\Pi$ is the
+$A$-orthogonal projection and $M$ is symmetric.\end{problem}
+\begin{solution}For any $X$, $Y$ the products $XY$ and $YX$ have the same non-zero eigenvalues; take $X=\Pi$, $Y=\Pi T$ and use
+$\Pi^2=\Pi$. Further, $A\Pi=\Pi^\top A$ and $AT=T^\top A$, so $A\,\Pi T\Pi=\Pi^\top T^\top\Pi^\top A=(\Pi T\Pi)^\top A$.\end{solution}
+\begin{problem}Verify \eqref{eq:dimS} by counting coordinates and gauge parameters, and check that the action $(h,k,C)$ is free.\end{problem}
+\begin{solution}$2nn_c+n^2-(2n_c^2+n_cn)=2n_c(n-n_c)+n(n-n_c)$. If $Ph=P$, $kW=W$ and $M+PC=M$, then $h=1$, $k=1$ and $C=0$, $P$ and
+$W$ having full rank.\end{solution}
+\begin{problem}Derive the normal equations \eqref{eq:normal} in the coordinates of $\mathcal S$.\end{problem}
+\begin{solution}The gradient of $\frac12\|\Pi-\Pi MA\|_F^2$ is $-\Pi^\top\Pi(1-MA)A^\top$ (Problem~1 of \S\ref{s:explicit}). Its entries on the pattern
+vanish: $\sum_{(i'j')\in S_M}(\Pi^\top\Pi)_{ii'}\,M_{i'j'}\,(AA^\top)_{j'j}=(\Pi^\top\Pi A^\top)_{ij}$ for $(ij)\in S_M$.\end{solution}
+\end{problems}
+
+%=====================================================================
 \Sec{The coordinate gradient flow and the flow it induces}{s:flow}
 %=====================================================================
 Let the coordinates evolve by
@@ -332,7 +542,7 @@ and nothing keeps the frames bounded or of full rank. \emph{For the Adam flow co
 form ``the frames stay in a compact set of full-rank, transversal coordinates''.}
 
 The horizontal projection of \S\ref{s:adam} removes this assumption. With $\dot P=-\Pi^h_P(D_P\circ\nabla_PF)$,
-$\Pi^h_P=1-P(P^\top P)^{-1}P^\top$, the Gram matrix is conserved (Problem~3), and, since $\nabla_PF$ is itself horizontal and $\Pi^h_P$
+$\Pi^h_P=1-P(P^\top P)^{-1}P^\top$, the Gram matrix is conserved (Problem~3 of \S\ref{s:multilevel}), and, since $\nabla_PF$ is itself horizontal and $\Pi^h_P$
 symmetric,
 \[
   \dot F=-\nabla_PF\cdot\Pi^h_P(D_P\circ\nabla_PF)=-\nabla_PF\cdot(D_P\circ\nabla_PF)\le-\delta_-|\nabla_PF|^2 :
@@ -442,6 +652,25 @@ P  = P - eta * gP                                    # (*retraction step; Gram d
 vel = -D * gP                                        # (*Adam velocity \eqref{eq:adamflow}*)
 vel -= P @ solve(P.T @ P, P.T @ vel)                 # (*horizontal projection, \S\ref{s:adam}*)
 \end{lstlisting}
+The explicit gradients of \S\ref{s:explicit}, one forward and one adjoint sweep:
+\begin{lstlisting}
+WP = W @ P                                           # (*factorised once*)
+x = [V]
+for t in range(k): x.append(E(x[-1]))                # (*$x_t=E^tV$, \eqref{eq:dfsum}*)
+X = x[k]; Om = X @ mpow(X.T @ X, p/2-1) / sum(svdvals(X)**p)   # (*$\Omega$, \eqref{eq:Omega}*)
+y = Om                                               # (*$y_k=\Omega$*)
+for t in reversed(range(k)):
+    a = T1 @ x[t]                                    # (*$a_t=T_1x_t$, \eqref{eq:inter}*)
+    e = solve(WP, W @ a); b = a - P @ e              # (*$e_t$, $b_t=\Pi a_t$*)
+    yt = T2.T @ y                                    # (*$\tilde y_t=T_2^\top y_{t+1}$*)
+    z = solve(WP.T, P.T @ yt); yh = yt - W.T @ z     # (*$z_t$, $\hat y_t=\Pi^\top\tilde y_t$*)
+    gP  -= on(S_P, yh, e)                            # (*$-\langle\hat y^{(i)},e^{(j)}\rangle$, \eqref{eq:gsparse}*)
+    gR  -= on(S_R, z, A @ b)                         # (*$-\langle z^{(i)},(Ab)^{(j)}\rangle$*)
+    gM1 -= on(S_M, yh, A @ x[t])                     # (*$-\langle\hat y^{(i)},(Ax)^{(j)}\rangle$, \eqref{eq:gM}*)
+    gM2 -= on(S_M, y, A @ b)                         # (*$-\langle y^{(i)},(Ab)^{(j)}\rangle$*)
+    y = T1.T @ yh                                    # (*$y_t=E^\top y_{t+1}$*)
+# on(S, u, v)[(i,j)] = u[i] . v[j] for (i,j) in S: O(r|S|); Galerkin: gP += on(S_P, A @ b, z)   (*\eqref{eq:gGal}*)
+\end{lstlisting}
 
 %=====================================================================
 \Sec{Numerical tests}{s:tests}
@@ -511,6 +740,31 @@ $E$ unchanged to $4\cdot10^{-13}$; transforming $P_1$, $R_1$ but keeping the lev
 $2\cdot10^{-16}$. Along the flow to $t=1$ the invariants \eqref{eq:balanced} change by $7.4$, $3.0$, $1.4\cdot10^{-4}$ (level 0) and $4.4$,
 $2.0$, $0.96\cdot10^{-6}$ (level 1) for $\eta=0.02,0.01,0.005$: they too are conserved in the continuous limit.
 
+
+The remaining tests concern \S\S\ref{s:explicit}--\ref{s:smoother}. They use the anisotropic operator of Appendix~\ref{s:aniso} with
+$\varepsilon=0.1$ on the $15\times15$ grid, one pre- and one post-smoothing step, $k=3$, $p=4$, a random orthonormal block with $r=4$, and a
+generic point: the bilinear and red--black Gauss--Seidel values on their patterns perturbed by $20\%$ random noise, with $R\neq P^\top$.
+Script \texttt{amgopt/gradient\_checks.py}.
+
+\emph{8. Explicit gradients.} The pattern-restricted expressions \eqref{eq:gPR}, \eqref{eq:gM} agree with reverse-mode
+differentiation of the production code (\texttt{core.make\_E}) to $7.2\cdot10^{-15}$ ($P$), $7.9\cdot10^{-15}$ ($R$), $3.1\cdot10^{-15}$
+($M_1$) and $1.7\cdot10^{-15}$ ($M_2$), relative; on the Galerkin locus \eqref{eq:gGal} agrees to $3.8\cdot10^{-15}$. \emph{The code
+computes exactly the gradients derived in \S\ref{s:explicit}.}
+
+\emph{9. Horizontality.} The four relations \eqref{eq:horiz4} hold to $3.6\cdot10^{-16}$, $2.0\cdot10^{-16}$, $3.5\cdot10^{-16}$,
+$2.2\cdot10^{-16}$ (relative to the norm of the gradient), and $P^\top\partial f/\partial P|_{R=P^\top}=0$ to $2.3\cdot10^{-16}$.
+
+\emph{10. The coarse space as gauge.} For a random other coarse space $\Uc'$ and the dense smoother $M'=(1-\Pi'T)A^{-1}$,
+$\Pi(1-M'A)=\Pi'T$ to $5.3\cdot10^{-15}$. The linear relation \eqref{eq:dPdM} reproduces a centred difference of $E$ along $\delta P$ to
+$1.1\cdot10^{-10}$, and the equivalent $\delta M$ has all $n^2$ entries non-zero.
+
+\emph{11. Sparse fibre.} For the five-point pattern and the bilinear coarse space, $\dim\big(\mathcal S\cap\Hom(V,\Uc)\big)=0$ out of
+$|S_M|=1065$: the sparse smoother coordinates are free of gauge.
+
+\emph{12. Spectrum and the one-cycle smoother.} At the bilinear Galerkin point, a symmetric smoother on the pattern of $A$ gives
+$\max|\operatorname{Im}\lambda(\Pi T)|=1.3\cdot10^{-15}$; an unsymmetric perturbation of the same size gives $0.44$. The normal equations
+\eqref{eq:normal}, solved directly, lower $\|E\|_F$ from $5.82$ (red--black Gauss--Seidel) to $3.59$, with $\|E\|_2$ from $1.21$ to $0.785$
+and $\rho(E)$ from $0.795$ to $0.784$; the restricted gradient vanishes there to $5.6\cdot10^{-16}$.
 %=====================================================================
 \Sec{Application: anisotropic diffusion}{s:aniso}
 %=====================================================================
