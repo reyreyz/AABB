@@ -1,0 +1,41 @@
+% (a) work gain WU(base)/WU(twin) and (b) V-cycles to residual 1e-10, against n, one curve per test case.
+% The twin shown per case is the solid curve of twin_scaling_work.tex.  Needs twin_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm},
+                  twaxis, width=5.4cm, height=3.9cm, xlabel={unknowns $n$}]
+\nextgroupplot[title={(a) work saved: $\mathrm{WU}(E)\,/\,\mathrm{WU}(E')$}, ylabel={gain},
+               ymode=log, log basis y=10, ymin=0.5, ymax=20, enlarge y limits=false,
+               ytick={0.5,1,2,5,10,20}, yticklabels={$0.5$,$1$,$2$,$5$,$10$,$20$}, minor ytick={3,4,6,7,8,9},
+               legend to name=twLegendSum, legend columns=3]
+  \draw[black!60, line width=0.6pt] (axis cs:9e3,1) -- (axis cs:4e5,1);
+  \addplot[cTwPp, line width=1.3pt, mark=triangle*, mark size=1.8pt] table[x=n,y=gain]{\twindata/tw_anisoRS_twPp.dat};  \addlegendentry{(a) rot.\ aniso.\ $10^{-3}$, RS}
+  \addplot[cTwPp, only marks, mark=triangle, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_anisoRS_twPp.dat};
+  \addplot[cTw, line width=1.3pt, mark=*, mark size=1.4pt]           table[x=n,y=gain]{\twindata/tw_anisoAIR_tw.dat};   \addlegendentry{(b) rot.\ aniso.\ $10^{-3}$, AIR}
+  \addplot[cTw, only marks, mark=o, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_anisoAIR_tw.dat};
+  \addplot[cTw!60!white, line width=1.3pt, mark=diamond*, mark size=1.8pt] table[x=n,y=gain]{\twindata/tw_aniso2AIR_tw.dat}; \addlegendentry{(c) rot.\ aniso.\ $10^{-2}$, AIR}
+  \addplot[cTw!60!white, only marks, mark=diamond, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_aniso2AIR_tw.dat};
+  \addplot[cRN, line width=1.3pt, mark=square*, mark size=1.3pt]     table[x=n,y=gain]{\twindata/tw_alignAIR_tw.dat};   \addlegendentry{(d) aligned aniso., AIR}
+  \addplot[cRN, only marks, mark=square, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_alignAIR_tw.dat};
+  \addplot[cPonly!80!black, line width=1.3pt, mark=pentagon*, mark size=1.6pt] table[x=n,y=gain]{\twindata/tw_poisAIR_tw.dat}; \addlegendentry{(e) Poisson 2D, AIR}
+  \addplot[cPonly!80!black, only marks, mark=pentagon, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_poisAIR_tw.dat};
+  \addplot[cM, line width=1.3pt, mark=x, mark size=2pt]              table[x=n,y=gain]{\twindata/tw_pois3AIR_tw.dat};   \addlegendentry{(f) Poisson 3D, AIR}
+  \addplot[cM, only marks, mark=x, mark size=2.2pt, line width=0.8pt, forget plot] table[x=n,y=gainlb]{\twindata/tw_pois3AIR_tw.dat};
+\nextgroupplot[title={(b) V-cycles to residual $10^{-10}$}, ylabel={cycles}, ymode=log, ymin=4, ymax=1000,
+               log basis y=10, enlarge y limits=false]
+  \addplot[cTwPp, densely dashed, line width=0.8pt, mark=triangle*, mark size=1.6pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_anisoRS_base.dat};
+  \addplot[cTwPp, line width=1.3pt, mark=triangle*, mark size=1.8pt] table[x=n,y=cyc]{\twindata/tw_anisoRS_twPp.dat};
+  \addplot[cTw, densely dashed, line width=0.8pt, mark=*, mark size=1.2pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_anisoAIR_base.dat};
+  \addplot[cTw, line width=1.3pt, mark=*, mark size=1.4pt] table[x=n,y=cyc]{\twindata/tw_anisoAIR_tw.dat};
+  \addplot[cTw!60!white, densely dashed, line width=0.8pt, mark=diamond*, mark size=1.6pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_aniso2AIR_base.dat};
+  \addplot[cTw!60!white, line width=1.3pt, mark=diamond*, mark size=1.8pt] table[x=n,y=cyc]{\twindata/tw_aniso2AIR_tw.dat};
+  \addplot[cRN, densely dashed, line width=0.8pt, mark=square*, mark size=1.2pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_alignAIR_base.dat};
+  \addplot[cRN, line width=1.3pt, mark=square*, mark size=1.3pt] table[x=n,y=cyc]{\twindata/tw_alignAIR_tw.dat};
+  \addplot[cPonly!80!black, densely dashed, line width=0.8pt, mark=pentagon*, mark size=1.4pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_poisAIR_base.dat};
+  \addplot[cPonly!80!black, line width=1.3pt, mark=pentagon*, mark size=1.6pt] table[x=n,y=cyc]{\twindata/tw_poisAIR_tw.dat};
+  \addplot[cM, densely dashed, line width=0.8pt, mark=x, mark size=1.8pt, mark options={solid}] table[x=n,y=cyc]{\twindata/tw_pois3AIR_base.dat};
+  \addplot[cM, line width=1.3pt, mark=x, mark size=2pt] table[x=n,y=cyc]{\twindata/tw_pois3AIR_tw.dat};
+\end{groupplot}
+\path (group c1r1.north west) -- (group c2r1.north east) node[midway, above=0.75cm] {\pgfplotslegendfromname{twLegendSum}};
+\node[font=\scriptsize, anchor=north, align=center] at ([yshift=-0.95cm]$(group c1r1.south)!0.5!(group c2r1.south)$)
+  {(a) open marker: lower bound, the base stopped at the 600-cycle cap\qquad (b) dashed: PyAMG base,\ solid: twin};
+\end{tikzpicture}

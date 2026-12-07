@@ -1,0 +1,55 @@
+% Total work to residual 1e-10 against n: PyAMG solver (base) vs its approximate Markovian twins.  Needs twin_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2, horizontal sep=1.3cm, vertical sep=2.15cm},
+                  twaxis, xlabel={unknowns $n$}, clip=false]
+\nextgroupplot[title={(a) rotated anisotropy, $\epsilon=10^{-3}$\\ base: Ruge--St\"uben}, ylabel={work units},
+               legend to name=twLegendWork, legend columns=4]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_anisoRS_base.dat};  \addlegendentry{PyAMG base $E(P,R,M)$}
+  \twfail{cBase}{anisoRS_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_anisoRS_tw.dat};    \addlegendentry{twin $E(P',R,M')$}
+  \twfail{cTw}{anisoRS_tw}
+  \addplot[twtwPp]  table[x=n,y=WU]{\twindata/tw_anisoRS_twPp.dat};  \addlegendentry{twin $E(P',P'^{\mathsf T},M')$}
+  \twfail{cTwPp}{anisoRS_twPp}
+  \addplot[twPonly] table[x=n,y=WU]{\twindata/tw_anisoRS_Ponly.dat}; \addlegendentry{$P'$ only $E(P',R,M)$}
+  \twfail{cPonly}{anisoRS_Ponly}
+  \addlegendimage{twtwS}\addlegendentry{twin, sparser $P'$}
+  \addlegendimage{failcap, black}\addlegendentry{600-cycle cap}
+  \addlegendimage{faildiv, black}\addlegendentry{diverged}
+\nextgroupplot[title={(b) rotated anisotropy, $\epsilon=10^{-3}$\\ base: AIR}]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_anisoAIR_base.dat};
+  \twfail{cBase}{anisoAIR_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_anisoAIR_tw.dat};
+  \twfail{cTw}{anisoAIR_tw}
+  \addplot[twtwS]   table[x=n,y=WU]{\twindata/tw_anisoAIR_twS.dat};
+  \twfail{cTw!60!white}{anisoAIR_twS}
+  \addplot[twPonly] table[x=n,y=WU]{\twindata/tw_anisoAIR_Ponly.dat};
+  \twfail{cPonly}{anisoAIR_Ponly}
+\nextgroupplot[title={(c) rotated anisotropy, $\epsilon=10^{-2}$\\ base: AIR}]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_aniso2AIR_base.dat};
+  \twfail{cBase}{aniso2AIR_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_aniso2AIR_tw.dat};
+  \twfail{cTw}{aniso2AIR_tw}
+  \addplot[twPonly] table[x=n,y=WU]{\twindata/tw_aniso2AIR_Ponly.dat};
+  \twfail{cPonly}{aniso2AIR_Ponly}
+\nextgroupplot[title={(d) aligned anisotropy, $\epsilon=10^{-3}$\\ base: AIR}, ylabel={work units}]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_alignAIR_base.dat};
+  \twfail{cBase}{alignAIR_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_alignAIR_tw.dat};
+  \twfail{cTw}{alignAIR_tw}
+\nextgroupplot[title={(e) Poisson 2D\\ base: AIR}]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_poisAIR_base.dat};
+  \twfail{cBase}{poisAIR_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_poisAIR_tw.dat};
+  \twfail{cTw}{poisAIR_tw}
+  \addplot[twPonly] table[x=n,y=WU]{\twindata/tw_poisAIR_Ponly.dat};
+  \twfail{cPonly}{poisAIR_Ponly}
+\nextgroupplot[title={(f) Poisson 3D\\ base: AIR}]
+  \addplot[twbase]  table[x=n,y=WU]{\twindata/tw_pois3AIR_base.dat};
+  \twfail{cBase}{pois3AIR_base}
+  \addplot[twtw]    table[x=n,y=WU]{\twindata/tw_pois3AIR_tw.dat};
+  \twfail{cTw}{pois3AIR_tw}
+  \addplot[twPonly] table[x=n,y=WU]{\twindata/tw_pois3AIR_Ponly.dat};
+  \twfail{cPonly}{pois3AIR_Ponly}
+\end{groupplot}
+\path (group c1r1.north west) -- (group c3r1.north east) node[midway, above=0.95cm] {\pgfplotslegendfromname{twLegendWork}};
+\end{tikzpicture}

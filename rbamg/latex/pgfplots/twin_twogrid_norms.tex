@@ -1,0 +1,20 @@
+% Two-grid ||E^j||_2^{1/j} against j (finest level, exact coarse solve, n = 961): PyAMG base vs its twin with the
+% same truncated P' as in the multilevel runs.  Needs twin_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm},
+                  exone, width=5.4cm, height=3.9cm, xlabel={power $j$}, xmin=1, xmax=20, xtick={1,4,8,12,16,20},
+                  ymode=log, log basis y=10, title style={font=\footnotesize, yshift=-2pt}]
+\nextgroupplot[title={(a) base: AIR, rotated anisotropy}, ylabel={$\|E^j\|_2^{1/j}$}, ymin=0.008, ymax=6,
+               ytick={0.01,0.1,1}, yticklabels={$0.01$,$0.1$,$1$}, legend to name=twLegendTG, legend columns=2]
+  \addplot[cBase, densely dashed, line width=0.9pt, mark=square*, mark size=1pt, mark options={solid}, mark repeat=2] table[x=j,y=base]{\twindata/tg_anisoAIR.dat}; \addlegendentry{AIR, $\epsilon=10^{-3}$}
+  \addplot[cTw, line width=1.4pt, mark=*, mark size=1.2pt, mark repeat=2] table[x=j,y=twin]{\twindata/tg_anisoAIR.dat};   \addlegendentry{its twin, $\epsilon=10^{-3}$}
+  \addplot[cRN, densely dashed, line width=0.9pt, mark=square*, mark size=1pt, mark options={solid}, mark repeat=2] table[x=j,y=base]{\twindata/tg_aniso2AIR.dat}; \addlegendentry{AIR, $\epsilon=10^{-2}$}
+  \addplot[cTw!60!white, line width=1.4pt, mark=diamond*, mark size=1.6pt, mark repeat=2] table[x=j,y=twin]{\twindata/tg_aniso2AIR.dat}; \addlegendentry{its twin, $\epsilon=10^{-2}$}
+\nextgroupplot[title={(b) base: Ruge--St\"uben, $\epsilon=10^{-3}$}, ymin=0.3, ymax=7, ytick={0.3,0.5,1,2,5}, yticklabels={$0.3$,$0.5$,$1$,$2$,$5$}]
+  \addplot[cBase, densely dashed, line width=0.9pt, mark=square*, mark size=1pt, mark options={solid}, mark repeat=2] table[x=j,y=base]{\twindata/tg_anisoRS.dat};
+  \addplot[cTw, line width=1.4pt, mark=*, mark size=1.2pt, mark repeat=2] table[x=j,y=twin]{\twindata/tg_anisoRS.dat};
+  \addplot[cTwPp, line width=1.4pt, mark=triangle*, mark size=1.6pt, mark repeat=2] table[x=j,y=twin]{\twindata/tg_anisoRSPp.dat};
+  \node[font=\scriptsize, anchor=north east, align=right] at (rel axis cs:0.97,0.97) {\textcolor{cBase}{base $E(P,R,M)$}\\ \textcolor{cTw}{twin $E(P',R,M')$}\\ \textcolor{cTwPp}{twin $E(P',P'^{\mathsf T},M')$}};
+\end{groupplot}
+\path (group c1r1.north west) -- (group c2r1.north east) node[midway, above=0.75cm] {\pgfplotslegendfromname{twLegendTG}};
+\end{tikzpicture}

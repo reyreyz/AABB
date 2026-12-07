@@ -26,6 +26,12 @@ def task(t):
 if __name__ == '__main__':
     tasks = [(p, b, m, v) for p, b, vs in CASES for m in ((24, 40, 64) if '3D' in p else (127, 255, 511)) for v in vs]
     tasks.sort(key=lambda t: -t[2])
-    with Pool(4) as p:
-        res = p.map(task, tasks, chunksize=1)
-    json.dump(res, open(sys.argv[1], 'w'), default=float)
+    import os
+    done = set()
+    if os.path.exists(sys.argv[1]):
+        for line in open(sys.argv[1]):
+            r = json.loads(line); done.add((r['prob'], r['base'], r['m'], r['v']))
+    tasks = [t for t in tasks if t not in done]
+    with Pool(4) as p, open(sys.argv[1], 'a') as f:
+        for r in p.imap_unordered(task, tasks, chunksize=1):          # one JSON line per finished run (resumable)
+            f.write(json.dumps(r, default=float) + '\n'); f.flush()

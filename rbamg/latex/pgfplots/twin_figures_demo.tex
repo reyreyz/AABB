@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}\newcommand{\twindata}{data}
+\begin{document}
+\input{ex1_styles}\input{twin_styles}
+\begin{figure}[ht]\centering
+\input{twin_scaling_work}
+\caption{Total work (work units, one unit $=\operatorname{nnz}(A)$ multiply--adds) for stationary V-cycles from $x^{(0)}=0$ to
+relative residual $10^{-10}$, against the number of unknowns. Dashed: the PyAMG solver $E(P,R,M)$ with its default
+parameters, run with PyAMG's own hierarchy and smoothers. Solid: its approximate Markovian twin $E(P',R,M')$ on every
+level, with $M'=QQ^\sharp M$ (the base smoother followed by the complementary projection) and $P'=T_QP$ built by the
+base smoother itself with in-sweep dropping and row-sum-preserving truncation (dark red: Galerkin $R'=P'^{\mathsf T}$).
+Dotted: $P'$ with the base smoother $M$ (control). Problems: $-\nabla\cdot(K\nabla u)$ on the unit square with bilinear elements, $K$ the diffusion tensor with eigenvalues $1,\epsilon$ rotated by $\pi/8$ (a, b), $\pi/6$ (c), $0$ (d); 5-point (e) and 7-point (f) Poisson; $m=127,255,511$ points per direction in 2D and $24,40,64$ in 3D. Markers on the top edge of a panel: $\square$ the run was stopped by the 600-cycle cap (residual still decreasing), $\times$ the run diverged.}
+\label{fig:twin-scaling-work}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{twin_scaling_summary}
+\caption{(a) Work saved by the twin, $\mathrm{WU}(E)/\mathrm{WU}(E')$; values above the line at $1$ mean the twin is
+cheaper in total. (b) V-cycles to residual $10^{-10}$ for the base (dashed) and the twin (solid).}
+\label{fig:twin-scaling-summary}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{twin_twogrid_norms}
+\caption{Two-grid error propagators on the finest level ($n=961$, exact coarse solve): $\|E^j\|_2^{1/j}$ for the
+PyAMG base and its twin with the same truncated $P'$ as in Figure~\ref{fig:twin-scaling-work}. Both tend to the spectral radius
+as $j\to\infty$. The twin's first power is not smaller (AIR: equal; Ruge--St\"uben with the base $R$: larger),
+but from $j=2$ (AIR, Galerkin twin) or $j=3$ (twin with the base $R$) on $\|E'^j\|_2<\|E^j\|_2$.}
+\label{fig:twin-twogrid}
+\end{figure}
+\end{document}
