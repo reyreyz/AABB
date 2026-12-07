@@ -1,0 +1,61 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}\newcommand{\twindata}{data}\newcommand{\rbdata}{data}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\input{ex1_styles}\input{twin_styles}\input{rb_styles}
+
+\section*{Robust Markovian twins}
+On every level: a C/F splitting (classical strength, Ruge--St\"uben), a starting interpolation $P_0=\begin{bmatrix}W_0\\ I\end{bmatrix}$
+(direct, or one-point for the stagnation and curved flows) and the F-relaxation $M=\begin{bmatrix}M_{FF}&0\\0&0\end{bmatrix}$
+(F-Gauss--Seidel). With $Q=\begin{bmatrix}I\\0\end{bmatrix}$, $Q^\sharp=[\,I\;\,-W_0\,]$ the twin smoother is $T_Q=I-QQ^\sharp MA=I-MA$ and
+\[
+  W_{j+1}=\mathcal T\!\left(W_j-M_{FF}\,(A_{FF}W_j+A_{FC})\right),\qquad P'=\begin{bmatrix}W_k\\ I\end{bmatrix},
+\]
+with $\mathcal T$ one of the truncations: drop ($|w_{ij}|<\tau\max_j|w_{ij}|$), lump (drop and add to the row's largest entry),
+$p_{\max}$ (keep the $p$ largest, lump), distance-$d$ pattern (lump). Coarse operator:
+$A_c=P'^{\mathsf T}AP'$ (SPD, Galerkin twin; pre-smoothing F-GS / C-GS / F-GS, post-smoothing its adjoint) or
+$A_c=P^\sharp AP'=A_{CC}+A_{CF}W_k$ (nonsymmetric, injection twin of Example~1; pre-smoothing F-GS / C-GS / F-GS).
+
+\begin{theorem}[SPD, any truncation]
+Let $A$ be SPD, $P'=[W;I]$ with an arbitrary $W$, $R=P'^{\mathsf T}$, and let the post-smoother be the $A$-adjoint of an
+$A$-nonexpansive pre-smoother that is F-Gauss--Seidel on its first or last sweep. Then the two-grid operator satisfies $\|E\|_A<1$.
+\end{theorem}
+\noindent\emph{Reason.} $\|E\|_A=\|(I-\Pi_{P'})T\|_A^2\le1$. Equality needs $e\neq0$ with $T_Fe=e$, i.e.\ $(Ae)_F=0$,
+i.e.\ $e=P_\star e_C$ with $P_\star=[-A_{FF}^{-1}A_{FC};I]$, and $e\perp_A\operatorname{range}P'$. But the F-rows of $AP_\star$ vanish
+and $P'-P_\star$ has zero C-rows, so $P'^{\mathsf T}AP_\star=P_\star^{\mathsf T}AP_\star=S$ (the Schur complement), which is SPD; hence $e_C=0$.
+
+\begin{theorem}[M-matrices, injection twin, any truncation]
+Let $A$ be a nonsingular M-matrix with $A\mathbf 1\ge0$ and $0\le W_0\le W_\star=-A_{FF}^{-1}A_{FC}$. For F-Jacobi construction
+and every truncation above, $W_k\ge0$ and $W_k\mathbf 1\le W_\star\mathbf 1$, so $A_c=A_{CC}+A_{CF}W_k$ has non-positive
+off-diagonals and $A_c\mathbf 1\ge S\mathbf 1\ge0$: every coarse operator is again an M-matrix.
+\end{theorem}
+
+\begin{figure}[ht]\centering
+\input{rb_work_spd}
+\caption{SPD operators: total work (units of $\operatorname{nnz}(A)$) for stationary V-cycles from $x^{(0)}=0$ to residual $10^{-10}$.
+One fixed twin configuration for all panels and sizes (Galerkin twin, $k=1$, $p_{\max}=6$); the classical counterpart is the same
+cycle with $W=W_0$; the PyAMG curve is, at each $n$, the cheapest of PyAMG's default Ruge--St\"uben, smoothed aggregation and AIR solvers.}
+\label{fig:rb-spd}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{rb_work_ns}
+\caption{Nonsymmetric operators (first-order upwind, $-\epsilon\Delta u+\mathbf v\cdot\nabla u$): as Figure~\ref{fig:rb-spd}, with the fixed injection twin
+($k=2$, $p_{\max}=6$) and the cheaper of PyAMG's default AIR and Ruge--St\"uben solvers.}
+\label{fig:rb-ns}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{rb_trunc}
+\caption{Truncation variety: total work (top) and operator complexity (bottom) for every truncation of $W$.
+Lumping keeps the row sums of $W$; dropping does not.}
+\label{fig:rb-trunc}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{rb_ratio}
+\caption{Work of the fixed twin relative to the best PyAMG default (a) and to its own classical counterpart (b), all thirteen operators.}
+\label{fig:rb-ratio}
+\end{figure}
+\end{document}

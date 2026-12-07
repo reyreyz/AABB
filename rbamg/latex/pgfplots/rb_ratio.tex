@@ -1,0 +1,40 @@
+% Robustness summary: WU(twin)/WU(best PyAMG default) and WU(twin)/WU(classical counterpart) vs n, all operators.
+\newcommand{\rbr}[3]{\addplot[#2] table[x=n,y=#3]{\rbdata/rb_ratio_#1.dat};}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.5cm}, rbaxis, width=5.6cm, height=4.2cm,
+                  xlabel={unknowns $n$}, ymode=log, log basis y=10, ymin=0.03, ymax=4, enlarge y limits=false,
+                  ytick={0.05,0.1,0.2,0.5,1,2}, yticklabels={$0.05$,$0.1$,$0.2$,$0.5$,$1$,$2$}]
+\nextgroupplot[title={(a) twin $/$ best PyAMG default}, ylabel={work ratio}, legend to name=rbLegendRatio, legend columns=5]
+  \draw[black!60, line width=0.6pt] (axis cs:9e3,1) -- (axis cs:1.6e6,1);
+  \rbr{pois2}{cRN, line width=1pt, mark=*, mark size=1.2pt}{twin_py}\addlegendentry{Poisson 2D}
+  \rbr{pois3}{cRN!60!white, line width=1pt, mark=o, mark size=1.5pt}{twin_py}\addlegendentry{Poisson 3D}
+  \rbr{jump}{cPat, line width=1pt, mark=square*, mark size=1.2pt}{twin_py}\addlegendentry{jump $10^{-6}$}
+  \rbr{logn}{cPat!60!black, line width=1pt, mark=diamond*, mark size=1.6pt}{twin_py}\addlegendentry{log-normal}
+  \rbr{jump3}{cPat!50!white, line width=1pt, mark=square, mark size=1.5pt}{twin_py}\addlegendentry{3D jump}
+  \rbr{aniso}{cAIR, line width=1pt, mark=triangle*, mark size=1.6pt}{twin_py}\addlegendentry{aligned aniso.}
+  \rbr{rot}{cDrop, line width=1.2pt, mark=pentagon*, mark size=1.6pt}{twin_py}\addlegendentry{rotated aniso.}
+  \rbr{fe9}{cK0, line width=1pt, mark=x, mark size=1.8pt}{twin_py}\addlegendentry{bilinear FE}
+  \rbr{stag}{cTw, line width=1pt, densely dashed, mark=*, mark size=1.2pt, mark options={solid}}{twin_py}\addlegendentry{stagnation}
+  \rbr{curv}{cTwPp, line width=1pt, densely dashed, mark=square*, mark size=1.2pt, mark options={solid}}{twin_py}\addlegendentry{curved}
+  \rbr{cflow}{cL1, line width=1pt, densely dashed, mark=diamond*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{counter-flow}
+  \rbr{recirc}{cL2!80!black, line width=1pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{recirculating}
+  \rbr{blayer}{cTw!50!white, line width=1pt, densely dashed, mark=pentagon*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{boundary layer}
+\nextgroupplot[title={(b) twin $/$ classical counterpart ($k=0$)}]
+  \draw[black!60, line width=0.6pt] (axis cs:9e3,1) -- (axis cs:1.6e6,1);
+  \rbr{pois2}{cRN, line width=1pt, mark=*, mark size=1.2pt}{twin_k0}
+  \rbr{pois3}{cRN!60!white, line width=1pt, mark=o, mark size=1.5pt}{twin_k0}
+  \rbr{jump}{cPat, line width=1pt, mark=square*, mark size=1.2pt}{twin_k0}
+  \rbr{logn}{cPat!60!black, line width=1pt, mark=diamond*, mark size=1.6pt}{twin_k0}
+  \rbr{jump3}{cPat!50!white, line width=1pt, mark=square, mark size=1.5pt}{twin_k0}
+  \rbr{aniso}{cAIR, line width=1pt, mark=triangle*, mark size=1.6pt}{twin_k0}
+  \rbr{rot}{cDrop, line width=1.2pt, mark=pentagon*, mark size=1.6pt}{twin_k0}
+  \rbr{fe9}{cK0, line width=1pt, mark=x, mark size=1.8pt}{twin_k0}
+  \rbr{stag}{cTw, line width=1pt, densely dashed, mark=*, mark size=1.2pt, mark options={solid}}{twin_k0}
+  \rbr{curv}{cTwPp, line width=1pt, densely dashed, mark=square*, mark size=1.2pt, mark options={solid}}{twin_k0}
+  \rbr{cflow}{cL1, line width=1pt, densely dashed, mark=diamond*, mark size=1.6pt, mark options={solid}}{twin_k0}
+  \rbr{recirc}{cL2!80!black, line width=1pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}}{twin_k0}
+  \rbr{blayer}{cTw!50!white, line width=1pt, densely dashed, mark=pentagon*, mark size=1.6pt, mark options={solid}}{twin_k0}
+\end{groupplot}
+\path (group c1r1.north west) -- (group c2r1.north east) node[midway, above=0.7cm] {\pgfplotslegendfromname{rbLegendRatio}};
+\node[font=\scriptsize, anchor=north] at ([yshift=-0.95cm]$(group c1r1.south)!0.5!(group c2r1.south)$) {solid: SPD operators (Galerkin twin)\qquad dashed: nonsymmetric operators (injection twin)\qquad below $1$: the twin is cheaper};
+\end{tikzpicture}

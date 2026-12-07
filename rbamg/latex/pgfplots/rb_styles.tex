@@ -1,0 +1,27 @@
+% Styles for the robust-twin figures.  Needs ex1_styles.tex and twin_styles.tex (colours, exone) loaded first.
+\providecommand{\rbdata}{pgfplots/data}
+\definecolor{cK0}{HTML}{7A7A7A}\definecolor{cPy}{HTML}{0B1F3F}
+\definecolor{cL1}{HTML}{F4A261}\definecolor{cL2}{HTML}{E9C46A}\definecolor{cPat}{HTML}{2A9D8F}\definecolor{cDrop}{HTML}{6A4C93}\definecolor{cNone}{HTML}{3F87C0}
+\pgfplotsset{
+  rbaxis/.style={exone, width=3.55cm, height=2.9cm, xmode=log, log basis x=10, unbounded coords=jump,
+                 xmin=9e3, xmax=1.6e6, xtick={1e4,1e5,1e6}, ymin=0, enlarge y limits={upper, value=0.1}, clip=false,
+                 title style={font=\footnotesize, yshift=-2pt, align=center}},
+  rbpy/.style={cPy, densely dashed, line width=0.9pt, mark=square*, mark size=1.1pt, mark options={solid}},
+  rbk0/.style={cK0, densely dotted, line width=1.1pt, mark=o, mark size=1.4pt, mark options={solid}},
+  rbtw/.style={cTw, line width=1.4pt, mark=*, mark size=1.4pt},
+  rbl1/.style={cL1, line width=1.0pt, mark=diamond*, mark size=1.6pt},
+  rbl2/.style={cL2!85!black, line width=1.0pt, mark=triangle*, mark size=1.6pt},
+  rbpat/.style={cPat, line width=1.0pt, mark=pentagon*, mark size=1.5pt},
+  rbdrop/.style={cDrop, densely dashed, line width=1.0pt, mark=x, mark size=1.9pt, mark options={solid}},
+  rbnone/.style={cNone, line width=1.0pt, mark=star, mark size=1.9pt},
+}
+% \rbfail{<style>}{<tag>_<variant>}
+\newcommand{\rbfail}[2]{%
+  \addplot[failcap, #1] table[x=n,y=y]{\rbdata/rb_#2_cap.dat};
+  \addplot[faildiv, #1] table[x=n,y=y]{\rbdata/rb_#2_div.dat};}
+% one work panel: best PyAMG default, classical counterpart (k = 0), fixed twin
+\newcommand{\rbpanel}[3][]{%
+  \nextgroupplot[title={#3}, #1]
+  \addplot[rbpy] table[x=n,y=WU]{\rbdata/rb_#2_pybest.dat};
+  \addplot[rbk0] table[x=n,y=WU]{\rbdata/rb_#2_k0.dat};   \rbfail{cK0}{#2_k0}
+  \addplot[rbtw] table[x=n,y=WU]{\rbdata/rb_#2_twin.dat}; \rbfail{cTw}{#2_twin}}
