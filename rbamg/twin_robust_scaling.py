@@ -6,14 +6,18 @@ from multiprocessing import Pool
 from twin_robust import build, Solver, complexity
 from twin_amg_problems import ROBUST
 from twin_amg import build as pbuild, solve as psolve
-from twin_robust_screen import NONSYM, TRUNC
+from twin_robust_screen import TRUNC
+NONSYM = ('stagnation', 'curved', 'counterflow', 'recirculating', 'boundary layer', 'centred recirc Pe0.9', 'centred const Pe4')
 
 def variants(prob):
-    if prob in NONSYM:
-        base = dict(relax='G', pre='GHG', post='', rmode='inj', filt=1e-4, W0='onepoint' if prob in ('stagnation', 'curved') else 'direct')
-        V = {'twin': dict(base, k=2, trunc=TRUNC['pmax6']), 'k0': dict(base, k=0),
-             'lump.05': dict(base, k=2, trunc=TRUNC['lump.05']), 'drop.1': dict(base, k=2, trunc=TRUNC['drop.1']),
-             'none k1': dict(base, k=1), 'pattern2': dict(base, k=2, trunc=TRUNC['pattern2'])}
+    if prob in NONSYM:                       # Petrov-Galerkin twin (R' = [Z^T I], Z from A^T); injection twin kept for comparison
+        W0 = 'onepoint' if prob in ('stagnation', 'curved') else 'direct'
+        base = dict(relax='G', pre='GHG', post='GHG', rmode='pg', filt=1e-4, W0=W0)
+        inj = dict(relax='G', pre='GHG', post='', rmode='inj', filt=1e-4, W0=W0)
+        V = {'twin': dict(base, k=1, trunc=TRUNC['pmax6']), 'k0': dict(base, k=0),
+             'lump.05': dict(base, k=1, trunc=TRUNC['lump.05']), 'lump.1': dict(base, k=1, trunc=TRUNC['lump.1']),
+             'drop.1': dict(base, k=1, trunc=TRUNC['drop.1']), 'pattern2': dict(base, k=1, trunc=TRUNC['pattern2']),
+             'inj twin': dict(inj, k=2, trunc=TRUNC['pmax6']), 'inj k0': dict(inj, k=0)}
         return V, ('AIR', 'RS')
     base = dict(relax='G', pre='GHG', post='BKB', rmode='gal', W0='direct')
     V = {'twin': dict(base, k=1, trunc=TRUNC['pmax6']), 'k0': dict(base, k=0),

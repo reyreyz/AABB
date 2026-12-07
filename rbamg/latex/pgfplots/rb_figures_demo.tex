@@ -34,6 +34,34 @@ and every truncation above, $W_k\ge0$ and $W_k\mathbf 1\le W_\star\mathbf 1$, so
 off-diagonals and $A_c\mathbf 1\ge S\mathbf 1\ge0$: every coarse operator is again an M-matrix.
 \end{theorem}
 
+\paragraph{Petrov--Galerkin twin (non-normal operators).} The restriction gets its own twin, built by the same truncated
+F-relaxation on $A^{\mathsf T}$ from a starting restriction $R_0=[Z_0^{\mathsf T}\;I]$ (the starting interpolation of $A^{\mathsf T}$):
+\[
+  Z_{j+1}=\mathcal T\!\left(Z_j-M_{FF}^{\mathsf T}(A_{FF}^{\mathsf T}Z_j+A_{CF}^{\mathsf T})\right),\qquad
+  R'=[\,Z_k^{\mathsf T}\;\;I\,],\qquad A_c=R'AP'=Z_k^{\mathsf T}(A_{FF}W_k+A_{FC})+A_{CF}W_k+A_{CC}.
+\]
+Write $W_\star=-A_{FF}^{-1}A_{FC}$, $Z_\star^{\mathsf T}=-A_{CF}A_{FF}^{-1}$, $P_\star=[W_\star;I]$, $R_\star=[Z_\star^{\mathsf T}\;I]$ (ideal
+interpolation and ideal restriction) and $S=A_{CC}-A_{CF}A_{FF}^{-1}A_{FC}$.
+
+\begin{theorem}[Petrov--Galerkin twin, any truncation]\label{thm:pg}
+(a) Without truncation and with F-Jacobi ($M_{FF}=D_{FF}^{-1}$), $R'=R_0(I-AQM_{FF}Q^{\mathsf T})^k$, hence
+\[
+  R'A=R_0\,A\,T_Q^{\,k},\qquad A_c=R_0\,A\,T_Q^{\,2k}P_0 :
+\]
+restricting the current residual with $R'$ equals restricting with $R_0$ the residual after $k$ further F-relaxations, which are never
+performed. (F-Gauss--Seidel on $A^{\mathsf T}$ gives the same with $T_Q$ replaced by backward F-Gauss--Seidel.)\\
+(b) For arbitrary $W$ and $Z$ (any truncation): $R_\star AP'=S$, $R'AP_\star=S$, and
+\[
+  A_c-S=(R'-R_\star)\,A\,(P'-P_\star)=(Z-Z_\star)^{\mathsf T}A_{FF}(W-W_\star),\qquad
+  \|A_c-S\|\le\|A_{FF}\|\,\|Z-Z_\star\|\,\|W-W_\star\| .
+\]
+\end{theorem}
+\noindent\emph{Reason.} (a) $(I-AQM_{FF}Q^{\mathsf T})A=A(I-QM_{FF}Q^{\mathsf T}A)=AT_Q$, and transposing the $Z$-recursion gives
+$R_{j+1}=R_j(I-AQM_{FF}Q^{\mathsf T})$. (b) The F-rows of $AP_\star$ and the F-columns of $R_\star A$ vanish, while $P'-P_\star$ and
+$R'-R_\star$ are zero on the C-block; expanding $(R'-R_\star)A(P'-P_\star)=A_c-S-S+S$ gives the identity.
+The coarse-operator error is therefore a \emph{product} of the two interpolation errors: it is quadratic where the injection
+twin ($A_c-S=A_{CF}(W-W_\star)$) is linear. An ideal side on either side makes $A_c$ the exact Schur complement, whatever the other side is.
+
 \begin{figure}[ht]\centering
 \input{rb_work_spd}
 \caption{SPD operators: total work (units of $\operatorname{nnz}(A)$) for stationary V-cycles from $x^{(0)}=0$ to residual $10^{-10}$.

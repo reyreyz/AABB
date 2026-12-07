@@ -21,6 +21,20 @@ def upwind_2d(m, wind, eps):
     return csr32(sp.csr_array((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m * m, m * m)))
 
 
+def centered_2d(m, wind, peh):
+    """-eps Lap u + v.grad u on (-1,1)^2, 5-point Laplacian + CENTRED convection, times h^2; eps = h max|v| / (2 peh), so the
+    cell Peclet number peh is fixed under refinement (peh <= 1: M-matrix; peh > 1: positive off-diagonals, non-M)"""
+    h = 2.0 / (m + 1); t = np.arange(1, m + 1) * h - 1.0
+    I, J = np.divmod(np.arange(m * m), m)
+    u, v = wind(t[J], t[I]); u = np.broadcast_to(u, I.shape).astype(float); v = np.broadcast_to(v, I.shape).astype(float)
+    eps = h * max(np.abs(u).max(), np.abs(v).max()) / (2 * peh)
+    rows = [np.arange(m * m)]; cols = [np.arange(m * m)]; vals = [4 * eps + 0 * u]
+    for di, dj, val in ((0, -1, -eps - h * u / 2), (0, 1, -eps + h * u / 2), (-1, 0, -eps - h * v / 2), (1, 0, -eps + h * v / 2)):
+        ok = (I + di >= 0) & (I + di < m) & (J + dj >= 0) & (J + dj < m) & (val != 0)
+        rows.append(np.flatnonzero(ok)); cols.append(((I + di) * m + J + dj)[ok]); vals.append(val[ok])
+    return csr32(sp.csr_array((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m * m, m * m)))
+
+
 def diffusion_coef(m, kappa):
     """cell-face 5-point diffusion -div(kappa grad u) on (0,1)^2, harmonic-free (face midpoint) coefficients"""
     h = 1.0 / (m + 1); xs = (np.arange(m) + 1) * h
@@ -95,6 +109,8 @@ ROBUST = {
     'counterflow':       lambda m: upwind_2d(m, lambda x, y: (np.where(y > 0, 1.0, -1.0), 0.3 + 0 * x), 1e-6),
     'recirculating':     lambda m: upwind_2d(m, lambda x, y: (2 * y * (1 - x * x), -2 * x * (1 - y * y)), 1e-3),
     'boundary layer':    lambda m: upwind_2d(m, lambda x, y: (np.cos(0.4) + 0 * x, np.sin(0.4) + 0 * y), 1e-2),
+    'centred recirc Pe0.9': lambda m: centered_2d(m, lambda x, y: (2 * y * (1 - x * x), -2 * x * (1 - y * y)), 0.9),
+    'centred const Pe4':  lambda m: centered_2d(m, lambda x, y: (np.cos(0.4) + 0 * x, np.sin(0.4) + 0 * y), 4.0),
     # not M-matrices (outside the theorem)
     'rotated aniso FE':  rotated_aniso,
     'Poisson FE 9pt':    lambda m: csr32(pyamg.gallery.poisson((m, m), type='FE', format='csr')),
