@@ -13,7 +13,7 @@ relative residual $10^{-10}$, against the number of unknowns. Dashed: the PyAMG 
 parameters, run with PyAMG's own hierarchy and smoothers. Solid: its approximate Markovian twin $E(P',R,M')$ on every
 level, with $M'=QQ^\sharp M$ (the base smoother followed by the complementary projection) and $P'=T_QP$ built by the
 base smoother itself with in-sweep dropping and row-sum-preserving truncation (dark red: Galerkin $R'=P'^{\mathsf T}$).
-Dotted: $P'$ with the base smoother $M$ (control). Problems: $-\nabla\cdot(K\nabla u)$ on the unit square with bilinear elements, $K$ the diffusion tensor with eigenvalues $1,\epsilon$ rotated by $\pi/8$ (a, b), $\pi/6$ (c), $0$ (d); 5-point (e) and 7-point (f) Poisson; $m=127,255,511$ points per direction in 2D and $24,40,64$ in 3D. Markers on the top edge of a panel: $\square$ the run was stopped by the 600-cycle cap (residual still decreasing), $\times$ the run diverged.}
+Dotted: $P'$ with the base smoother $M$ (control). Problems: $-\nabla\cdot(K\nabla u)$ on the unit square with bilinear elements, $K$ the diffusion tensor with eigenvalues $1,\epsilon$ rotated by $\pi/8$ (a, b), $\pi/6$ (c), $0$ (d); 5-point (e) and 7-point (f) Poisson; $m=127,255,511$ points per direction in 2D and $24,40,64$ in 3D. Markers in the band at the top of a panel: $\square$ the run was stopped by the 600-cycle cap (residual still decreasing), $\times$ the run diverged.}
 \label{fig:twin-scaling-work}
 \end{figure}
 \begin{figure}[ht]\centering
