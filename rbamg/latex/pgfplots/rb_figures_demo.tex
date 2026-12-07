@@ -38,7 +38,10 @@ off-diagonals and $A_c\mathbf 1\ge S\mathbf 1\ge0$: every coarse operator is aga
 F-relaxation on $A^{\mathsf T}$ from a starting restriction $R_0=[Z_0^{\mathsf T}\;I]$ (the starting interpolation of $A^{\mathsf T}$):
 \[
   Z_{j+1}=\mathcal T\!\left(Z_j-M_{FF}^{\mathsf T}(A_{FF}^{\mathsf T}Z_j+A_{CF}^{\mathsf T})\right),\qquad
-  R'=[\,Z_k^{\mathsf T}\;\;I\,],\qquad A_c=R'AP'=Z_k^{\mathsf T}(A_{FF}W_k+A_{FC})+A_{CF}W_k+A_{CC}.
+  R'=[\,Z_k^{\mathsf T}\;\;I\,],
+\]
+\[
+  A_c=R'AP'=Z_k^{\mathsf T}(A_{FF}W_k+A_{FC})+A_{CF}W_k+A_{CC}.
 \]
 Write $W_\star=-A_{FF}^{-1}A_{FC}$, $Z_\star^{\mathsf T}=-A_{CF}A_{FF}^{-1}$, $P_\star=[W_\star;I]$, $R_\star=[Z_\star^{\mathsf T}\;I]$ (ideal
 interpolation and ideal restriction) and $S=A_{CC}-A_{CF}A_{FF}^{-1}A_{FC}$.
@@ -71,8 +74,10 @@ cycle with $W=W_0$; the PyAMG curve is, at each $n$, the cheapest of PyAMG's def
 \end{figure}
 \begin{figure}[ht]\centering
 \input{rb_work_ns}
-\caption{Nonsymmetric operators (first-order upwind, $-\epsilon\Delta u+\mathbf v\cdot\nabla u$): as Figure~\ref{fig:rb-spd}, with the fixed injection twin
-($k=2$, $p_{\max}=6$) and the cheaper of PyAMG's default AIR and Ruge--St\"uben solvers.}
+\caption{Non-normal operators ($-\epsilon\Delta u+\mathbf v\cdot\nabla u$; (a)--(e) first-order upwind, (f)--(g) centred differences at fixed
+cell P\'eclet number, (g) not an M-matrix): as Figure~\ref{fig:rb-spd}, with the fixed Petrov--Galerkin twin (Theorem~\ref{thm:pg}; $k=1$, $p_{\max}=6$,
+F-GS / C-GS / F-GS pre- and post-smoothing), its classical counterpart $R_0AP_0$ ($k=0$), the injection twin of Example~1 ($k=2$, $p_{\max}=6$)
+and the cheaper of PyAMG's default AIR and Ruge--St\"uben solvers.}
 \label{fig:rb-ns}
 \end{figure}
 \begin{figure}[ht]\centering
@@ -83,7 +88,7 @@ Lumping keeps the row sums of $W$; dropping does not.}
 \end{figure}
 \begin{figure}[ht]\centering
 \input{rb_ratio}
-\caption{Work of the fixed twin relative to the best PyAMG default (a) and to its own classical counterpart (b), all thirteen operators.}
+\caption{Work of the fixed twin relative to the best PyAMG default (a) and to its own classical counterpart (b), all fifteen operators.}
 \label{fig:rb-ratio}
 \end{figure}
 \end{document}

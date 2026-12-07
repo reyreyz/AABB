@@ -6,9 +6,10 @@
 import sys, json, math
 TAG = {'Poisson 2D': 'pois2', 'Poisson 3D': 'pois3', 'jump 1e-6': 'jump', 'lognormal s=2': 'logn', 'jump 3D 1e-4': 'jump3',
        'aniso 5pt 1e-3': 'aniso', 'rotated aniso FE': 'rot', 'Poisson FE 9pt': 'fe9', 'stagnation': 'stag', 'curved': 'curv',
-       'counterflow': 'cflow', 'recirculating': 'recirc', 'boundary layer': 'blayer'}
+       'counterflow': 'cflow', 'recirculating': 'recirc', 'boundary layer': 'blayer',
+       'centred recirc Pe0.9': 'crec', 'centred const Pe4': 'cpe4'}
 CAP = 600
-VS = ['twin', 'k0', 'lump.05', 'lump.1', 'lump.2', 'drop.1', 'none k1', 'pattern2', 'PyAMG RS', 'PyAMG SA', 'PyAMG AIR']
+VS = ['twin', 'k0', 'lump.05', 'lump.1', 'lump.2', 'drop.1', 'none k1', 'pattern2', 'inj twin', 'inj k0', 'PyAMG RS', 'PyAMG SA', 'PyAMG AIR']
 VT = {v: v.replace('PyAMG ', '').replace('.', '').replace(' ', '') for v in VS}
 R = [json.loads(l) for l in open(sys.argv[1])]
 out = sys.argv[2] if len(sys.argv) > 2 else 'latex/pgfplots/data/'
@@ -16,7 +17,7 @@ nan = float('nan')
 for prob, tag in TAG.items():
     rows = [r for r in R if r['prob'] == prob]
     if not rows: continue
-    okw = [r['wu'] for r in rows if r.get('ok')]
+    okw = [r['wu'] for r in rows if r.get('ok') and (r['v'] in ('twin', 'k0', 'inj twin') or r['v'].startswith('PyAMG'))]   # plotted curves only
     top = 1.12 * max(okw) if okw else 1.0
     ns = sorted(set(r['n'] for r in rows))
     for j, v in enumerate(VS):

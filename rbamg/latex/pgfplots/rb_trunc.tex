@@ -5,19 +5,19 @@
                   rbaxis, width=4.1cm, height=3.0cm, xlabel={unknowns $n$}]
 \nextgroupplot[title={(a) rotated anisotropy (SPD)}, ylabel={work units}, legend to name=rbLegendTr, legend columns=4]
   \rbtr{rbtw}{rot_twin}{WU}\addlegendentry{$p_{\max}=6$ (fixed twin)}
-  \rbtr{rbl1}{rot_lump1}{WU}\addlegendentry{lump, $\tau=0.1$ \,/\, $0.05$}
-  \rbtr{rbl2}{rot_lump2}{WU}\addlegendentry{lump, $\tau=0.2$}
+  \rbtr{rbl1}{rot_lump1}{WU}\addlegendentry{lump, $\tau=0.1$}
+  \rbtr{rbl2}{rot_lump2}{WU}\addlegendentry{lump, $\tau=0.2$ \,/\, $0.05$}
   \rbtr{rbpat}{rot_pattern2}{WU}\addlegendentry{distance-2 pattern}
   \rbtr{rbdrop}{rot_drop1}{WU}\addlegendentry{drop, $\tau=0.1$ (no lumping)}
-  \addlegendimage{rbnone}\addlegendentry{no truncation, $k=1$}
+  \addlegendimage{rbinj}\addlegendentry{injection twin (c)}
   \rbtr{rbk0}{rot_k0}{WU}\addlegendentry{classical counterpart $k=0$}
   \rbtr{rbpy}{rot_pybest}{WU}\addlegendentry{best PyAMG default}
 \nextgroupplot[title={(b) log-normal coefficient (SPD)}]
   \rbtr{rbtw}{logn_twin}{WU}\rbtr{rbl1}{logn_lump1}{WU}\rbtr{rbl2}{logn_lump2}{WU}\rbtr{rbpat}{logn_pattern2}{WU}
   \rbtr{rbdrop}{logn_drop1}{WU}\rbtr{rbk0}{logn_k0}{WU}\rbtr{rbpy}{logn_pybest}{WU}
-\nextgroupplot[title={(c) recirculating flow (nonsymmetric)}]
-  \rbtr{rbtw}{recirc_twin}{WU}\rbtr{rbl1}{recirc_lump05}{WU}\rbtr{rbpat}{recirc_pattern2}{WU}
-  \rbtr{rbdrop}{recirc_drop1}{WU}\rbtr{rbnone}{recirc_nonek1}{WU}\rbtr{rbk0}{recirc_k0}{WU}\rbtr{rbpy}{recirc_pybest}{WU}
+\nextgroupplot[title={(c) recirculating flow (Petrov--Galerkin)}]
+  \rbtr{rbtw}{recirc_twin}{WU}\rbtr{rbl1}{recirc_lump1}{WU}\rbtr{rbl2}{recirc_lump05}{WU}\rbtr{rbpat}{recirc_pattern2}{WU}
+  \rbtr{rbdrop}{recirc_drop1}{WU}\rbtr{rbinj}{recirc_injtwin}{WU}\rbtr{rbk0}{recirc_k0}{WU}\rbtr{rbpy}{recirc_pybest}{WU}
 \nextgroupplot[ylabel={operator complexity}, ymin=1]
   \rbtr{rbtw}{rot_twin}{oc}\rbtr{rbl1}{rot_lump1}{oc}\rbtr{rbl2}{rot_lump2}{oc}\rbtr{rbpat}{rot_pattern2}{oc}
   \rbtr{rbdrop}{rot_drop1}{oc}\rbtr{rbk0}{rot_k0}{oc}\rbtr{rbpy}{rot_pybest}{oc}
@@ -25,8 +25,8 @@
   \rbtr{rbtw}{logn_twin}{oc}\rbtr{rbl1}{logn_lump1}{oc}\rbtr{rbl2}{logn_lump2}{oc}\rbtr{rbpat}{logn_pattern2}{oc}
   \rbtr{rbdrop}{logn_drop1}{oc}\rbtr{rbk0}{logn_k0}{oc}\rbtr{rbpy}{logn_pybest}{oc}
 \nextgroupplot[ymin=1]
-  \rbtr{rbtw}{recirc_twin}{oc}\rbtr{rbl1}{recirc_lump05}{oc}\rbtr{rbpat}{recirc_pattern2}{oc}
-  \rbtr{rbdrop}{recirc_drop1}{oc}\rbtr{rbnone}{recirc_nonek1}{oc}\rbtr{rbk0}{recirc_k0}{oc}\rbtr{rbpy}{recirc_pybest}{oc}
+  \rbtr{rbtw}{recirc_twin}{oc}\rbtr{rbl1}{recirc_lump1}{oc}\rbtr{rbl2}{recirc_lump05}{oc}\rbtr{rbpat}{recirc_pattern2}{oc}
+  \rbtr{rbdrop}{recirc_drop1}{oc}\rbtr{rbinj}{recirc_injtwin}{oc}\rbtr{rbk0}{recirc_k0}{oc}\rbtr{rbpy}{recirc_pybest}{oc}
 \end{groupplot}
 \path (group c1r1.north west) -- (group c3r1.north east) node[midway, above=0.7cm] {\pgfplotslegendfromname{rbLegendTr}};
 \end{tikzpicture}

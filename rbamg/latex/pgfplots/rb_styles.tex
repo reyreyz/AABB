@@ -13,6 +13,7 @@
   rbl2/.style={cL2!85!black, line width=1.0pt, mark=triangle*, mark size=1.6pt},
   rbpat/.style={cPat, line width=1.0pt, mark=pentagon*, mark size=1.5pt},
   rbdrop/.style={cDrop, densely dashed, line width=1.0pt, mark=x, mark size=1.9pt, mark options={solid}},
+  rbinj/.style={cNone, dashdotted, line width=1.0pt, mark=triangle, mark size=1.7pt, mark options={solid}},
   rbnone/.style={cNone, line width=1.0pt, mark=star, mark size=1.9pt},
 }
 % \rbfail{<style>}{<tag>_<variant>}
@@ -25,3 +26,7 @@
   \addplot[rbpy] table[x=n,y=WU]{\rbdata/rb_#2_pybest.dat};
   \addplot[rbk0] table[x=n,y=WU]{\rbdata/rb_#2_k0.dat};   \rbfail{cK0}{#2_k0}
   \addplot[rbtw] table[x=n,y=WU]{\rbdata/rb_#2_twin.dat}; \rbfail{cTw}{#2_twin}}
+% nonsymmetric panel: adds the injection twin (Example 1) next to the Petrov-Galerkin twin
+\newcommand{\rbpanelns}[3][]{%
+  \rbpanel[#1]{#2}{#3}
+  \addplot[rbinj] table[x=n,y=WU]{\rbdata/rb_#2_injtwin.dat}; \rbfail{cNone}{#2_injtwin}}

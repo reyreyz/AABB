@@ -19,6 +19,8 @@
   \rbr{cflow}{cL1, line width=1pt, densely dashed, mark=diamond*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{counter-flow}
   \rbr{recirc}{cL2!80!black, line width=1pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{recirculating}
   \rbr{blayer}{cTw!50!white, line width=1pt, densely dashed, mark=pentagon*, mark size=1.6pt, mark options={solid}}{twin_py}\addlegendentry{boundary layer}
+  \rbr{crec}{cDrop!50!white, line width=1pt, densely dashed, mark=star, mark size=1.9pt, mark options={solid}}{twin_py}\addlegendentry{centred $0.9$}
+  \rbr{cpe4}{cAIR!60!black, line width=1pt, densely dashed, mark=x, mark size=1.9pt, mark options={solid}}{twin_py}\addlegendentry{centred $4$}
 \nextgroupplot[title={(b) twin $/$ classical counterpart ($k=0$)}]
   \draw[black!60, line width=0.6pt] (axis cs:9e3,1) -- (axis cs:1.6e6,1);
   \rbr{pois2}{cRN, line width=1pt, mark=*, mark size=1.2pt}{twin_k0}
@@ -34,7 +36,9 @@
   \rbr{cflow}{cL1, line width=1pt, densely dashed, mark=diamond*, mark size=1.6pt, mark options={solid}}{twin_k0}
   \rbr{recirc}{cL2!80!black, line width=1pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}}{twin_k0}
   \rbr{blayer}{cTw!50!white, line width=1pt, densely dashed, mark=pentagon*, mark size=1.6pt, mark options={solid}}{twin_k0}
+  \rbr{crec}{cDrop!50!white, line width=1pt, densely dashed, mark=star, mark size=1.9pt, mark options={solid}}{twin_k0}
+  \rbr{cpe4}{cAIR!60!black, line width=1pt, densely dashed, mark=x, mark size=1.9pt, mark options={solid}}{twin_k0}
 \end{groupplot}
 \path (group c1r1.north west) -- (group c2r1.north east) node[midway, above=0.7cm] {\pgfplotslegendfromname{rbLegendRatio}};
-\node[font=\scriptsize, anchor=north] at ([yshift=-0.95cm]$(group c1r1.south)!0.5!(group c2r1.south)$) {solid: SPD operators (Galerkin twin)\qquad dashed: nonsymmetric operators (injection twin)\qquad below $1$: the twin is cheaper};
+\node[font=\scriptsize, anchor=north] at ([yshift=-0.95cm]$(group c1r1.south)!0.5!(group c2r1.south)$) {solid: SPD operators (Galerkin twin)\qquad dashed: non-normal operators (Petrov--Galerkin twin)\qquad below $1$: the twin is cheaper};
 \end{tikzpicture}
