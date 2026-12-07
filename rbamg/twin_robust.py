@@ -87,9 +87,42 @@ class Level:
         self.Fi = F.astype(np.int32); self.Ci = C.astype(np.int32)
 
 
+def gmres_roots(Aff, dF, v, k):
+    """roots of the degree-k GMRES residual polynomial of X = D_FF^{-1} A_FF from start v (harmonic Ritz values),
+    Leja-ordered; complex roots come in conjugate pairs"""
+    nf = len(v); V = np.zeros((nf, k + 1)); Hh = np.zeros((k + 1, k)); V[:, 0] = v / np.linalg.norm(v)
+    for j in range(k):
+        w = dF * (Aff @ V[:, j])
+        for i in range(j + 1): Hh[i, j] = V[:, i] @ w; w -= Hh[i, j] * V[:, i]
+        Hh[j + 1, j] = np.linalg.norm(w)
+        if Hh[j + 1, j] < 1e-14 * abs(Hh[:j + 1, j]).max(): k = j + 1; Hh = Hh[:k + 1, :k]; break
+        V[:, j + 1] = w / Hh[j + 1, j]
+    Hk = Hh[:k, :k]; ek = np.zeros(k); ek[-1] = 1
+    th = np.linalg.eigvals(Hk + Hh[k, k - 1] ** 2 * np.outer(np.linalg.solve(Hk.T, ek), ek))
+    th = [t for t in th if t.imag >= -1e-12 * abs(t)]           # one of each conjugate pair
+    out = [max(th, key=abs)]; th.remove(out[0])
+    while th:
+        t = max(th, key=lambda z: np.prod([abs(z - u) for u in out])); out.append(t); th.remove(t)
+    return out
+
+
 def _relax_build(Acur, lv, W, F, C, k, relax, omega, trunc, dist, droptol):
-    """k truncated F-relaxation sweeps on the interpolation equation A_FF W = -A_FC (C-rows held at I)"""
+    """k truncated F-relaxation sweeps on the interpolation equation A_FF W = -A_FC (C-rows held at I);
+    relax 'P': the degree-k GMRES polynomial of D_FF^{-1} A_FF instead of k stationary sweeps (Krylov twin)"""
     n, nc = Acur.shape[0], len(C); perm = np.concatenate([F, C]); ip_ = np.argsort(perm)
+    if relax == 'P' and k > 0:
+        Aff = csr(Acur[F][:, F]); Afc = csr(Acur[F][:, C]); DF = sp.diags_array(lv.dF)
+        res = lambda W: csr(DF @ csr(Aff @ W + Afc))             # D^{-1}(A_FF W + A_FC) = X (W - W*)
+        g = np.random.default_rng(0).standard_normal(nc)
+        for t in gmres_roots(Aff, lv.dF, res(W) @ g, k):
+            r = res(W)
+            if abs(t.imag) <= 1e-12 * abs(t):                     # real root: e <- (I - X/t) e
+                W = csr(W - r / t.real)
+            else:                                                 # pair: e <- (I - 2Re(t)/|t|^2 X + X^2/|t|^2) e
+                a, c = 2 * t.real / abs(t) ** 2, 1 / abs(t) ** 2
+                W = csr(W - a * r + c * csr(DF @ csr(Aff @ r)))
+            W = truncate(W, trunc, dist)
+        return W
     for _ in range(k):
         Yn = csr(csr(sp.vstack([W, sp.eye_array(nc)]))[ip_])
         if relax == 'J':
@@ -98,7 +131,7 @@ def _relax_build(Acur, lv, W, F, C, k, relax, omega, trunc, dist, droptol):
             Yn.sort_indices()
             ip, ix, dd = _gs_rows(Acur.indptr.astype(np.int64), Acur.indices.astype(np.int64), Acur.data.astype(float),
                                   Yn.indptr.astype(np.int64), Yn.indices.astype(np.int64), Yn.data.astype(float),
-                                  nc, F.astype(np.int64), droptol)
+                                  nc, F.astype(np.int64), droptol, True)
             W = csr(sp.csr_array((dd, ix, ip), shape=(n, nc))[F])
         W = truncate(W, trunc, dist)
     return W

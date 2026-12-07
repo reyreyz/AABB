@@ -7,7 +7,7 @@ from numba.typed import List
 
 
 @njit(cache=True)
-def _gs_rows(Aip, Aix, Ad, Yip, Yix, Yd, nc, order, droptol):
+def _gs_rows(Aip, Aix, Ad, Yip, Yix, Yd, nc, order, droptol, lump=False):
     n = len(Yip) - 1
     rc = List(); rv = List()
     for i in range(n):
@@ -39,10 +39,15 @@ def _gs_rows(Aip, Aix, Ad, Yip, Yix, Yd, nc, order, droptol):
             a = abs(acc[lst[t]])
             if a > 1e-300 and a >= droptol * mx: k += 1
         nci = np.empty(k, np.int64); nvi = np.empty(k)
-        k = 0
+        k = 0; lost = 0.0; big = -1; bmx = -1.0
         for t in range(cnt):
             c = lst[t]; a = abs(acc[c])
-            if a > 1e-300 and a >= droptol * mx: nci[k] = c; nvi[k] = acc[c]; k += 1
+            if a > 1e-300 and a >= droptol * mx:
+                nci[k] = c; nvi[k] = acc[c]
+                if a > bmx: bmx = a; big = k
+                k += 1
+            else: lost += acc[c]
+        if lump and big >= 0: nvi[big] += lost        # dropped mass onto the largest kept entry (row sum kept)
         rc[i] = nci; rv[i] = nvi
     nnz = 0
     for i in range(n): nnz += len(rc[i])
