@@ -87,10 +87,28 @@ class Level:
         self.Fi = F.astype(np.int32); self.Ci = C.astype(np.int32)
 
 
+def _relax_build(Acur, lv, W, F, C, k, relax, omega, trunc, dist, droptol):
+    """k truncated F-relaxation sweeps on the interpolation equation A_FF W = -A_FC (C-rows held at I)"""
+    n, nc = Acur.shape[0], len(C); perm = np.concatenate([F, C]); ip_ = np.argsort(perm)
+    for _ in range(k):
+        Yn = csr(csr(sp.vstack([W, sp.eye_array(nc)]))[ip_])
+        if relax == 'J':
+            W = csr(W - sp.diags_array(omega * lv.dF) @ (lv.AF @ Yn))
+        else:
+            Yn.sort_indices()
+            ip, ix, dd = _gs_rows(Acur.indptr.astype(np.int64), Acur.indices.astype(np.int64), Acur.data.astype(float),
+                                  Yn.indptr.astype(np.int64), Yn.indices.astype(np.int64), Yn.data.astype(float),
+                                  nc, F.astype(np.int64), droptol)
+            W = csr(sp.csr_array((dd, ix, ip), shape=(n, nc))[F])
+        W = truncate(W, trunc, dist)
+    return W
+
+
 def build(A, theta=0.25, norm='min', W0='direct', k=2, relax='J', omega=1.0, trunc=None, droptol=0.0,
-          filt=None, pre='FF', post='', rmode='inj', max_coarse=20, max_levels=25, oc_cap=8.0):
+          filt=None, pre='FF', post='', rmode='inj', kz=None, max_coarse=20, max_levels=25, oc_cap=8.0):
     """returns dict(levels, lu, Ac, nnz0); relax = 'J' (F-Jacobi) or 'G' (F-Gauss-Seidel) for building W;
-    rmode = 'inj' (R = P#, A_c = A_CC + A_CF W) or 'gal' (R = P'^T, A_c = P'^T A P', SPD problems)"""
+    rmode = 'inj' (R = P#, A_c = A_CC + A_CF W), 'gal' (R = P'^T, A_c = P'^T A P', SPD problems) or
+    'pg' (Petrov-Galerkin twin: R' = [Z^T I], Z built from A^T exactly as W is from A; A_c = R' A P')"""
     trunc = trunc or {'kind': 'none'}
     A = csr32(A); levels = []; Acur = A; tot = A.nnz
     while len(levels) < max_levels and Acur.shape[0] > max_coarse:
@@ -108,24 +126,23 @@ def build(A, theta=0.25, norm='min', W0='direct', k=2, relax='J', omega=1.0, tru
         else: P0 = direct_interpolation(Acur, S, spl)
         W = csr(csr(P0)[F])
         dist = distance_pattern(S, F, C, trunc['d']) if trunc.get('kind') == 'pattern' else None
-        n, nc = Acur.shape[0], len(C)
-        for _ in range(k):
-            if relax == 'J':                                 # W <- W - omega D_F^{-1}(A_FF W + A_FC)
-                Y = csr(sp.vstack([W, sp.eye_array(nc)]))    # rows in [F; C] order
-                perm = np.concatenate([F, C]); Yn = csr(Y[np.argsort(perm)])
-                W = csr(W - sp.diags_array(omega * lv.dF) @ (lv.AF @ Yn))
-            else:                                            # one forward Gauss-Seidel sweep over the F-rows only
-                Y = sp.lil_array((n, nc)); Yfull = csr(sp.vstack([W, sp.eye_array(nc)]))
-                perm = np.concatenate([F, C]); Yn = csr(Yfull[np.argsort(perm)]); Yn.sort_indices()
-                ip, ix, dd = _gs_rows(Acur.indptr.astype(np.int64), Acur.indices.astype(np.int64), Acur.data.astype(float),
-                                      Yn.indptr.astype(np.int64), Yn.indices.astype(np.int64), Yn.data.astype(float),
-                                      nc, F.astype(np.int64), droptol)
-                W = csr(sp.csr_array((dd, ix, ip), shape=(n, nc))[F])
-            W = truncate(W, trunc, dist)
+        W = _relax_build(Acur, lv, W, F, C, k, relax, omega, trunc, dist, droptol)
+        if rmode == 'pg':                                 # left twin: same construction on A^T
+            AT = csr32(Acur.T); ST = classical_strength_of_connection(AT, theta=theta, norm=norm)
+            if W0 == 'onepoint': R0 = one_point_interpolation(AT, ST, spl)
+            elif W0 == 'classical': R0 = classical_interpolation(AT, ST, spl)
+            else: R0 = direct_interpolation(AT, ST, spl)
+            lvT = Level(AT, C, F)
+            distT = distance_pattern(ST, F, C, trunc['d']) if trunc.get('kind') == 'pattern' else None
+            Z = _relax_build(AT, lvT, csr(csr(R0)[F]), F, C, kz if kz is not None else k, relax, omega, trunc, distT, droptol)
+            Z.eliminate_zeros(); lv.ZT = csr32(Z.T)
         W.eliminate_zeros(); lv.W = csr32(W); lv.pre, lv.post = pre, post; lv.rmode = rmode
         levels.append(lv)
         if rmode == 'inj':
             Acur = csr32(lv.Acc + lv.Acf @ lv.W)          # injection restriction: A_c = A_CC + A_CF W
+        elif rmode == 'pg':                               # A_c = Z^T (A_FF W + A_FC) + A_CF W + A_CC
+            Aff, Afc = csr(Acur[F][:, F]), csr(Acur[F][:, C])
+            Acur = csr32(lv.ZT @ csr(Aff @ lv.W + Afc) + lv.Acf @ lv.W + lv.Acc)
         else:                                             # Galerkin: A_c = W^T (A_FF W + A_FC) + A_CF W + A_CC
             lv.WT = csr32(lv.W.T)
             Aff, Afc = csr(Acur[F][:, F]), csr(Acur[F][:, C])
@@ -169,7 +186,8 @@ class Solver:
         if lv.rmode == 'inj':
             rc = b[lv.C] - lv.AC @ x; self.work += lv.AC.nnz   # injection: C-rows of the residual only
         else:
-            r = b - lv.A @ x; rc = r[lv.C] + lv.WT @ r[lv.F]; self.work += lv.A.nnz + lv.WT.nnz + len(lv.C)
+            RT = lv.WT if lv.rmode == 'gal' else lv.ZT
+            r = b - lv.A @ x; rc = r[lv.C] + RT @ r[lv.F]; self.work += lv.A.nnz + RT.nnz + len(lv.C)
         e = self.cycle(rc, None, l + 1)
         x[lv.C] += e; x[lv.F] += lv.W @ e; self.work += lv.W.nnz + len(lv.C)
         for s in lv.post: self._relax(lv, x, b, s)
