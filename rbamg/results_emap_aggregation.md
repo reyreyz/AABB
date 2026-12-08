@@ -710,3 +710,19 @@ solve-only it often wins.  At m=64 no problem crosses break-even.
       F5 heatflux  eps1e-06               bestE    905 RS   twin    350 RSd tw JG        total 2.58 solve-only 5.99
       F6 spacetime adv cfl4               bestE     71 PW   twin    150 RSd tw JG        total 0.47 solve-only 1.37
       wins 6/13, median 0.82
+
+**Cheaper 2D twins, m=128** (`setup_reduce2d.py` -> `results_setup_reduce2d.jsonl`; total = setup flops + solve WU):
+
+| problem (E) | E | tw JG | JG drop .15 | JG k1 R=P'^T | JG k1 drop .1 | JG k1 tR0 |
+|---|---|---|---|---|---|---|
+| heat flux (RS) | 442 | 310 | 322 | 1301 | **238** | diverges |
+| rot aniso 1e-2 th.39 (RS) | 822 | 391 | 340 | 298 | **295** | diverges |
+| stagnation (AIR) | 94 | 123 | 129 | 912 | 117 | **80** |
+| aniso 1e-2 th.79 (RSd) | **130** | 229 | 258 | 138 | 183 | 142 |
+| aniso 1e-4 th.79 (RS) | 263 | 264 | 460 | 178 | 393 | **144** |
+
+Cheaper flows cut the setup 2-5x and move break-even (heat flux 1.86x, rotated aniso 2.8x over RS / 1.6x over the best
+E (AIR, 473), aniso 1e-4 th.79 1.8x, stagnation 1.17x), but no single cheap variant is robust: an unflowed R (tR0)
+diverges on the non-M-matrix problems, R = P'^T fails on heat flux and the non-symmetric transport, stronger
+truncation hurts the eps = 1e-4 anisotropy.  `JG k1 drop .1` converges on all five and is never worse than E by more
+than 1.5x - the best single compromise found; per-problem tuning is worth another ~1.3-1.8x.

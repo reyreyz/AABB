@@ -1,0 +1,30 @@
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "E", "ok": true, "cyc": 42, "solve": 431.0382253775938, "setup": 11.451981853567611}
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "JG", "ok": true, "cyc": 22, "solve": 183.4573613661906, "setup": 126.4693059400784}
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "JG drop.15", "ok": true, "cyc": 42, "solve": 257.09817439214936, "setup": 65.18168361612895}
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "JG k1 PT", "ok": true, "cyc": 146, "solve": 1264.3121350840163, "setup": 37.05308242646857}
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "JG k1 drop.1", "ok": true, "cyc": 29, "solve": 188.27145637455115, "setup": 50.01100572900962}
+{"m": 128, "prob": "heat flux", "method": "RS", "v": "JG k1 tR0", "ok": false, "cyc": 11, "solve": 77.17156876182122, "setup": 23.220402401249967}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "E", "ok": true, "cyc": 62, "solve": 802.1136344946684, "setup": 19.74762890271648}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "JG", "ok": true, "cyc": 19, "solve": 183.0274046764069, "setup": 207.97850936103725}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "JG drop.15", "ok": true, "cyc": 33, "solve": 235.5039061429237, "setup": 104.16176914010033}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "JG k1 PT", "ok": true, "cyc": 21, "solve": 235.7786930182835, "setup": 62.39429429017845}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "JG k1 drop.1", "ok": true, "cyc": 27, "solve": 212.31776130040294, "setup": 82.97398645870453}
+{"m": 128, "prob": "rot aniso 1e-2 th.39", "method": "RS", "v": "JG k1 tR0", "ok": false, "cyc": 7, "solve": 62.0610797401387, "setup": 42.24583344754804}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "E", "ok": true, "cyc": 5, "solve": 72.94451488874346, "setup": 20.714700589005236}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "JG", "ok": true, "cyc": 5, "solve": 62.16316263089005, "setup": 61.27953206806283}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "JG drop.15", "ok": true, "cyc": 7, "solve": 79.32879990183245, "setup": 49.98678828534032}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "JG k1 PT", "ok": true, "cyc": 52, "solve": 853.4482984293194, "setup": 58.971551865183244}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "JG k1 drop.1", "ok": true, "cyc": 6, "solve": 70.43005562827226, "setup": 46.596408704188484}
+{"m": 128, "prob": "stagnation", "method": "AIR", "v": "JG k1 tR0", "ok": true, "cyc": 4, "solve": 51.006708115183244, "setup": 28.603566753926703}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "E", "ok": true, "cyc": 10, "solve": 113.09880485732299, "setup": 17.313258956717196}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "JG", "ok": true, "cyc": 11, "solve": 87.89582248293632, "setup": 141.26913324744388}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "JG drop.15", "ok": true, "cyc": 23, "solve": 159.78556645925275, "setup": 98.17206216934842}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "JG k1 PT", "ok": true, "cyc": 12, "solve": 97.48219621172665, "setup": 40.02068885173104}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "JG k1 drop.1", "ok": true, "cyc": 15, "solve": 110.36745155012198, "setup": 72.64529481099751}
+{"m": 128, "prob": "aniso 1e-2 th.79", "method": "RSd", "v": "JG k1 tR0", "ok": true, "cyc": 16, "solve": 113.33548970697075, "setup": 28.346324113922314}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "E", "ok": true, "cyc": 19, "solve": 243.29137770346208, "setup": 19.622968120391437}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "JG", "ok": true, "cyc": 13, "solve": 107.00705846879197, "setup": 156.97375346070558}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "JG drop.15", "ok": true, "cyc": 52, "solve": 358.53537457854776, "setup": 101.19020174885557}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "JG k1 PT", "ok": true, "cyc": 16, "solve": 134.71626326032728, "setup": 43.35922809133522}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "JG k1 drop.1", "ok": true, "cyc": 47, "solve": 327.02593815958994, "setup": 66.21827115484773}
+{"m": 128, "prob": "aniso 1e-4 th.79", "method": "RS", "v": "JG k1 tR0", "ok": true, "cyc": 16, "solve": 114.13316520928703, "setup": 29.66061785587018}
