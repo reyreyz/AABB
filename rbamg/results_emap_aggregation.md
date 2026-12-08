@@ -512,3 +512,10 @@ the floor is ~0.2 for C/F twins), and tracks it closely for rho_CR >= 0.4.
 **Practical rule:** set up E, compute rho_CR (cost ~ a few dozen F-sweeps), and build the twin only if rho_CR < ~0.7;
 among several literature methods pick the one with the smallest rho_CR (that is also the 3D heat-flux lesson, section 13:
 RS 0.82 -> twin fails; AIR 0.24 -> twin wins).
+
+**CR augmentation of E's split (negative).** `cr_augment` (emap.py) adds, while the observed symmetric F-GS rate
+exceeds 0.5, a maximal independent set of the slowest-to-relax F points to C (unit columns in P; the flow builds their
+interpolation, since the fixed point -A_ff^-1 A_fc exists for any C), method suffix `+cr`.  On aligned FE anisotropy
+(eps = 1e-4, m=64; RS split rho_CR = 0.995) it raises nc/n 0.25 -> 0.41 but rho_CR only to 0.87, and the RS twin still
+fails (`cr_aug_try.py`); on heat flux / rotated anisotropy it adds nothing (rho_CR already < 0.5) and is neutral.
+A good split for such problems needs a proper CR-based coarsening (line/semi-coarsening), not greedy augmentation.

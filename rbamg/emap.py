@@ -34,10 +34,38 @@ def row_drop(X, tol):
     Y = csr((data, X.indices, X.indptr), shape=X.shape); Y.eliminate_zeros(); return Y
 
 
+def cr_augment(A, C, target=0.5, nu=4, maxit=6, frac=0.5, seed=0):
+    """compatible-relaxation augmentation of a C-set: run symmetric F-point GS on A_ff e = 0 from a random start; while
+       the observed rate (||e_nu|| / ||e_{nu-1}||) exceeds target, add a maximal independent set (graph of A) of the
+       F points with |e_i| >= frac * max|e| to C (greedy by |e|)."""
+    n = A.shape[0]; C = np.array(sorted(C)); rng = np.random.default_rng(seed); G = csr(abs(A)); G.data[:] = 1
+    for _ in range(maxit):
+        F = np.setdiff1d(np.arange(n), C); Aff = csr(A[F][:, F]); Lo, Up = sp.tril(Aff, format='csr'), sp.triu(Aff, format='csr')
+        e = rng.random(len(F)) - .5; nrm = []
+        for _ in range(nu):
+            e = e - spla.spsolve_triangular(Lo, Aff @ e, lower=True); e = e - spla.spsolve_triangular(Up, Aff @ e, lower=False)
+            nrm.append(np.linalg.norm(e))
+        if nrm[-1] / max(nrm[-2], 1e-300) < target or nrm[-1] < 1e-14: break
+        a = np.abs(e) / np.abs(e).max(); cand = F[np.argsort(-a)][: int((a >= frac).sum())]
+        taken = np.zeros(n, bool); blocked = np.zeros(n, bool)
+        for i in cand:
+            if not blocked[i]: taken[i] = True; blocked[G.indices[G.indptr[i]:G.indptr[i + 1]]] = True
+        C = np.array(sorted(np.r_[C, np.flatnonzero(taken)]))
+    return C
+
+
 # ---------------------------------------------------------------- literature methods E (one-level setups)
 def setup_E(A, method, B=None):
     """returns dict(P, R, Pdag, Rdag, P0inj, R0inj) for one level of method E on A (B: near-nullspace, aggregation)"""
     n = A.shape[0]
+    if method.endswith('+cr'):                                # E's split augmented by compatible relaxation (twin-only use)
+        e = setup_E(A, method[:-3], B); C0 = e['C']; C = cr_augment(A, C0)
+        new = np.setdiff1d(C, C0); P = sp.lil_matrix(e['P'])
+        P = csr(sp.hstack([csr(sp.diags(np.where(np.isin(np.arange(n), new), 0.0, 1.0)) @ e['P']),
+                           csr((np.ones(len(new)), (new, np.arange(len(new)))), shape=(n, len(new)))]))
+        order = np.argsort(np.r_[C0, new]); P = csr(P[:, order]); nc = len(C)   # columns ordered by C (sorted)
+        Sc = csr((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))
+        return dict(P=P, R=csr(P.T), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C, ncr=len(new))
     if method in ('RS', 'RSd', 'AIR'):
         if method == 'RS':  ml = pyamg.ruge_stuben_solver(A, max_levels=2, max_coarse=1, keep=True)
         if method == 'RSd': ml = pyamg.ruge_stuben_solver(A, max_levels=2, max_coarse=1, keep=True, interpolation='direct')
