@@ -1,19 +1,20 @@
 % SPD operators: total work to residual 1e-10 vs n.  Needs rb_styles.tex.
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=4 by 2, horizontal sep=1.05cm, vertical sep=1.75cm}, rbaxis, xlabel={unknowns $n$}]
-\rbpanel[ylabel={work units}, legend to name=rbLegendWork, legend columns=3]{pois2}{(a) Poisson 2D}
+\rbpanelspd[ylabel={work units}, legend to name=rbLegendWork, legend columns=3]{pois2}{(a) Poisson 2D}
   \addlegendimage{rbpy}\addlegendentry{best PyAMG default (RS, SA, AIR)}
   \addlegendimage{rbk0}\addlegendentry{classical counterpart ($k=0$)}
-  \addlegendimage{rbtw}\addlegendentry{robust twin (fixed)}
+  \addlegendimage{rbtw}\addlegendentry{robust twin (fixed, F-relaxation)}
+  \addlegendimage{rbsm}\addlegendentry{smoother twin of RS (symmetric GS)}
   \addlegendimage{failcap, black}\addlegendentry{600-cycle cap}
   \addlegendimage{faildiv, black}\addlegendentry{diverged / refused}
-\rbpanel{pois3}{(b) Poisson 3D}
-\rbpanel{jump}{(c) checkerboard jump $10^{-6}$}
-\rbpanel{logn}{(d) log-normal, $\sigma=2$}
-\rbpanel[ylabel={work units}]{jump3}{(e) 3D jump $10^{-4}$}
-\rbpanel{aniso}{(f) aligned aniso.\ $10^{-3}$}
-\rbpanel{rot}{(g) rotated aniso.\ (FE)}
-\rbpanel{fe9}{(h) Poisson, bilinear FE}
+\rbpanelspd{pois3}{(b) Poisson 3D}
+\rbpanelspd{jump}{(c) checkerboard jump $10^{-6}$}
+\rbpanelspd{logn}{(d) log-normal, $\sigma=2$}
+\rbpanelspd[ylabel={work units}]{jump3}{(e) 3D jump $10^{-4}$}
+\rbpanelspd{aniso}{(f) aligned aniso.\ $10^{-3}$}
+\rbpanelspd{rot}{(g) rotated aniso.\ (FE)}
+\rbpanelspd{fe9}{(h) Poisson, bilinear FE}
 \end{groupplot}
 \path (group c1r1.north west) -- (group c4r1.north east) node[midway, above=0.7cm] {\pgfplotslegendfromname{rbLegendWork}};
 \end{tikzpicture}

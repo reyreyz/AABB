@@ -65,17 +65,45 @@ $R'-R_\star$ are zero on the C-block; expanding $(R'-R_\star)A(P'-P_\star)=A_c-S
 The coarse-operator error is therefore a \emph{product} of the two interpolation errors: it is quadratic where the injection
 twin ($A_c-S=A_{CF}(W-W_\star)$) is linear. An ideal side on either side makes $A_c$ the exact Schur complement, whatever the other side is.
 
+\paragraph{Beyond F-relaxation: smoother twins.} Nothing above needs $M$ to be supported on the F-points. For the solver's own
+smoother $M$ (e.g.\ symmetric Gauss--Seidel on \emph{all} points) the twin smoother is $T_Q=I-QQ^\sharp MA$, i.e.\
+$x\leftarrow x+QQ^\sharp(\mathcal S(x)-x)$: one call of the black-box smoother $\mathcal S$ followed by the oblique projection onto
+$\operatorname{range}Q$ along $\operatorname{range}P_0$. The interpolation $P'=\mathcal T(T_Q^{\,k}P_0)$ is built by applying $\mathcal S$
+to the columns of $P_0$.
+
+\begin{theorem}[smoother twin]\label{thm:smoother}
+For any $M$ and any complement $Q$ with dual $Q^\sharp$: $T_Q^{\,k}=P_kP^\sharp+QK^kQ^\sharp$ with $P_k=T_Q^{\,k}P_0$ and $K=I-Q^\sharp MAQ$
+(compatible relaxation of the full smoother). If $\rho(K)<1$, $P_k\to P_\infty$ with
+\[
+  Q^\sharp MAP_\infty=0,\qquad P^\sharp P_\infty=I,\qquad\text{i.e.}\qquad P_\infty=(MA)^{-1}P_0\,\bigl(P^\sharp(MA)^{-1}P_0\bigr)^{-1}\ \ (M\text{ invertible}).
+\]
+For F-relaxation ($M=QM_{FF}Q^{\mathsf T}$, singular) the same condition reads $(AP_\infty)_F=0$, i.e.\ $P_\infty=P_\star$.
+\end{theorem}
+\noindent In practice the columns are formed by the smoother sweep itself, with entries below $\delta$ times the row maximum dropped
+\emph{during} the sweep and lumped onto the row's largest entry (row sums kept). Discarding them instead lets error leak out of the
+near-kernel; that alone made these twins look non-robust in our earlier runs (jump $10^{-6}$, $m=255$: 1042 vs.\ 107 work units).
+
+\paragraph{Why the complement stays point-based.} Let $P\ge0$, $P^\sharp\ge0$ and $P^\sharp P=I$. For $a\neq J$,
+$0=(P^\sharp P)_{aJ}=\sum_i P^\sharp_{ai}P_{iJ}$ with non-negative terms, so column $J$ of $P$ vanishes on the support of every other
+row of $P^\sharp$. With aggregate duals ($P^\sharp=P_0^{\mathsf T}$, supports $=$ whole aggregates) a non-negative $P$ is therefore
+confined to its own aggregate, i.e.\ unsmoothed aggregation; every overlapping (smoothed) twin basis must change sign, and its coarse
+operator does (Poisson, $m=63$: 34\% positive off-diagonals, 33 vs.\ 9 non-zeros per row, two-grid factor of the next level 0.84 vs.\ 0.17
+for SA). With point duals (C-injection) a column only has to vanish at the other C-points, which leaves room for overlapping,
+non-negative interpolation. The smoother twins are therefore built on the C/F basis, with a smoother that is not F-relaxation.
+
 \begin{figure}[ht]\centering
 \input{rb_work_spd}
 \caption{SPD operators: total work (units of $\operatorname{nnz}(A)$) for stationary V-cycles from $x^{(0)}=0$ to residual $10^{-10}$.
 One fixed twin configuration for all panels and sizes (Galerkin twin, $k=1$, $p_{\max}=6$); the classical counterpart is the same
-cycle with $W=W_0$; the PyAMG curve is, at each $n$, the cheapest of PyAMG's default Ruge--St\"uben, smoothed aggregation and AIR solvers.}
+cycle with $W=W_0$; the PyAMG curve is, at each $n$, the cheapest of PyAMG's default Ruge--St\"uben, smoothed aggregation and AIR solvers.
+The smoother twin (Theorem~\ref{thm:smoother}) is PyAMG's Ruge--St\"uben solver with $P'=\mathcal T(T_QP)$, $T_Q=I-QQ^\sharp MA$, $M$ its own
+symmetric Gauss--Seidel smoother ($\delta=0.02$ in-sweep, final drop $0.05$, lumped), and $R=P'^{\mathsf T}$.}
 \label{fig:rb-spd}
 \end{figure}
 \begin{figure}[ht]\centering
 \input{rb_work_ns}
 \caption{Non-normal operators ($-\epsilon\Delta u+\mathbf v\cdot\nabla u$; (a)--(e) first-order upwind, (f)--(g) centred differences at fixed
-cell P\'eclet number, (g) not an M-matrix): as Figure~\ref{fig:rb-spd}, with the fixed Petrov--Galerkin twin (Theorem~\ref{thm:pg}; $k=1$, $p_{\max}=6$,
+cell P\'eclet number, (g) not an M-matrix): as Figure~\ref{fig:rb-spd}, with the fixed Petrov--Galerkin twin (Theorem~\ref{thm:pg}; $k=1$, lumping $\tau=0.1$; with $p_{\max}=6$ instead it diverges at $n\approx10^6$ on (d) and (f), Figure~\ref{fig:rb-trunc},
 F-GS / C-GS / F-GS pre- and post-smoothing), its classical counterpart $R_0AP_0$ ($k=0$), the injection twin of Example~1 ($k=2$, $p_{\max}=6$)
 and the cheaper of PyAMG's default AIR and Ruge--St\"uben solvers.}
 \label{fig:rb-ns}
