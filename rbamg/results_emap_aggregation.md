@@ -25,8 +25,8 @@
    0.63); k=4 with Galerkin R = P'^T converges on all 2D test problems to m=512 (aligned aniso 76 cycles, heat flux 56;
    at m=256 5.3x vs SA on heat flux, 2.7x on rotated aniso; PW and SA fail on two of them).
 9. **Hard 3D** (sections 13, 16, 17): rotated full-tensor Q1 anisotropy: RS twin flat at 19-21 cycles to m=48 (n=111k),
-   solve-phase gain vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES; **lost once setup flops are counted** (twin
-   setup ~0.5k-5.5k WU on 27-point stencils).  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
+   solve-phase gain vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES; with setup flops counted the default twin
+   loses, a cheaper twin (drop 0.15 or k=1 with R = P'^T) keeps 1.2-1.4x total (m=32-48).  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
 11. **Setup cost** (section 17): counted in flops, the 2D gains survive for a single solve (heat flux 3.1x, rotated aniso
    2.9x over the best E); the 3D gains do not.
 10. **A-priori predictor** (section 15): the symmetric F-GS CR rate of E's split predicts the twin (corr 0.85 over 89
@@ -630,3 +630,23 @@ setup time is the numpy `row_drop` (not compiled), while pyamg's setup is compil
   at m=32; SA's growing cycle count shifts this break-even with m, but not enough to matter at the sizes tested.
 - Setup reduction (fewer flow steps on coarse levels, sparser truncation, a cheaper flow preconditioner than the
   3-term F-GS Neumann series) is the open engineering problem for 3D.
+
+**Cheaper 3D twins** (`setup_reduce.py` -> `results_setup_reduce.jsonl`; 3D rotated aniso; setup counted in flops):
+
+| m | variant | cycles | solve WU | setup WU | total | oc |
+|---|---|---|---|---|---|---|
+| 32 | SA E | 72 | 416 | 8 | 424 | 1.04 |
+| 32 | tw JG (k2, drop .05, flowed R) | 23 | 239 | 487 | 727 | 3.78 |
+| 32 | tw JG k1, R = P'^T | 21 | 264 | 125 | 390 | 4.54 |
+| 32 | tw JG drop .15 | 35 | 201 | 151 | **352** | 2.11 |
+| 32 | tw JG k1 PT drop .15 | 46 | 396 | 61 | 457 | 3.16 |
+| 48 | SA E | 101 | 585 | 9 | 593 | 1.04 |
+| 48 | tw JG drop .1 | 36 | 281 | 251 | 533 | 2.87 |
+| 48 | tw JG drop .15 | 45 | 268 | 163 | **430** | 2.18 |
+| 48 | tw JG drop .2 | 265 | 1509 | 144 | 1653 | 2.10 |
+| 48 | tw JG k1 PT | 24 | 328 | 144 | 473 | 4.97 |
+
+With stronger truncation (drop 0.15) or a single flow step with Galerkin R, the 3D twin is ahead of SA including setup:
+1.2x at m=32, 1.38x at m=48 (growing with m).  The truncation window is narrow (drop 0.2 collapses: 265 cycles);
+k1 PT is the safer choice (24 cycles, 1.25x at m=48).  So the 3D claim survives in weakened form: ~1.2-1.4x total
+work for one solve at these sizes, vs 1.8-2.1x solve-only.

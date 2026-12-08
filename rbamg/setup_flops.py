@@ -12,10 +12,11 @@ def counted(self, other):
     return _orig(self, other)
 _compressed._cs_matrix._matmul_sparse = counted
 L = E.LADDER
-cases = [('rot3d m32', lambda: PP.aniso3d_rot(32, eps=1e-3), [('SA', 'E', {}), ('RS', 'E', {}), ('RS', 'tw JG', L['tw JG']), ('RS', 'tw FGS', L['tw FGS'])]),
+if __name__ != '__main__': cases = []
+else: cases = [('rot3d m32', lambda: PP.aniso3d_rot(32, eps=1e-3), [('SA', 'E', {}), ('RS', 'E', {}), ('RS', 'tw JG', L['tw JG']), ('RS', 'tw FGS', L['tw FGS'])]),
          ('heat flux m256', lambda: PP.heatflux(256, eps=1e-6), [('AIR', 'E', {}), ('AIR', 'tw JG', L['tw JG']), ('SA', 'E', {}), ('PWr', 'PW tw k4 PT', dict(S.TW, k=4, R='PT'))]),
          ('rot aniso m256', lambda: PP.aniso(256, eps=1e-2, theta=np.pi / 8), [('RS', 'E', {}), ('RS', 'tw JG', L['tw JG']), ('SA', 'E', {}), ('PWr', 'PW tw k4 PT', dict(S.TW, k=4, R='PT'))])]
-sol = {(r['case'], r['method'], r['rung']): r for r in map(json.loads, open('results_setup_cost.jsonl'))}
+sol = {} if __name__ != '__main__' else {(r['case'], r['method'], r['rung']): r for r in map(json.loads, open('results_setup_cost.jsonl'))}
 for name, g, V in cases:
     A = g()
     for meth, lab, r in V:
