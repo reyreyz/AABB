@@ -1,0 +1,7 @@
+{"m": 256, "prob": "heat flux", "method": "RS", "v": "E", "ok": true, "cyc": 86, "solve": 893.0504843580636, "setup": 11.731453960419664}
+{"m": 256, "prob": "heat flux", "method": "AIR", "v": "E", "ok": true, "cyc": 175, "solve": 3016.2891389265724, "setup": 118.11487228081178}
+{"m": 256, "prob": "heat flux", "method": "SA", "v": "E", "ok": true, "cyc": 272, "solve": 1923.6918105652094, "setup": 7.0364921705103995}
+{"m": 256, "prob": "heat flux", "method": "RS", "v": "tw JG", "ok": true, "cyc": 30, "solve": 253.0240338403016, "setup": 130.89548466483512}
+{"m": 256, "prob": "heat flux", "method": "RS", "v": "cheap", "ok": true, "cyc": 45, "solve": 292.96161436781216, "setup": 50.48269297629679}
+{"m": 256, "prob": "rot aniso 1e-2", "method": "RS", "v": "E", "ok": true, "cyc": 66, "solve": 866.8281057202653, "setup": 20.286337080490018}
+{"m": 256, "prob": "rot aniso 1e-2", "method": "AIR", "v": "E", "ok": true, "cyc": 100, "solve": 1298.1184683241415, "setup": 78.78866683936764}
