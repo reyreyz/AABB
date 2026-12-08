@@ -15,7 +15,7 @@ if __name__ == '__main__':
     blocks = sys.argv[5] if len(sys.argv) > 5 else 'WV'
     A0, C, F, pat, W0 = setup(prob, m)
     if blocks == 'WV':
-        AT = csr(A0.T); spl = np.zeros(A0.shape[0], int); spl[C] = 1
+        AT = csr(A0.T); spl = np.zeros(A0.shape[0], dtype=np.int32); spl[C] = 1
         V0 = csr(csr(direct_interpolation(AT, soc(AT, 0.25, norm='min'), spl))[F]); V0 = csr(V0.multiply(pat)) + 0 * pat
         mk = lambda: TwinE(A0, F, C, pat, W0, k=2, Vpat=pat, V0=V0)
     else: mk = lambda: TwinE(A0, F, C, pat, W0, k=2)
