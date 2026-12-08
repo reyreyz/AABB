@@ -9,6 +9,7 @@ usage: python twin_sgd_ml.py out.jsonl m prob1,prob2 [variants=W0,S2,pow,main] [
 import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, '/home/user/AABB/rbamg')
 from twin_sgd import TwinE, adam
+import jax.numpy as jnp
 from twin_amg_problems import ROBUST
 from pyamg.strength import classical_strength_of_connection as soc
 from pyamg.classical.split import RS
@@ -37,7 +38,11 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
         th = T.th0; t0 = time.time()
         for kind, m, steps, lr in SCHED[variant]:
             th, _, _ = adam(T, th, kind=kind, m=m, steps=steps, probes=4, lr=lr, refresh=50, verbose=False)
-        L = Lev(); L.A, L.F, L.C, L.k = A, F, C, k; L.Dinv = omega / A.diagonal(); L.topt = time.time() - t0
+        rr = (None, None)
+        if SCHED[variant]:                                       # safeguard: O(n) power estimates of the level two-grid rho(E)
+            rr = (T.rho(jnp.array(T.th0)), T.rho(jnp.array(th)))
+            if rr[1] > rr[0]: th = T.th0
+        L = Lev(); L.rr = rr; L.A, L.F, L.C, L.k = A, F, C, k; L.Dinv = omega / A.diagonal(); L.topt = time.time() - t0
         n, nf, nc = A.shape[0], len(F), len(C); r, c = pat.nonzero()
         W = sp.csr_array((th[:len(r)], (r, c)), shape=(nf, nc))
         SF = sp.csr_array((np.ones(nf), (F, np.arange(nf))), shape=(n, nf)); SC = sp.csr_array((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))
@@ -48,7 +53,7 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
         L.R = csr(L.P.T) if not pg else csr((SF @ sp.csr_array((th[len(r):], (r, c)), shape=(nf, nc)) + SC).T)
         levs.append(L)
         A = csr(L.R @ (A @ Pp)); A.eliminate_zeros()
-        log('    level n=%d nc=%d nnz(A)=%d nnz(P\')=%d  opt %.0fs' % (n, nc, levs[-1].A.nnz, Pp.nnz, L.topt))
+        log('    level n=%d nc=%d nnz(A)=%d nnz(P\')=%d  opt %.0fs  two-grid rho %s' % (n, nc, levs[-1].A.nnz, Pp.nnz, L.topt, rr))
     return levs, spla.splu(sp.csc_matrix(A))
 
 def cycle(levs, lu, l, b):
@@ -79,6 +84,6 @@ if __name__ == '__main__':
         for v in variants:
             print(prob, v, flush=True); t0 = time.time()
             levs, lu = build(A, v, log=lambda s: print(s, flush=True), pg=pg, droptol=dt); fac, its, opc = evaluate(A, levs, lu)
-            row = dict(prob=prob, m=m, n=A.shape[0], v=v, pg=pg, droptol=dt, nlev=len(levs) + 1, fac=fac, gmres=its, opc=opc, t=time.time() - t0)
+            row = dict(prob=prob, m=m, n=A.shape[0], v=v, pg=pg, droptol=dt, nlev=len(levs) + 1, level_rho=[L.rr for L in levs], fac=fac, gmres=its, opc=opc, t=time.time() - t0)
             with open(out, 'a') as f: f.write(json.dumps(row) + '\n')
             print('  %-4s levels %d  stationary factor %.3f  GMRES its %d  op.complexity %.2f  (%.0fs)' % (v, row['nlev'], fac, its, opc, row['t']), flush=True)
