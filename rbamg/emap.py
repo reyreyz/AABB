@@ -94,16 +94,22 @@ def setup_E(A, method, B=None):
 
 
 # ---------------------------------------------------------------- the map (flow of transfer operators)
-def flow_P(A, P, Pdag, M, k, steps, drop, reproj=False):
+def flow_P(A, P, Pdag, M, k, steps, drop, reproj=False, safe=False):
     """reproj: after truncating an increment X, apply Q again (X <- X - P Pdag X) so that Pdag X = 0 and
-       Pdag P' = I hold exactly (only matters for non-injective duals; injection increments have zero C-rows)."""
+       Pdag P' = I hold exactly (only matters for non-injective duals; injection increments have zero C-rows).
+       safe: stop the Neumann series at the first increment whose Frobenius norm grows (the flow iteration
+       I - M A on the complement is not contractive in norm on this level, e.g. non-M-matrix coarse operators)."""
     for _ in range(steps):
-        S = P; X = P; P_ = P
+        S = P; X = P; P_ = P; nx = np.inf
         for _ in range(k):                                    # X <- Q T X = T X - P (Pdag T X)
             TX = X - M @ (A @ X); X = csr(TX - P @ (Pdag @ TX))
             if drop:
                 X = row_drop(X, drop)
                 if reproj: X = csr(X - P_ @ (Pdag @ X))
+            if safe:
+                nn = sp.linalg.norm(X)
+                if not np.isfinite(nn) or nn > nx: break
+                nx = nn
             S = S + X
         if drop and reproj: D = row_drop(csr(S - P_), drop); P = csr(P_ + D - P_ @ (Pdag @ D))
         else: P = row_drop(csr(S), drop) if drop else csr(S)
@@ -210,7 +216,7 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
         Rgal = rung.get('R', 'E')                              # 'E': E's R (mapped by tR);  'PT': R = P'^T
         if rung.get('pat') and e.get('agg'):
             P1 = flow_P_pattern(A, P, e['P0'], M, k, rung.get('tP', 0), rung['pat'])
-        else: P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False))
+        else: P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False), rung.get('safe', False))
         R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
         L = Level(); L.A, L.P, L.R, L.Pdag = A, P1, R1, Pdag
         L.dual = dual if 'C' in e else 'inj'

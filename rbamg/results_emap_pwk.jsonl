@@ -1,0 +1,4 @@
+{"ok": true, "cyc": 214, "wu": 1674.3891514204754, "oc": 2.332700849412449, "rho": 0.9420385198387621, "nlev": 7, "prob": "heatflux", "m": 512, "k": 4}
+{"ok": false, "cyc": 300, "wu": 2381.4454715284496, "oc": 2.366324629561321, "rho": 1.0278121429837257, "nlev": 7, "prob": "heatflux", "m": 512, "k": 6}
+{"ok": false, "err": "ValueError('array must not contain infs or NaNs')", "prob": "aniso4", "m": 512, "k": 4}
+{"ok": false, "err": "RuntimeError('failed to factorize matrix at line 110 in file ../scipy/sparse/linalg/_dsolve/SuperLU/SRC/dsnode_bmod.c\\n'", "prob": "aniso4", "m": 512, "k": 6}
