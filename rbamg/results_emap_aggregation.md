@@ -574,3 +574,8 @@ F9 sweep at m=32 (`results_emap_3dh_m32.jsonl`):
 | F9 3D hard | convdiff3d recirc 1e-4 | 7/141 AIR | 10/111 RS tw FGS | 1.28 | RS 8.0, AIR 0.8, RSd 8.0 |
 
 problems: 4; twin better than the best literature E on 3; >=1.5x on 2; >=2x on 0; worse on 1; rescues 0
+
+3D near-pure transport (upwind, eps = 1e-8, m=24; `tr3d.py` -> `results_tr3d.jsonl`): easy for the literature methods
+(PW 8/75 helical, AIR 6/84 recirc); twins 91-118 WU, i.e. no gain against the best E (they do repair RS on recirc:
+45/659 -> 10/99, and rescue SA's stationary divergence only in the sense that SA is not the best E).  Consistent with
+the payoff rule: no E struggles here.
