@@ -5,7 +5,7 @@ import sys, json, time, numpy as np
 import twin_nontriv as T, twin_amg as TA
 
 VARIANTS = {
-    'twin non-trivial': dict(T.BASE, coord=1, dP=0, dA=8, Z='jac', zdrop=0.9, R0='air'),
+    'twin non-trivial': dict(T.BASE, coord=1, dP=0, dA=8, Z='jac', zdrop=0.9, R0='air', fuse=1),
     'twin trivial': dict(T.BASE, coord=1, rtrick=0),
 }
 if __name__ == '__main__':
