@@ -16,6 +16,7 @@ if __name__ == '__main__':
     m, out, probs = int(sys.argv[1]), sys.argv[2], sys.argv[3].split(',')
     scheds = sys.argv[4].split(',') if len(sys.argv) > 4 else ['main']
     blocks = sys.argv[5] if len(sys.argv) > 5 else 'W'
+    scaling = sys.argv[6] if len(sys.argv) > 6 else 'global'
     for prob in probs:
         A0, C, F, pat, W0 = setup(prob, m)
         kw = {} if blocks == 'W' else dict(Vpat=pat, V0=W0, **({'Zpat': csr(pat.T)} if 'Z' in blocks else {}))
@@ -24,10 +25,10 @@ if __name__ == '__main__':
         for sc in scheds:
             T.set_prec(T.th0, 'auto'); th = T.th0; t0 = time.time(); spt = []
             for kind, mm, steps, lr in SCHED[sc]:
-                th, hist, s = adam(T, th, kind=kind, m=mm, steps=steps, probes=4, lr=lr, log_every=100, refresh=50, verbose=False)
+                th, hist, s = adam(T, th, kind=kind, m=mm, steps=steps, probes=4, lr=lr, log_every=100, refresh=50, verbose=False, scaling=scaling)
                 spt.append(s)
             rho = T.rho(jnp.array(th))
-            row = dict(prob=prob, m=m, n=T.n, nnz=len(T.th0), blocks=blocks, sched=sc, rho0=r0, rho=rho, t=time.time() - t0, s_per_step=float(np.mean(spt)),
+            row = dict(prob=prob, m=m, n=T.n, nnz=len(T.th0), blocks=blocks, scaling=scaling, sched=sc, rho0=r0, rho=rho, t=time.time() - t0, s_per_step=float(np.mean(spt)),
                        maxW=float(np.abs(th).max()), dW=float(np.linalg.norm(th - T.th0) / np.linalg.norm(T.th0)))
             with open(out, 'a') as f: f.write(json.dumps(row) + '\n')
             print('  %-6s rho %.4f -> %.4f   %.0fs (%.3fs/step)  |dW|/|W0| %.2f' % (sc, r0, rho, row['t'], row['s_per_step'], row['dW']), flush=True)

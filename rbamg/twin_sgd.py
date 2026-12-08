@@ -129,6 +129,15 @@ class TwinE:
             out = out + jnp.sum(y ** 2)
         return out / (Z.shape[1] * self.n)
 
+    def row_scale(self, th0, frac=0.1):
+        w = np.abs(th0[:len(self.wr)]); r = np.asarray(self.wr); mx = np.zeros(self.nf); np.maximum.at(mx, r, w)
+        out = [np.maximum(w, frac * mx[r])]
+        if self.zr is not None: out.append(np.full(len(self.zr), frac * w[w > 0].mean()))
+        if self.vr is not None:
+            v = np.abs(th0[len(th0) - len(self.vr):]); rv = np.asarray(self.vr); mv = np.zeros(self.nf); np.maximum.at(mv, rv, v)
+            out.append(np.maximum(v, frac * mv[rv]))
+        return np.concatenate(out)
+
     def rho(self, th, its=60, nv=3, seed=1):
         """rho(E) ~ (||E^its v|| / ||E^{its/2} v||)^{2/its}, max over nv random starts (robust to complex pairs)"""
         Ef = jax.jit(lambda v: self.E(th, v)); rng = np.random.default_rng(seed); best = 0.0
@@ -141,12 +150,16 @@ class TwinE:
         return best
 
 
-def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every=25, refresh=0, verbose=True, lr_end=0.1, avg=0.2):
+def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every=25, refresh=0, verbose=True, lr_end=0.1, avg=0.2, scaling='global'):
     """Adam, step lr*scale*cosine(it) decaying to lr*lr_end; scale = mean |w0| (W is O(1) interpolation weights);
-    returns the Polyak average of the iterates over the last avg*steps steps (variance reduction)"""
+    returns the Polyak average of the iterates over the last avg*steps steps (variance reduction).
+    scaling='row': per-parameter step scale s_i = max(|th0_i|, 0.1 * max_{j in row(i)} |th0_j|) (rows of W, V: F-points; of Z:
+    C-points, Z scaled by 0.1 mean|w0|) -- keeps weak-connection weights (e.g. 1e-6 across a coefficient jump) from being
+    moved by O(mean|w|) steps"""
     th = jnp.array(th0); mom = jnp.zeros_like(th); vel = jnp.zeros_like(th); b1, b2, eps = 0.9, 0.999, 1e-12
     vg = jax.jit(jax.value_and_grad(lambda t, Z: T.loss(t, Z, kind, m)))
     key = jax.random.PRNGKey(seed); scale = float(np.mean(np.abs(np.asarray(th0)[np.abs(np.asarray(th0)) > 0]))) if np.any(th0) else 1.0
+    if scaling == 'row': scale = jnp.array(T.row_scale(np.asarray(th0)))
     hist = []; t0 = time.time(); tha = jnp.zeros_like(th); na = 0; a0 = int((1 - avg) * steps)
     for it in range(1, steps + 1):
         key, sub = jax.random.split(key)
