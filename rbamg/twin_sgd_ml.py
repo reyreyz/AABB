@@ -4,7 +4,8 @@ Level l: RS split of A_l, W0 = direct interpolation on the distance-2 pattern, M
 Cycle (error propagator = the twin two-grid E on each level, recursively):
     x <- x + Q Q# M (b - A x)   (k times)   ;   x <- x + P' cycle_{l+1}(P^T (b - A x))
 Stationary factor and GMRES(preconditioned by one cycle) iterations to 1e-8.
-usage: python twin_sgd_ml.py out.jsonl m prob1,prob2 [variants=W0,S2,pow]"""
+usage: python twin_sgd_ml.py out.jsonl m prob1,prob2 [variants=W0,S2,pow,main] [gal|pg] [droptol]
+  gal: R = P^T;  pg: R = [V; I]^T with V on the same pattern, started at direct interpolation of A^T and optimized jointly with W"""
 import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, '/home/user/AABB/rbamg')
 from twin_sgd import TwinE, adam
@@ -16,7 +17,8 @@ from twin_robust import distance_pattern, csr
 import twin_setup_kernels as K
 K.LUMP = True
 
-SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), ('pow', 4, 200, 0.03)]}
+SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), ('pow', 4, 200, 0.03)],
+         'main': [('S2', 2, 600, 0.05), ('pow', 4, 300, 0.03), ('pow', 8, 200, 0.02)]}
 
 class Lev: pass
 
