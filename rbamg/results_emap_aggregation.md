@@ -726,3 +726,16 @@ E (AIR, 473), aniso 1e-4 th.79 1.8x, stagnation 1.17x), but no single cheap vari
 diverges on the non-M-matrix problems, R = P'^T fails on heat flux and the non-symmetric transport, stronger
 truncation hurts the eps = 1e-4 anisotropy.  `JG k1 drop .1` converges on all five and is never worse than E by more
 than 1.5x - the best single compromise found; per-problem tuning is worth another ~1.3-1.8x.
+
+**Cheap twin at large m, setup included** (`cheap_scaling.py` -> `results_cheap_scaling.jsonl`; cheap = tw JG with
+k=1, drop 0.1; total = setup flops + solve WU, one solve):
+
+| m | problem | RS E | AIR E | SA E | tw JG | cheap | gain vs best E |
+|---|---|---|---|---|---|---|---|
+| 256 | heat flux | 905 | 3134 | 1931 | 384 | **343** | 2.6x |
+| 256 | rot aniso 1e-2 | 887 | 1377 | 1181 | 409 | **319** | 2.8x |
+| 512 | heat flux | 2173 | diverges | fails (300 cyc) | 643 | **633** | 3.4x |
+| 512 | rot aniso 1e-2 | 921 | fails | 1322 | 419 | **331** | 2.8x |
+
+With setup counted, the twin's gain on the problems where E is not h-robust is 2.6-3.4x at m=256-512 and grows
+with m on heat flux; the cheap flow (k=1, drop 0.1) has 40% of the tw JG setup and the lowest total throughout.

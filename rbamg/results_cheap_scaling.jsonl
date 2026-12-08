@@ -5,3 +5,16 @@
 {"m": 256, "prob": "heat flux", "method": "RS", "v": "cheap", "ok": true, "cyc": 45, "solve": 292.96161436781216, "setup": 50.48269297629679}
 {"m": 256, "prob": "rot aniso 1e-2", "method": "RS", "v": "E", "ok": true, "cyc": 66, "solve": 866.8281057202653, "setup": 20.286337080490018}
 {"m": 256, "prob": "rot aniso 1e-2", "method": "AIR", "v": "E", "ok": true, "cyc": 100, "solve": 1298.1184683241415, "setup": 78.78866683936764}
+{"m": 256, "prob": "rot aniso 1e-2", "method": "SA", "v": "E", "ok": true, "cyc": 166, "solve": 1174.0177961537674, "setup": 7.0364921705103995}
+{"m": 256, "prob": "rot aniso 1e-2", "method": "RS", "v": "tw JG", "ok": true, "cyc": 19, "solve": 188.4446873998732, "setup": 221.04200212694886}
+{"m": 256, "prob": "rot aniso 1e-2", "method": "RS", "v": "cheap", "ok": true, "cyc": 29, "solve": 232.43409355848087, "setup": 86.54155560403302}
+{"m": 512, "prob": "heat flux", "method": "RS", "v": "E", "ok": true, "cyc": 207, "solve": 2160.6198764552796, "setup": 11.881073333004696}
+{"m": 512, "prob": "heat flux", "method": "AIR", "v": "E", "ok": false, "cyc": 1, "solve": 17.332657928331145, "setup": 125.64449573253962}
+{"m": 512, "prob": "heat flux", "method": "SA", "v": "E", "ok": false, "cyc": 300, "solve": 2120.559665402549, "setup": 7.035396718279621}
+{"m": 512, "prob": "heat flux", "method": "RS", "v": "tw JG", "ok": true, "cyc": 60, "solve": 509.4020285947893, "setup": 133.74043964786014}
+{"m": 512, "prob": "heat flux", "method": "RS", "v": "cheap", "ok": true, "cyc": 89, "solve": 581.9523886219188, "setup": 51.29103467853385}
+{"m": 512, "prob": "rot aniso 1e-2", "method": "RS", "v": "E", "ok": true, "cyc": 68, "solve": 900.0631186372684, "setup": 20.580256047622854}
+{"m": 512, "prob": "rot aniso 1e-2", "method": "AIR", "v": "E", "ok": false, "cyc": 300, "solve": 3962.4835752495796, "setup": 81.82399211951949}
+{"m": 512, "prob": "rot aniso 1e-2", "method": "SA", "v": "E", "ok": true, "cyc": 186, "solve": 1314.7469925495802, "setup": 7.035396718279621}
+{"m": 512, "prob": "rot aniso 1e-2", "method": "RS", "v": "tw JG", "ok": true, "cyc": 19, "solve": 191.1032672716981, "setup": 227.51872251563432}
+{"m": 512, "prob": "rot aniso 1e-2", "method": "RS", "v": "cheap", "ok": true, "cyc": 30, "solve": 242.61810096738168, "setup": 88.2562796516678}
