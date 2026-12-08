@@ -214,10 +214,15 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
             P, R, Pdag = dual_cf(P, R, e['C'], dual); Rdag = csr(Pdag.T)
         k, drop = rung.get('k', 1), rung.get('drop', 0.0)
         Rgal = rung.get('R', 'E')                              # 'E': E's R (mapped by tR);  'PT': R = P'^T
-        if rung.get('pat') and e.get('agg'):
-            P1 = flow_P_pattern(A, P, e['P0'], M, k, rung.get('tP', 0), rung['pat'])
-        else: P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False), rung.get('safe', False))
-        R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
+        while True:
+            if rung.get('pat') and e.get('agg'):
+                P1 = flow_P_pattern(A, P, e['P0'], M, k, rung.get('tP', 0), rung['pat'])
+            else: P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False), rung.get('safe', False))
+            R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
+            if not rung.get('kback') or k <= 1: break
+            dc = (R1 @ A @ P1).diagonal()                      # kback: coarse diagonal must stay positive (A has a positive
+            if np.all(np.isfinite(dc)) and dc.min() > 1e-8 * abs(dc).max(): break   # diagonal); else shorten the flow
+            k -= 1
         L = Level(); L.A, L.P, L.R, L.Pdag = A, P1, R1, Pdag
         L.dual = dual if 'C' in e else 'inj'
         if L.dual != 'inj':

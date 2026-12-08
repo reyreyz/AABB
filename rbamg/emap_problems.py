@@ -207,3 +207,39 @@ def convdiff3d(m, eps=1e-4, wind='helical'):
 FAMILIES['F9 3D hard'] = [('aniso3d rot 1e-3', aniso3d_rot, dict(eps=1e-3)), ('aniso3d rot 1e-5', aniso3d_rot, dict(eps=1e-5)),
                           ('convdiff3d helical 1e-4', convdiff3d, dict(eps=1e-4)),
                           ('convdiff3d recirc 1e-4', convdiff3d, dict(eps=1e-4, wind='recirc'))]
+
+
+def _q1_ref():
+    """reference trilinear Q1 matrices G[i][j] (8x8) = int_{[0,1]^3} d_j phi_b d_i phi_a (2-point Gauss per axis)"""
+    g = np.array([.5 - .5 / np.sqrt(3), .5 + .5 / np.sqrt(3)]); corners = np.array([(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)])
+    G = np.zeros((3, 3, 8, 8))
+    for x in g:
+        for y in g:
+            for z in g:
+                p = np.array([x, y, z]); grads = np.zeros((8, 3))
+                for a, cn in enumerate(corners):
+                    f = np.where(cn == 1, p, 1 - p); s = np.where(cn == 1, 1.0, -1.0)
+                    grads[a] = [s[0] * f[1] * f[2], f[0] * s[1] * f[2], f[0] * f[1] * s[2]]
+                G += np.einsum('ai,bj->ijab', grads, grads) / 8
+    return corners, G
+
+
+def heatflux3d_fe(m, eps=1e-6, pitch=0.6):
+    """F9 3D field-aligned anisotropic diffusion, trilinear Q1 FE, per-element K = b b^T + eps (I - b b^T) (full tensor),
+       helical b = (-sin th * c, cos th * c, pitch)/|.| around the z-axis; Dirichlet on the cube, m interior nodes per axis"""
+    corners, G = _q1_ref(); ne = m + 1; h = 1.0 / ne
+    ex, ey, ez = np.meshgrid(*((np.arange(ne) + .5) * h,) * 3, indexing='ij'); ex, ey, ez = ex.ravel(), ey.ravel(), ez.ravel()
+    th = np.arctan2(ey - .5, ex - .5); b = np.stack([-np.sin(th), np.cos(th), pitch * np.ones_like(th)], 1)
+    b /= np.linalg.norm(b, axis=1)[:, None]
+    K = eps * np.eye(3)[None] + (1 - eps) * np.einsum('ei,ej->eij', b, b)
+    Ke = np.einsum('eij,ijab->eab', K, G) * h              # h^3 volume * h^-2 gradients
+    I, J, Kk = np.meshgrid(np.arange(ne), np.arange(ne), np.arange(ne), indexing='ij'); I, J, Kk = I.ravel(), J.ravel(), Kk.ravel()
+    nodes = np.stack([(I + c[0]) * (ne + 1) ** 2 + (J + c[1]) * (ne + 1) + (Kk + c[2]) for c in corners], 1)  # (ne+1)^3 grid
+    r = np.repeat(nodes, 8, 1).ravel(); c = np.tile(nodes, 8).ravel()
+    A = sp.csr_matrix((Ke.ravel(), (r, c)), shape=((ne + 1) ** 3,) * 2)
+    g = np.arange(ne + 1); X, Y, Z = np.meshgrid(g, g, g, indexing='ij')
+    inner = np.flatnonzero(((X > 0) & (X < ne) & (Y > 0) & (Y < ne) & (Z > 0) & (Z < ne)).ravel())
+    return csr(A[inner][:, inner] / h)                        # O(1) scaling as aniso3d_rot
+
+
+FAMILIES['F9 3D hard'] += [('heatflux3d fe 1e-6', heatflux3d_fe, dict(eps=1e-6))]

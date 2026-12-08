@@ -409,3 +409,79 @@ Reading: E needs <= 10 cycles on every F8 problem, so by the payoff rule (sectio
 gain is the double anisotropy (yz 1e-3), where RS/RSd semi-coarsening misses one weak direction and the twin repairs
 it (4.3x for RS). The helical problem is diagonal-K only (not truly field-aligned) and is therefore easy. Harder 3D
 cases (full-tensor rotated anisotropy, 3D recirculation) are in section 13.
+
+
+## 13. Hard 3D problems (F9; `emap_problems.py`: `aniso3d_rot`, `convdiff3d`, `heatflux3d_fe`)
+
+F8 was easy for E (<= 10 cycles), so F9 adds 3D problems where E struggles:
+- `aniso3d rot eps`: trilinear Q1 FE (27-point), constant K = R diag(1, eps, eps) R^T, R = Rz(pi/8) Ry(pi/6), so the strong
+  direction is skew to every grid axis (built by Kronecker products of the 1D mass/stiffness/derivative matrices);
+- `convdiff3d`: upwind -eps Lap u + b.grad u, eps = 1e-4, recirculating (x,y) wind, with or without a uniform lift in z;
+- `heatflux3d fe`: Q1 FE with per-element full tensor K = b b^T + eps (I - b b^T), helical b, eps = 1e-6 (truly field-aligned;
+  the F8 'helical3d' kept only diag K).  The assembler reproduces the Kronecker build for K = I to 4e-16.
+
+**Rotated 3D anisotropy, eps = 1e-3 (cycles/WU to 1e-8; best literature E is SA):**
+
+| m (n) | SA (best E) | RS E | RS twin | gain vs best E |
+|---|---|---|---|---|
+| 16 (4096) | 35/205 | ~ | 19/161 (tw JG) | 1.27 |
+| 24 (13824) | 54/312 | ~ | 21/204 (tw JG) | 1.53 |
+| 32 (32768) | 72/416 | ~ | 19/232 (tw FGS) | 1.79 |
+
+SA's cycle count grows linearly in m, while the twin of RS stays flat at 19-21 cycles (and RSd's twin rescues a failing
+RSd at m=32).  eps = 1e-5 behaves the same (1.31x, 1.52x at m=16, 24).  The gain grows with m, the typical E -> E'
+signature: E is not h-robust here, its twin's limit (the CR rate on RS's split) is.
+
+**3D recirculation, eps = 1e-4:** RS/RSd twins 4.6-6.4x over their own E; against the best E (PW/AIR, 6-11 cycles) 1.1-1.4x.
+With a helical lift the best E (PW, 7-9 cycles) is not beaten (0.8-0.9x).
+
+**Field-aligned 3D heat flux (m=16 / 24, `hf3d_try.py`):**
+
+| method | E | twin |
+|---|---|---|
+| RS | 72/619, 163/1432 | **fails** (rho ~ 0.97-0.98 for every rung) |
+| RSd | - | 63/489, 116/983 |
+| AIR | 15/630, 14/884 (oc 16-24) | 13/351, 15/514 (oc 13-17) |
+| PW | 47/336, 77/553 | PW twin k4 PT 37/453, 47/710 (oc 4-5) |
+| SA | 80/468, 91/526 | - |
+
+This is the first case where the twin fails while E converges.  The theory explains it: the twin's limit is the CR
+rate of F-relaxation on E's split; for RS here nF/n = 0.77 and the symmetric F-GS CR rate is 0.82 (AIR: nF/n = 0.39, CR
+0.24; PW roots: 0.57).  **Refinement of the payoff rule:** compute the CR rate of E's split first (a few power
+iterations of (I - U_ff^-1 A_ff)(I - L_ff^-1 A_ff), O(n)); a CR rate near 0.8 predicts a useless twin, whatever E does.
+
+
+## 14. Pairwise twin at large m: the degradation was flow truncation, not the limit
+
+`cr_scaling.py`: the twin's limiting rate (symmetric F-GS CR rate on E's split) vs m:
+
+| case | m=16 | 32 | 64 | 128 |
+|---|---|---|---|---|
+| heat flux, PW roots | 0.625 | 0.628 | 0.636 | 0.620 |
+| aligned aniso, PW roots | 0.573 | 0.575 | 0.575 | 0.575 |
+| heat flux, AIR | 0.190 | 0.226 | 0.251 | 0.272 |
+| heat flux, RS | 0.346 | 0.366 | 0.424 | 0.493 |
+| rotated aniso, RS | 0.434 | 0.449 | 0.453 | 0.454 |
+
+So the PW heat-flux twin's limit is h-independent; its failure at m=512 is elsewhere.  (The growing RS heat-flux rate
+does explain that twin's growing cycle count.)  `pw_depth.py` (heat flux; two-grid vs deeper hierarchies):
+the cycle count does not depend on depth (m=256: 58 two-grid vs 79 full V at k=2), but strongly on the flow length
+k: k=4 gives 31/33/38 cycles at m=64/128/256 (k=2: 43/49/79).
+
+Longer flows break coarse levels when R is flowed separately (Petrov-Galerkin R'AP' loses definiteness: negative
+coarse diagonal on level 3 for aligned anisotropy at k=4); a norm-growth stop (`safe`) or a coarse-diagonal check
+with k back-off (`kback`) do not catch it (indefinite with positive diagonal).  Galerkin R = P'^T with k=4 is
+robust (`pw_k3.py`):
+
+| m | aligned aniso eps=1e-4 | heat flux eps=1e-6 |
+|---|---|---|
+| 128 | 79/461 | 37/316 |
+| 256 | 80/466 | 42/364 |
+| 512 | **76/444** | **56/488** |
+
+(old k=2 R1 twin at m=512: 84 cycles / heat flux failed; PW and SA fail both at m=512.)  k=6 with R = P'^T breaks
+aligned anisotropy again (diverges at m=256, 512), so k=4 is a sweet spot rather than a converged limit; the truncated
+(drop 0.05) longer flow accumulates error on coarse levels.
+
+For the C/F hybrid twin (tw JG, Jacobi flow) k does not matter (`jg_k.py`, m=128: heat flux RS 22/21/19 cycles for
+k=2/4/6, AIR 12/12/12, rotated aniso 19/19/19): the Jacobi flow on the F-block reaches its fixed point quickly.
