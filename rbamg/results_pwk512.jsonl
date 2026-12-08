@@ -1,0 +1,8 @@
+{"m": 512, "prob": "aniso4", "v": "PW twin k4 PT", "ok": true, "cyc": 76, "wu": 444, "oc": 1.65}
+{"m": 512, "prob": "heatflux", "v": "PW twin k4 PT", "ok": true, "cyc": 56, "wu": 488, "oc": 2.61}
+{"m": 512, "prob": "aniso4", "v": "PW", "ok": false, "cyc": 200, "wu": 1564.8463595273752, "oc": 1.3279009126466754}
+{"m": 512, "prob": "aniso4", "v": "SA", "ok": false, "cyc": 200, "wu": 1413.7064436016992, "oc": 1.1246670428989833}
+{"m": 512, "prob": "aniso4", "v": "PW twin k2 R1", "ok": true, "cyc": 84, "wu": 492.2530949924272, "oc": 1.6976545541392072}
+{"m": 512, "prob": "heatflux", "v": "PW", "ok": false, "cyc": 200, "wu": 1509.3050354502634, "oc": 1.2716912945848045}
+{"m": 512, "prob": "heatflux", "v": "SA", "ok": false, "cyc": 200, "wu": 1413.7064436016992, "oc": 1.1246670428989833}
+{"m": 512, "prob": "heatflux", "v": "PW twin k2 R1", "ok": false, "cyc": 200, "wu": 1492.4534539996498, "oc": 2.2274222363498213}

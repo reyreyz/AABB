@@ -1,0 +1,53 @@
+% E -> E' v3 (data: emap_v3_plotdata.py).  Needs \input{pgfplots/ex1_styles}.  Total work (WU) to relative residual 1e-8.
+% (a) 3D rotated Q1 anisotropy (eps=1e-3), m=16..48; (b-d) pairwise aggregation PW, its twin (old: k=2, flowed R;
+% new: k=4, R=P'^T) and SA, m=64..512.  Crosses: run stopped (cycle cap or divergence), at the work spent.
+\providecommand{\ecdata}{pgfplots/data}
+\pgfplotsset{
+  pEb/.style={cAIR, line width=0.9pt, mark=o, mark size=1.5pt},
+  pSAr/.style={cRN, line width=0.9pt, mark=diamond*, mark size=1.7pt},
+  pPW/.style={black!40, line width=0.9pt, densely dotted, mark=pentagon*, mark size=1.5pt, mark options={solid}},
+  pTJ/.style={cMp!55!white, line width=0.9pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}},
+  pTw/.style={cMp, line width=1.3pt, mark=square*, mark size=1.3pt},
+  pBad/.style={only marks, mark=x, mark size=2.6pt, line width=0.9pt},
+  e3/.style={exone, width=4.0cm, height=3.3cm, xmode=log, ymode=log, log basis x=2, ymin=100, ymax=3500, ytick={100,1000}},
+}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group name=g, group size=4 by 1, horizontal sep=0.55cm, yticklabels at=edge left}, e3]
+\nextgroupplot[title={(a) 3D rot.\ aniso., $E$ = RS}, ylabel={WU to $10^{-8}$}, xtick={4096,16384,65536},
+    xticklabels={$2^{12}$,$2^{14}$,$2^{16}$}, xmin=3000, xmax=150000, xlabel={$n=m^3$}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e3_rot3d_RS.dat};
+  \addplot[pSAr] table[x=n,y=WU] {\ecdata/e3_rot3d_SA.dat};
+  \addplot[pPW] table[x=n,y=WU] {\ecdata/e3_rot3d_PW.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e3_rot3d_RStwin.dat};
+\nextgroupplot[title={(b) heat flux, $E$ = PW}, xtick={4096,65536,262144}, xticklabels={$2^{12}$,$2^{16}$,$2^{18}$},
+    xmin=3000, xmax=360000, xlabel={$n=m^2$}, legend to name=e3legend, legend columns=6]
+  \addplot[pPW] table[x=n,y=WU] {\ecdata/e3_heatflux_PW.dat}; \addlegendentry{PW}
+  \addplot[pSAr] table[x=n,y=WU] {\ecdata/e3_heatflux_SA.dat}; \addlegendentry{SA}
+  \addlegendimage{pEb}\addlegendentry{RS (panel a)}
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e3_heatflux_k2.dat}; \addlegendentry{PW twin, $k=2$, flowed $R$}
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e3_heatflux_k4.dat}; \addlegendentry{twin (a: RS, F-GS; b--d: PW, $k=4$, $R=P'^T$)}
+  \addlegendimage{pBad, black}\addlegendentry{stopped}
+  \addplot[pBad, black!45] table[x=n,y=WU] {\ecdata/e3_heatflux_PW_bad.dat};
+  \addplot[pBad, cRN] table[x=n,y=WU] {\ecdata/e3_heatflux_SA_bad.dat};
+  \addplot[pBad, cMp!55!white] table[x=n,y=WU] {\ecdata/e3_heatflux_k2_bad.dat};
+\nextgroupplot[title={(c) rot.\ aniso., $E$ = PW}, xtick={4096,65536,262144}, xticklabels={$2^{12}$,$2^{16}$,$2^{18}$},
+    xmin=3000, xmax=360000, xlabel={$n=m^2$}]
+  \addplot[pPW] table[x=n,y=WU] {\ecdata/e3_aniso2_PW.dat};
+  \addplot[pSAr] table[x=n,y=WU] {\ecdata/e3_aniso2_SA.dat};
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e3_aniso2_k2.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e3_aniso2_k4.dat};
+  \addplot[pBad, black!45] table[x=n,y=WU] {\ecdata/e3_aniso2_PW_bad.dat};
+  \addplot[pBad, cRN] table[x=n,y=WU] {\ecdata/e3_aniso2_SA_bad.dat};
+  \addplot[pBad, cMp!55!white] table[x=n,y=WU] {\ecdata/e3_aniso2_k2_bad.dat};
+\nextgroupplot[title={(d) aligned aniso., $E$ = PW}, xtick={4096,65536,262144}, xticklabels={$2^{12}$,$2^{16}$,$2^{18}$},
+    xmin=3000, xmax=360000, xlabel={$n=m^2$}]
+  \addplot[pPW] table[x=n,y=WU] {\ecdata/e3_aniso4_PW.dat};
+  \addplot[pSAr] table[x=n,y=WU] {\ecdata/e3_aniso4_SA.dat};
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e3_aniso4_k2.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e3_aniso4_k4.dat};
+  \addplot[pBad, black!45] table[x=n,y=WU] {\ecdata/e3_aniso4_PW_bad.dat};
+  \addplot[pBad, cRN] table[x=n,y=WU] {\ecdata/e3_aniso4_SA_bad.dat};
+  \addplot[pBad, cMp!55!white] table[x=n,y=WU] {\ecdata/e3_aniso4_k2_bad.dat};
+\end{groupplot}
+\node at ($(g c2r1.south)!0.5!(g c3r1.south)+(0,-1.45)$) {\pgfplotslegendfromname{e3legend}};
+\end{tikzpicture}

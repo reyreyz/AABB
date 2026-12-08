@@ -29,7 +29,7 @@
 10. **A-priori predictor** (section 15): the symmetric F-GS CR rate of E's split predicts the twin (corr 0.85 over 89
    pairs; rho_CR < 0.3: 0/51 fail; >= 0.85: 4/4 fail).  CR augmentation of a bad split does not help.
 
-Figures: `latex/figures/emap_strongest_v2.pdf`.
+Figures: `latex/figures/emap_strongest_v2.pdf` (C/F twins, 2D), `latex/figures/emap_strongest_v3.pdf` (3D rotated anisotropy; PW twin k4 to m=512).
 
 
 Scripts: `agg_diag.py` .. `agg_diag5.py` (dense two-grid, n = 576), `emap.py` (multilevel; methods `SA`, `UA`, `PW`, `RN`).
