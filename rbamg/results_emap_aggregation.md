@@ -552,3 +552,25 @@ lognormal at 256, heat flux at 512).  SA remains much better on the easy ellipti
 PW twin k4 PT in 3D (Q1, 27-point) is not competitive: rotated aniso m=24/32 57/752, 111/1628 (oc 4.5-5.1; SA 312, 416
 WU); field-aligned heat flux 47/710, 53/868 (oc 5.4-5.9; SA ~526 WU at m=24).  The pairwise P' fill-in on 27-point
 stencils drives operator complexity to ~5, so in 3D the C/F twin (RS, tw FGS) is the one to use.
+
+**GMRES(30) acceleration, 3D rotated anisotropy** (`rot3d_krylov.py`): iterations/WU
+
+| m | SA | RS | RS tw FGS |
+|---|---|---|---|
+| 32 | 19/161 | 14/241 | 10/142 |
+| 48 | 23/201 | 15/269 | 12/186 |
+
+Under Krylov the 3D gain over SA shrinks to ~1.1x (stationary: 1.8-2.1x): SA's slow modes are few and GMRES removes them;
+the twin keeps 1.4-1.7x over its own E (RS).  As in 2D (section 9), large Krylov gains need E to struggle *as a
+preconditioner*, which SA here does not.
+
+F9 sweep at m=32 (`results_emap_3dh_m32.jsonl`):
+
+| family | problem | best E (method) | best twin (method, rung) | gain vs best E | per-method gains (E->twin) |
+|---|---|---|---|---|---|
+| F9 3D hard | aniso3d rot 1e-3 | 72/416 SA | 19/232 RS tw FGS | 1.79 | RS 2.4, AIR lost, RSd rescue |
+| F9 3D hard | aniso3d rot 1e-5 | 76/439 SA | 19/232 RS tw FGS | 1.90 | RS 2.5, AIR lost, RSd rescue |
+| F9 3D hard | convdiff3d helical 1e-4 | 9/85 PW | 7/114 RSd tw JG | 0.75 | RS 1.6, AIR 1.1, RSd 1.7 |
+| F9 3D hard | convdiff3d recirc 1e-4 | 7/141 AIR | 10/111 RS tw FGS | 1.28 | RS 8.0, AIR 0.8, RSd 8.0 |
+
+problems: 4; twin better than the best literature E on 3; >=1.5x on 2; >=2x on 0; worse on 1; rescues 0
