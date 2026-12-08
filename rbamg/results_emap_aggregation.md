@@ -650,3 +650,10 @@ With stronger truncation (drop 0.15) or a single flow step with Galerkin R, the 
 1.2x at m=32, 1.38x at m=48 (growing with m).  The truncation window is narrow (drop 0.2 collapses: 265 cycles);
 k1 PT is the safer choice (24 cycles, 1.25x at m=48).  So the 3D claim survives in weakened form: ~1.2-1.4x total
 work for one solve at these sizes, vs 1.8-2.1x solve-only.
+
+**Setup-inclusive payoff over the sweep, m=64** (`setup_sweep.py` -> `results_setup_sweep_m64.jsonl`, 29 problems,
+variants: RS/RSd/AIR/PW/SA, tw JG of RS/RSd/AIR, tw FGS, PW tw k4 PT):  **the twin beats the best literature E on 0/29
+problems once setup flops are counted** (median 0.52x; solve-only: 14/29 wins, 8 >= 1.5x, median 0.94x).  The closest
+are aligned aniso eps=1e-4 (0.93x; solve-only 2.74x), heat flux (0.83-0.87x), stagnation transport (0.84x).  At m=64
+E needs few cycles and the twin setup (~100-200 WU) cannot amortise in one solve.  At m=256 the 2D gains held with
+setup (heat flux 3.1x, rotated aniso 2.9x, section 17 table); the break-even size is measured below.
