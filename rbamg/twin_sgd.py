@@ -21,7 +21,7 @@ import pyamg
 
 
 class TwinE:
-    def __init__(self, A, F, C, pat, W0, k=2, omega=2.0 / 3.0, Zpat=None, prec='auto', gmres_tol=1e-9, restart=20, maxiter=6, Vpat=None, V0=None):
+    def __init__(self, A, F, C, pat, W0, k=2, omega=2.0 / 3.0, Zpat=None, prec='auto', gmres_tol=1e-9, restart=20, maxiter=6, Vpat=None, V0=None, left_twin=False):
         A = sp.csr_array(A); self.n, self.nf, self.nc, self.k = A.shape[0], len(F), len(C), k
         self.A = jsp.BCOO.from_scipy_sparse(A); self.AT = jsp.BCOO.from_scipy_sparse(sp.csr_array(A.T))
         self.F, self.C = jnp.array(F), jnp.array(C)
@@ -31,6 +31,7 @@ class TwinE:
         if Zpat is not None:
             zr, zc = sp.csr_array(Zpat).nonzero(); self.zr, self.zc = jnp.array(zr), jnp.array(zc)   # Z: C x F
         else: self.zr = None
+        self.left_twin = left_twin                            # R' = (T~_Q^k P_V)^T, T~_Q = I - Q~0 Q~# M A^T (Theorem 3 left twin)
         if Vpat is not None:                                   # Petrov-Galerkin: R = [V; I]^T, V on its own pattern (F x C)
             vr, vc = sp.csr_array(Vpat).nonzero(); self.vr, self.vc = jnp.array(vr), jnp.array(vc)
             self.v0 = np.asarray(sp.csr_array(V0)[vr, vc]).ravel()
@@ -50,10 +51,25 @@ class TwinE:
     def WTv(self, w, x): return jax.ops.segment_sum(w * x[self.wr], self.wc, num_segments=self.nc)
     def Zv(self, z, x): return jax.ops.segment_sum(z * x[self.zc], self.zr, num_segments=self.nc)
     def P(self, w, y): return jnp.zeros(self.n).at[self.F].add(self.Wv(w, y), unique_indices=True).at[self.C].add(y, unique_indices=True)
-    def R(self, th, r):
+    def Vv(self, th, y):                                       # V y (F x C pattern; V = W when R is not a parameter)
         v = self.vpart(th)
-        if v is None: w, _ = self.split(th); return r[self.C] + self.WTv(w, r[self.F])
-        return r[self.C] + jax.ops.segment_sum(v * r[self.F][self.vr], self.vc, num_segments=self.nc)
+        if v is None: w, _ = self.split(th); return self.Wv(w, y)
+        return jax.ops.segment_sum(v * y[self.vc], self.vr, num_segments=self.nf)
+    def VTv(self, th, x):
+        v = self.vpart(th)
+        if v is None: w, _ = self.split(th); return self.WTv(w, x)
+        return jax.ops.segment_sum(v * x[self.vr], self.vc, num_segments=self.nc)
+    def TQtT(self, th, r):
+        """(T~_Q)^T r = r - A M Q~#^T (r_F),  Q~#^T y = [y on F; -V^T y on C]"""
+        y = r[self.F]; u = jnp.zeros(self.n).at[self.F].add(y, unique_indices=True).at[self.C].add(-self.VTv(th, y), unique_indices=True)
+        return r - self.A @ (self.Dinv * u)
+    def R(self, th, r):
+        if self.left_twin == 'thm3':                           # Theorem 3: R' = R0 (A T_Q A^{-1})^k = R0 (I - A Q Q# M)^k, so R'A = R0 A T_Q^k
+            w, _ = self.split(th)
+            for _ in range(self.k): r = r - self.A @ self.Q(th, self.Qsh(w, self.Dinv * r))
+        elif self.left_twin:                                   # mirror on A^T: R' r = P_V^T (T~_Q^T)^k r  (unstable for non-normal A)
+            for _ in range(self.k): r = self.TQtT(th, r)
+        return r[self.C] + self.VTv(th, r[self.F])
     def Q(self, th, y):
         w, z = self.split(th); v = jnp.zeros(self.n).at[self.F].add(y, unique_indices=True)
         return v if z is None else v + self.P(w, self.Zv(z, y))
@@ -76,7 +92,14 @@ class TwinE:
         mk = (lambda B: pyamg.ruge_stuben_solver(sp.csr_matrix(B), max_coarse=50)) if kind == 'RS' else \
              (lambda B: pyamg.air_solver(sp.csr_matrix(B), max_coarse=50))
         mlA, mlT = mk(Ac), mk(Ac.T)
-        self.MA = mlA.aspreconditioner(cycle='V'); self.MT = mlT.aspreconditioner(cycle='V')
+        self.MA = mlA.aspreconditioner(cycle='V'); self.MT = mlT.aspreconditioner(cycle='V'); self.prec_kind = kind
+        rng = np.random.default_rng(0); B = rng.standard_normal((Ac.shape[0], 3))   # does one V-cycle contract?
+        q = max(np.linalg.norm(B[:, j] - Ac @ (self.MA @ B[:, j])) / np.linalg.norm(B[:, j]) for j in range(3))
+        qT = max(np.linalg.norm(B[:, j] - Ac.T @ (self.MT @ B[:, j])) / np.linalg.norm(B[:, j]) for j in range(3))
+        if not (q < 0.9 and qT < 0.9):                         # unstable AMG on this A_c: exact sparse LU (n_c^{1.5} in 2D, not O(n))
+            import scipy.sparse.linalg as spla
+            lu = spla.splu(sp.csc_matrix(Ac)); self.MA = spla.LinearOperator(Ac.shape, matvec=lu.solve)
+            self.MT = spla.LinearOperator(Ac.shape, matvec=lambda b: lu.solve(b, trans='T')); self.prec_kind = 'LU'
         self.Ac_sp = Ac
 
     def assemble_Ac(self, w, z, v=None):
@@ -90,7 +113,13 @@ class TwinE:
         D = sp.diags_array(np.asarray(self.Dinv))
         Pp = P
         for _ in range(self.k): Pp = Pp - Q @ (Qsh @ (D @ (Asp @ Pp)))
-        Rt = P if v is None else SF @ sp.csr_array((v, (np.asarray(self.vr), np.asarray(self.vc))), shape=(nf, nc)) + SC
+        Vm = W if v is None else sp.csr_array((v, (np.asarray(self.vr), np.asarray(self.vc))), shape=(nf, nc))
+        Rt = SF @ Vm + SC
+        if self.left_twin == 'thm3':                           # R'^T = (I - M Q#^T Q^T A^T)^k R0^T
+            for _ in range(self.k): Rt = Rt - D @ (Qsh.T @ (Q.T @ (Asp.T @ Rt)))
+        elif self.left_twin:                                   # R'^T = T~_Q^k P_V,  T~_Q = I - Q~0 Q~# M A^T
+            QshV = SF.T - Vm @ SC.T
+            for _ in range(self.k): Rt = Rt - SF @ (QshV @ (D @ (Asp.T @ Rt)))
         return Rt.T @ (Asp @ Pp)
 
     def _Asp(self):

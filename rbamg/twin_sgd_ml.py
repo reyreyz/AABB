@@ -5,7 +5,7 @@ Cycle (error propagator = the twin two-grid E on each level, recursively):
     x <- x + Q Q# M (b - A x)   (k times)   ;   x <- x + P' cycle_{l+1}(P^T (b - A x))
 Stationary factor and GMRES(preconditioned by one cycle) iterations to 1e-8.
 usage: python twin_sgd_ml.py out.jsonl m prob1,prob2 [variants=W0,S2,pow,main] [gal|pg] [droptol]
-  gal: R = P^T;  pg: R = [V; I]^T with V on the same pattern, started at direct interpolation of A^T and optimized jointly with W"""
+  gal: R = P^T;  gall: R = P'_L^T left twin with V = W;  pgl: Theorem 3 left twin R' = R0 (I - A Q Q# M)^k, R0 = [V; I]^T, V optimized;  pg: R = [V; I]^T with V on the same pattern, started at direct interpolation of A^T and optimized jointly with W"""
 import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, '/home/user/AABB/rbamg')
 from twin_sgd import TwinE, adam
@@ -25,7 +25,7 @@ SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), (
 
 class Lev: pass
 
-def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0.1):
+def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0.1, left=False):
     levs = []
     while A.shape[0] > nmin:
         A = csr(A); S = soc(A, 0.25, norm='min'); spl = RS(S, second_pass=True)
@@ -34,8 +34,8 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
         pat = distance_pattern(S, F, C, 2); W0 = csr(csr(direct_interpolation(A, S, spl))[F]); W0 = csr(W0.multiply(pat)) + 0 * pat
         if pg:                                                  # R = [V; I]^T, V0 = direct interpolation of A^T on the same pattern
             AT = csr(A.T); V0 = csr(csr(direct_interpolation(AT, soc(AT, 0.25, norm='min'), spl))[F]); V0 = csr(V0.multiply(pat)) + 0 * pat
-            T = TwinE(A, F, C, pat, W0, k=k, omega=omega, Vpat=pat, V0=V0)
-        else: T = TwinE(A, F, C, pat, W0, k=k, omega=omega)
+            T = TwinE(A, F, C, pat, W0, k=k, omega=omega, Vpat=pat, V0=V0, left_twin='thm3' if left else False)
+        else: T = TwinE(A, F, C, pat, W0, k=k, omega=omega, left_twin='thm3' if left else False)
         th = T.th0; t0 = time.time()
         for kind, m, steps, lr in SCHED[variant]:
             th, _, _ = adam(T, th, kind=kind, m=m, steps=steps, probes=4, lr=lr, refresh=50, verbose=False)
@@ -51,7 +51,11 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
         Pp = L.P
         for _ in range(k): Pp = K.row_drop(csr(Pp - SF @ (L.Qsh @ (sp.diags_array(L.Dinv) @ (A @ Pp)))), droptol)   # lumped in-sweep truncation
         L.Pp = csr(Pp)
-        L.R = csr(L.P.T) if not pg else csr((SF @ sp.csr_array((th[len(r):], (r, c)), shape=(nf, nc)) + SC).T)
+        Vm = sp.csr_array((th[len(r):], (r, c)), shape=(nf, nc)) if pg else W
+        Rt = csr(SF @ Vm + SC)
+        if left:                                                 # Theorem 3 left twin: R'^T = (I - M Q#^T Q^T A^T)^k R0^T, same lumped truncation
+            for _ in range(k): Rt = K.row_drop(csr(Rt - sp.diags_array(L.Dinv) @ (L.Qsh.T @ (SF.T @ (A.T @ Rt)))), droptol)
+        L.R = csr(csr(Rt).T)
         levs.append(L)
         A = csr(L.R @ (A @ Pp)); A.eliminate_zeros()
         log('    level n=%d nc=%d nnz(A)=%d nnz(P\')=%d  opt %.0fs  two-grid rho %s' % (n, nc, levs[-1].A.nnz, Pp.nnz, L.topt, rr))
@@ -79,12 +83,13 @@ def evaluate(A, levs, lu, seed=0):
 if __name__ == '__main__':
     out, m, probs = sys.argv[1], int(sys.argv[2]), sys.argv[3].split(',')
     variants = sys.argv[4].split(',') if len(sys.argv) > 4 else ['W0', 'S2', 'pow']
-    pg = len(sys.argv) > 5 and sys.argv[5] == 'pg'; dt = float(sys.argv[6]) if len(sys.argv) > 6 else 0.1
+    pg = len(sys.argv) > 5 and sys.argv[5] in ('pg', 'pgl'); left = len(sys.argv) > 5 and sys.argv[5] in ('gall', 'pgl')
+    dt = float(sys.argv[6]) if len(sys.argv) > 6 else 0.1
     for prob in probs:
         A = csr(ROBUST[prob](m))
         for v in variants:
             print(prob, v, flush=True); t0 = time.time()
-            levs, lu = build(A, v, log=lambda s: print(s, flush=True), pg=pg, droptol=dt); fac, its, opc = evaluate(A, levs, lu)
-            row = dict(prob=prob, m=m, n=A.shape[0], v=v, pg=pg, droptol=dt, nlev=len(levs) + 1, level_rho=[L.rr for L in levs], fac=fac, gmres=its, opc=opc, t=time.time() - t0)
+            levs, lu = build(A, v, log=lambda s: print(s, flush=True), pg=pg, droptol=dt, left=left); fac, its, opc = evaluate(A, levs, lu)
+            row = dict(prob=prob, m=m, n=A.shape[0], v=v, pg=pg, left=left, droptol=dt, nlev=len(levs) + 1, level_rho=[L.rr for L in levs], fac=fac, gmres=its, opc=opc, t=time.time() - t0)
             with open(out, 'a') as f: f.write(json.dumps(row) + '\n')
             print('  %-4s levels %d  stationary factor %.3f  GMRES its %d  op.complexity %.2f  (%.0fs)' % (v, row['nlev'], fac, its, opc, row['t']), flush=True)

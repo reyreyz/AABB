@@ -16,11 +16,12 @@ if __name__ == '__main__':
     out, m, prob, scheds = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4].split(',')
     blocks = sys.argv[5] if len(sys.argv) > 5 else 'WV'
     A0, C, F, pat, W0 = setup(prob, m)
-    if blocks == 'WV':
+    lt = 'thm3' if blocks.endswith('L') else False; blocks0 = blocks.rstrip('L')
+    if blocks0 == 'WV':
         AT = csr(A0.T); spl = np.zeros(A0.shape[0], dtype=np.int32); spl[C] = 1
         V0 = csr(csr(direct_interpolation(AT, soc(AT, 0.25, norm='min'), spl))[F]); V0 = csr(V0.multiply(pat)) + 0 * pat
-        mk = lambda: TwinE(A0, F, C, pat, W0, k=2, Vpat=pat, V0=V0)
-    else: mk = lambda: TwinE(A0, F, C, pat, W0, k=2)
+        mk = lambda: TwinE(A0, F, C, pat, W0, k=2, Vpat=pat, V0=V0, left_twin=lt)
+    else: mk = lambda: TwinE(A0, F, C, pat, W0, k=2, left_twin=lt)
     for sc in scheds:
         T = mk(); th = T.th0; r0 = T.rho(jnp.array(th)); st = [r0]; rej = 0; t0 = time.time()
         for spec in SCHED[sc]:

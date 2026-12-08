@@ -2,7 +2,9 @@
 usage: python twin_sgd_run.py m out.jsonl prob1,prob2  [schedules, default main]  [blocks: W | WV | WZV, default W]
 blocks: W   = W on the distance-2 pattern S, R = P^T (Galerkin)
         WV  = W and V jointly, R = [V; I]^T with V on S, started at V = W0 (i.e. from Galerkin)
-        WZV = W, V and the complement feedback Z (Q = Q0 + P Z, Z on S^T, started at 0)"""
+        WZV = W, V and the complement feedback Z (Q = Q0 + P Z, Z on S^T, started at 0)
+        ...L suffix (WL, WVL, WZVL): R is the Petrov-Galerkin left twin of Theorem 3, R' = R0 (I - A Q Q# M)^k, R0 = [V; I]^T (R'A = R0 A T_Q^k);
+        WL ties V = W (for SPD A: A_c = P'^T A P', the Galerkin locus of the twin coarse space)"""
 from twin_robust import csr
 import sys, json, time, numpy as np; sys.path.insert(0, '/home/user/AABB/rbamg')
 import jax.numpy as jnp
@@ -19,7 +21,8 @@ if __name__ == '__main__':
     scaling = sys.argv[6] if len(sys.argv) > 6 else 'global'
     for prob in probs:
         A0, C, F, pat, W0 = setup(prob, m)
-        kw = {} if blocks == 'W' else dict(Vpat=pat, V0=W0, **({'Zpat': csr(pat.T)} if 'Z' in blocks else {}))
+        kw = {} if blocks in ('W', 'WL') else dict(Vpat=pat, V0=W0, **({'Zpat': csr(pat.T)} if 'Z' in blocks else {}))
+        if blocks.endswith('L'): kw['left_twin'] = 'thm3'          # R' = (T~_Q^k P_V)^T  (Petrov-Galerkin left twin, Theorem 3)
         T = TwinE(A0, F, C, pat, W0, k=2, **kw)
         r0 = T.rho(jnp.array(T.th0)); print(prob, 'n', T.n, '|S|', len(T.w0), 'rho W0 %.4f' % r0, flush=True)
         for sc in scheds:

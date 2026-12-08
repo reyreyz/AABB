@@ -16,7 +16,13 @@ def dense_E(T, th, A):
     if z is not None: Z[np.asarray(T.zr), np.asarray(T.zc)] = z
     V = np.zeros((nf, nc)); V[np.asarray(T.vr), np.asarray(T.vc)] = v
     SF = np.eye(n)[:, F]; SC = np.eye(n)[:, C]
+    if T.vr is None: V = W
     P = SF @ W + SC; Q = SF + P @ Z; Qsh = SF.T - W @ SC.T; R = (SF @ V + SC).T
+    if getattr(T, 'left_twin', False) == 'thm3':             # R' = R0 (I - A Q Q# M)^k
+        R = R @ np.linalg.matrix_power(np.eye(n) - A @ Q @ Qsh @ np.diag(np.asarray(T.Dinv)), T.k)
+    elif getattr(T, 'left_twin', False):                     # R' = (T~^k P_V)^T, T~ = I - Q~0 Q~# M A^T
+        Tt = np.eye(n) - SF @ (SF.T - V @ SC.T) @ np.diag(np.asarray(T.Dinv)) @ A.T
+        R = (np.linalg.matrix_power(Tt, T.k) @ (SF @ V + SC)).T
     TQ = np.eye(n) - Q @ Qsh @ np.diag(np.asarray(T.Dinv)) @ A
     TQk = np.linalg.matrix_power(TQ, T.k); Pp = TQk @ P
     Pi = Pp @ np.linalg.solve(R @ A @ Pp, R @ A)
@@ -29,7 +35,8 @@ if __name__ == '__main__':
         Zpat = csr(pat.T)                                                    # Z on the transposed W pattern (C x F)
         AT = csr(A0.T)
         from pyamg.strength import classical_strength_of_connection as soc
-        T = TwinE(A0, F, C, pat, W0, k=2, Zpat=Zpat, Vpat=pat, V0=W0)
+        lt = {'left': True, 'thm3': 'thm3'}.get(sys.argv[2], False) if len(sys.argv) > 2 else False
+        T = TwinE(A0, F, C, pat, W0, k=2, Zpat=Zpat, Vpat=pat, V0=W0, left_twin=lt)
         rng = np.random.default_rng(0); th = T.th0.copy()
         th[:len(T.w0)] *= 1 + 0.3 * rng.standard_normal(len(T.w0))           # move away from the start in all blocks
         nz = len(T.zr); th[len(T.w0):len(T.w0) + nz] = 0.05 * rng.standard_normal(nz)
