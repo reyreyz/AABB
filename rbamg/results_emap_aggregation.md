@@ -21,6 +21,14 @@
 7. **3D** (section 12): 7-point aniso/jump/helical: gains only on double anisotropy (RS 4.3x); E needs <= 10 cycles
    elsewhere, so by the payoff rule no gain is expected and none is seen.
 
+8. **PW twin fixed at large m** (sections 14, 16): the m=512 heat-flux failure was flow truncation (limit rate flat at
+   0.63); k=4 with Galerkin R = P'^T converges on all 2D test problems to m=512 (aligned aniso 76 cycles, heat flux 56;
+   at m=256 5.3x vs SA on heat flux, 2.7x on rotated aniso; PW and SA fail on two of them).
+9. **Hard 3D** (sections 13, 16): rotated full-tensor Q1 anisotropy: RS twin flat at 19-21 cycles to m=48 (n=111k), gain
+   vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES.  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
+10. **A-priori predictor** (section 15): the symmetric F-GS CR rate of E's split predicts the twin (corr 0.85 over 89
+   pairs; rho_CR < 0.3: 0/51 fail; >= 0.85: 4/4 fail).  CR augmentation of a bad split does not help.
+
 Figures: `latex/figures/emap_strongest_v2.pdf`.
 
 
