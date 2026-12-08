@@ -35,8 +35,8 @@ def row_drop(X, tol):
 
 
 # ---------------------------------------------------------------- literature methods E (one-level setups)
-def setup_E(A, method):
-    """returns dict(P, R, Pdag, Rdag, P0inj, R0inj) for one level of method E on A"""
+def setup_E(A, method, B=None):
+    """returns dict(P, R, Pdag, Rdag, P0inj, R0inj) for one level of method E on A (B: near-nullspace, aggregation)"""
     n = A.shape[0]
     if method in ('RS', 'RSd', 'AIR'):
         if method == 'RS':  ml = pyamg.ruge_stuben_solver(A, max_levels=2, max_coarse=1, keep=True)
@@ -45,7 +45,16 @@ def setup_E(A, method):
         L = ml.levels[0]; C = np.flatnonzero(L.splitting); nc = len(C)
         Sc = csr((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))         # injection on C-points
         return dict(P=csr(L.P), R=csr(L.R), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C)
-    if method in ('SA', 'SAem', 'RN'):
+    if method == 'PW':                                        # Notay pairwise (double pairwise) aggregation, P piecewise constant
+        ml = pyamg.aggregation.pairwise_solver(A, max_levels=2, max_coarse=1)
+        P = csr(ml.levels[0].P); T = csr(P @ sp.diags(1 / np.sqrt(np.asarray(P.multiply(P).sum(axis=0)).ravel())))
+        return dict(P=P, R=csr(P.T), Pdag=csr(T.T), Rdag=T, P0=T, R0=csr(T.T), P0dag=csr(T.T), agg=True)
+    if method in ('SA', 'SAem', 'RN', 'UA'):
+        kw = dict(max_levels=2, max_coarse=1, keep=True) if B is None else dict(max_levels=2, max_coarse=1, keep=True, B=B)
+        if method in ('SA', 'UA'):
+            ml = pyamg.smoothed_aggregation_solver(A, smooth=None if method == 'UA' else 'jacobi', **kw)
+            L = ml.levels[0]; T = csr(L.T); P = csr(L.P); R = csr(L.R)
+            return dict(P=P, R=R, Pdag=csr(T.T), Rdag=T, P0=T, R0=csr(T.T), P0dag=csr(T.T), Bc=ml.levels[1].B, agg=True)
         if method == 'SA':   ml = pyamg.smoothed_aggregation_solver(A, max_levels=2, max_coarse=1, keep=True)
         if method == 'SAem': ml = pyamg.smoothed_aggregation_solver(A, max_levels=2, max_coarse=1, keep=True, smooth='energy')
         if method == 'RN':   ml = pyamg.rootnode_solver(A, max_levels=2, max_coarse=1, keep=True)
@@ -74,6 +83,34 @@ def flow_P(A, P, Pdag, M, k, steps, drop, reproj=False):
             S = S + X
         if drop and reproj: D = row_drop(csr(S - P_), drop); P = csr(P_ + D - P_ @ (Pdag @ D))
         else: P = row_drop(csr(S), drop) if drop else csr(S)
+    return P
+
+
+def pattern_project(X, mask, T):
+    """restrict X to the pattern 'mask' (n x nc, structural) and enforce T^T X = 0 exactly on it:
+       X_ic -= t_i s_(a(i),c) / w_(a(i),c),  s = sum_{i in a} t_i X_ic,  w = sum_{i in a, (i,c) in mask} t_i^2
+       (T has one nonzero per row: aggregation with a scalar near-nullspace)"""
+    Mk = mask.tocoo(); r, c = Mk.row, Mk.col
+    Xc = csr(X); vals = np.asarray(Xc[r, c]).ravel()
+    Tc = csr(T); agg = Tc.indices[Tc.indptr[:-1]]; t = Tc.data[Tc.indptr[:-1]]
+    key = agg[r].astype(np.int64) * Mk.shape[1] + c
+    uk, inv = np.unique(key, return_inverse=True)
+    sk = np.bincount(inv, t[r] * vals, len(uk)); wk = np.bincount(inv, t[r] ** 2, len(uk))
+    vals = vals - t[r] * sk[inv] / wk[inv]
+    return csr((vals, (r, c)), shape=Mk.shape)
+
+
+def flow_P_pattern(A, P, T, M, k, steps, ring=1):
+    """flow (4.5) with increments kept on the pattern of |A|^ring |T| and T^T X = 0 enforced there (exact P0^dag P' = I)"""
+    Ab = csr(abs(A)); Ab.data[:] = 1; mask = csr(abs(T)); mask.data[:] = 1
+    for _ in range(ring): mask = csr(Ab @ mask); mask.data[:] = 1
+    mask = csr(mask + abs(csr(P)).sign())
+    Pd = csr(T.T)
+    for _ in range(steps):
+        S = P; X = P
+        for _ in range(k):
+            TX = X - M @ (A @ X); X = csr(TX - P @ (Pd @ TX)); X = pattern_project(X, mask, T); S = S + X
+        P = csr(S); P.eliminate_zeros()
     return P
 
 
@@ -111,9 +148,9 @@ class Level: pass
 
 
 def build(A0, method, rung, coarsest=100, maxlev=12):
-    levs, A = [], csr(A0)
+    levs, A, B = [], csr(A0), None
     while A.shape[0] > coarsest and len(levs) < maxlev:
-        e = setup_E(A, method)
+        e = setup_E(A, method, B); B = e.get('Bc')
         if e['P'].shape[1] >= 0.9 * A.shape[0] or e['P'].shape[1] == 0: break
         d = A.diagonal(); useF = rung.get('Mf', 'F') == 'F' and 'C' in e
         wf = rung.get('wf')
@@ -127,6 +164,17 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
         if useF:
             mf = np.full(A.shape[0], wf) / d; mf[e['C']] = 0; M = sp.diags(mf)
         else: M = sp.diags(wf / d)
+        if rung.get('flowM', 'jac').startswith('fgs') and 'C' in e:   # truncated Neumann series of F-point GS (D_ff+L_ff)^-1, zero on C
+            p = int(rung['flowM'][3:] or 3); Fm = np.ones(A.shape[0]); Fm[e['C']] = 0
+            Di = sp.diags(Fm / d); Nl = csr(-Di @ sp.tril(A, -1) @ sp.diags(Fm))
+            M = Di; Tk = Di
+            for _ in range(p - 1): Tk = csr(Nl @ Tk); M = M + Tk
+            M = csr(M)
+        elif rung.get('flowM', 'jac').startswith('gs'):          # truncated Neumann series of forward GS (D+L)^-1
+            p = int(rung['flowM'][2:] or 3); Di = sp.diags(1 / d); Nl = csr(-Di @ sp.tril(A, -1))
+            M = Di; Tk = Di
+            for _ in range(p - 1): Tk = csr(Nl @ Tk); M = M + Tk
+            M = csr(M)
         if rung.get('start', 'E') == 'inj':
             P, R = e['P0'], e['R0']; Pdag = e.get('P0dag', e['Pdag']); Rdag = csr(Pdag.T)
         else:
@@ -136,13 +184,16 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
             P, R, Pdag = dual_cf(P, R, e['C'], dual); Rdag = csr(Pdag.T)
         k, drop = rung.get('k', 1), rung.get('drop', 0.0)
         Rgal = rung.get('R', 'E')                              # 'E': E's R (mapped by tR);  'PT': R = P'^T
-        P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False))
+        if rung.get('pat') and e.get('agg'):
+            P1 = flow_P_pattern(A, P, e['P0'], M, k, rung.get('tP', 0), rung['pat'])
+        else: P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False))
         R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
         L = Level(); L.A, L.P, L.R, L.Pdag = A, P1, R1, Pdag
         L.dual = dual if 'C' in e else 'inj'
         if L.dual != 'inj':
             Fm = np.ones(A.shape[0], bool); Fm[e['C']] = False; L.ZF = csr(Pdag[:, np.flatnonzero(Fm)])
             L.biorth = float(abs(Pdag @ P1 - sp.identity(P1.shape[1])).max())   # ||P0^dag P' - I||_max (drop breaks it)
+        L.twgs = bool(rung.get('twgs', 0))                   # twin smoother M' = (I - P' P0^dag) M_GS (exact GS sweep)
         L.sm = 'twin' if rung.get('twin') else rung.get('smoother', 'fcj' if method == 'AIR' else 'gs'); L.D = d
         L.nu, L.nupost, L.wf = rung.get('nu', k), rung.get('nupost', 0), wf
         L.Mfull = not (rung.get('Mf', 'F') == 'F' and 'C' in e)
@@ -170,6 +221,15 @@ class Solver:
             if nu == 0: return x
             x = x.copy()
             for _ in range(nu):
+                if L.twgs and L.dual == 'inj' and not L.Mfull:   # injection dual: M' = F-point GS (forward pre / backward post)
+                    pyamg.relaxation.relaxation.gauss_seidel_indexed(L.A, x, b, L.Fi if not post else L.Fi[::-1], iterations=1)
+                    self.work += L.AF.nnz + 2 * len(L.Fi)
+                    continue
+                if L.twgs:                                    # d = (D+L)^-1 r (forward, pre) / (D+U)^-1 r (backward, post)
+                    xg = x.copy(); pyamg.relaxation.relaxation.gauss_seidel(L.A, xg, b, iterations=1, sweep='backward' if post else 'forward')
+                    dd = xg - x; x = xg - L.P @ (L.Pdag @ dd)
+                    self.work += L.A.nnz + L.Pdag.nnz + L.P.nnz + 3 * len(x)
+                    continue
                 if not L.Mfull and L.dual != 'inj':           # CF, non-injective dual: d = M_F r, x += d - P (Z d_F)
                     dF = L.wf * (b[L.Fi] - L.AF @ x) / L.D[L.Fi]; x[L.Fi] += dF; x = x - L.P @ (L.ZF @ dF)
                     self.work += L.AF.nnz + 3 * len(L.Fi) + L.ZF.nnz + L.P.nnz + len(x)
