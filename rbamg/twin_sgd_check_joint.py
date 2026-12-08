@@ -12,7 +12,8 @@ def dense_E(T, th, A):
     n, F, C, nf, nc = T.n, np.asarray(T.F), np.asarray(T.C), T.nf, T.nc
     w, z = T.split(th); v = T.vpart(th)
     W = np.zeros((nf, nc)); W[np.asarray(T.wr), np.asarray(T.wc)] = w
-    Z = np.zeros((nc, nf)); Z[np.asarray(T.zr), np.asarray(T.zc)] = z
+    Z = np.zeros((nc, nf))
+    if z is not None: Z[np.asarray(T.zr), np.asarray(T.zc)] = z
     V = np.zeros((nf, nc)); V[np.asarray(T.vr), np.asarray(T.vc)] = v
     SF = np.eye(n)[:, F]; SC = np.eye(n)[:, C]
     P = SF @ W + SC; Q = SF + P @ Z; Qsh = SF.T - W @ SC.T; R = (SF @ V + SC).T
