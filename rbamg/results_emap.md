@@ -97,3 +97,35 @@ Largest gains (base E → twin, cycles/WU):
 - Wins concentrate in the advective and anisotropic families (F1, F3–F6). Losses are on isotropic elliptic problems: jumping coefficients, graph Laplacians, isotropic Poisson. There, F-relaxation on E's coarse space is slow and E's Gauss–Seidel smoother is the better choice.
 
 Reading: **the map improves E exactly where compatible relaxation on E's coarse space is fast.** These are the hyperbolic, advection-dominated and strongly anisotropic problems, as the theory predicts (finite k needs fast CR, footnote 12). It does not improve E on isotropic elliptic problems.
+
+### Twin sweep, m = 64 (full table: `results_emap_twin_m64.md`) and the change from m = 32
+
+| family | cases | best twin >1.2× cheaper | base fails, twin converges | everything fails |
+|---|---|---|---|---|
+| F1 anisotropic diffusion | 21 | 9 | 2 | 4 |
+| F2 jumping coefficients | 18 | 0 | 5 | 0 |
+| F3 convection–diffusion | 18 | 2 | 2 | 0 |
+| F4 upwind transport | 9 | 6 | 0 | 0 |
+| F5 anisotropic heat flux | 6 | 4 | 0 | 0 |
+| F6 space–time | 9 | 2 | 0 | 0 |
+| F7 graph Laplacians | 6 | 0 | 0 | 0 |
+
+**Where the twin's cycle counts stay flat while E's grow**, so the gain increases with n (cycles/WU, m=32 → m=64):
+
+| case | E | twin | gain |
+|---|---|---|---|
+| anisotropic heat flux ε=1e-6, AIR | 36/466 → 49/756 | 13/167 → 13/189 | 2.8× → 4.0× |
+| anisotropic heat flux ε=1e-3, RS direct interpolation | 29/281 → 83/833 | 22/217 → 27/290 | 1.3× → 2.9× |
+| rotated anisotropy ε=1e-4, θ=π/8, RS | 57/662 → 94/1174 | 30/319 → 30/362 | 2.1× → 3.2× |
+| grid-aligned anisotropy ε=1e-4, AIR | 14/192 → 22/361 | 9/115 → 10/150 | 1.7× → 2.4× |
+| rotated anisotropy ε=1e-2, RS | 40/464 → 53/662 | 27/281 → 27/315 | 1.65× → 2.1× |
+| upwind transport, stagnation, RS | 6/86 → 8/122 | 4/46 → 4/52 | 1.9× → 2.3× |
+| upwind transport, jump, RS | 7/95 → 11/137 | 6/51 → 7/64 | 1.9× → 2.1× |
+
+**Robustness.** At m = 64, E fails where the twin converges in 9 cases:
+- recirculating convection–diffusion ε=1e-4, RS (twin: 6–7 cycles);
+- lognormal coefficients, contrast 1e6, for RS, RS direct interpolation and AIR (twin: 14–26 cycles);
+- checkerboard coefficients, AIR (twin: 12 cycles);
+- rotated anisotropy, RS direct interpolation.
+
+**Not robust gains.** The 6.9× on space–time advection at CFL 4 was a small-size effect: it is 1.8× at m = 64. The recirculating gain for AIR drops from 1.38× to 1.12×. Isotropic elliptic problems (jumps where E converges, graph Laplacians, isotropic Poisson) still show no gain.
