@@ -92,8 +92,16 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
     while A.shape[0] > coarsest and len(levs) < maxlev:
         e = setup_E(A, method)
         if e['P'].shape[1] >= 0.9 * A.shape[0] or e['P'].shape[1] == 0: break
-        wf = rung.get('wf', 1.0); d = A.diagonal()
-        if rung.get('Mf', 'F') == 'F' and 'C' in e:
+        d = A.diagonal(); useF = rung.get('Mf', 'F') == 'F' and 'C' in e
+        wf = rung.get('wf')
+        if wf is None:                                        # SA's rule on the relaxed block: w = min(1, 4/(3 rho))
+            from pyamg.util.linalg import approximate_spectral_radius
+            if useF:
+                F = np.setdiff1d(np.arange(A.shape[0]), e['C']); Aff = csr(A[F][:, F])
+                rho = approximate_spectral_radius(csr(sp.diags(1 / d[F]) @ Aff))
+            else: rho = approximate_spectral_radius(csr(sp.diags(1 / d) @ A))
+            wf = min(1.0, 4 / (3 * rho))
+        if useF:
             mf = np.full(A.shape[0], wf) / d; mf[e['C']] = 0; M = sp.diags(mf)
         else: M = sp.diags(wf / d)
         if rung.get('start', 'E') == 'inj':
@@ -105,7 +113,9 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
         P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop)
         R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
         L = Level(); L.A, L.P, L.R, L.Pdag = A, P1, R1, Pdag
-        L.sm = rung.get('smoother', 'fcj' if method == 'AIR' else 'gs'); L.D = d
+        L.sm = 'twin' if rung.get('twin') else rung.get('smoother', 'fcj' if method == 'AIR' else 'gs'); L.D = d
+        L.nu, L.nupost, L.wf = rung.get('nu', k), rung.get('nupost', 0), wf
+        L.Mfull = not (rung.get('Mf', 'F') == 'F' and 'C' in e)
         L.isC = np.zeros(A.shape[0], bool)
         if 'C' in e: L.isC[e['C']] = True
         L.Fi, L.Ci = np.flatnonzero(~L.isC), np.flatnonzero(L.isC)
@@ -125,6 +135,17 @@ class Solver:
 
     def smooth(self, L, x, b, post):
         x0 = x
+        if L.sm == 'twin':                                    # twin smoother M' = Q Q^dagger M, the flow's M
+            nu = L.nupost if post else L.nu
+            if nu == 0: return x
+            x = x.copy()
+            for _ in range(nu):
+                if not L.Mfull:                               # CF: Q^dagger M_F = 0  ->  plain F-relaxation
+                    x[L.Fi] += L.wf * (b[L.Fi] - L.AF @ x) / L.D[L.Fi]; self.work += L.AF.nnz + 3 * len(L.Fi)
+                else:                                         # aggregation: d = M r - P (Pdag M r)
+                    dd = L.wf * (b - L.A @ x) / L.D; dd = dd - L.P @ (L.Pdag @ dd); x = x + dd
+                    self.work += L.A.nnz + L.P.nnz + L.Pdag.nnz + 4 * len(x)
+            return x
         if L.sm == 'gs':                                      # symmetric Gauss-Seidel
             x = x.copy(); pyamg.relaxation.relaxation.gauss_seidel(L.A, x, b, iterations=1, sweep='symmetric')
             self.work += 2 * (L.A.nnz + len(x))
@@ -169,14 +190,13 @@ def run(A, method, rung, tol=1e-8, maxit=100, seed=0):
         return dict(ok=False, err=repr(ex)[:120])
 
 
-LADDER = {                                                     # rungs in theory order
-    'E': dict(),                                               # Markovian, literature transfer operators
-    'inj k2': dict(start='inj', tP=1, k=2, R='PT', drop=0.05), # (4.2)->(4.3): injection, W = (I + T_ff) T_fc, R = P'^T
-    'inj k2 R1': dict(start='inj', tP=1, k=2, tR=1, drop=0.05),# injection start, P flow + restriction towards (3.4)
-    'E P1': dict(tP=1, drop=0.05),                             # flow of E's P, one step (k = 1)
-    'E P1 k2': dict(tP=1, k=2, drop=0.05),
-    'E P2': dict(tP=2, drop=0.05),
-    'E P1R1': dict(tP=1, tR=1, drop=0.05),                     # plus restriction flow (3.4)
-    'E P1R1 k2': dict(tP=1, tR=1, k=2, drop=0.05),
-    'E P1R1 cr': dict(tP=1, tR=1, drop=0.05, cr=1),            # non-Markovian rung (3.9): CR smoother
+LADDER = {                                                     # E and its approximate Markovian twins E(P', R, M')
+    'E': dict(),                                               # literature method, native smoother
+    'tw inj k2': dict(twin=1, start='inj', tP=1, k=2, nu=2),   # injection (4.2), W = (I+T_ff)T_fc (4.3), R injection
+    'tw inj k3': dict(twin=1, start='inj', tP=1, k=3, nu=3, drop=0.05),
+    'tw inj k2 R1': dict(twin=1, start='inj', tP=1, k=2, nu=2, tR=1, drop=0.05),   # + restriction towards (3.4)
+    'tw E k1': dict(twin=1, tP=1, k=1, nu=1, drop=0.05),       # flow of E's P (4.5), twin smoother, E's R
+    'tw E k2': dict(twin=1, tP=1, k=2, nu=2, drop=0.05),
+    'tw E k2 R1': dict(twin=1, tP=1, k=2, nu=2, tR=1, drop=0.05),
+    'tw E k2 R1 post': dict(twin=1, tP=1, k=2, nu=2, nupost=1, tR=1, drop=0.05),
 }
