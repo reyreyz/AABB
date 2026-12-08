@@ -1,0 +1,1 @@
+{"prob": "recirculating", "m": 63, "n": 3969, "v": "W0", "pg": true, "droptol": 0.1, "nlev": 6, "level_rho": [[null, null], [null, null], [null, null], [null, null], [null, null]], "fac": 0.740913201723863, "gmres": 57, "opc": 6.7432246210381255, "t": 1.5496573448181152}
