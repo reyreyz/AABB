@@ -19,7 +19,8 @@ import twin_setup_kernels as K
 K.LUMP = True
 
 SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), ('pow', 4, 200, 0.03)],
-         'ml': [('S2', 2, 400, 0.05), ('pow', 4, 200, 0.03)],
+         'ml': [('S2', 2, 400, 0.05), ('pow', 4, 200, 0.03)],                     # fails at n~4e3: S2 stage drives rho 0.11 -> 0.97
+         'mlpow': [('pow', 4, 400, 0.03), ('pow', 8, 200, 0.02)],                # power objectives only (keeps control of rho)
          'main': [('S2', 2, 600, 0.05), ('pow', 4, 300, 0.03), ('pow', 8, 200, 0.02)]}
 
 class Lev: pass
