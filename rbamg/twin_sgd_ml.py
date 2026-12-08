@@ -26,7 +26,7 @@ SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), (
 
 class Lev: pass
 
-def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0.1, left=False):
+def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0.1, left=False, acdrop=0.0):
     levs = []
     while A.shape[0] > nmin:
         A = csr(A); S = soc(A, 0.25, norm='min'); spl = RS(S, second_pass=True)
@@ -63,6 +63,7 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
         L.R = csr(csr(Rt).T)
         levs.append(L)
         A = csr(L.R @ (A @ Pp)); A.eliminate_zeros()
+        if acdrop > 0: A = csr(K.row_drop(A, acdrop))         # non-Galerkin: lumped dropping of A_c (row sums kept)
         log('    level n=%d nc=%d nnz(A)=%d nnz(P\')=%d  opt %.0fs  two-grid rho %s' % (n, nc, levs[-1].A.nnz, Pp.nnz, L.topt, rr))
     return levs, spla.splu(sp.csc_matrix(A))
 
