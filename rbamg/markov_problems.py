@@ -71,7 +71,41 @@ def drift(N, d=0.9):
     return _A_from_P(W / 4.0 + sp.diags(1 - s / 4))
 
 
-PROBS = {'lattice': lambda m: lattice(m), 'tandem': lambda m: tandem(m), 'planar': lambda m: planar(m * m),
+def tandem3(N, mu=0.24, mus=(0.25, 0.25, 0.26)):
+    """three queues in tandem, lengths 0..N-1 each (N^3 states)"""
+    idx = np.arange(N ** 3).reshape(N, N, N); r, c, v = [], [], []
+    for i in range(N):
+        for j in range(N):
+            for k in range(N):
+                s0 = idx[i, j, k]
+                if i < N - 1: r.append(s0); c.append(idx[i + 1, j, k]); v.append(mu)
+                if i > 0 and j < N - 1: r.append(s0); c.append(idx[i - 1, j + 1, k]); v.append(mus[0])
+                if j > 0 and k < N - 1: r.append(s0); c.append(idx[i, j - 1, k + 1]); v.append(mus[1])
+                if k > 0: r.append(s0); c.append(idx[i, j, k - 1]); v.append(mus[2])
+    W = sp.csr_matrix((v, (r, c)), shape=(N ** 3, N ** 3)); s = np.asarray(W.sum(axis=1)).ravel()
+    return _A_from_P(W + sp.diags(1 - s))
+
+
+def dplanar(n, seed=0, p_both=0.3):
+    """random walk on a directed planar graph: Delaunay edges, each kept in both directions with probability
+    p_both, otherwise in one random direction; restricted to the largest strongly connected component"""
+    from scipy.spatial import Delaunay
+    from scipy.sparse.csgraph import connected_components
+    rng = np.random.default_rng(seed); pts = rng.random((n, 2)); tri = Delaunay(pts).simplices
+    e = np.vstack([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.unique(np.sort(e, axis=1), axis=0)
+    u = rng.random(len(e)); both = u < p_both; flip = rng.random(len(e)) < 0.5
+    e1 = np.where(flip[:, None], e[:, ::-1], e)
+    E = np.vstack([e1, e[both][:, ::-1] if True else e1[:0]]); E = np.vstack([E, np.where(flip[both][:, None], e[both], e[both][:, ::-1])]) if False else E
+    E = np.vstack([e1, e1[both][:, ::-1]])
+    W = sp.csr_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(n, n)); W.data[:] = 1
+    nc, lab = connected_components(W, directed=True, connection='strong')
+    keep = np.flatnonzero(lab == np.bincount(lab).argmax()); W = sp.csr_matrix(W[keep][:, keep])
+    s = np.asarray(W.sum(axis=1)).ravel()
+    return _A_from_P(sp.diags(1 / s) @ W)
+
+
+PROBS = {'tandem_heavy': lambda m: tandem(m, 0.32, 0.34, 0.34), 'tandem3': lambda m: tandem3(m),
+         'dplanar': lambda m: dplanar(m * m),'lattice': lambda m: lattice(m), 'tandem': lambda m: tandem(m), 'planar': lambda m: planar(m * m),
          'drift': lambda m: drift(m)}
 
 

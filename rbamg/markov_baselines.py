@@ -105,3 +105,52 @@ def solve(A, method='MLA', gamma=1, tol=1e-10, maxit=200, **kw):
         x = H.cycle(x); r = np.linalg.norm(A @ x, 1) / r0; res.append(r); wus.append(H.work)
         if r < tol or not np.isfinite(r): break
     return x, res, wus
+
+
+class Frozen:
+    """SAM / MLA hierarchy frozen after `freeze` multiplicative cycles at the iterate x_f, then used as a fixed
+    additive V-cycle on A x = 0: P_l = diag(x_f,l) Pb_l, R_l = Rb_l, A_{l+1} = R_l A_l P_l (the strongest
+    cost baseline: no per-cycle re-assembly).  Coarsest level: least-squares solve of the singular system."""
+    def __init__(self, A, x, method='SAM', theta=0.25, omega=0.7, sa_omega=2 / 3, coarsest=100, nu=(1, 1)):
+        self.levels, self.omega, self.nu = [], omega, nu; self.nnz0 = A.nnz; self.work = 0.0
+        A = csr(A)
+        while A.shape[0] > coarsest:
+            Ab = csr(A @ sp.diags(np.maximum(x, 1e-300)))
+            Q = csr(standard_aggregation(sp.csr_array(strength(Ab, theta)))[0])
+            if method == 'SAM':
+                db = Ab.diagonal(); Pb = csr(Q - sa_omega * sp.diags(1 / db) @ (Ab @ Q))
+                Rb = csr(Q.T - sa_omega * (Q.T @ Ab) @ sp.diags(1 / db))
+            else: Pb, Rb = Q, csr(Q.T)
+            P = csr(sp.diags(x) @ Pb); Ac = csr(Rb @ A @ P)
+            if Ac.shape[0] >= 0.9 * A.shape[0]: break
+            self.levels.append((A, P, Rb)); A = Ac; x = np.ones(Ac.shape[0])
+        self.Ac = A.toarray(); self.Acp = np.linalg.pinv(self.Ac)
+
+    def W(self, w): self.work += w / self.nnz0
+
+    def vcycle(self, l, b, x):
+        if l == len(self.levels):
+            self.W(self.Ac.size); return self.Acp @ b
+        A, P, R = self.levels[l]; d = A.diagonal()
+        for _ in range(self.nu[0]): x = x + self.omega * (b - A @ x) / d; self.W(A.nnz + 2 * len(x))
+        r = b - A @ x; self.W(A.nnz + len(x))
+        rc = R @ r; self.W(R.nnz)
+        e = self.vcycle(l + 1, rc, np.zeros(R.shape[0]))
+        x = x + P @ e; self.W(P.nnz + len(x))
+        for _ in range(self.nu[1]): x = x + self.omega * (b - A @ x) / d; self.W(A.nnz + 2 * len(x))
+        return x
+
+
+def solve_frozen(A, method='SAM', freeze=3, tol=1e-10, maxit=200, **kw):
+    """`freeze` multiplicative cycles (charged), then the frozen additive V-cycle (charged per cycle; its one-time
+    assembly is not charged, as for the twins)"""
+    H = Hierarchy(A, method, gamma=1, freeze=None, **kw)
+    x = np.random.default_rng(0).random(A.shape[0]) + 0.5; x /= x.sum()
+    r0 = np.linalg.norm(A @ x, 1); res, wus = [1.0], [0.0]
+    for _ in range(freeze):
+        x = H.cycle(x); res.append(np.linalg.norm(A @ x, 1) / r0); wus.append(H.work)
+    F = Frozen(A, x, method); F.work = H.work * A.nnz / F.nnz0; b = np.zeros(A.shape[0])
+    for k in range(maxit - freeze):
+        x = F.vcycle(0, b, x); x /= x.sum(); res.append(np.linalg.norm(A @ x, 1) / r0); wus.append(F.work)
+        if res[-1] < tol or not np.isfinite(res[-1]): break
+    return x, res, wus
