@@ -8,7 +8,7 @@ usage: python twin_sgd_ml.py out.jsonl m prob1,prob2 [variants=W0,S2,pow,main] [
   gal: R = P^T;  gall: R = P'_L^T left twin with V = W;  pgl: Theorem 3 left twin R' = R0 (I - A Q Q# M)^k, R0 = [V; I]^T, V optimized;  pg: R = [V; I]^T with V on the same pattern, started at direct interpolation of A^T and optimized jointly with W"""
 import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, '/home/user/AABB/rbamg')
-from twin_sgd import TwinE, adam
+from twin_sgd import TwinE, adam, adam_block
 import jax.numpy as jnp
 from twin_amg_problems import ROBUST
 from pyamg.strength import classical_strength_of_connection as soc
@@ -21,6 +21,7 @@ K.LUMP = True
 SCHED = {'W0': [], 'S2': [('S2', 2, 400, 0.05)], 'pow': [('S2', 2, 200, 0.05), ('pow', 4, 200, 0.03)],
          'ml': [('S2', 2, 400, 0.05), ('pow', 4, 200, 0.03)],                     # fails at n~4e3: S2 stage drives rho 0.11 -> 0.97
          'mlpow': [('pow', 4, 400, 0.03), ('pow', 8, 200, 0.02)],                # power objectives only (keeps control of rho)
+         'mlblock': [('block', 4, 200, 0.03, 8), ('block', 8, 100, 0.02, 8)],      # saddle flow, r = 8
          'main': [('S2', 2, 600, 0.05), ('pow', 4, 300, 0.03), ('pow', 8, 200, 0.02)]}
 
 class Lev: pass
@@ -37,8 +38,12 @@ def build(A, variant, k=2, omega=2 / 3, nmin=300, log=print, pg=False, droptol=0
             T = TwinE(A, F, C, pat, W0, k=k, omega=omega, Vpat=pat, V0=V0, left_twin='thm3' if left else False)
         else: T = TwinE(A, F, C, pat, W0, k=k, omega=omega, left_twin='thm3' if left else False)
         th = T.th0; t0 = time.time()
-        for kind, m, steps, lr in SCHED[variant]:
-            th, _, _ = adam(T, th, kind=kind, m=m, steps=steps, probes=4, lr=lr, refresh=50, verbose=False)
+        for spec in SCHED[variant]:
+            kind, m, steps, lr = spec[:4]
+            if kind == 'block':                                  # saddle flow with a tracked block V (r = spec[4])
+                th, _, _ = adam_block(T, th, m=m, steps=steps, lr=lr, r=spec[4] if len(spec) > 4 else 4)
+            else:
+                th, _, _ = adam(T, th, kind=kind, m=m, steps=steps, probes=4, lr=lr, refresh=50, verbose=False)
         rr = (None, None)
         if SCHED[variant]:                                       # safeguard: O(n) power estimates of the level two-grid rho(E)
             rr = (T.rho(jnp.array(T.th0)), T.rho(jnp.array(th)))
