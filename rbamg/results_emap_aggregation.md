@@ -485,3 +485,30 @@ aligned anisotropy again (diverges at m=256, 512), so k=4 is a sweet spot rather
 
 For the C/F hybrid twin (tw JG, Jacobi flow) k does not matter (`jg_k.py`, m=128: heat flux RS 22/21/19 cycles for
 k=2/4/6, AIR 12/12/12, rotated aniso 19/19/19): the Jacobi flow on the F-block reaches its fixed point quickly.
+
+
+## 15. A-priori predictor: CR rate of E's split (`cr_predict.py` -> `results_cr_predict_m64.jsonl`)
+
+For every (problem, C/F method) pair of the m=64 sweep with a twin (tw JG / tw FGS), compute
+rho_CR = rho((I - U_ff^-1 A_ff)(I - L_ff^-1 A_ff)) on E's own split (symmetric F-point GS, sparse power iteration; when
+A_ff is diagonal, e.g. red-black splits, rho_CR = 0 and the iteration returns NaN - counted as 0), and compare
+with the measured multilevel twin convergence factor (best of tw JG / tw FGS; 9.9 = failed).
+
+89 pairs (plus 30 with diagonal A_ff):
+
+| rho_CR | pairs | twin fails | median twin factor |
+|---|---|---|---|
+| < 0.3 | 51 | 0 | 0.18 |
+| 0.3-0.5 | 17 | 1 | 0.44 |
+| 0.5-0.7 | 17 | 0 | 0.67 |
+| >= 0.85 | 4 | 4 | - |
+
+corr(rho_CR, twin factor) = 0.85 on converging pairs.  The 4 predicted failures are RS/RSd on grid-aligned anisotropy
+(eps 1e-2, 1e-4; rho_CR 0.94-1.00: RS semi-coarsens but the F-block keeps the strong lines).  The one unpredicted
+failure is PWr on rotated anisotropy eps = 1e-4 (rho_CR = 0.41): a coarse-level effect, not the fine-level limit.
+rho_CR is a two-grid lower bound; the multilevel factor exceeds it when rho_CR is small (coarse-level compounding:
+the floor is ~0.2 for C/F twins), and tracks it closely for rho_CR >= 0.4.
+
+**Practical rule:** set up E, compute rho_CR (cost ~ a few dozen F-sweeps), and build the twin only if rho_CR < ~0.7;
+among several literature methods pick the one with the smallest rho_CR (that is also the 3D heat-flux lesson, section 13:
+RS 0.82 -> twin fails; AIR 0.24 -> twin wins).
