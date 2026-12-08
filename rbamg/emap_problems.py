@@ -156,3 +156,54 @@ def heatflux3d(m, eps=1e-6):
 FAMILIES['F8 3D'] = [('aniso3d z 1e-2', aniso3d, dict(eps=1e-2, axis='z')), ('aniso3d z 1e-4', aniso3d, dict(eps=1e-4, axis='z')),
                      ('aniso3d yz 1e-3', aniso3d, dict(eps=1e-3, axis='yz')), ('jump3d 1e4', jump3d, dict(contrast=1e4)),
                      ('helical3d 1e-6', heatflux3d, dict(eps=1e-6)), ('poisson3d', aniso3d, dict(eps=1.0))]
+
+
+def _fe1d(m):
+    """1D linear FE on (0,1), m interior nodes, h = 1/(m+1): mass M, stiffness S, first-derivative C_ij = int phi_j' phi_i"""
+    h = 1.0 / (m + 1); e = np.ones(m)
+    M = sp.diags([e[:-1] * h / 6, e * 2 * h / 3, e[:-1] * h / 6], [-1, 0, 1])
+    S = sp.diags([-e[:-1] / h, e * 2 / h, -e[:-1] / h], [-1, 0, 1])
+    C = sp.diags([-e[:-1] / 2, e[:-1] / 2], [-1, 1])
+    return M, S, C
+
+
+def aniso3d_rot(m, eps=1e-3, phi=np.pi / 8, psi=np.pi / 6):
+    """F8 3D rotated anisotropy, trilinear Q1 FE (27-point), K = R diag(1, eps, eps) R^T with R = Rz(phi) Ry(psi):
+       strong direction tilted off all grid axes (1D-like strong coupling along a skew line)"""
+    cz, sz, cy, sy = np.cos(phi), np.sin(phi), np.cos(psi), np.sin(psi)
+    R = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    K = R @ np.diag([1, eps, eps]) @ R.T
+    M, S, C = _fe1d(m); kr = lambda a, b, c: sp.kron(sp.kron(a, b), c)
+    A = 0
+    for i in range(3):
+        for j in range(3):
+            fac = []
+            for k in range(3):                                       # int K_ij d_i u d_j v: derivative factor on axes i, j
+                if k == i == j: fac.append(S)
+                elif k == i: fac.append(C.T)
+                elif k == j: fac.append(C)
+                else: fac.append(M)
+            A = A + K[i, j] * kr(*fac)
+    return csr(sp.csr_matrix(A) * (m + 1))                           # scale ~ h^-2 per h^3 element -> h^-1; rescale O(1)
+
+
+def convdiff3d(m, eps=1e-4, wind='helical'):
+    """F8 3D -eps Lap u + b.grad u, first-order upwind FD, Dirichlet; 'helical' = recirculation in (x,y) + uniform lift"""
+    h = 1.0 / (m + 1); n = m ** 3; idx = np.arange(n).reshape(m, m, m)
+    X, Y, Z = np.meshgrid(*((np.arange(1, m + 1) * h,) * 3), indexing='ij')
+    bx, by, bz = 4 * X * (X - 1) * (1 - 2 * Y), -4 * Y * (Y - 1) * (1 - 2 * X), 0.3 * np.ones_like(X)
+    if wind == 'recirc': bz = 0 * bz
+    r, c, v = [], [], []; diag = np.full(n, 6 * eps / h ** 2) + (np.abs(bx) + np.abs(by) + np.abs(bz)).ravel() / h
+    for ax, b in ((0, bx), (1, by), (2, bz)):
+        for d in (1, -1):
+            sf = [slice(None)] * 3; st = [slice(None)] * 3
+            sf[ax] = slice(0, m - 1) if d == 1 else slice(1, m); st[ax] = slice(1, m) if d == 1 else slice(0, m - 1)
+            bb = d * b[tuple(sf)]; w = -eps / h ** 2 - np.maximum(-bb, 0) / h
+            r.append(idx[tuple(sf)].ravel()); c.append(idx[tuple(st)].ravel()); v.append(w.ravel())
+    A = sp.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), shape=(n, n))
+    return csr(A + sp.diags(diag))
+
+
+FAMILIES['F9 3D hard'] = [('aniso3d rot 1e-3', aniso3d_rot, dict(eps=1e-3)), ('aniso3d rot 1e-5', aniso3d_rot, dict(eps=1e-5)),
+                          ('convdiff3d helical 1e-4', convdiff3d, dict(eps=1e-4)),
+                          ('convdiff3d recirc 1e-4', convdiff3d, dict(eps=1e-4, wind='recirc'))]

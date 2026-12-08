@@ -375,3 +375,37 @@ recirculating eps=1e-4 195 WU) and gains 1.6x on rotated anisotropy.
 | pw_heatflux | PW | cap | - | 1.27 |
 | pw_heatflux | SA | cap | - | 1.12 |
 | pw_heatflux | PW twin | cap | - | 2.23 |
+
+
+## 12. 3D (F8: 7-point FV, `emap_sweep.py` -> `results_emap_3d_m{16,24,32}.jsonl`)
+
+m=24 (n=13824), V-cycle cycles/WU to 1e-8:
+
+| family | problem | best E (method) | best twin (method, rung) | gain vs best E | per-method gains (E->twin) |
+|---|---|---|---|---|---|
+| F8 3D | aniso3d z 1e-2 | 6/112 RS | 9/110 AIR tw FGS | 1.02 | RS 1.0, AIR 1.1, RSd 1.0, PW 1.1 |
+| F8 3D | aniso3d z 1e-4 | 10/108 AIR | 9/110 AIR tw FGS | 0.98 | RS 0.9, AIR 1.0, RSd 0.9, PW 1.1 |
+| F8 3D | aniso3d yz 1e-3 | 4/34 AIR | 3/22 AIR tw FGS | 1.55 | RS 4.3, AIR 1.6, RSd 4.3, PW 1.5 |
+| F8 3D | jump3d 1e4 | 6/94 RS | 16/173 RS tw JG | 0.54 | RS 0.5, AIR 0.6, RSd 0.4, PW 0.6 |
+| F8 3D | helical3d 1e-6 | 7/114 RSd | 12/145 RSd tw FGS | 0.79 | RS 0.8, AIR 0.7, RSd 0.8, PW 0.9 |
+| F8 3D | poisson3d | 8/77 SA | 10/125 RSd tw JG | 0.62 | RS 0.7, AIR 0.7, RSd 0.7, PW 0.4 |
+
+problems: 6; twin better than the best literature E on 2; >=1.5x on 1; >=2x on 0; worse on 4; rescues 0
+
+m=16:
+
+| family | problem | best E (method) | best twin (method, rung) | gain vs best E | per-method gains (E->twin) |
+|---|---|---|---|---|---|
+| F8 3D | aniso3d z 1e-2 | 8/87 AIR | 9/101 RSd tw JG | 0.86 | RS 1.1, AIR 0.9, RSd 1.1, PW 0.8 |
+| F8 3D | aniso3d z 1e-4 | 8/82 AIR | 9/102 AIR tw FGS | 0.81 | RS 1.0, AIR 0.8, RSd 1.0, PW 0.9 |
+| F8 3D | aniso3d yz 1e-3 | 4/33 AIR | 3/22 AIR tw FGS | 1.53 | RS 4.3, AIR 1.5, RSd 4.3, PW 1.1 |
+| F8 3D | jump3d 1e4 | 6/90 RS | 18/172 RSd tw FGS | 0.52 | RS 0.5, AIR 0.7, RSd 0.5, PW 0.6 |
+| F8 3D | helical3d 1e-6 | 7/110 RS | 12/131 RSd tw FGS | 0.84 | RS 0.8, AIR 0.7, RSd 0.8, PW 0.7 |
+| F8 3D | poisson3d | 8/76 SA | 9/102 RS tw JG | 0.75 | RS 0.8, AIR 1.1, RSd 0.8, PW 0.6 |
+
+problems: 6; twin better than the best literature E on 1; >=1.5x on 1; >=2x on 0; worse on 5; rescues 0
+
+Reading: E needs <= 10 cycles on every F8 problem, so by the payoff rule (section 8) little gain is expected. The one
+gain is the double anisotropy (yz 1e-3), where RS/RSd semi-coarsening misses one weak direction and the twin repairs
+it (4.3x for RS). The helical problem is diagonal-K only (not truly field-aligned) and is therefore easy. Harder 3D
+cases (full-tensor rotated anisotropy, 3D recirculation) are in section 13.
