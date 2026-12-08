@@ -317,4 +317,7 @@ LADDER = {                                                     # E and its appro
     'tw E k2': dict(twin=1, tP=1, k=2, nu=2, drop=0.05),
     'tw E k2 R1': dict(twin=1, tP=1, k=2, nu=2, tR=1, drop=0.05),
     'tw E k2 R1 post': dict(twin=1, tP=1, k=2, nu=2, nupost=1, tR=1, drop=0.05),
+    'tw JG': dict(twin=1, twgs=1, tP=1, k=2, nu=1, nupost=1, tR=1, drop=0.05),           # Jacobi flow, F-GS smoother
+    'tw FGS': dict(twin=1, twgs=1, flowM='fgs3', tP=1, k=2, nu=1, nupost=1, tR=1, drop=0.05),   # F-GS flow and smoother
 }
+SWEEP2 = ['E', 'tw E k2 R1 post', 'tw JG', 'tw FGS']

@@ -1,0 +1,49 @@
+% Strongest E -> E' cases, v2 (data: emap_v2_plotdata.py).  Needs \input{pgfplots/ex1_styles}.
+% Total work to relative residual 1e-8 vs n = m^2 (m = 32..256).  Crosses: run stopped (200-cycle cap), at the work spent.
+\providecommand{\ecdata}{pgfplots/data}
+\pgfplotsset{
+  pEb/.style={cM, line width=0.9pt, mark=o, mark size=1.5pt},
+  pTJ/.style={cMp!55!white, line width=0.9pt, densely dashed, mark=triangle*, mark size=1.6pt, mark options={solid}},
+  pTw/.style={cMp, line width=1.3pt, mark=square*, mark size=1.3pt},
+  pSAr/.style={cRN, line width=0.9pt, mark=diamond*, mark size=1.7pt},
+  pBad/.style={only marks, mark=x, mark size=2.6pt, line width=0.9pt},
+  e2/.style={exone, width=4.0cm, height=3.1cm, xmode=log, ymode=log, log basis x=2,
+    xtick={1024,4096,16384,65536}, xticklabels={$2^{10}$,$2^{12}$,$2^{14}$,$2^{16}$}, xmin=700, xmax=95000,
+    ymin=25, ymax=5000, ytick={100,1000}},
+}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group name=g, group size=3 by 2, horizontal sep=0.6cm, vertical sep=1.35cm,
+    yticklabels at=edge left, ylabels at=edge left}, e2]
+\nextgroupplot[title={heat flux, $E$ = AIR}, ylabel={WU to $10^{-8}$}, legend to name=e2legend, legend columns=3]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_heatflux_air_E.dat}; \addlegendentry{$E$ (RS, AIR or pairwise aggregation PW)}
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e2_heatflux_air_twinJ.dat}; \addlegendentry{twin, Jacobi F-relaxation}
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_heatflux_air_twinJG.dat}; \addlegendentry{twin, F-point GS smoother}
+  \addlegendimage{pSAr}\addlegendentry{SA (reference, PW panels)}
+  \addlegendimage{pBad, black}\addlegendentry{stopped (200-cycle cap)}
+\nextgroupplot[title={rotated aniso., $E$ = RS}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_aniso_rs_E.dat};
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e2_aniso_rs_twinJ.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_aniso_rs_twinJG.dat};
+\nextgroupplot[title={stagnation, $E$ = RS}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_stag_rs_E.dat};
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e2_stag_rs_twinJ.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_stag_rs_twinJG.dat};
+\nextgroupplot[title={heat flux, $E$ = RS}, ylabel={WU to $10^{-8}$}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_heatflux_rs_E.dat};
+  \addplot[pTJ] table[x=n,y=WU] {\ecdata/e2_heatflux_rs_twinJ.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_heatflux_rs_twinJG.dat};
+\nextgroupplot[title={aligned aniso., $E$ = PW}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_pw_aniso4_PW.dat};
+  \addplot[pBad, cM] table[x=n,y=WU] {\ecdata/e2_pw_aniso4_PW_bad.dat};
+  \addplot[pBad, cRN] table[x=n,y=WU] {\ecdata/e2_pw_aniso4_SA_bad.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_pw_aniso4_PWtwin.dat};
+\nextgroupplot[title={heat flux, $E$ = PW}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/e2_pw_heatflux_PW.dat};
+  \addplot[pBad, cM] table[x=n,y=WU] {\ecdata/e2_pw_heatflux_PW_bad.dat};
+  \addplot[pSAr] table[x=n,y=WU] {\ecdata/e2_pw_heatflux_SA.dat};
+  \addplot[pBad, cRN] table[x=n,y=WU] {\ecdata/e2_pw_heatflux_SA_bad.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/e2_pw_heatflux_PWtwin.dat};
+\end{groupplot}
+\node[font=\footnotesize] at ($(g c2r2.south)+(0,-0.62)$) {unknowns $n=m^2$};
+\node at ($(g c2r2.south)+(0,-1.2)$) {\pgfplotslegendfromname{e2legend}};
+\end{tikzpicture}
