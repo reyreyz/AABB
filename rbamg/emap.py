@@ -61,12 +61,19 @@ def setup_E(A, method):
 
 
 # ---------------------------------------------------------------- the map (flow of transfer operators)
-def flow_P(A, P, Pdag, M, k, steps, drop):
+def flow_P(A, P, Pdag, M, k, steps, drop, reproj=False):
+    """reproj: after truncating an increment X, apply Q again (X <- X - P Pdag X) so that Pdag X = 0 and
+       Pdag P' = I hold exactly (only matters for non-injective duals; injection increments have zero C-rows)."""
     for _ in range(steps):
-        S = P; X = P
+        S = P; X = P; P_ = P
         for _ in range(k):                                    # X <- Q T X = T X - P (Pdag T X)
-            TX = X - M @ (A @ X); X = csr(TX - P @ (Pdag @ TX)); X = row_drop(X, drop) if drop else X; S = S + X
-        P = row_drop(csr(S), drop) if drop else csr(S)
+            TX = X - M @ (A @ X); X = csr(TX - P @ (Pdag @ TX))
+            if drop:
+                X = row_drop(X, drop)
+                if reproj: X = csr(X - P_ @ (Pdag @ X))
+            S = S + X
+        if drop and reproj: D = row_drop(csr(S - P_), drop); P = csr(P_ + D - P_ @ (Pdag @ D))
+        else: P = row_drop(csr(S), drop) if drop else csr(S)
     return P
 
 
@@ -82,6 +89,22 @@ def flow_R(A, R, P, Pdag, M, k, steps, drop):
         SQ = csr(S - (S @ P) @ Pdag)
         R = csr(R - SQ @ M); R = row_drop(R, drop) if drop else R
     return R
+
+
+def dual_cf(P, R, C, kind):
+    """P = [W; I] (F rows, C rows).  Exact sparse left inverse P0^dag = [Z, I - Z W]  (P0^dag P = Z W + I - Z W = I).
+       'ls': Z = diag(I + W^T W)^-1 W^T    ~ (P^T P)^-1 P^T
+       'pg': Z = diag(R P)^-1 R_F          ~ (R P)^-1 R"""
+    n, nc = P.shape; Fm = np.ones(n, bool); Fm[C] = False; F = np.flatnonzero(Fm)
+    W = csr(P[F]); PC = csr(P[C])
+    assert abs(PC - sp.identity(nc)).max() < 1e-12, 'CF interpolation without identity C-rows'
+    if kind == 'ls': Z = csr(sp.diags(1 / (1 + np.asarray(W.multiply(W).sum(axis=0)).ravel())) @ W.T)
+    elif kind == 'pg':
+        RF = csr(R[:, F]); dRP = (R @ P).diagonal(); Z = csr(sp.diags(1 / dRP) @ RF)
+    else: raise ValueError(kind)
+    Zc = csr(sp.identity(nc) - Z @ W)
+    Pdag = csr(sp.hstack([Z, Zc]).tocsr()[:, np.argsort(np.r_[F, C])])
+    return P, R, Pdag
 
 
 class Level: pass
@@ -108,11 +131,18 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
             P, R = e['P0'], e['R0']; Pdag = e.get('P0dag', e['Pdag']); Rdag = csr(Pdag.T)
         else:
             P, R, Pdag, Rdag = e['P'], e['R'], e['Pdag'], e['Rdag']
+        dual = rung.get('dual', 'inj')
+        if dual != 'inj' and 'C' in e:                         # non-injective exact left inverse P0^dag = [Z, I - Z W]
+            P, R, Pdag = dual_cf(P, R, e['C'], dual); Rdag = csr(Pdag.T)
         k, drop = rung.get('k', 1), rung.get('drop', 0.0)
         Rgal = rung.get('R', 'E')                              # 'E': E's R (mapped by tR);  'PT': R = P'^T
-        P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop)
+        P1 = flow_P(A, P, Pdag, M, k, rung.get('tP', 0), drop, rung.get('reproj', False))
         R1 = csr(P1.T) if Rgal == 'PT' else flow_R(A, R, P1, Pdag, M, k, rung.get('tR', 0), drop)
         L = Level(); L.A, L.P, L.R, L.Pdag = A, P1, R1, Pdag
+        L.dual = dual if 'C' in e else 'inj'
+        if L.dual != 'inj':
+            Fm = np.ones(A.shape[0], bool); Fm[e['C']] = False; L.ZF = csr(Pdag[:, np.flatnonzero(Fm)])
+            L.biorth = float(abs(Pdag @ P1 - sp.identity(P1.shape[1])).max())   # ||P0^dag P' - I||_max (drop breaks it)
         L.sm = 'twin' if rung.get('twin') else rung.get('smoother', 'fcj' if method == 'AIR' else 'gs'); L.D = d
         L.nu, L.nupost, L.wf = rung.get('nu', k), rung.get('nupost', 0), wf
         L.Mfull = not (rung.get('Mf', 'F') == 'F' and 'C' in e)
@@ -140,7 +170,10 @@ class Solver:
             if nu == 0: return x
             x = x.copy()
             for _ in range(nu):
-                if not L.Mfull:                               # CF: Q^dagger M_F = 0  ->  plain F-relaxation
+                if not L.Mfull and L.dual != 'inj':           # CF, non-injective dual: d = M_F r, x += d - P (Z d_F)
+                    dF = L.wf * (b[L.Fi] - L.AF @ x) / L.D[L.Fi]; x[L.Fi] += dF; x = x - L.P @ (L.ZF @ dF)
+                    self.work += L.AF.nnz + 3 * len(L.Fi) + L.ZF.nnz + L.P.nnz + len(x)
+                elif not L.Mfull:                             # CF: Q^dagger M_F = 0  ->  plain F-relaxation
                     x[L.Fi] += L.wf * (b[L.Fi] - L.AF @ x) / L.D[L.Fi]; self.work += L.AF.nnz + 3 * len(L.Fi)
                 else:                                         # aggregation: d = M r - P (Pdag M r)
                     dd = L.wf * (b - L.A @ x) / L.D; dd = dd - L.P @ (L.Pdag @ dd); x = x + dd

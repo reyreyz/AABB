@@ -8,12 +8,13 @@ CASES = [('heatflux_air', 'anisotropic heat flux, eps=1e-6', 'AIR', PP.heatflux,
          ('aniso_rs', 'rotated anisotropy, eps=1e-2, theta=pi/8', 'RS', PP.aniso, dict(eps=1e-2, theta=np.pi / 8)),
          ('stag_rs', 'upwind transport, stagnation', 'RS', PP.transport, dict(kind='stagnation'))]
 TWIN = E.LADDER['tw E k2 R1 post']
-out, ms = sys.argv[1], list(map(int, sys.argv[2].split(',')))
-for m in ms:
-    for key, title, meth, gen, par in CASES:
-        A = gen(m, **par)
-        for v, rung in (('E', {}), ('twin', TWIN)):
-            t0 = time.time(); r = E.run(A, meth, rung, maxit=150, hist=True)
-            r.update(case=key, title=title, method=meth, m=m, n=A.shape[0], v=v, t=time.time() - t0)
-            open(out, 'a').write(json.dumps(r) + '\n')
-            print(key, m, v, r.get('ok'), r.get('cyc'), '%.0f' % r.get('wu', 0), '%.0fs' % r['t'], flush=True)
+if __name__ == "__main__":
+    out, ms = sys.argv[1], list(map(int, sys.argv[2].split(',')))
+    for m in ms:
+        for key, title, meth, gen, par in CASES:
+            A = gen(m, **par)
+            for v, rung in (('E', {}), ('twin', TWIN)):
+                t0 = time.time(); r = E.run(A, meth, rung, maxit=150, hist=True)
+                r.update(case=key, title=title, method=meth, m=m, n=A.shape[0], v=v, t=time.time() - t0)
+                open(out, 'a').write(json.dumps(r) + '\n')
+                print(key, m, v, r.get('ok'), r.get('cyc'), '%.0f' % r.get('wu', 0), '%.0fs' % r['t'], flush=True)

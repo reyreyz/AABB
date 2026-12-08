@@ -171,3 +171,35 @@ Default twin rung `tw E k2 R1 post`, maxit 150, tol 1e-8 (relative residual), st
 
 Heat flux, rotated anisotropy and stagnation transport: twin cycle counts flat in m, gains 3.5x/>11x, 2.5x and 4.0x at m=256.
 Aligned anisotropy with AIR: the base AIR itself diverges at m=256 and the twin inherits it, so this case is not robust.
+
+## Non-injective duals (negative result)
+
+The twins above all use the injection dual P0^dag = [0 I] (for CF methods), so Q has zero C-rows and M' = F-relaxation.
+Test of genuinely non-injective duals (`emap.dual_cf`, `emap_duals.py` -> `results_emap_duals.jsonl`):
+with P = [W; I], any sparse Z gives the exact left inverse P0^dag = [Z, I - Z W];
+`ls`: Z = diag(I + W^T W)^-1 W^T (~(P^T P)^-1 P^T), `pg`: Z = diag(RP)^-1 R_F (~(RP)^-1 R; = ls for RS).
+Then (QY)_C = -Z(Y_F - W Y_C) != 0 and the twin smoother is x += d - P(Z d_F), d = M_F r.
+`reproj`: re-apply Q after each truncation so P0^dag P' = I exactly; `nodrop`: no truncation at all.
+Rung otherwise `tw E k2 R1 post`. Cycles/WU (oc = operator complexity), maxit 150:
+
+| case | m | E | twin inj | twin ls | twin pg | twin ls reproj | twin pg reproj | twin ls nodrop | twin pg nodrop |
+|---|---|---|---|---|---|---|---|---|---|
+| heatflux_air | 32 | 36/466 (oc 4.3) | 13/167 (oc 4.2) | 14/282 (oc 5.5) | 19/521 (oc 6.4) | 13/344 (oc 7.1) | fail (oc 12.8) | 13/1831 (oc 22.3) | 13/2853 (oc 34.4) |
+| heatflux_air | 64 | 49/756 (oc 5.1) | 13/189 (oc 4.7) | 17/394 (oc 6.5) | NaN | 17/535 (oc 8.6) | fail (oc 19.6) | 18/5670 (oc 48.4) | fail (oc 80.2) |
+| aniso_air | 32 | 14/192 (oc 4.5) | 9/115 (oc 4.1) | fail (oc 4.8) | fail (oc 5.9) | 12/288 (oc 5.6) | fail (oc 12.5) | 10/1499 (oc 22.7) | 13/3217 (oc 39.5) |
+| aniso_air | 64 | 22/361 (oc 5.5) | 10/149 (oc 4.9) | fail (oc 5.8) | NaN | fail (oc 7.0) | fail (oc 18.4) | 16/5770 (oc 55.0) | 13/8578 (oc 94.2) |
+| aniso_rs | 32 | 40/464 (oc 2.0) | 27/281 (oc 2.9) | fail (oc 3.0) | fail (oc 3.0) | 66/2704 (oc 6.0) | 67/2746 (oc 6.0) | 26/3007 (oc 16.1) | 26/3007 (oc 16.1) |
+| aniso_rs | 64 | 53/662 (oc 2.1) | 27/315 (oc 3.2) | fail (oc 3.7) | fail (oc 3.7) | fail (oc 9.2) | fail (oc 9.2) | 27/7538 (oc 35.9) | 27/7538 (oc 35.9) |
+| stag_rs | 32 | 6/86 (oc 2.0) | 4/46 (oc 2.1) | 6/123 (oc 2.9) | 6/123 (oc 2.9) | 5/143 (oc 3.9) | 5/143 (oc 3.9) | 5/242 (oc 5.8) | 5/243 (oc 5.8) |
+| stag_rs | 64 | 8/122 (oc 2.1) | 4/52 (oc 2.4) | fail (oc 3.4) | fail (oc 3.5) | 114/4253 (oc 5.4) | 114/4252 (oc 5.4) | 103/10565 (oc 12.5) | 103/10504 (oc 12.4) |
+
+- Truncation (drop 0.05) breaks biorthogonality (||P0^dag P' - I||_max ~ 0.07-0.13) and the twin diverges on 3 of 4 cases.
+- Re-projection restores it to machine precision, but fills P' (oc up to 9) and is never better than injection.
+- Without truncation (exact flow) cycle counts at best equal the injection twin (13 vs 13, 26-27 vs 27), oc explodes
+  (16-94) and grows with m; on stagnation transport it degrades to 103 cycles at m=64. So the loss is not truncation.
+- pg with AIR's R gives zero diagonals in RP (NaN) or diverges.
+- Interpretation: the twin's convergence is governed by relaxation on range(Q), Q^dag M A Q. With the injection dual
+  Q = [I; 0] and this is M_ff A_ff, the F-relaxation the CF splitting was built for; Z tilts range(Q) into C-components
+  that M_F does not damp.  For CF methods the injection dual is the right one, not merely the cheap one.
+- Small run-to-run differences (e.g. heat flux pg m=32: 19 vs 21 cycles) come from the randomized spectral-radius
+  estimate that sets wf; the injection twins reproduce exactly.
