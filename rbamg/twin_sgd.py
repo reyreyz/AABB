@@ -188,6 +188,7 @@ def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every
         if not (float(res) < res_tol and np.isfinite(float(f))):  # uncertified coarse solve: undo the last step, rebuild, halve lr
             nrej += 1; th = th_prev; lr_fac *= 0.5; T.set_prec(np.asarray(th), 'auto')
             (f, res), g = vg(th, Z)
+        else: lr_fac = min(1.0, lr_fac * 1.05)                   # accepted step: recover the step size
         th_prev = th
         mom = b1 * mom + (1 - b1) * g; vel = b2 * vel + (1 - b2) * g ** 2
         lrt = lr * lr_fac * (lr_end + (1 - lr_end) * 0.5 * (1 + np.cos(np.pi * (it - 1) / steps)))
