@@ -1,0 +1,115 @@
+"""Scalar problem families from the AMG literature catalogue (amg_literature_catalog.md), small sizes.
+Each generator takes m (grid points per direction, or graph size parameter) and a parameter dict."""
+import numpy as np, scipy.sparse as sp, pyamg
+
+csr = sp.csr_matrix
+
+
+def aniso(m, eps=1e-2, theta=np.pi / 8, disc='FE'):
+    """F1 rotated anisotropic diffusion  -div(K grad u), K = Q(theta) diag(1, eps) Q(theta)^T, Dirichlet"""
+    st = pyamg.gallery.diffusion_stencil_2d(epsilon=eps, theta=theta, type=disc)
+    return csr(pyamg.gallery.stencil_grid(st, (m, m), format='csr'))
+
+
+def _fv5(m, kappa):
+    """cell-centred 5-point FV for -div(kappa grad u) on the unit square, Dirichlet, harmonic face averages"""
+    h = 1.0 / m; idx = np.arange(m * m).reshape(m, m); r, c, v = [], [], []; diag = np.zeros(m * m)
+    for di, dj in ((1, 0), (0, 1)):
+        a, b = idx[:m - di, :m - dj].ravel(), idx[di:, dj:].ravel()
+        ka, kb = kappa.ravel()[a], kappa.ravel()[b]; t = 2 * ka * kb / (ka + kb) / h ** 2
+        r += [a, b]; c += [b, a]; v += [-t, -t]; np.add.at(diag, a, t); np.add.at(diag, b, t)
+    kb_ = kappa.ravel(); bnd = np.zeros(m * m)
+    for sl in (idx[0, :], idx[-1, :], idx[:, 0], idx[:, -1]): np.add.at(bnd, sl.ravel(), 2 * kb_[sl.ravel()] / h ** 2)
+    A = sp.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), shape=(m * m, m * m))
+    return csr(A + sp.diags(diag + bnd))
+
+
+def jump(m, contrast=1e4, layout='checker', seed=0):
+    """F2 high-contrast coefficients: checkerboard (8x8 blocks), layered (horizontal layers), or lognormal field"""
+    X, Y = np.meshgrid((np.arange(m) + .5) / m, (np.arange(m) + .5) / m, indexing='ij')
+    if layout == 'checker': k = np.where((np.floor(8 * X) + np.floor(8 * Y)) % 2 == 0, 1.0, contrast)
+    elif layout == 'layers': k = np.where(np.floor(10 * Y) % 2 == 0, 1.0, contrast)
+    else:
+        rng = np.random.default_rng(seed); g = rng.standard_normal((m, m))
+        from scipy.ndimage import gaussian_filter
+        g = gaussian_filter(g, sigma=max(m / 16, 1), mode='wrap'); g = (g - g.mean()) / g.std()
+        k = np.exp(g * np.log(contrast) / 4)                  # ~ contrast over +-2 sigma
+    return _fv5(m, k)
+
+
+def convdiff(m, eps=1e-2, wind='recirc'):
+    """F3 -eps Lap u + b.grad u, first-order upwind FD, Dirichlet; wind 'const' (cos 30, sin 30) or 'recirc'"""
+    h = 1.0 / (m + 1); idx = np.arange(m * m).reshape(m, m)
+    X, Y = np.meshgrid(np.arange(1, m + 1) * h, np.arange(1, m + 1) * h, indexing='ij')
+    if wind == 'const': bx, by = np.full_like(X, np.cos(np.pi / 6)), np.full_like(X, np.sin(np.pi / 6))
+    else: bx, by = 4 * X * (X - 1) * (1 - 2 * Y), -4 * Y * (Y - 1) * (1 - 2 * X)
+    r, c, v = [], [], []; diag = np.full(m * m, 4 * eps / h ** 2)
+    for (di, dj), b in (((1, 0), bx), ((-1, 0), -bx), ((0, 1), by), ((0, -1), -by)):
+        sf = (slice(max(0, -di), m - max(0, di)), slice(max(0, -dj), m - max(0, dj)))
+        st = (slice(max(0, di), m - max(0, -di) or None), slice(max(0, dj), m - max(0, -dj) or None))
+        w = -eps / h ** 2 - np.maximum(-b[sf], 0) / h                 # upwind: inflow neighbour gets -|b|/h
+        r.append(idx[sf].ravel()); c.append(idx[st].ravel()); v.append(w.ravel())
+    diag += (np.abs(bx) + np.abs(by)).ravel() / h
+    A = sp.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), shape=(m * m, m * m))
+    return csr(A + sp.diags(diag))
+
+
+def transport(m, kind='curved'):
+    """F4 pure upwind transport (eps = 0) from the twin study: 'curved', 'stagnation', 'jump'"""
+    import twin_nontriv as T
+    return csr(T.PROBS[kind](m))
+
+
+def heatflux(m, eps=1e-6):
+    """F5 anisotropic heat flux along circular field lines: K = eps I + (1 - eps) b b^T, b = (-y', x')/|.|,
+    centred at (0.5, 0.5); per-node rotated 9-point FD stencil (pyamg diffusion_stencil_2d, FD)"""
+    h = 1.0 / (m + 1); idx = np.arange(m * m).reshape(m, m)
+    X, Y = np.meshgrid(np.arange(1, m + 1) * h - .5, np.arange(1, m + 1) * h - .5, indexing='ij')
+    th = np.arctan2(X, -Y)                                             # direction of b = (-y, x)
+    r, c, v = [], [], []
+    for i in range(m):
+        for j in range(m):
+            st = pyamg.gallery.diffusion_stencil_2d(epsilon=eps, theta=th[i, j], type='FD')
+            for a in range(3):
+                for b in range(3):
+                    ii, jj = i + a - 1, j + b - 1
+                    if 0 <= ii < m and 0 <= jj < m and st[a, b] != 0:
+                        r.append(idx[i, j]); c.append(idx[ii, jj]); v.append(st[a, b])
+    return csr(sp.csr_matrix((v, (r, c)), shape=(m * m, m * m)))
+
+
+def spacetime(m, kind='adv', cfl=1.0):
+    """F6 all-at-once implicit Euler, nx = nt = m, periodic in space: block lower bidiagonal [B, -I]"""
+    e = np.ones(m)
+    if kind == 'adv':
+        D = sp.diags([e, -e[:-1]], [0, -1], (m, m)).tolil(); D[0, m - 1] = -1; L = cfl * D
+    else:
+        D = sp.diags([2 * e, -e[:-1], -e[:-1]], [0, -1, 1], (m, m)).tolil(); D[0, m - 1] = D[m - 1, 0] = -1; L = cfl * D
+    B = sp.identity(m) + csr(L)
+    return csr(sp.kron(sp.identity(m), B) - sp.kron(sp.diags(np.ones(m - 1), -1), sp.identity(m)))
+
+
+def graphlap(m, kind='rgg', seed=0, shift=1e-2):
+    """F7 graph Laplacian + shift*mean degree on the diagonal: random geometric graph or Delaunay graph, n = m^2"""
+    n = m * m; rng = np.random.default_rng(seed); pts = rng.random((n, 2))
+    if kind == 'rgg':
+        from scipy.spatial import cKDTree
+        pairs = np.array(list(cKDTree(pts).query_pairs(r=np.sqrt(8 / (np.pi * n)))))
+    else:
+        from scipy.spatial import Delaunay
+        t = Delaunay(pts).simplices; pairs = np.unique(np.sort(np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [0, 2]]]), axis=1), axis=0)
+    W = sp.csr_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n)); W = W + W.T
+    d = np.asarray(W.sum(axis=1)).ravel()
+    return csr(sp.diags(d + shift * d.mean()) - W)
+
+
+FAMILIES = {   # family -> list of (label, generator, params); sparse parameter ranges
+    'F1 aniso': [('eps%.0e th%.2f' % (e, t), aniso, dict(eps=e, theta=t)) for e in (1.0, 1e-2, 1e-4) for t in (0.0, np.pi / 8, np.pi / 4)
+                 if not (e == 1.0 and t > 0)],
+    'F2 jump': [('%s c%.0e' % (l, c), jump, dict(contrast=c, layout=l)) for l in ('checker', 'layers', 'lognormal') for c in (1e2, 1e6)],
+    'F3 convdiff': [('%s eps%.0e' % (w, e), convdiff, dict(eps=e, wind=w)) for w in ('const', 'recirc') for e in (1.0, 1e-2, 1e-4)],
+    'F4 transport': [(k, transport, dict(kind=k)) for k in ('curved', 'stagnation', 'jump')],
+    'F5 heatflux': [('eps%.0e' % e, heatflux, dict(eps=e)) for e in (1e-3, 1e-6)],
+    'F6 spacetime': [('%s cfl%g' % (k, c), spacetime, dict(kind=k, cfl=c)) for k, c in (('adv', 1.0), ('adv', 4.0), ('diff', 1.0))],
+    'F7 graph': [(k, graphlap, dict(kind=k)) for k in ('rgg', 'delaunay')],
+}
