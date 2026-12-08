@@ -65,3 +65,35 @@ First check at m = 32, cycles/WU (base E → best twin):
 - **Lognormal coefficients, RS:** 12/169 → 16/182. No gain.
 
 **Aggregation methods (SA, root-node) are not twinnable here.** Their twins fail, or cost 10× more than E, even with k = 8. Aggressive aggregation leaves about 8/9 of the points as F-points, so compatible relaxation on that coarse space is slow, and the theory needs fast CR for a finite k (footnote 12). The twin sweep therefore covers the CF methods: RS (classical and direct interpolation) and AIR.
+
+### Twin sweep, m = 32: 29 settings × {RS, RS direct interpolation, AIR} (full table: `results_emap_twin_m32.md`)
+
+| family | cases | best twin >1.2× cheaper | base fails, twin converges | everything fails |
+|---|---|---|---|---|
+| F1 anisotropic diffusion | 21 | 7 | 1 | 4 |
+| F2 jumping coefficients | 18 | 0 | 2 | 0 |
+| F3 convection–diffusion | 18 | 6 | 0 | 0 |
+| F4 upwind transport | 9 | 6 | 0 | 0 |
+| F5 anisotropic heat flux | 6 | 4 | 0 | 0 |
+| F6 space–time | 9 | 5 | 0 | 0 |
+| F7 graph Laplacians | 6 | 0 | 0 | 0 |
+
+Largest gains (base E → twin, cycles/WU):
+
+| case | base E | twin | gain |
+|---|---|---|---|
+| recirculating convection–diffusion, ε=1e-4, RS | 71/895 | 6/58 | 15.6× |
+| space–time advection, CFL 4, RS | 5/64 | 1/9 | 6.9× |
+| rotated anisotropy ε=1e-2, θ=π/8, RS direct interpolation | 96/911 | 29/290 | 3.2× |
+| anisotropic heat flux, AIR | 36/462 | 13/165 | 2.8× |
+| rotated anisotropy ε=1e-4, θ=π/8, RS | 57/662 | 30/319 | 2.1× |
+| upwind transport, RS | — | — | 1.9–2.1× |
+| anisotropy, AIR | — | — | 1.5–1.7× |
+| checkerboard coefficients, AIR | fails | 14–15 cycles | rescued |
+
+**A single default rung**, "tw E k2 R1 post": flow of E's P with k=2, restriction flowed towards (3.4), twin smoother with ν=2 pre-sweeps and 1 post-sweep.
+- It never fails where E converges, and it rescues 3 failures.
+- Geometric-mean gain over the 80 cases where both converge: 0.98×. It is more than 1.2× cheaper in 26 cases and more than 1.25× dearer (gain < 0.8) in 36.
+- Wins concentrate in the advective and anisotropic families (F1, F3–F6). Losses are on isotropic elliptic problems: jumping coefficients, graph Laplacians, isotropic Poisson. There, F-relaxation on E's coarse space is slow and E's Gauss–Seidel smoother is the better choice.
+
+Reading: **the map improves E exactly where compatible relaxation on E's coarse space is fast.** These are the hyperbolic, advection-dominated and strongly anisotropic problems, as the theory predicts (finite k needs fast CR, footnote 12). It does not improve E on isotropic elliptic problems.
