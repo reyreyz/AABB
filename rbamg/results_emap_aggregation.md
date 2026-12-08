@@ -739,3 +739,62 @@ k=1, drop 0.1; total = setup flops + solve WU, one solve):
 
 With setup counted, the twin's gain on the problems where E is not h-robust is 2.6-3.4x at m=256-512 and grows
 with m on heat flux; the cheap flow (k=1, drop 0.1) has 40% of the tw JG setup and the lowest total throughout.
+
+
+## 18. Choosing the complement Q directly (no dual): `emap_q.py`
+
+Only the complement subspace range(Q) matters.  The twin needs the projector onto range(Q) along range(P'), which is
+I - P'Phi for any fixed Phi with ker Phi = range Q and Phi P_0 = I.  Here Q is chosen directly, sparse:
+- **Q:** a spanning-tree difference basis of ker T^T, q_ij = (b_j e_i - b_i e_j)/sqrt(b_i^2 + b_j^2) for the tree edges of each
+  aggregate (2 nnz per column, T^T q = 0);
+- **smoother:** M' = Q N Q^T with N = Gauss-Seidel on A_Q = Q^T A Q (range M' in range Q, so no projector is needed);
+- **flow:** P <- P - Q Y with Y = drop(w D^-1 Q^T A P), so P' - P_0 in range Q holds exactly whatever the truncation;
+- **fixed point:** Q^T A P* = 0, P* = (I - Q A_Q^-1 Q^T A) P_0, range P* = A^-1 range T;
+- **two-grid limit:** rho_Q = rho(I - N A_Q), compatible relaxation on ker T^T.
+
+**Caveat: this is not a new complement.** ker Phi = ker T^T forces Phi ~ T^T, so this is the T^T dual of sections 1-4 in
+new coordinates.  What is new is (a) the smoother, built from Q alone, and (b) exact truncation.
+
+**Two-grid limit rho_Q (m=64).** Pointwise GS on A_Q is slow in the tree basis; per-aggregate block GS (one exact
+solve per aggregate) is good and h-independent (Poisson, SA aggregates: 0.836/0.832/0.837 pointwise for m=32/64/128):
+
+| problem | SA, pointwise / block | SA theta=0.25, block | PW, pointwise / block |
+|---|---|---|---|
+| Poisson | 0.83 / **0.21** | 0.21 | 0.78 / **0.14** |
+| rotated aniso 1e-2 | 0.98 / 0.52 | 0.54 | 0.86 / 0.41 |
+| aligned aniso 1e-4 | 1.00 / 0.99 (square aggregates) | **0.36** | 0.92 / 0.48 |
+
+So ker T^T is a good subspace (rates like C/F CR rates) provided the aggregates follow strength.  The earlier "SA twin
+fails" was the smoother (Jacobi M projected), not the subspace.
+
+**Multilevel (cycles / solve WU / setup WU / oc; block-GS smoother, block-Jacobi flow, R = P'^T):**
+
+| m | problem | SA | PW | Q-twin PW k2 drop .05 | Q-twin PW k2 drop .2 |
+|---|---|---|---|---|---|
+| 64 | Poisson | 9/83/8/1.34 | 40/348 | 11/318/220/4.95 | 11/315/211/4.94 |
+| 128 | Poisson | 9/84/9/1.33 | 56/491 | 11/349/256/5.49 | 11/345/243/5.46 |
+| 64 | rot aniso 1e-2 | 84/592/7/1.13 | 150/1156 | 22/489/229/4.10 | 23/386/130/3.04 |
+| 128 | rot aniso 1e-2 | 121/855/7/1.12 | 254/1981 | 27/682/279/4.77 | 52/966/152/3.42 |
+| 64 | aligned aniso 1e-4 | fails | 95/729 | 28/624/227/4.04 | 87/1237/83/2.66 |
+| 128 | aligned aniso 1e-4 | fails | 153/1188 | 27/688/285/4.78 | 205/3189/95/2.99 |
+| 64 | heat flux | 70/494/7/1.13 | 97/727 | 35/839/256/4.63 | 24/452/138/3.68 |
+| 128 | heat flux | 139/983/7/1.12 | 256/1927 | 191/4973/291/5.06 | 32/635/149/3.85 |
+
+(SA theta=0.25 aggregates: similar cycle counts with oc 5-8.)
+
+**Findings:**
+- **Cycles:** nearly h-independent and robust (Poisson 11; anisotropies 22-28 at drop .05), including aligned anisotropy,
+  where SA fails.
+- **Width of P':** 45-80 nnz per column, operator complexity 3-5.5 (PW aggregates) or 5-8 (SA aggregates), setup 130-450 WU.
+  Total work loses to SA on Poisson and rotated anisotropy and is comparable on heat flux; truncation is erratic
+  (heat flux m=128: 191 cycles at drop .05, 32 at drop .2).
+- **A compact pattern for Y is worse:** with ring 1, Poisson/PW needs 113 cycles, worse than P = T (64).  T^T P' = I forces
+  every column to have zero mean on each neighbouring aggregate, so a column confined to the next ring oscillates.  The
+  ideal P* = A^-1 T (T^T A^-1 T)^-1 decays exponentially, but needs about 2 rings of aggregates.
+- **Against the root complement** (PWr, P_0 = PW's P, complement = non-roots, section 14, m=128): rot aniso 364 WU / oc 2.34,
+  aligned aniso 461 / 1.64, heat flux 316 / 2.57.  The root complement gives a local P' but a slower limit (0.57-0.63);
+  ker T^T gives a fast limit (0.14-0.5) but a wide P'.
+
+**Conclusion:** the trade-off sits in the complement subspace, not in its basis.  A sparse basis of a given complement
+makes the smoother and the constraint cheap, but the support of the ideal P' depends only on the subspace.  The open
+direction is an intermediate complement between "roots" (point coarse variables) and "aggregate means".
