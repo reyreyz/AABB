@@ -27,8 +27,10 @@
 9. **Hard 3D** (sections 13, 16, 17): rotated full-tensor Q1 anisotropy: RS twin flat at 19-21 cycles to m=48 (n=111k),
    solve-phase gain vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES; with setup flops counted the default twin
    loses, a cheaper twin (drop 0.15 or k=1 with R = P'^T) keeps 1.2-1.4x total (m=32-48).  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
-11. **Setup cost** (section 17): counted in flops, the 2D gains survive for a single solve (heat flux 3.1x, rotated aniso
-   2.9x over the best E); the 3D gains do not.
+11. **Setup cost** (section 17): counted in flops, single solve, the twin pays only where every literature method's cycle
+   count grows with m: at m=256 rescues on eps=1e-4 anisotropy, heat flux 2.4-2.6x, rotated aniso 2.2x; nowhere at
+   m=64 (0/29); never where some E is h-robust (transport/AIR, space-time/PW, elliptic/SA).  3D: 1.2-1.4x with a
+   cheaper twin.
 10. **A-priori predictor** (section 15): the symmetric F-GS CR rate of E's split predicts the twin (corr 0.85 over 89
    pairs; rho_CR < 0.3: 0/51 fail; >= 0.85: 4/4 fail).  CR augmentation of a bad split does not help.
 
@@ -657,3 +659,54 @@ problems once setup flops are counted** (median 0.52x; solve-only: 14/29 wins, 8
 are aligned aniso eps=1e-4 (0.93x; solve-only 2.74x), heat flux (0.83-0.87x), stagnation transport (0.84x).  At m=64
 E needs few cycles and the twin setup (~100-200 WU) cannot amortise in one solve.  At m=256 the 2D gains held with
 setup (heat flux 3.1x, rotated aniso 2.9x, section 17 table); the break-even size is measured below.
+
+**Setup-inclusive payoff at m=128, 256** (13 problems where E struggled at m=64; `setup_summary.py`):
+
+| problem | m=128 total gain | m=256 total gain | (m=256 solve-only) |
+|---|---|---|---|
+| aligned aniso eps=1e-4 | 2.12 (PW twin) | **rescue** (all E fail, PW twin 567 WU) | rescue |
+| rotated aniso eps=1e-4 th=0.39 | 1.41 | **rescue** (PW twin 1153 WU) | rescue |
+| rotated aniso eps=1e-2 th=0.39 | 1.21 | 2.17 | 4.60 |
+| heat flux eps=1e-3 / 1e-6 | 1.40 / 1.38 | 2.43 / 2.58 | 5.35 / 5.99 |
+| aniso eps=1e-4 th=0.79 | 1.00 | 1.12 | 2.44 |
+| aligned aniso eps=1e-2 | 0.81 | 0.82 | 0.74 |
+| aniso eps=1e-2 th=0.79 | 0.57 | 0.54 | 1.26 |
+| transport curved / stagnation / jump | 0.88 / 0.76 / 0.54 | 0.79 / 0.71 / 0.57 | 1.48 / 1.18 / 1.14 |
+| recirc eps=1e-4 | 0.43 | 0.23 | 0.18 |
+| space-time adv cfl4 | 0.51 | 0.47 | 1.37 |
+
+**Revised payoff rule (setup included, single solve):** the twin pays only where the best literature E's cycle count
+grows with m (anisotropy at angles where E is not robust, field-aligned heat flux): gains 1.2-2.6x at m=128-256 and
+rescues where every E fails, increasing with m.  Where some literature method is h-robust (transport with AIR, PW on
+space-time, SA on elliptic problems) the twin's setup (~100-250 WU) is never recovered in one solve, although
+solve-only it often wins.  At m=64 no problem crosses break-even.
+    results_setup_sweep_m128.jsonl
+      F1 aniso     eps1e-02 th0.00        bestE    279 AIR  twin    346 PWr PW tw k4 PT  total 0.81 solve-only 1.24
+      F1 aniso     eps1e-02 th0.39        bestE    473 AIR  twin    391 RS tw JG         total 1.21 solve-only 2.96
+      F1 aniso     eps1e-02 th0.79        bestE    130 RSd  twin    229 RSd tw JG        total 0.57 solve-only 1.29
+      F1 aniso     eps1e-04 th0.00        bestE   1196 PW   twin    563 PWr PW tw k4 PT  total 2.12 solve-only 4.83
+      F1 aniso     eps1e-04 th0.39        bestE   1041 AIR  twin    740 AIR tw JG        total 1.41 solve-only 2.55
+      F1 aniso     eps1e-04 th0.79        bestE    263 RS   twin    264 RS tw JG         total 1.00 solve-only 2.27
+      F3 convdiff  recirc eps1e-04        bestE    154 AIR  twin    355 RSd tw JG        total 0.43 solve-only 0.46
+      F4 transport curved                 bestE    123 AIR  twin    139 RSd tw JG        total 0.88 solve-only 1.73
+      F4 transport stagnation             bestE     94 AIR  twin    123 AIR tw JG        total 0.76 solve-only 1.37
+      F4 transport jump                   bestE     66 AIR  twin    121 AIR tw JG        total 0.54 solve-only 0.94
+      F5 heatflux  eps1e-03               bestE    432 RS   twin    309 RS tw JG         total 1.40 solve-only 2.87
+      F5 heatflux  eps1e-06               bestE    442 RS   twin    320 RS tw JG         total 1.38 solve-only 2.94
+      F6 spacetime adv cfl4               bestE     70 PW   twin    137 RSd tw JG        total 0.51 solve-only 1.40
+      wins 5/13, median 0.88
+    results_setup_sweep_m256.jsonl
+      F1 aniso     eps1e-02 th0.00        bestE    293 AIR  twin    358 PWr PW tw k4 PT  total 0.82 solve-only 0.74
+      F1 aniso     eps1e-02 th0.39        bestE    887 RS   twin    409 RS tw JG         total 2.17 solve-only 4.60
+      F1 aniso     eps1e-02 th0.79        bestE    132 RSd  twin    244 RSd tw JG        total 0.54 solve-only 1.26
+      F1 aniso     eps1e-04 th0.00        bestE    inf RS   twin    567 PWr PW tw k4 PT  total inf solve-only inf
+      F1 aniso     eps1e-04 th0.39        bestE    inf RS   twin   1153 PWr PW tw k4 PT  total inf solve-only inf
+      F1 aniso     eps1e-04 th0.79        bestE    332 RS   twin    298 RS tw JG         total 1.12 solve-only 2.44
+      F3 convdiff  recirc eps1e-04        bestE    287 AIR  twin   1238 AIR tw JG        total 0.23 solve-only 0.18
+      F4 transport curved                 bestE    134 PW   twin    170 RS tw JG         total 0.79 solve-only 1.48
+      F4 transport stagnation             bestE    106 AIR  twin    149 AIR tw JG        total 0.71 solve-only 1.18
+      F4 transport jump                   bestE     70 AIR  twin    123 RSd tw JG        total 0.57 solve-only 1.14
+      F5 heatflux  eps1e-03               bestE    871 RS   twin    359 RSd tw JG        total 2.43 solve-only 5.35
+      F5 heatflux  eps1e-06               bestE    905 RS   twin    350 RSd tw JG        total 2.58 solve-only 5.99
+      F6 spacetime adv cfl4               bestE     71 PW   twin    150 RSd tw JG        total 0.47 solve-only 1.37
+      wins 6/13, median 0.82

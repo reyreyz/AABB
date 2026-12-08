@@ -32,3 +32,86 @@
 {"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "method": "SA", "rung": "E", "ok": false, "cyc": 200, "solve": 1413.9415037964968, "setup": 6.993421232970587}
 {"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "method": "RS", "rung": "tw JG", "ok": false, "cyc": 200, "solve": 1232.2469230558372, "setup": 74.30489844028398}
 {"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "method": "RSd", "rung": "tw JG", "ok": false, "cyc": 3, "solve": 23.21102080535073, "setup": 128.2869575943642}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 20, "solve": 245.82399057043392, "setup": 396.0253899290041}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 79, "solve": 460.82178394232614, "setup": 102.19597872865327}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "rung": "E", "ok": true, "cyc": 153, "solve": 1979.3884830459692, "setup": 19.745758065842494}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RSd", "rung": "E", "ok": false, "cyc": 200, "solve": 2099.565527260766, "setup": 14.87984841424303}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "rung": "E", "ok": true, "cyc": 75, "solve": 961.0699747813931, "setup": 79.70492174008388}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "PW", "rung": "E", "ok": false, "cyc": 200, "solve": 1559.7297223212083, "setup": 7.728406567802418}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "SA", "rung": "E", "ok": false, "cyc": 200, "solve": 1413.9415037964968, "setup": 6.993421232970587}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "rung": "tw JG", "ok": false, "cyc": 11, "solve": 111.53115320303719, "setup": 233.73407390148296}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 69, "solve": 632.1819303198926, "setup": 182.11695128971246}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 31, "solve": 377.4499191359886, "setup": 362.23170965708175}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 78, "solve": 641.4206984457663, "setup": 229.31436227077108}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "RS", "rung": "E", "ok": true, "cyc": 19, "solve": 243.29137770346208, "setup": 19.622968120391437}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "RSd", "rung": "E", "ok": true, "cyc": 25, "solve": 280.04235081275186, "setup": 17.11849318823497}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "AIR", "rung": "E", "ok": true, "cyc": 26, "solve": 304.772155368548, "setup": 67.30846193909159}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "PW", "rung": "E", "ok": false, "cyc": 200, "solve": 1562.3502645212577, "setup": 7.633233738110249}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "SA", "rung": "E", "ok": true, "cyc": 92, "solve": 650.4130917463885, "setup": 6.993421232970587}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 13, "solve": 107.00296044516324, "setup": 156.94493023765796}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "RSd", "rung": "tw JG", "ok": false, "cyc": 200, "solve": 1609.1499684767414, "setup": 148.3055768756339}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 15, "solve": 144.69257969902142, "setup": 294.3104561278474}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 37, "solve": 355.28661495024807, "setup": 345.253104355692}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "rung": "E", "ok": false, "cyc": 200, "solve": 2764.939563679245, "setup": 10.277282330974844}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RSd", "rung": "E", "ok": false, "cyc": 200, "solve": 2769.6196933962265, "setup": 10.309257075471699}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "AIR", "rung": "E", "ok": true, "cyc": 7, "solve": 100.72964573506289, "setup": 52.97811025943396}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "PW", "rung": "E", "ok": true, "cyc": 50, "solve": 647.5893032625786, "setup": 13.31851906446541}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "SA", "rung": "E", "ok": false, "cyc": 1, "solve": 9.29364435927673, "setup": 8.692696049528301}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 26, "solve": 245.0339033018868, "setup": 117.27552574685535}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 25, "solve": 236.77494840801887, "setup": 117.96843062106919}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 19, "solve": 220.47309846698113, "setup": 187.0558913128931}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 72, "solve": 1026.3157429245282, "setup": 370.802353577044}
+{"fam": "F4 transport", "prob": "curved", "method": "RS", "rung": "E", "ok": true, "cyc": 12, "solve": 176.7074607329843, "setup": 9.769469895287958}
+{"fam": "F4 transport", "prob": "curved", "method": "RSd", "rung": "E", "ok": true, "cyc": 12, "solve": 176.86600130890054, "setup": 9.775319044502618}
+{"fam": "F4 transport", "prob": "curved", "method": "AIR", "rung": "E", "ok": true, "cyc": 6, "solve": 95.78329515706807, "setup": 27.130399214659686}
+{"fam": "F4 transport", "prob": "curved", "method": "PW", "rung": "E", "ok": true, "cyc": 11, "solve": 113.87506135471205, "setup": 9.350171793193716}
+{"fam": "F4 transport", "prob": "curved", "method": "SA", "rung": "E", "ok": true, "cyc": 16, "solve": 206.4934554973822, "setup": 10.549676865183246}
+{"fam": "F4 transport", "prob": "curved", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 6, "solve": 66.30333769633508, "setup": 83.98312745418848}
+{"fam": "F4 transport", "prob": "curved", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 55.224455988219894, "setup": 84.07421875}
+{"fam": "F4 transport", "prob": "curved", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 66.54593422774869, "setup": 81.89999181937172}
+{"fam": "F4 transport", "prob": "curved", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 24, "solve": 363.53010471204186, "setup": 309.69840068717275}
+{"fam": "F4 transport", "prob": "stagnation", "method": "RS", "rung": "E", "ok": true, "cyc": 11, "solve": 161.64731266361255, "setup": 10.286240183246074}
+{"fam": "F4 transport", "prob": "stagnation", "method": "RSd", "rung": "E", "ok": true, "cyc": 10, "solve": 150.37324116492147, "setup": 10.767936027486911}
+{"fam": "F4 transport", "prob": "stagnation", "method": "AIR", "rung": "E", "ok": true, "cyc": 5, "solve": 72.94451488874346, "setup": 20.714700589005236}
+{"fam": "F4 transport", "prob": "stagnation", "method": "PW", "rung": "E", "ok": true, "cyc": 10, "solve": 103.80705988219896, "setup": 9.310618455497382}
+{"fam": "F4 transport", "prob": "stagnation", "method": "SA", "rung": "E", "ok": true, "cyc": 15, "solve": 197.14097267670158, "setup": 10.910094895287958}
+{"fam": "F4 transport", "prob": "stagnation", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 53.2486297447644, "setup": 73.37909031413612}
+{"fam": "F4 transport", "prob": "stagnation", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 53.20220467931937, "setup": 73.33460814790575}
+{"fam": "F4 transport", "prob": "stagnation", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 62.16316263089005, "setup": 61.27953206806283}
+{"fam": "F4 transport", "prob": "stagnation", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 28, "solve": 432.26717931937173, "setup": 303.1711387434555}
+{"fam": "F4 transport", "prob": "jump", "method": "RS", "rung": "E", "ok": true, "cyc": 15, "solve": 188.74981574292454, "setup": 9.372408117138365}
+{"fam": "F4 transport", "prob": "jump", "method": "RSd", "rung": "E", "ok": true, "cyc": 15, "solve": 188.61733490566039, "setup": 9.351943297955975}
+{"fam": "F4 transport", "prob": "jump", "method": "AIR", "rung": "E", "ok": true, "cyc": 4, "solve": 46.209463443396224, "setup": 19.755036360062892}
+{"fam": "F4 transport", "prob": "jump", "method": "PW", "rung": "E", "ok": true, "cyc": 10, "solve": 87.62308372641509, "setup": 8.6625393081761}
+{"fam": "F4 transport", "prob": "jump", "method": "SA", "rung": "E", "ok": true, "cyc": 15, "solve": 139.40466538915095, "setup": 8.692696049528301}
+{"fam": "F4 transport", "prob": "jump", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 6, "solve": 49.41376768867924, "setup": 73.54599056603773}
+{"fam": "F4 transport", "prob": "jump", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 6, "solve": 49.172612028301884, "setup": 72.24882075471699}
+{"fam": "F4 transport", "prob": "jump", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 5, "solve": 49.31204549921384, "setup": 71.73388364779875}
+{"fam": "F4 transport", "prob": "jump", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 30, "solve": 300.24248231132077, "setup": 221.01240664308176}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RS", "rung": "E", "ok": true, "cyc": 41, "solve": 420.35564403388065, "setup": 11.429607192785285}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "rung": "E", "ok": true, "cyc": 187, "solve": 1899.8971382363422, "setup": 11.48739069652696}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "AIR", "rung": "E", "ok": true, "cyc": 52, "solve": 862.5099640908967, "setup": 107.841958827883}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "PW", "rung": "E", "ok": false, "cyc": 200, "solve": 1505.1314382829419, "setup": 7.486821907294208}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "SA", "rung": "E", "ok": true, "cyc": 134, "solve": 947.3408075436529, "setup": 6.993421232970587}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 22, "solve": 183.21689372550094, "setup": 126.13805131438284}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 22, "solve": 190.03396288478933, "setup": 134.88421370028234}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 12, "solve": 146.40182560785067, "setup": 439.40143499355827}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 37, "solve": 316.12022696746254, "setup": 284.3945272881774}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "RS", "rung": "E", "ok": true, "cyc": 42, "solve": 431.0382253775938, "setup": 11.451981853567611}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "RSd", "rung": "E", "ok": true, "cyc": 198, "solve": 2019.2569830870864, "setup": 11.571379622269127}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "AIR", "rung": "E", "ok": true, "cyc": 52, "solve": 863.1496121268606, "setup": 108.2236095501768}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "PW", "rung": "E", "ok": false, "cyc": 200, "solve": 1505.227378635454, "setup": 7.487301609056769}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "SA", "rung": "E", "ok": true, "cyc": 139, "solve": 982.6893451385653, "setup": 6.993421232970587}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 23, "solve": 192.41623721937447, "setup": 127.891882075601}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 22, "solve": 190.00652394397085, "setup": 135.18131356048355}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 12, "solve": 146.37304350209698, "setup": 441.15901428140677}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 37, "solve": 316.04923110660343, "setup": 282.83341328362707}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "RS", "rung": "E", "ok": true, "cyc": 5, "solve": 76.10843668407311, "setup": 11.539001305483028}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "RSd", "rung": "E", "ok": true, "cyc": 5, "solve": 76.16810133812011, "setup": 11.584244451697128}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "AIR", "rung": "E", "ok": true, "cyc": 8, "solve": 171.11879895561358, "setup": 71.171875}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "PW", "rung": "E", "ok": true, "cyc": 6, "solve": 61.18117656657964, "setup": 9.185215404699738}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "SA", "rung": "E", "ok": true, "cyc": 5, "solve": 65.63825881201045, "setup": 10.921732212793733}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "RS", "rung": "tw JG", "ok": true, "cyc": 4, "solve": 43.74706266318538, "setup": 93.05197454308095}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "RSd", "rung": "tw JG", "ok": true, "cyc": 4, "solve": 43.74706266318538, "setup": 93.03341220626632}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "AIR", "rung": "tw JG", "ok": true, "cyc": 8, "solve": 173.17966710182768, "setup": 394.34140421018276}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "method": "PWr", "rung": "PW tw k4 PT", "ok": true, "cyc": 20, "solve": 280.62907963446474, "setup": 315.26713446475196}
