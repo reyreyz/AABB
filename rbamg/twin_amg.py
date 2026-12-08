@@ -79,7 +79,7 @@ def _strength(A, spec):
 
 
 def build(A, base='RS', twin=None):
-    """twin = None (exact PyAMG base) or dict(rep=1, droptol=0., tau=0., pmax=None, R='base'|'Pp', smoother='TQ'|'base')"""
+    """twin = None (exact PyAMG base) or dict(rep=1, droptol=0., tau=0., pmax=None, R='base'|'Pp'|'PG', smoother='TQ'|'base')"""
     np.random.seed(0); cfg = BASE[base]; A = csr(A); A.sum_duplicates(); A.sort_indices()
     levels = []; B = np.ones((A.shape[0], 1))
     while len(levels) < cfg['max_levels'] - 1 and A.shape[0] > cfg['max_coarse']:
@@ -100,6 +100,11 @@ def build(A, base='RS', twin=None):
             if twin is not None:
                 Pp = twin_P(A, L, P, cfg, twin)
                 L.P = Pp; L.R = R if twin.get('R', 'base') == 'base' else csr(Pp.T)
+                if twin.get('R') == 'PG':                    # Petrov-Galerkin twin: the same smoother-twin on A^T
+                    AT = csr(A.T); AT.sort_indices(); CT = _strength(AT, cfg['strength'])
+                    PT = csr(classical_interpolation(AT, CT, spl) if cfg['interp'] == 'classical' else one_point_interpolation(AT, CT, spl))
+                    LT = Lev(); LT.A = AT; LT.kind = 'CF'; LT.Cp, LT.Fp = Cp, Fp; LT.W = csr(PT[Fp]); LT.splitting = L.splitting
+                    L.R = csr(twin_P(AT, LT, PT, cfg, twin).T)
             else:
                 L.P, L.R = P, R
         else:  # SA

@@ -64,19 +64,27 @@ def gs_apply(A, Y, sweep='forward', droptol=0.0):
     for o in orders:
         ip, ix, dd = _gs_rows(A.indptr.astype(np.int64), A.indices.astype(np.int64), A.data.astype(float),
                               Y.indptr.astype(np.int64), Y.indices.astype(np.int64), Y.data.astype(float),
-                              Y.shape[1], o.astype(np.int64), droptol)
+                              Y.shape[1], o.astype(np.int64), droptol, LUMP)
         Y = sp.csr_array((dd, ix, ip), shape=Y.shape)
     return Y
 
 
+LUMP = False      # in-sweep drops: False = discard (original runs), True = add the dropped mass to the row's largest entry
+
+
 def row_drop(Y, droptol):
-    """drop entries below droptol * row max (no rescaling) -- the in-sweep filter for matrix-product smoothers"""
+    """drop entries below droptol * row max -- the in-sweep filter for matrix-product smoothers (lumped if LUMP)"""
     Y = sp.csr_array(Y)
     if droptol <= 0: return Y
     Y.sum_duplicates(); r = np.repeat(np.arange(Y.shape[0]), np.diff(Y.indptr))
     mx = np.zeros(Y.shape[0]); np.maximum.at(mx, r, np.abs(Y.data))
     keep = np.abs(Y.data) >= droptol * mx[r]
-    return sp.csr_array((Y.data[keep], (r[keep], Y.indices[keep])), shape=Y.shape)
+    d = Y.data.copy()
+    if LUMP:
+        lost = np.zeros(Y.shape[0]); np.add.at(lost, r[~keep], d[~keep])
+        a = np.where(keep, np.abs(d), -1.0); order = np.lexsort((-a, r))
+        first = order[np.r_[True, r[order][1:] != r[order][:-1]]]; ok = keep[first]; d[first[ok]] += lost[r[first[ok]]]
+    return sp.csr_array((d[keep], (r[keep], Y.indices[keep])), shape=Y.shape)
 
 
 def jacobi_rows(A, Y, idx, omega, droptol):
