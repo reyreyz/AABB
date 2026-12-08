@@ -1,0 +1,12 @@
+{"case": "rot3d m32", "method": "SA", "rung": "E", "setup_wu_flops": 8.353719792338884, "solve_wu": 416.06477370139567, "ok": true}
+{"case": "rot3d m32", "method": "RS", "rung": "E", "setup_wu_flops": 38.01819803897017, "solve_wu": 552.1844978954567, "ok": true}
+{"case": "rot3d m32", "method": "RS", "rung": "tw JG", "setup_wu_flops": 485.96590952871713, "solve_wu": 239.36926066478526, "ok": true}
+{"case": "rot3d m32", "method": "RS", "rung": "tw FGS", "setup_wu_flops": 5549.797659237356, "solve_wu": 231.8423699469289, "ok": true}
+{"case": "heat flux m256", "method": "AIR", "rung": "E", "setup_wu_flops": 118.11487228081178, "solve_wu": 3016.2891389265724, "ok": true}
+{"case": "heat flux m256", "method": "AIR", "rung": "tw JG", "setup_wu_flops": 477.2216236391277, "solve_wu": 149.46235232362343, "ok": true}
+{"case": "heat flux m256", "method": "SA", "rung": "E", "setup_wu_flops": 7.0364921705103995, "solve_wu": 1923.6918105652094, "ok": true}
+{"case": "heat flux m256", "method": "PWr", "rung": "PW tw k4 PT", "setup_wu_flops": 309.0999529617081, "solve_wu": 364.3872717108986, "ok": true}
+{"case": "rot aniso m256", "method": "RS", "rung": "E", "setup_wu_flops": 20.286337080490018, "solve_wu": 866.8281057202653, "ok": true}
+{"case": "rot aniso m256", "method": "RS", "rung": "tw JG", "setup_wu_flops": 220.95363149247729, "solve_wu": 188.44462263700754, "ok": true}
+{"case": "rot aniso m256", "method": "SA", "rung": "E", "setup_wu_flops": 7.0364921705103995, "solve_wu": 1174.0177961537674, "ok": true}
+{"case": "rot aniso m256", "method": "PWr", "rung": "PW tw k4 PT", "setup_wu_flops": 263.0235225545201, "solve_wu": 433.11173469039943, "ok": true}

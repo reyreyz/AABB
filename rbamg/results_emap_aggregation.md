@@ -24,8 +24,11 @@
 8. **PW twin fixed at large m** (sections 14, 16): the m=512 heat-flux failure was flow truncation (limit rate flat at
    0.63); k=4 with Galerkin R = P'^T converges on all 2D test problems to m=512 (aligned aniso 76 cycles, heat flux 56;
    at m=256 5.3x vs SA on heat flux, 2.7x on rotated aniso; PW and SA fail on two of them).
-9. **Hard 3D** (sections 13, 16): rotated full-tensor Q1 anisotropy: RS twin flat at 19-21 cycles to m=48 (n=111k), gain
-   vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES.  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
+9. **Hard 3D** (sections 13, 16, 17): rotated full-tensor Q1 anisotropy: RS twin flat at 19-21 cycles to m=48 (n=111k),
+   solve-phase gain vs SA 1.27 -> 2.08x growing with m; ~1.1x under GMRES; **lost once setup flops are counted** (twin
+   setup ~0.5k-5.5k WU on 27-point stencils).  Field-aligned 3D heat flux: RS twin fails (CR rate 0.82).
+11. **Setup cost** (section 17): counted in flops, the 2D gains survive for a single solve (heat flux 3.1x, rotated aniso
+   2.9x over the best E); the 3D gains do not.
 10. **A-priori predictor** (section 15): the symmetric F-GS CR rate of E's split predicts the twin (corr 0.85 over 89
    pairs; rho_CR < 0.3: 0/51 fail; >= 0.85: 4/4 fail).  CR augmentation of a bad split does not help.
 
@@ -594,3 +597,36 @@ rho_CR and using its best twin (m=64 sweep, 29 problems) gives median 0.84x the 
 the best E: it ignores cost (operator complexity of P') and ties at 0 for red-black-like splits.  The wins are exactly
 the problems where E struggles (anisotropy 1.5-2.75x, heat flux 1.8x, recirculation eps=1e-4 1.4x, space-time cfl4
 1.45x), i.e. the payoff rule of section 8 remains the decisive criterion; rho_CR only rules a twin out.
+
+
+## 17. Setup cost (correction to the 3D claim)
+
+All comparisons above count solve-phase work only.  `setup_flops.py` counts the multiply-adds of every scipy-level
+sparse mat-mat product during setup (the twin flow, Galerkin products, and pyamg's own products), divided by nnz(A),
+i.e. in solve work units.  pyamg kernels that are not scipy products (strength, splitting, AIR local solves) are not
+counted, so E's setup is under-counted.  Wall clock (`setup_cost.py`) is not a fair measure here: 60% of the twin
+setup time is the numpy `row_drop` (not compiled), while pyamg's setup is compiled.
+
+| case | variant | setup WU (flops) | solve WU | total |
+|---|---|---|---|---|
+| heat flux m=256 | AIR E | 118 | 3016 | 3134 |
+| | AIR tw JG | 477 | 149 | **627** |
+| | SA E | 7 | 1924 | 1931 |
+| | PW tw k4 PT | 309 | 364 | 673 |
+| rotated aniso m=256 | RS E | 20 | 867 | 887 |
+| | RS tw JG | 221 | 188 | **409** |
+| | SA E | 7 | 1174 | 1181 |
+| | PW tw k4 PT | 263 | 433 | 696 |
+| 3D rotated aniso m=32 | SA E | 8 | 416 | **424** |
+| | RS E | 38 | 552 | 590 |
+| | RS tw JG | 486 | 239 | 725 |
+| | RS tw FGS | 5550 | 232 | 5782 |
+
+- In 2D the gains survive with setup included (heat flux 3.1x over the best E, rotated aniso 2.9x, PW twin on heat
+  flux 2.9x), for a single solve; with several right-hand sides they approach the solve-only numbers.
+- **In 3D they do not**: the twin setup (flow products on a 27-point stencil, k=2 steps, ~0.5k WU; the F-GS Neumann
+  preconditioner fills in to ~5.5k WU) exceeds SA's whole solve.  The 3D rotated-anisotropy gain of sections 13/16
+  (1.8-2.1x) holds only per solve after setup is amortised over >= ~2 (tw JG) or >= ~30 (tw FGS) right-hand sides
+  at m=32; SA's growing cycle count shifts this break-even with m, but not enough to matter at the sizes tested.
+- Setup reduction (fewer flow steps on coarse levels, sparser truncation, a cheaper flow preconditioner than the
+  3-term F-GS Neumann series) is the open engineering problem for 3D.
