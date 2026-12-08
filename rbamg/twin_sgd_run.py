@@ -24,14 +24,14 @@ if __name__ == '__main__':
         r0 = T.rho(jnp.array(T.th0)); print(prob, 'n', T.n, '|S|', len(T.w0), 'rho W0 %.4f' % r0, flush=True)
         for sc in scheds:
             T.set_prec(T.th0, 'auto'); th = T.th0; t0 = time.time(); spt = []
-            best, rho_st = (r0, T.th0), [r0]
+            best, rho_st, nrej = (r0, T.th0), [r0], 0
             for kind, mm, steps, lr in SCHED[sc]:
                 th, hist, s = adam(T, th, kind=kind, m=mm, steps=steps, probes=4, lr=lr, log_every=100, refresh=50, verbose=False, scaling=scaling)
-                spt.append(s); rho_st.append(T.rho(jnp.array(th)))          # O(n) power estimate after each stage
+                spt.append(s); rho_st.append(T.rho(jnp.array(th))); nrej = nrej + adam.nrej          # O(n) power estimate after each stage
                 if rho_st[-1] < best[0]: best = (rho_st[-1], th)
             rho = rho_st[-1]                                                  # raw: last iterate
             np.savez('/tmp/claude-0/-home-user-AABB/72d75a69-cd12-59c4-ba81-ce7a8de908cb/scratchpad/th_%s_%s_%s_%s.npz' % (prob.split()[0], m, blocks, scaling), th=th, best=best[1])
-            row = dict(prob=prob, m=m, n=T.n, nnz=len(T.th0), blocks=blocks, scaling=scaling, sched=sc, rho0=r0, rho=rho, rho_stages=rho_st, rho_safe=best[0], t=time.time() - t0, s_per_step=float(np.mean(spt)),
+            row = dict(prob=prob, m=m, n=T.n, nnz=len(T.th0), blocks=blocks, scaling=scaling, sched=sc, rho0=r0, rho=rho, rho_stages=rho_st, rho_safe=best[0], rejected=nrej, t=time.time() - t0, s_per_step=float(np.mean(spt)),
                        maxW=float(np.abs(th).max()), dW=float(np.linalg.norm(th - T.th0) / np.linalg.norm(T.th0)))
             with open(out, 'a') as f: f.write(json.dumps(row) + '\n')
             print('  %-6s rho %.4f -> %.4f   %.0fs (%.3fs/step)  |dW|/|W0| %.2f' % (sc, r0, rho, row['t'], row['s_per_step'], row['dW']), flush=True)

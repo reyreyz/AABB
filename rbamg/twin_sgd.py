@@ -111,10 +111,25 @@ class TwinE:
         return jax.lax.custom_linear_solve(mv, b, solve=solve, transpose_solve=tsolve)
 
     # ------------------------------------------------------------------ twin error and objectives
-    def E(self, th, z):
+    def E(self, th, z, with_res=False):
         w, _ = self.split(th); x = self.TQk(th, z)
-        e = self.coarse_solve(th, self.R(th, self.A @ x))
-        return x - self.TQk(th, self.P(w, e))
+        b = self.R(th, self.A @ x); e = self.coarse_solve(th, b)
+        y = x - self.TQk(th, self.P(w, e))
+        if not with_res: return y
+        res = jnp.linalg.norm(self.Ac(jax.lax.stop_gradient(th), jax.lax.stop_gradient(e)) - jax.lax.stop_gradient(b)) / jnp.linalg.norm(jax.lax.stop_gradient(b))
+        return y, res                                    # true relative coarse residual (certifies the solve)
+
+    def loss_res(self, th, Z, kind='S2', m=2):
+        """loss and the worst true coarse residual over the probes (first application of E per probe)"""
+        out, worst = 0.0, 0.0
+        for j in range(Z.shape[1]):
+            z = Z[:, j]; y, res = self.E(th, z, with_res=True); worst = jnp.maximum(worst, res)
+            if kind == 'pow':
+                for _ in range(m - 1): y = self.E(th, y)
+            elif kind == 'S4':
+                _, vjp = jax.vjp(lambda u: self.E(th, u), z); y = vjp(y)[0]
+            out = out + jnp.sum(y ** 2)
+        return out / (Z.shape[1] * self.n), worst
 
     def loss(self, th, Z, kind='S2', m=2):
         out = 0.0
@@ -140,37 +155,47 @@ class TwinE:
 
     def rho(self, th, its=60, nv=3, seed=1):
         """rho(E) ~ (||E^its v|| / ||E^{its/2} v||)^{2/its}, max over nv random starts (robust to complex pairs)"""
-        Ef = jax.jit(lambda v: self.E(th, v)); rng = np.random.default_rng(seed); best = 0.0
+        Ef = jax.jit(lambda v: self.E(th, v, with_res=True)); rng = np.random.default_rng(seed); best = 0.0
         for _ in range(nv):
             v = rng.standard_normal(self.n); v /= np.linalg.norm(v); L = 0.0; Lh = 0.0
             for j in range(1, its + 1):
-                u = np.asarray(Ef(jnp.array(v))); nu = max(np.linalg.norm(u), 1e-300); L += np.log(nu); v = u / nu
+                u, res = Ef(jnp.array(v)); u = np.asarray(u)
+                if not float(res) < 1e-6: return float('inf')          # uncertified coarse solve: no estimate
+                nu = max(np.linalg.norm(u), 1e-300); L += np.log(nu); v = u / nu
                 if j == its // 2: Lh = L
             best = max(best, float(np.exp((L - Lh) / (its - its // 2))))
         return best
 
 
-def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every=25, refresh=0, verbose=True, lr_end=0.1, avg=0.2, scaling='global'):
+def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every=25, refresh=0, verbose=True, lr_end=0.1, avg=0.2, scaling='global', res_tol=1e-6):
     """Adam, step lr*scale*cosine(it) decaying to lr*lr_end; scale = mean |w0| (W is O(1) interpolation weights);
+    Step rejection: the loss also returns the true coarse residual ||A_c e - b||/||b||; a step whose next evaluation is
+    uncertified (residual > res_tol or non-finite loss) is undone, the preconditioner rebuilt and lr halved.
     returns the Polyak average of the iterates over the last avg*steps steps (variance reduction).
     scaling='row': per-parameter step scale s_i = max(|th0_i|, 0.1 * max_{j in row(i)} |th0_j|) (rows of W, V: F-points; of Z:
     C-points, Z scaled by 0.1 mean|w0|) -- keeps weak-connection weights (e.g. 1e-6 across a coefficient jump) from being
     moved by O(mean|w|) steps"""
     th = jnp.array(th0); mom = jnp.zeros_like(th); vel = jnp.zeros_like(th); b1, b2, eps = 0.9, 0.999, 1e-12
-    vg = jax.jit(jax.value_and_grad(lambda t, Z: T.loss(t, Z, kind, m)))
+    vg = jax.jit(jax.value_and_grad(lambda t, Z: T.loss_res(t, Z, kind, m), has_aux=True))
     key = jax.random.PRNGKey(seed); scale = float(np.mean(np.abs(np.asarray(th0)[np.abs(np.asarray(th0)) > 0]))) if np.any(th0) else 1.0
     if scaling == 'row': scale = jnp.array(T.row_scale(np.asarray(th0)))
     hist = []; t0 = time.time(); tha = jnp.zeros_like(th); na = 0; a0 = int((1 - avg) * steps)
+    th_prev = th; lr_fac = 1.0; nrej = 0
     for it in range(1, steps + 1):
         key, sub = jax.random.split(key)
         Z = jax.random.rademacher(sub, (T.n, probes), dtype=jnp.float64)
-        f, g = vg(th, Z)
+        (f, res), g = vg(th, Z)
+        if not (float(res) < res_tol and np.isfinite(float(f))):  # uncertified coarse solve: undo the last step, rebuild, halve lr
+            nrej += 1; th = th_prev; lr_fac *= 0.5; T.set_prec(np.asarray(th), 'auto')
+            (f, res), g = vg(th, Z)
+        th_prev = th
         mom = b1 * mom + (1 - b1) * g; vel = b2 * vel + (1 - b2) * g ** 2
-        lrt = lr * (lr_end + (1 - lr_end) * 0.5 * (1 + np.cos(np.pi * (it - 1) / steps)))
+        lrt = lr * lr_fac * (lr_end + (1 - lr_end) * 0.5 * (1 + np.cos(np.pi * (it - 1) / steps)))
         th = th - lrt * scale * (mom / (1 - b1 ** it)) / (jnp.sqrt(vel / (1 - b2 ** it)) + eps)
         hist.append(float(f))
         if it > a0: tha = tha + th; na += 1
         if refresh and it % refresh == 0: T.set_prec(np.asarray(th), 'auto')
         if verbose and (it % log_every == 0 or it == 1):
             print('    step %4d  loss %.4e  (%.2fs/step)' % (it, float(np.mean(hist[-log_every:])), (time.time() - t0) / it), flush=True)
+    adam.nrej = nrej
     return np.asarray(tha / na if na else th), hist, (time.time() - t0) / steps
