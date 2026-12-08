@@ -549,7 +549,7 @@ method keeps growing with m (setup time of the FGS flow is larger: 113 s vs 14 s
 | problem | PW | SA | PW twin k2 R1 | PW twin k4 PT |
 |---|---|---|---|---|
 | Poisson | 82/721 | **9/84** | 45/471 | 25/336 |
-| rotated aniso 1e-2 | fails | 166/1174 | fails | **51/433** (2.7x vs SA) |
+| rotated aniso 1e-2 | fails | 166/1174 | fails | **51/433** (2.7x vs SA; m=512: 51/438 vs SA 186/1315, PW fails) |
 | aligned aniso 1e-4 | 238/1855 | fails | 88/514 | **80/466** |
 | lognormal | 74/684 | **9/84** | fails | 22/284 |
 | heat flux 1e-6 | fails | 272/1924 | 79/588 | **42/364** (5.3x vs SA) |
@@ -587,3 +587,10 @@ problems: 4; twin better than the best literature E on 3; >=1.5x on 2; >=2x on 0
 (PW 8/75 helical, AIR 6/84 recirc); twins 91-118 WU, i.e. no gain against the best E (they do repair RS on recirc:
 45/659 -> 10/99, and rescue SA's stationary divergence only in the sense that SA is not the best E).  Consistent with
 the payoff rule: no E struggles here.
+
+**Using rho_CR to choose the method (negative / limited).** Picking, per problem, the C/F method with the smallest
+rho_CR and using its best twin (m=64 sweep, 29 problems) gives median 0.84x the best literature E (wins 11/29, losses
+< 0.8x on 13; an oracle choice among twins: 0.94x).  rho_CR predicts how well a twin converges, not whether it beats
+the best E: it ignores cost (operator complexity of P') and ties at 0 for red-black-like splits.  The wins are exactly
+the problems where E struggles (anisotropy 1.5-2.75x, heat flux 1.8x, recirculation eps=1e-4 1.4x, space-time cfl4
+1.45x), i.e. the payoff rule of section 8 remains the decisive criterion; rho_CR only rules a twin out.
