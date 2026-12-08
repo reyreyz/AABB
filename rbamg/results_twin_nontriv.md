@@ -74,3 +74,34 @@ is 1.6–2.4× cheaper than the non-trivial one.
 - An *active* non-trivial complement: in the dense two-grid runs (`results_twin_sgd_twogrid.jsonl`, m=15, Jacobi on all
   points), optimizing $Z$ jointly with $W,V$ lowers $\rho$ far below $W,V$ alone (recirculating 0.020 → 0.009, lognormal
   0.106 → 0.020). Extracting a closed-form rule from the optimized $Z$ is in progress.
+
+## Update: fused coarse path, and the problems with diffusion (ε>0)
+
+**Example 1 (ε=0), non-trivial twin with the fused coarse path** (`fuse=1`, zero initial guess, so r_C = b_C − (AQ)_C f).
+WU at m = 90/180/360/720:
+
+| problem | WU |
+|---|---|
+| stagnation | 30.4/33.5/39.5/58.3 |
+| curved | 35.6/40.2/44.0/62.0 |
+| jump | 21.3/21.5/31.8/35.1 |
+
+This is about 7–10% below the earlier run and 1.7–2.1× below AIR.
+
+**Least-squares complement Z_ls with a Petrov–Galerkin R (Jacobi on all points, R0 = directᵀ, dR=2): negative result.**
+
+- Without regularization, the entries of Z_ls reach 4–11 and R'AP' gets negative diagonals on coarse levels.
+- With ridge regularization (`zreg`) it converges and cuts cycles (recirculating 68→22, stag3 33→17 vs Z=0). But operator complexity rises to 7–12, so WU never improves, and lognormal still fails.
+- Inside the trivial F-relaxation twin, Z_ls leaves the cycle counts unchanged.
+- The trivial twin's growth with n (stag3 7→10→13→20) is the same with only two levels. So the cause is F-Jacobi on the finest A_ff as the problem becomes relatively more diffusive under refinement, not the complement.
+
+**Non-trivial twins that work on ε>0** (W from direct interpolation, R0 = local AIR, coordinate cycle). Columns are m = 127/255/511 (trivial twin and AIR at 511 only), cycles/WU:
+
+| variant | stag3 | blayer | recirc3 |
+|---|---|---|---|
+| F-relax, ν=3, drop 0.1 | 11/78, 13/110, 16/147 | 14/109, 14/123, 18/128 | 15/111, 37/325, fails |
+| FC-relax (ω_C=0.5), ν=3, drop 0.1 | 11/147, 12/173, 14/218 | 11/161, 11/181, 15/213 | 14/202, 14/205, 13/200 |
+| trivial twin, m=511 | 20/307 | 35/294 | 30/562 |
+| PyAMG AIR, m=511 | 14/316 | 18/203 | 11/305 |
+
+The FC variant is flat in n on all three problems and is at or below AIR at m=511. The F variant is 2.1× below AIR on stag3 and 1.6× on blayer, but breaks down on recirc3.
