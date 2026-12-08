@@ -41,7 +41,7 @@ def drop_abs(X, tol):
     X = csr(X); X.data[np.abs(X.data) < tol] = 0; X.eliminate_zeros(); return X
 
 
-def ls_complement(Kc, Bc, q, om):
+def ls_complement(Kc, Bc, q, om, reg=0.0):
     """Z (nC x nF): column j minimizes ||k_j - B z_j||_2 over z_j supported on the q coarse columns of B with the
     largest overlap |B|^T |k_j|  (local least squares, O(nnz) overall)"""
     nf, nc = Kc.shape[0], Bc.shape[1]
@@ -57,7 +57,10 @@ def ls_complement(Kc, Bc, q, om):
         Bs = Bc[:, cand]; Bs.sum_duplicates()
         ridx = np.union1d(kj_i, np.unique(Bs.indices))
         Bd = Bs[ridx].toarray(); kd = np.zeros(len(ridx)); kd[np.searchsorted(ridx, kj_i)] = kj_v
-        z = np.linalg.lstsq(Bd, kd, rcond=None)[0]
+        if reg > 0:                                                               # ridge: min ||k - Bz||^2 + reg*||B||^2 ||z||^2
+            lam = reg * (Bd * Bd).sum(axis=0).max()
+            z = np.linalg.solve(Bd.T @ Bd + lam * np.eye(Bd.shape[1]), Bd.T @ kd)
+        else: z = np.linalg.lstsq(Bd, kd, rcond=None)[0]
         rows.append(cand); cols.append(np.full(len(cand), j)); vals.append(om * z)
     if not rows: return sp.csr_matrix((nc, nf))
     return sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(nc, nf))
@@ -100,8 +103,11 @@ def build(A0, cfg, coarsest=150, log=None):
         elif cfg['R0'] == 'onept':
             AT = csr(At.T); ST = classical_strength_of_connection(AT, theta=cfg['theta'], norm='min')
             R0 = csr(csr(one_point_interpolation(AT, ST, spl)).T)
+        elif cfg['R0'] == 'directT':                               # R0 = (direct interpolation of A^T)^T
+            AT = csr(At.T); ST = classical_strength_of_connection(AT, theta=cfg['theta'], norm='min')
+            R0 = csr(csr(direct_interpolation(AT, ST, spl)).T)
         elif cfg['R0'] == 'air':
-            R0 = csr(local_air(sp.csr_array(At), spl, theta=0.05, norm='min', degree=cfg.get('airdeg', 1)))
+            R0 = csr(local_air(sp.csr_array(At), spl, theta=cfg.get('airtheta', 0.05), norm='min', degree=cfg.get('airdeg', 1)))
         # complement Q = Q0 + P Z
         if cfg['Z'] == '0': Q = csr(SF)
         elif cfg['Z'] == 'jac':                                   # one Jacobi step towards R0 A Q = 0
@@ -109,11 +115,12 @@ def build(A0, cfg, coarsest=150, log=None):
             Z = csr(-sp.diags(cfg.get('zom', 1.0) / Ac0.diagonal()) @ RAQ)
             Z = K.row_drop(Z, cfg.get('zdrop', 0.1)) if cfg.get('zdrop', 0.1) > 0 else Z
             Q = csr(SF + P @ Z)
+        elif cfg['Z'] == 'ls' and len(levs) >= cfg.get('zlev', 99): Q = csr(SF)          # complement only on the finest zlev levels
         elif cfg['Z'] == 'ls':                                    # CR-centric complement: min_Z ||K - B Z||_F column by column
             GF0 = csr(Qsh @ Mm)                                   # Q# M  (general M: F-Jacobi or Jacobi on all points)
             Kc = sp.csc_matrix(sp.identity(nf) - GF0 @ (At @ SF))                     # K = Q# T Q0
             Bc = sp.csc_matrix(GF0 @ (At @ P))                                        # B = Q# M A P
-            Z = ls_complement(Kc, Bc, cfg.get('zq', 4), cfg.get('zom', 1.0))
+            Z = ls_complement(Kc, Bc, cfg.get('zq', 4), cfg.get('zom', 1.0), cfg.get('zreg', 0.0))
             if cfg.get('zdrop', 0) > 0: Z = K.row_drop(csr(Z), cfg['zdrop'])
             Q = csr(SF + P @ Z)
         elif cfg['Z'] == 'l2':                                    # approx. L2-orthogonal complement: Q ~ (I - P (P^T P)^-1 P^T) Q0
@@ -121,7 +128,7 @@ def build(A0, cfg, coarsest=150, log=None):
             Z = csr(-cfg.get('zom', 1.0) * sp.diags(1.0 / Dc) @ W.T)
             Q = csr(SF + P @ Z)
         GF = csr(Qsh @ Mm); GF.eliminate_zeros()                  # y = Q# M r  (nF x n)
-        Zf = Z if cfg['Z'] != '0' else None
+        Zf = Z
         G = csr(Q @ GF); G.eliminate_zeros()                      # assembled only for the setup products
         Pp = P
         for _ in range(cfg['dP']):
@@ -157,6 +164,8 @@ def build(A0, cfg, coarsest=150, log=None):
             L.rtrick = (cfg['M'] == 'F' and cfg.get('rtrick', 1)) or cfg.get('gs', 0)    # r_F = D_ff (K_Q f + h - f): free F-residual
             if L.rtrick:
                 L.dffr = Arel.diagonal()[F] / cfg['om']; L.RpF, L.RpC = csr(Rp[:, F]), csr(Rp[:, C]); L.AC = csr(Arel[C])
+                if cfg.get('fuse') and cfg['dP'] == 0 and Zf is not None:      # zero guess: A_C Q f with (AQ)_C precomputed
+                    L.AQC = drop_abs(csr(L.AC @ Q), 1e-13)
         L.gs = cfg.get('gs', 0)                                   # 0 Jacobi, 1 forward GS, 2 symmetric GS on A_QQ = (AQ)_F
         if cfg.get('coord') and L.gs:
             Am = csr(Arel); AQQ = csr((Am @ Q)[F]); AQP = csr((Am @ P)[F])
@@ -223,6 +232,11 @@ def cycle(levs, lu, l, b, x, work, nnz0):
             else: f = L.KQ @ f + h; work[0] += L.KQ.nnz / nnz0
         if L.rtrick:
             fn = L.KQ @ f + h; rF = L.dffr * (fn - f); work[0] += (L.KQ.nnz + len(f)) / nnz0
+        if zero and getattr(L, 'AQC', None) is not None:          # fused: r_C = b_C - (AQ)_C f ; x = S_F f + P (Z f + e)
+            rc = L.RpF @ rF + L.RpC @ (b[L.C] - L.AQC @ f); work[0] += (L.RpF.nnz + L.RpC.nnz + L.AQC.nnz) / nnz0
+            e = cycle(levs, lu, l + 1, rc, np.zeros(len(rc)), work, nnz0)
+            x = L.P @ (L.Z @ f + e); x[L.F] += f; work[0] += (L.P.nnz + L.Z.nnz + len(f)) / nnz0
+            return x
         x = L.P @ c + L.Qm @ f; work[0] += ((L.P.nnz if not zero else 0) + L.Qm.nnz) / nnz0
         if L.rtrick:
             rc = L.RpF @ rF + L.RpC @ (b[L.C] - L.AC @ x); work[0] += (L.RpF.nnz + L.RpC.nnz + L.AC.nnz) / nnz0
@@ -261,6 +275,7 @@ def opcx(levs, Ac, nnz0):
     return (sum(L.A.nnz for L in levs) + Ac.nnz) / nnz0
 
 
+from twin_amg_problems import ROBUST as _ROB
 PROBS = {
     'stagnation': lambda m: spp.cd(m, spp.STAGNATION, 0.0, 'upwind'),
     'curved': lambda m: spp.cd(m, lambda x, y: (1 + 0.5 * y, 0.5 * np.sin(np.pi * x)), 0.0, 'upwind'),
@@ -268,6 +283,8 @@ PROBS = {
     'recirc4': lambda m: spp.cd(m, spp.RECIRC, 1e-4, 'upwind'),
     'recirc3': lambda m: spp.cd(m, spp.RECIRC, 1e-3, 'upwind'),
     'blayer': lambda m: spp.cd(m, lambda x, y: (np.cos(0.4) + 0 * x, np.sin(0.4) + 0 * y), 1e-2, 'upwind'),
+    'lognormal': lambda m: _ROB['lognormal s=2'](m),
+    'recirculating': lambda m: _ROB['recirculating'](m),
     'stag3': lambda m: spp.cd(m, spp.STAGNATION, 1e-3, 'upwind'),
 }
 
