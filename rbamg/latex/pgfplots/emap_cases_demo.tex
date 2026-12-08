@@ -1,0 +1,15 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.8cm]{geometry}\usepackage{amsmath}\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}\newcommand{\ecdata}{data}
+\pagestyle{empty}
+\begin{document}
+\input{ex1_styles}
+\begin{figure}[ht]\centering
+\input{emap_cases}
+\caption{Literature AMG method $E$ versus its twin $E'=E(P',R',QQ^\dagger M)$ (rung ``tw E k2 R1 post''), strict work
+units. (a) Total work to relative residual $10^{-8}$ against $n=m^2$, $m=32,\dots,256$; crosses mark runs stopped by
+the 150-cycle cap (heat flux $E$, $m=256$, at $7.9\times10^{-8}$) or by divergence (aligned anisotropy, both, $m=256$).
+(b) Residual against work at the largest size where at least one of the pair converges.}
+\end{figure}
+\end{document}

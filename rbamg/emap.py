@@ -178,14 +178,16 @@ class Solver:
         return x, res, wus
 
 
-def run(A, method, rung, tol=1e-8, maxit=100, seed=0):
+def run(A, method, rung, tol=1e-8, maxit=100, seed=0, hist=False):
     b = A @ np.random.default_rng(seed).standard_normal(A.shape[0])
     try:
         levs, lu, Ac = build(A, method, rung)
         x, res, wus = Solver(levs, lu, Ac).solve(b, tol, maxit)
         ok = res[-1] < tol; cyc = len(res) - 1
         rho = (res[-1] / res[max(cyc // 2, 1)]) ** (1 / max(cyc - max(cyc // 2, 1), 1)) if cyc > 2 else res[-1]
-        return dict(ok=bool(ok), cyc=cyc, wu=float(wus[-1]), oc=float(opcx(levs, Ac)), rho=float(min(rho, 9.9)), nlev=len(levs) + 1)
+        out = dict(ok=bool(ok), cyc=cyc, wu=float(wus[-1]), oc=float(opcx(levs, Ac)), rho=float(min(rho, 9.9)), nlev=len(levs) + 1)
+        if hist: out.update(res=[float(v) for v in res], wus=[float(v) for v in wus])
+        return out
     except Exception as ex:
         return dict(ok=False, err=repr(ex)[:120])
 

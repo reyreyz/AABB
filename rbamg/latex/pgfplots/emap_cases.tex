@@ -1,0 +1,57 @@
+% Strongest E -> E' cases (data: emap_cases.py -> emap_cases_plotdata.py).  Needs \input{pgfplots/ex1_styles}.
+% Row (a): total work to relative residual 1e-8 vs n; crosses = run stopped (150-cycle cap or divergence), at the work spent.
+% Row (b): relative residual vs cumulative work at the largest size (aligned anisotropy: m=128, both diverge at m=256).
+\providecommand{\ecdata}{pgfplots/data}
+\pgfplotsset{
+  pEb/.style={cM, line width=0.9pt, mark=o, mark size=1.5pt},
+  pTw/.style={cMp, line width=1.3pt, mark=square*, mark size=1.3pt},
+  pBad/.style={only marks, mark=x, mark size=2.6pt, line width=0.9pt},
+  ecsc/.style={exone, width=3.5cm, height=3.0cm, xmode=log, ymode=log, log basis x=2,
+    xtick={1024,4096,16384,65536}, xticklabels={$2^{10}$,$2^{12}$,$2^{14}$,$2^{16}$}, xmin=700, xmax=95000,
+    ymin=30, ymax=4000, ytick={100,1000}},
+  ecew/.style={exone, width=3.5cm, height=3.0cm, ymode=log, ymin=1e-9, ymax=2, ytick={1e-8,1e-6,1e-4,1e-2,1}, xmin=0},
+}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group name=ga, group size=4 by 1, horizontal sep=0.55cm,
+    yticklabels at=edge left, ylabels at=edge left}, ecsc]
+% ---- row (a): scaling
+\nextgroupplot[title={heat flux, AIR}, ylabel={WU to $10^{-8}$},
+  legend to name=eclegend, legend columns=3]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/ec_heatflux_air_E.dat}; \addlegendentry{$E$ (literature method)}
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/ec_heatflux_air_twin.dat}; \addlegendentry{twin $E'$}
+  \addplot[pBad, cM] table[x=n,y=WU] {\ecdata/ec_heatflux_air_E_bad.dat}; \addlegendentry{stopped (cap / diverged)}
+\nextgroupplot[title={aligned aniso., AIR}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/ec_aniso_air_E.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/ec_aniso_air_twin.dat};
+  \addplot[pBad, cM] table[x=n,y=WU] {\ecdata/ec_aniso_air_E_bad.dat};
+  \addplot[pBad, cMp] table[x=n,y=WU] {\ecdata/ec_aniso_air_twin_bad.dat};
+\nextgroupplot[title={rotated aniso., RS}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/ec_aniso_rs_E.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/ec_aniso_rs_twin.dat};
+\nextgroupplot[title={stagnation transp., RS}]
+  \addplot[pEb] table[x=n,y=WU] {\ecdata/ec_stag_rs_E.dat};
+  \addplot[pTw] table[x=n,y=WU] {\ecdata/ec_stag_rs_twin.dat};
+\end{groupplot}
+\begin{scope}[yshift=-4.85cm]
+\begin{groupplot}[group style={group name=gb, group size=4 by 1, horizontal sep=0.55cm,
+    yticklabels at=edge left, ylabels at=edge left}, ecew]
+\nextgroupplot[title={$m=256$}, ylabel={$\|r_k\|/\|r_0\|$}, xmax=2700]
+  \addplot[pEb, mark repeat=15] table[x=W,y=R] {\ecdata/eh_heatflux_air_E.dat};
+  \addplot[pTw, mark repeat=2] table[x=W,y=R] {\ecdata/eh_heatflux_air_twin.dat};
+\nextgroupplot[title={$m=128$}, xmax=1650, xtick={0,500,1000,1500}]
+  \addplot[pEb, mark repeat=8] table[x=W,y=R] {\ecdata/eh_aniso_air_E.dat};
+  \addplot[pTw, mark repeat=2] table[x=W,y=R] {\ecdata/eh_aniso_air_twin.dat};
+\nextgroupplot[title={$m=256$}, xmax=900, xtick={0,300,600,900}]
+  \addplot[pEb, mark repeat=6] table[x=W,y=R] {\ecdata/eh_aniso_rs_E.dat};
+  \addplot[pTw, mark repeat=3] table[x=W,y=R] {\ecdata/eh_aniso_rs_twin.dat};
+\nextgroupplot[title={$m=256$}, xmax=300]
+  \addplot[pEb, mark repeat=2] table[x=W,y=R] {\ecdata/eh_stag_rs_E.dat};
+  \addplot[pTw] table[x=W,y=R] {\ecdata/eh_stag_rs_twin.dat};
+\end{groupplot}
+\end{scope}
+\node[font=\footnotesize] at ($(ga c1r1.north west)+(-1.0,0.35)$) {(a)};
+\node[font=\footnotesize] at ($(gb c1r1.north west)+(-1.0,0.35)$) {(b)};
+\node[font=\footnotesize] at ($(ga c2r1.south east)!0.5!(ga c3r1.south west)+(0,-0.62)$) {unknowns $n=m^2$};
+\node[font=\footnotesize] at ($(gb c2r1.south east)!0.5!(gb c3r1.south west)+(0,-0.62)$) {cumulative work units};
+\node at ($(gb c2r1.south east)!0.5!(gb c3r1.south west)+(0,-1.15)$) {\pgfplotslegendfromname{eclegend}};
+\end{tikzpicture}

@@ -152,3 +152,22 @@ Limits at m = 128:
 - **Recirculating convection–diffusion:** the twin's cycles grow (7 → 23). It still converges where RS fails, but it is now 3× dearer than AIR (21/305 vs 7/101).
 - **Rotated anisotropy ε=1e-4, θ=π/8, RS:** both E and the twin fail.
 - **Heat flux with classical RS:** the twin becomes cheaper only at m = 128 (1.27×).
+
+## Strongest cases up to m=256 (figure `latex/figures/emap_strongest_cases.pdf`)
+
+`emap_cases.py` -> `results_emap_cases.jsonl` -> `emap_cases_plotdata.py` -> `latex/pgfplots/emap_cases.tex`.
+Default twin rung `tw E k2 R1 post`, maxit 150, tol 1e-8 (relative residual), strict WU. Cycles / WU:
+
+| case | m=32 | 64 | 128 | 256 |
+|---|---|---|---|---|
+| heat flux eps=1e-6, AIR: E | 36/466 | 49/756 | 52/863 | cap 150 (7.9e-8) / 2585 |
+| twin | 13/167 | 13/189 | 14/215 | 15/234 |
+| aligned aniso eps=1e-4, AIR: E | 14/192 | 22/361 | 85/1562 | diverges |
+| twin | 9/115 | 10/149 | 19/292 | diverges |
+| rotated aniso eps=1e-2 pi/8, RS: E | 40/464 | 53/662 | 62/802 | 66/867 |
+| twin | 27/281 | 27/315 | 27/332 | 27/341 |
+| stagnation transport, RS: E | 6/86 | 8/122 | 11/162 | 20/291 |
+| twin | 4/46 | 4/52 | 5/69 | 5/72 |
+
+Heat flux, rotated anisotropy and stagnation transport: twin cycle counts flat in m, gains 3.5x/>11x, 2.5x and 4.0x at m=256.
+Aligned anisotropy with AIR: the base AIR itself diverges at m=256 and the twin inherits it, so this case is not robust.
