@@ -115,12 +115,15 @@ METHODS = ['RS', 'RSd', 'AIR', 'SA', 'UA', 'PW']
 
 if __name__ == '__main__':
     out, m = sys.argv[1], int(sys.argv[2]); fams = sys.argv[3].split('|') if len(sys.argv) > 3 else None
+    import os
+    done = {(d['fam'], d['prob'], d['method']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
     for fam, P in PP.FAMILIES.items():
         if fams and fam not in fams: continue
         if not fams and (fam.startswith('F8') or fam.startswith('F9')): continue
         for name, g, kw in P:
             A = csr(g(m, **kw))
             for meth in METHODS:
+                if (fam, name, meth) in done: continue
                 t0 = time.time(); o = dict(fam=fam, prob=name, m=m, n=A.shape[0], method=meth)
                 try:
                     ml = ml_E(A, meth); o['rhoE'] = rho_E(A, ml); o['ncE'] = ml.levels[1].A.shape[0] / A.shape[0]
