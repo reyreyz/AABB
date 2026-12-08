@@ -1,0 +1,15 @@
+% Multilevel twin study: relative error ||x*-x||/||x*|| against cumulative work units.  Needs mls_styles.tex.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 2, horizontal sep=0.75cm, vertical sep=1.45cm, yticklabels at=edge left},
+                  mlsew, xlabel={work units}]
+\nextgroupplot[title={(a) lognormal, $m=63$}, ylabel={$\|x^\ast-x\|/\|x^\ast\|$}, xmax=400] \mlsewpanel{logn}{63}
+\nextgroupplot[title={(b) rotated aniso., $m=63$}, xmax=800]  \mlsewpanel{rot}{63}
+\nextgroupplot[title={(c) recirculating, $m=63$}, xmax=800]   \mlsewpanel{recirc}{63}
+\nextgroupplot[title={(d) counterflow, $m=63$}, xmax=800]     \mlsewpanel{cflow}{63}
+\nextgroupplot[title={(e) lognormal, $m=511$}, ylabel={$\|x^\ast-x\|/\|x^\ast\|$}, xmax=400] \mlsewpanel{logn}{511}
+\nextgroupplot[title={(f) rotated aniso., $m=511$}, xmax=2000] \mlsewpanel{rot}{511}
+\nextgroupplot[title={(g) recirculating, $m=511$}, xmax=800]   \mlsewpanel{recirc}{511}
+\nextgroupplot[title={(h) counterflow, $m=511$}, xmax=800]     \mlsewpanel{cflow}{511}
+\end{groupplot}
+\path (group c1r1.north west) -- (group c4r1.north east) node[midway, above=0.75cm] {\pgfplotslegendfromname{mlsLegend}};
+\end{tikzpicture}

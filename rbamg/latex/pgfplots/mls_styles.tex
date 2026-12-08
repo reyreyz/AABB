@@ -1,0 +1,34 @@
+% Styles for the multilevel twin study (convergence vs n, error vs work).  Needs ex1_styles.tex and twin_styles.tex first.
+\providecommand{\mlsdata}{pgfplots/data}
+\pgfplotsset{
+  mlstw0/.style={cTw, line width=1.4pt, mark=*, mark size=1.4pt},
+  mlstwsgd/.style={cTwPp, line width=1.4pt, mark=triangle*, mark size=1.9pt},
+  mlsrs/.style={cRS!80!black, densely dashed, line width=0.9pt, mark=square*, mark size=1.2pt, mark options={solid}},
+  mlssa/.style={cRN, densely dashdotted, line width=0.9pt, mark=diamond*, mark size=1.6pt, mark options={solid}},
+  mlsair/.style={cAIR, densely dashed, line width=0.9pt, mark=pentagon*, mark size=1.5pt, mark options={solid}},
+  mlsaxis/.style={exone, width=3.3cm, height=3.0cm, xmode=log, ymode=log, log ticks with fixed point, log basis x=10, unbounded coords=jump,
+                  xtick={1e3,1e4,1e5}, xmin=6e2, xmax=4.5e5, title style={font=\footnotesize, yshift=-2pt, align=center}},
+  mlsew/.style={exone, width=3.3cm, height=3.0cm, ymode=log, ymin=1e-11, ymax=3, ytick={1,1e-3,1e-6,1e-9},
+                xmin=0, title style={font=\footnotesize, yshift=-2pt, align=center}},
+  mlscap/.style={only marks, mark=square, mark size=2.1pt, line width=0.7pt, forget plot},
+  mlsdiv/.style={only marks, mark=x, mark size=2.8pt, line width=1.1pt, forget plot},
+  mlsbrk/.style={only marks, mark=triangle, mark size=2.6pt, line width=0.8pt, forget plot},
+}
+% (curves are forget plot: the legend is built from \addlegendimage only, so empty series cannot shift it)
+% \mlscurve{<style>}{<color>}{<tag>_<var>}{<cyc|WU>}: converged points plus the failure band markers of one curve
+\newcommand{\mlscurve}[4]{%
+  \addplot[#1, forget plot] table[x=n,y=#4]{\mlsdata/mls_#3.dat};
+  \addplot[mlscap, #2] table[x=n,y=#4, restrict expr to domain={\thisrow{kind}}{0:0}]{\mlsdata/mls_#3_fail.dat};
+  \addplot[mlsdiv, #2] table[x=n,y=#4, restrict expr to domain={\thisrow{kind}}{1:1}]{\mlsdata/mls_#3_fail.dat};
+  \addplot[mlsbrk, #2] table[x=n,y=#4, restrict expr to domain={\thisrow{kind}}{2:2}]{\mlsdata/mls_#3_fail.dat};}
+% \mlspanel{<tag>}{<cyc|WU>}: all five solvers of one operator
+\newcommand{\mlspanel}[2]{%
+  \mlscurve{mlsrs}{cRS!80!black}{#1_rs}{#2}\mlscurve{mlssa}{cRN}{#1_sa}{#2}\mlscurve{mlsair}{cAIR}{#1_air}{#2}%
+  \mlscurve{mlstw0}{cTw}{#1_tw0}{#2}\mlscurve{mlstwsgd}{cTwPp}{#1_twsgd}{#2}}
+% \mlsewpanel{<tag>}{<m>}: relative error vs cumulative work units, one operator, one size
+\newcommand{\mlsewpanel}[2]{%
+  \addplot[mlsrs, mark=none] table[x=W,y=E]{\mlsdata/mlsew_#1_#2_rs.dat};
+  \addplot[mlssa, mark=none] table[x=W,y=E]{\mlsdata/mlsew_#1_#2_sa.dat};
+  \addplot[mlsair, mark=none] table[x=W,y=E]{\mlsdata/mlsew_#1_#2_air.dat};
+  \addplot[mlstw0, mark=none] table[x=W,y=E]{\mlsdata/mlsew_#1_#2_tw0.dat};
+  \addplot[mlstwsgd, mark=none] table[x=W,y=E]{\mlsdata/mlsew_#1_#2_twsgd.dat};}

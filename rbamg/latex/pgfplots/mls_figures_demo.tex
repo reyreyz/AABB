@@ -1,0 +1,28 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}\newcommand{\twindata}{data}\newcommand{\mlsdata}{data}
+\begin{document}
+\input{ex1_styles}\input{twin_styles}\input{mls_styles}
+\begin{figure}[ht]\centering
+\input{mls_scaling}
+\caption{Multilevel study. Stationary V-cycles from $x^{(0)}=0$ for $Ax=b$, $b=Ax^\ast$ with random $x^\ast$, to relative
+residual $10^{-10}$, against $n=m^2$, $m=31,63,127,255,511$. Top: number of cycles. Bottom: total work in work units
+(one unit $=\operatorname{nnz}(A)$ multiply--adds; the twin cycle counts $k$ smoothing sweeps with $M'=QQ^\sharp M$,
+the residual, $R'$, $P'$ and the coarsest LU solve on every level). Twin: on every level
+$E'=(I-P'A_c^{-1}R'A)T_Q^k$, $k=2$, $M=\tfrac23D^{-1}$, $P=[W;I]$, $R_0=[V;I]^{\mathsf T}$ on the distance-two pattern,
+$P'=T_Q^kP$ and the Petrov--Galerkin left twin $R'=R_0(I-AQQ^\sharp M)^k$, both with lumped dropping at $0.1$, and
+$A_c=R'AP'$. $W_0,V_0$: direct interpolation of $A$ and $A^{\mathsf T}$; SGD: $(W,V)$ trained per level by the
+saddle flow on $\|E^m\|$ ($m=4,8$; computed for $m\le 63$ only). PyAMG solvers with default parameters. Markers in the band at the top of a panel:
+$\square$ 300-cycle cap reached, $\times$ diverged, $\triangle$ setup breakdown (singular coarse matrix).}
+\label{fig:mls-scaling}
+\end{figure}
+\begin{figure}[ht]\centering
+\input{mls_errwork}
+\caption{Relative error $\|x^\ast-x^{(j)}\|/\|x^\ast\|$ against cumulative work units for the runs of
+Figure~\ref{fig:mls-scaling} at $m=63$ (top) and $m=511$ (bottom). Missing curves: runs that diverged or broke down at setup.}
+\label{fig:mls-errwork}
+\end{figure}
+\end{document}

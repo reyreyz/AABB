@@ -1,0 +1,24 @@
+% Multilevel twin study: V-cycles and work units to relative residual 1e-10 against n.  Needs mls_styles.tex, data/mls_limits.tex.
+\input{\mlsdata/mls_limits}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 2, horizontal sep=1.0cm, vertical sep=1.45cm, xlabels at=edge bottom},
+                  mlsaxis, xlabel={unknowns $n$}, clip=false]
+\nextgroupplot[title={(a) lognormal diffusion}, ylabel={V-cycles}, ymin=6, ymax=1.35*\mlsTopLognCyc,
+               legend to name=mlsLegend, legend columns=4]
+  \mlspanel{logn}{cyc}
+  \addlegendimage{mlsrs}\addlegendentry{PyAMG RS}\addlegendimage{mlssa}\addlegendentry{PyAMG SA}
+  \addlegendimage{mlsair}\addlegendentry{PyAMG AIR}
+  \addlegendimage{mlstw0}\addlegendentry{twin, $W_0$}\addlegendimage{mlstwsgd}\addlegendentry{twin, SGD $(W,V)$}
+  \addlegendimage{mlscap, black}\addlegendentry{300-cycle cap}
+  \addlegendimage{mlsdiv, black}\addlegendentry{diverged}
+  \addlegendimage{mlsbrk, black}\addlegendentry{singular $A_c$}
+\nextgroupplot[title={(b) rotated anisotropy}, ymin=6, ymax=1.35*\mlsTopRotCyc]      \mlspanel{rot}{cyc}
+\nextgroupplot[title={(c) recirculating flow}, ymin=4, ymax=1.35*\mlsTopRecircCyc]   \mlspanel{recirc}{cyc}
+\nextgroupplot[title={(d) counterflow}, ymin=4, ymax=1.35*\mlsTopCflowCyc]           \mlspanel{cflow}{cyc}
+\nextgroupplot[ylabel={work units}, ymin=20, ymax=1.35*\mlsTopLognWU]   \mlspanel{logn}{WU}
+\nextgroupplot[ymin=20, ymax=1.35*\mlsTopRotWU]                        \mlspanel{rot}{WU}
+\nextgroupplot[ymin=20, ymax=1.35*\mlsTopRecircWU]                     \mlspanel{recirc}{WU}
+\nextgroupplot[ymin=20, ymax=1.35*\mlsTopCflowWU]                      \mlspanel{cflow}{WU}
+\end{groupplot}
+\path (group c1r1.north west) -- (group c4r1.north east) node[midway, above=0.75cm] {\pgfplotslegendfromname{mlsLegend}};
+\end{tikzpicture}
