@@ -15,7 +15,13 @@ The rungs:
 
 Throughout, M = D⁻¹ on F-points for CF methods, and lumped dropping 0.05 is applied.
 
-## m = 32 (n ≈ 1,000), 29 problem settings × 5 methods (RS classical/direct interpolation, SA, AIR, root-node)
+## Correction: the rungs below are MJ-type cycles, not twins
+
+The rungs in this section pair the flowed P′ (and R′) with **E's own smoother**. In the paper's terms these are MJ-type cycles, not twins. The rung labelled "non-Markovian" projected E's Gauss–Seidel correction through QQ†, which is neither the explicit non-Markovian cycle nor the twin.
+
+The approximate Markovian twin is E(P′, R, M′), with the twin smoother M′ = QQ†M for the same M the flow used. For CF methods that is plain F-relaxation. Twin results are in the next section, and the files of this section were renamed `*_MJrungs.*`.
+
+## (MJ-type rungs) m = 32 (n ≈ 1,000), 29 problem settings × 5 methods (RS classical/direct interpolation, SA, AIR, root-node)
 
 | family | cases | best rung >1.2× cheaper | base fails, a rung converges | everything fails |
 |---|---|---|---|---|
@@ -45,4 +51,17 @@ Which methods gain:
 
 No single rung wins everywhere. The median gain of every fixed rung is below 1, because each rung adds cost per cycle. So a rung has to be chosen per problem class, or by a cheap two-grid estimate.
 
-Full table: `results_emap_m32.md`. Data: `results_emap_sweep_m32.jsonl`.
+Full table: `results_emap_m32_MJrungs.md`. Data: `results_emap_sweep_m32_MJrungs.jsonl`.
+
+## Approximate Markovian twins E(P′, R, M′)
+
+Twin smoother: M′ = QQ†M, with M the flow's relaxation and weight ω = min(1, 4/(3ρ)) on the relaxed block. For CF methods, Q†M_F = 0, so M′ is plain F-relaxation; it runs ν pre-sweeps (plus 1 post-sweep in the "post" rung).
+
+First check at m = 32, cycles/WU (base E → best twin):
+- **Recirculating convection–diffusion, ε=1e-4, RS:** 71/895 → 6/58 (15×). With AIR: 6/63 → 4/46.
+- **Space–time advection, CFL 4, RS:** 5/64 → 1/9 (7×).
+- **Curved transport, RS:** 7/92 → 5/45 (2×). With AIR: 5/61 → 4/53.
+- **Rotated anisotropy ε=1e-2, θ=π/8, RS:** 40/464 → 27/281 (1.65×).
+- **Lognormal coefficients, RS:** 12/169 → 16/182. No gain.
+
+**Aggregation methods (SA, root-node) are not twinnable here.** Their twins fail, or cost 10× more than E, even with k = 8. Aggressive aggregation leaves about 8/9 of the points as F-points, so compatible relaxation on that coarse space is slow, and the theory needs fast CR for a finite k (footnote 12). The twin sweep therefore covers the CF methods: RS (classical and direct interpolation) and AIR.
