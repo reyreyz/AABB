@@ -152,9 +152,13 @@ def build(A0, cfg, coarsest=150, log=None):
             KQ = csr(sp.identity(nf) - GF @ (Am @ Q)); HQ = csr(-(GF @ (Am @ P)))
             if cfg.get('kdrop', 0) > 0: KQ = drop_abs(KQ, cfg['kdrop']); HQ = drop_abs(HQ, cfg['kdrop'])   # absolute, not lumped
             KQ.eliminate_zeros(); HQ.eliminate_zeros(); L.KQ, L.HQ, L.Qm, L.C = KQ, HQ, Q, C
-            L.rtrick = cfg['M'] == 'F' and cfg.get('rtrick', 1)    # r_F = D_ff (K_Q f + h - f): free F-residual
+            L.rtrick = (cfg['M'] == 'F' and cfg.get('rtrick', 1)) or cfg.get('gs', 0)    # r_F = D_ff (K_Q f + h - f): free F-residual
             if L.rtrick:
                 L.dffr = Arel.diagonal()[F] / cfg['om']; L.RpF, L.RpC = csr(Rp[:, F]), csr(Rp[:, C]); L.AC = csr(Arel[C])
+        L.gs = cfg.get('gs', 0)                                   # 0 Jacobi, 1 forward GS, 2 symmetric GS on A_QQ = (AQ)_F
+        if cfg.get('coord') and L.gs:
+            Am = csr(Arel); AQQ = csr((Am @ Q)[F]); AQP = csr((Am @ P)[F])
+            L.AQQ, L.AQP, L.Lo, L.Up = AQQ, AQP, csr(sp.tril(AQQ)), csr(sp.triu(AQQ)); L.AF = csr(Am[F])
         L.coord = bool(cfg.get('coord'))
         L.RV = colsupp(Rp); L.AR = csr(Arel[L.RV]); L.RpV = csr(Rp[:, L.RV])
         levs.append(L)
@@ -170,6 +174,23 @@ def cycle(levs, lu, l, b, x, work, nnz0):
         work[0] += (lu.L.nnz + lu.U.nnz) / nnz0
         return lu.solve(b)
     L = levs[l]; zero = not np.any(x)
+    if L.coord and L.gs:
+        bF = b[L.F]
+        if zero: f = np.zeros(L.AQQ.shape[0]); c = np.zeros(len(L.C)); h = bF
+        else:
+            f = L.Qsh @ x; c = x[L.C] - (L.Z @ f if L.Z is not None else 0); h = bF - L.AQP @ c
+            work[0] += (L.Qsh.nnz + L.AQP.nnz + (L.Z.nnz if L.Z is not None else 0)) / nnz0
+        for it in range(L.nu):
+            for T_ in ((L.Lo, True),) if L.gs == 1 else ((L.Lo, True), (L.Up, False)):
+                r = h - (L.AQQ @ f if (it or not zero or T_[1] is False) else 0)
+                if it or not zero or T_[1] is False: work[0] += L.AQQ.nnz / nnz0
+                f = f + spla.spsolve_triangular(T_[0], r, lower=T_[1]); work[0] += T_[0].nnz / nnz0
+        x = L.P @ c + L.Qm @ f; work[0] += ((L.P.nnz if not zero else 0) + L.Qm.nnz) / nnz0
+        rF = h - L.AQQ @ f; work[0] += L.AQQ.nnz / nnz0
+        rc = L.RpF @ rF + L.RpC @ (b[L.C] - L.AC @ x); work[0] += (L.RpF.nnz + L.RpC.nnz + L.AC.nnz) / nnz0
+        e = cycle(levs, lu, l + 1, rc, np.zeros(len(rc)), work, nnz0)
+        x += L.Pp @ e; work[0] += L.Pp.nnz / nnz0
+        return x
     if L.coord:
         g = L.QshM @ b; work[0] += L.QshM.nnz / nnz0
         if zero: f = np.zeros(L.KQ.shape[0]); c = np.zeros(len(L.C)); h = g

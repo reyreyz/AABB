@@ -33,8 +33,15 @@ def sample(rng, mode):
         c['dR'] = int(rng.choice([0, 0, 1, 2, 3]))
         c['drop'] = float(rng.choice([0.0, 0.0, 0.01, 0.02, 0.05, 0.1]))
         c['acdrop'] = float(rng.choice([0.0, 0.0, 0.0, 0.01, 0.02]))
+        if mode.startswith('coord'):                              # v2: coordinate cycle, anchored splitting, exact K_Q
+            c['coord'] = 1; c['M'] = 'F'; c['om'] = float(rng.choice([1.0, 1.0, 0.9])); c['omC'] = 0.0
+            c['dA'] = int(rng.choice([0, 1, 2, 3, 3, 4])); c['drop'] = float(rng.choice([0.0, 0.0, 0.0, 0.01]))
+            c['pdrop'] = float(rng.choice([0.0, 1e-3, 1e-2])); c['dP'] = int(rng.choice([0, 1, 2, 3]))
+            c['Z'] = str(rng.choice(['jac', 'jac', 'l2'])); c['zom'] = float(rng.choice([0.25, 0.5, 1.0]))
+            c['zdrop'] = float(rng.choice([0.1, 0.3, 0.5]))
+            if c['R0'] == 'inj' and c['dR'] == 0: c['R0'] = str(rng.choice(['onept', 'air', 'Ppt', 'Pt']))
         nt = T.nontrivial(c)
-        if mode == 'full' and not (nt['R'] and (nt['Q'] or nt['M'])): continue
+        if mode in ('full', 'coord') and not (nt['R'] and (nt['Q'] or nt['M'])): continue
         if mode == 'R' and not nt['R']: continue
         return c
 

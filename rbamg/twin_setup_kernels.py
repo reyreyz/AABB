@@ -75,7 +75,7 @@ LUMP = False      # in-sweep drops: False = discard (original runs), True = add 
 def row_drop(Y, droptol):
     """drop entries below droptol * row max -- the in-sweep filter for matrix-product smoothers (lumped if LUMP)"""
     Y = sp.csr_array(Y)
-    if droptol <= 0: return Y
+    if droptol <= 0 or Y.nnz == 0: return Y
     Y.sum_duplicates(); r = np.repeat(np.arange(Y.shape[0]), np.diff(Y.indptr))
     mx = np.zeros(Y.shape[0]); np.maximum.at(mx, r, np.abs(Y.data))
     keep = np.abs(Y.data) >= droptol * mx[r]
