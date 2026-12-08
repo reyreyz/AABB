@@ -63,6 +63,40 @@ def build_TQ(A, Agg, b):
     return T, Q, nrm, qa[o]
 
 
+def build_TQ_core(A, Agg, b, radius=1, theta=0.25):
+    """intermediate complement: coarse variable a = b-weighted average over a core S_a (root + in-aggregate strong
+       neighbours within graph distance `radius`; radius 0 = root only).  Q = [e_i, i not in a core] + star differences
+       (b_j e_r - b_r e_j)/|.| inside each core (columns sorted by aggregate).  Phi_a x = sum_{S_a} b_i x_i / sum_{S_a} b_i^2."""
+    if radius == 'all': return build_TQ(A, Agg, b)
+    Agg = csr(Agg); Agg = csr(Agg[:, np.flatnonzero(np.diff(Agg.tocsc().indptr) > 0)])
+    n, nc = Agg.shape; empty = np.flatnonzero(np.diff(Agg.indptr) == 0)
+    if len(empty):
+        Agg = csr(sp.hstack([Agg, csr((np.ones(len(empty)), (empty, np.arange(len(empty)))), shape=(n, len(empty)))])); nc = Agg.shape[1]
+    agg = Agg.indices
+    T = csr((b, (np.arange(n), agg)), shape=(n, nc)); nrm = np.sqrt(np.bincount(agg, b ** 2, nc)); T = csr(T @ sp.diags(1 / nrm))
+    C = sp.coo_matrix(A); off = C.row != C.col
+    rmax = np.zeros(n); np.maximum.at(rmax, C.row[off], np.abs(C.data[off]))
+    strong = off & (agg[C.row] == agg[C.col]) & (np.abs(C.data) >= theta * rmax[C.row])
+    S = csr((np.ones(strong.sum()), (C.row[strong], C.col[strong])), shape=(n, n))   # in-aggregate strong graph
+    deg = np.diff(S.indptr)
+    order = np.lexsort((-deg, agg)); first = np.r_[0, np.flatnonzero(np.diff(agg[order])) + 1]
+    root = order[first]                                       # per aggregate: point with most strong in-aggregate links
+    core = np.zeros(n, bool); core[root] = True; rootof = np.full(n, -1); rootof[root] = root
+    front = root.copy()
+    for _ in range(radius):                                   # grow cores along strong in-aggregate edges
+        nb = S[front].tocoo(); new = nb.col[~core[nb.col]]; src = front[nb.row[~core[nb.col]]]
+        new, ix = np.unique(new, return_index=True); core[new] = True; rootof[new] = rootof[src[ix]]; front = new
+    rows, cols, vals, lab = [], [], [], []; c = 0
+    for i in np.flatnonzero(~core):                           # unit vectors at non-core points
+        rows.append(i); cols.append(c); vals.append(1.0); lab.append(agg[i]); c += 1
+    for j in np.flatnonzero(core & (rootof != np.arange(n))): # star differences inside cores
+        r = rootof[j]; s = np.sqrt(b[r] ** 2 + b[j] ** 2)
+        rows += [r, j]; cols += [c, c]; vals += [b[j] / s, -b[r] / s]; lab.append(agg[j]); c += 1
+    Q = csr((vals, (rows, cols)), shape=(n, c)); lab = np.array(lab, dtype=int)
+    assert c == n - nc, (c, n, nc)
+    o = np.argsort(lab, kind='stable'); return T, csr(Q[:, o]), nrm, lab[o]
+
+
 def drop_cols(X, tol):
     """drop entries |x_ij| < tol * max_i |x_ij| (column-relative), no lumping"""
     if tol <= 0: return X
@@ -97,12 +131,12 @@ def block_inv(DB, qa):
     return csr((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=DB.shape)
 
 
-def build(A, kind='SA', k=2, drop=0.05, P0='T', coarsest=100, maxlev=12, flowM='bjac', N='bgs', ring=None):
+def build(A, kind='SA', k=2, drop=0.05, P0='T', coarsest=100, maxlev=12, flowM='bjac', N='bgs', ring=None, core='all'):
     """multilevel twin E_Q; P0 = 'T' (unsmoothed aggregation) or 'SA' (E's smoothed P: (I - w D^-1 A) T)"""
     levs = []; A = csr(A); b = np.ones(A.shape[0]); FL[0] = 0
     while A.shape[0] > coarsest and len(levs) < maxlev:
         Agg = aggregates(A, kind, b)
-        T, Q, nrm, qa = build_TQ(A, Agg, b)
+        T, Q, nrm, qa = build_TQ_core(A, Agg, b, core)
         if T.shape[1] >= 0.9 * A.shape[0] or Q.shape[1] == 0: break
         AQ = mm(mm(Q.T, A), Q); dQ = AQ.diagonal()
         from pyamg.util.linalg import approximate_spectral_radius

@@ -798,3 +798,61 @@ fails" was the smoother (Jacobi M projected), not the subspace.
 **Conclusion:** the trade-off sits in the complement subspace, not in its basis.  A sparse basis of a given complement
 makes the smoother and the constraint cheap, but the support of the ideal P' depends only on the subspace.  The open
 direction is an intermediate complement between "roots" (point coarse variables) and "aggregate means".
+
+
+## 19. Intermediate complements: local averages over cores (`emap_q.py: build_TQ_core`)
+
+**Coarse variable** of aggregate a: Phi_a x = sum_{i in S_a} b_i x_i / sum_{S_a} b_i^2, where the core S_a is the root (the point
+with the most strong in-aggregate links) plus its strong in-aggregate neighbours within graph distance r.
+- r = 0: root only (point coarse variables);
+- r = all: whole aggregate, ker T^T (section 18).
+
+**Sparse basis of the complement ker Phi:** unit vectors e_i at non-core points, plus star differences
+(b_j e_r - b_r e_j)/|.| inside each core.  Columns are grouped by aggregate; the smoother is per-aggregate block GS on
+A_Q = Q^T A Q; the flow is block Jacobi in Q coordinates; R = P'^T.
+
+**Two-grid limit rho_Q (m=64; `emap_q_core.py`):**
+
+| problem | SA25 aggregates: r=0 / 1 / 2 / all | PW aggregates: r=0 / 1 / 2 / all |
+|---|---|---|
+| Poisson | 0.505 / 0.209 / 0.214 / 0.214 | 0.221 / 0.151 / 0.139 / 0.139 |
+| rotated aniso 1e-2 | 0.643 / 0.532 / 0.535 / 0.535 | 0.383 / 0.372 / 0.414 / 0.414 |
+| aligned aniso 1e-4 | 0.387 / 0.363 / 0.363 / 0.363 | 0.538 / 0.449 / 0.478 / 0.478 |
+| heat flux | 0.616 / 0.582 / 0.581 / 0.581 | 0.563 / 0.505 / 0.523 / 0.523 |
+
+r=1 already has the limit of the full aggregate mean.  With per-aggregate block solves, even the root complement (r=0)
+is far better than the pointwise F-GS used for PWr before (0.57-0.63).
+
+**Multilevel, PW aggregates, k=2 flow steps, setup included** (`emap_q_core_scal.py` -> `results_emap_q_core_scal.jsonl`;
+cycles / total WU = solve + setup flops / oc):
+
+| m | problem | SA | PW | Q r=0 drop .1 | Q r=1 drop .1 |
+|---|---|---|---|---|---|
+| 128 | Poisson | 9 / **92** / 1.33 | 56 / 500 | 76 / 1535 / 3.71 | 11 / 547 / 5.46 |
+| 256 | Poisson | 9 / **93** / 1.34 | 82 / 729 | 241 / 4829 | 21 / 891 / 5.75 |
+| 128 | rotated aniso 1e-2 | 121 / 862 | 254 / 1989 | 31 / **389** / 2.23 | 23 / 612 / 3.80 |
+| 256 | rotated aniso 1e-2 | 166 / 1181 | fails | 47 / **583** / 2.30 | 40 / 1006 / 4.07 |
+| 128 | aligned aniso 1e-4 | fails | 153 / 1196 | 32 / **441** / 2.31 | 36 / 863 / 3.80 |
+| 256 | aligned aniso 1e-4 | fails | 238 / 1863 | 31 / **446** / 2.39 | 58 / 1402 / 4.14 |
+| 128 | heat flux | 139 / 990 | 256 / 1934 | 32 / **471** / 2.69 | 86 / 1995 / 4.15 |
+| 256 | heat flux | 272 / 1931 | fails | 42 / **613** / 2.73 | fails |
+
+At m=64, setup included, the r=0 twin with drop .2 already beats SA and PW: rot aniso 296 (SA 599), aligned aniso 396 (PW 736),
+heat flux 335 (SA 501).
+
+**Findings:**
+- **The intermediate core (r=1) does not pay.** Its P' is still 34-50 nnz per column (oc 3.8-5.8), compact ring patterns
+  still hurt (Poisson 72 cycles), and it wins only on Poisson, where SA is 6-10x cheaper anyway.
+- **The root complement with per-aggregate block smoothing is the best aggregation-based twin found.**
+  - With setup included, for a single solve, it beats the best literature method by 2.0-2.2x on rotated anisotropy,
+    2.1-3.1x on heat flux, and 2.7-4.2x on aligned anisotropy (31-32 cycles, flat m=128-256; SA fails, PW grows).
+  - It also beats the earlier root twin (PWr with pointwise F-GS, k4 PT) on aligned anisotropy (446 vs about 730 total at m=256).
+  - It fails on Poisson: 76 -> 241 cycles under truncation, although its two-grid limit is 0.22.  Coarse-level or
+    truncation degradation, not diagnosed yet.
+- **The C/F cheap twin on RS remains cheaper** where RS's split is good (heat flux 343, rot aniso 319 at m=256), but it
+  diverges on aligned anisotropy.  The Q r=0 twin is the robust choice across the three anisotropic problems.
+
+**Lesson:** the per-aggregate block smoother on the complement is what made aggregation twins work.  Among complements,
+the trade-off is limit vs width of P': point (root) coarse variables give local P' with an adequate limit
+(0.22-0.56 with block smoothing), aggregate or core means give a better limit but wide P', and the width costs more
+than the limit gains.
