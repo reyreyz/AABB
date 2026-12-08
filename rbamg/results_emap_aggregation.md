@@ -127,3 +127,63 @@ Cycles/WU, maxit 200 ("cap" = not converged in 200, "div" = diverged):
   stagnation transport (4.3x); better than the Jacobi twin everywhere for RS.
 - AIR: F-GS is not robust (heat flux degrades at m=256; aligned anisotropy diverges); the Jacobi twin stays best.
 - The k=1 F-GS variant is less robust than k=2 at m=256.
+
+
+## 7. Hybrid twin: Jacobi flow + F-point GS smoother (`emap_hybrid.py` -> `results_emap_hybrid.jsonl`)
+
+For the injection dual the fixed points of the flow (ideal interpolation W* = -A_ff^-1 A_fc) and of the restriction
+update (ideal R, (3.4)) do not depend on M; M only sets how fast the k-step flow approaches them.  So the flow can use
+the cheap, stable Jacobi F-relaxation while the twin smoother uses F-GS (forward pre, backward post), whose CR rate
+is about half (`cr_rates.py`, m=24):
+
+| case | nF/n | CR Jacobi | CR GS fwd | CR GS fwd+bwd |
+|---|---|---|---|---|
+| heat flux, AIR | 0.54 | 0.608 | 0.289 | 0.199 |
+| aligned aniso, AIR | 0.50 | 0.548 | 0.244 | 0.155 |
+| rotated aniso, RS | 0.67 | 0.831 | 0.605 | 0.445 |
+| heat flux, RS | 0.65 | 0.760 | 0.467 | 0.346 |
+| lognormal, RS | 0.50 | 0.342 | 0.115 | 0.087 |
+| Poisson, PW roots | 0.75 | 0.766 | 0.492 | 0.294 |
+| aligned aniso, PW roots | 0.75 | 0.923 | 0.688 | 0.574 |
+
+Cycles/WU, maxit 200:
+
+| case | variant | m=32 | m=64 | m=128 | m=256 | gain m=256 |
+|---|---|---|---|---|---|---|
+| heatflux_air | E | 36/466 | 49/756 | 52/863 | 175/3016 |  |
+| heatflux_air | twin J | 13/167 | 13/189 | 14/214 | 15/234 | 12.9x |
+| heatflux_air | twin FGS | 11/118 | 11/133 | 12/154 | 56/730 | 4.1x |
+| heatflux_air | twin JG | 11/114 | 11/128 | 12/146 | 12/149 | 20.2x |
+| heatflux_air | twin JG nu2 | 7/88 | 7/99 | 8/120 | 9/138 | 21.9x |
+| aniso_air | E | 14/192 | 22/361 | 85/1562 | div |  |
+| aniso_air | twin J | 9/115 | 10/149 | 19/292 | div |  |
+| aniso_air | twin FGS | 20/212 | div | div | div |  |
+| aniso_air | twin JG | 9/92 | 11/132 | 19/233 | div |  |
+| aniso_air | twin JG nu2 | 6/74 | 9/132 | 16/240 | div |  |
+| aniso_rs | E | 40/464 | 53/662 | 62/802 | 66/867 |  |
+| aniso_rs | twin J | 27/281 | 27/315 | 27/331 | 27/341 | 2.5x |
+| aniso_rs | twin FGS | 19/162 | 19/183 | 19/193 | 19/200 | 4.3x |
+| aniso_rs | twin JG | 19/156 | 19/174 | 19/183 | 19/188 | 4.6x |
+| aniso_rs | twin JG nu2 | 12/121 | 12/136 | 12/143 | 20/246 | 3.5x |
+| stag_rs | E | 6/86 | 8/122 | 11/162 | 20/291 |  |
+| stag_rs | twin J | 4/46 | 4/52 | 5/69 | 5/72 | 4.0x |
+| stag_rs | twin FGS | 5/44 | 5/50 | 5/53 | 6/67 | 4.3x |
+| stag_rs | twin JG | 4/35 | 5/50 | 5/53 | 6/67 | 4.3x |
+| stag_rs | twin JG nu2 | 4/42 | 4/48 | 5/64 | 5/67 | 4.3x |
+| lognormal_rs | E | 10/139 | 28/408 | 15/219 | 6/88 |  |
+| lognormal_rs | twin J | 15/172 | 14/177 | 12/160 | 12/170 | 0.5x |
+| lognormal_rs | twin FGS | 14/127 | 13/130 | 12/127 | 13/146 | 0.6x |
+| lognormal_rs | twin JG | 15/134 | 14/138 | 12/125 | 11/122 | 0.7x |
+| lognormal_rs | twin JG nu2 | 9/98 | 11/133 | 15/192 | 17/231 | 0.4x |
+| heatflux_rs | E | 14/137 | 22/223 | 42/431 | 86/893 |  |
+| heatflux_rs | twin J | 21/202 | 26/272 | 32/343 | 45/488 | 1.8x |
+| heatflux_rs | twin FGS | 15/120 | 18/157 | 20/181 | 22/204 | 4.4x |
+| heatflux_rs | twin JG | 16/120 | 20/163 | 23/192 | 31/262 | 3.4x |
+| heatflux_rs | twin JG nu2 | 10/93 | 13/132 | 16/166 | 22/231 | 3.9x |
+
+- `twin JG` (Jacobi flow, k=2, R one step, F-GS 1 pre/1 post) is the best and most robust C/F twin: heat flux AIR
+  11-12 cycles flat, 149 WU at m=256 vs E 3016 (20x); rotated aniso RS 19 cycles flat (4.6x); stagnation 4.3x;
+  heat flux RS 3.4x; it removes the instability of the F-GS flow (`twin FGS`) on AIR.
+- Aligned aniso with AIR diverges at m=256 for E and every twin (E's own hierarchy breaks).
+- For PW with roots the F-GS flow (section 5) beats the Jacobi flow (aligned aniso 514 vs 989-1175 WU at m=256):
+  with 3/4 of the points in F the Jacobi flow approaches W* too slowly in k=2 steps.
