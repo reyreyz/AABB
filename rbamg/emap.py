@@ -45,6 +45,17 @@ def setup_E(A, method, B=None):
         L = ml.levels[0]; C = np.flatnonzero(L.splitting); nc = len(C)
         Sc = csr((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))         # injection on C-points
         return dict(P=csr(L.P), R=csr(L.R), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C)
+    if method in ('PWr', 'SAr', 'UAr'):                       # aggregation P with a pointwise dual: one root per aggregate
+        if method == 'PWr': P = csr(pyamg.aggregation.pairwise_solver(A, max_levels=2, max_coarse=1).levels[0].P)
+        else:
+            ml = pyamg.smoothed_aggregation_solver(A, max_levels=2, max_coarse=1, keep=True, smooth=None)
+            P = csr(ml.levels[0].AggOp)
+        agg = csr(P).tocsc(); d = A.diagonal(); nc = P.shape[1]
+        # root = aggregate member with the largest diagonal (ties: first)
+        C = np.array([agg.indices[agg.indptr[j]:agg.indptr[j + 1]][np.argmax(d[agg.indices[agg.indptr[j]:agg.indptr[j + 1]]])] for j in range(nc)])
+        P = csr(P); P.data[:] = 1.0                           # piecewise constant, unit rows at all members (incl. roots)
+        Sc = csr((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))
+        return dict(P=P, R=csr(P.T), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C)
     if method == 'PW':                                        # Notay pairwise (double pairwise) aggregation, P piecewise constant
         ml = pyamg.aggregation.pairwise_solver(A, max_levels=2, max_coarse=1)
         P = csr(ml.levels[0].P); T = csr(P @ sp.diags(1 / np.sqrt(np.asarray(P.multiply(P).sum(axis=0)).ravel())))
@@ -203,7 +214,19 @@ def build(A0, method, rung, coarsest=100, maxlev=12):
         L.AF, L.AC = csr(A[L.Fi]), csr(A[L.Ci])
         L.cr = bool(rung.get('cr', 0)); levs.append(L)
         A = csr(R1 @ A @ P1); A.eliminate_zeros()
+        if rung.get('sparsify'): A = sparsify_lump(A, rung['sparsify'])
     lu = spla.splu(sp.csc_matrix(A)); return levs, lu, A
+
+
+def sparsify_lump(A, tol):
+    """non-Galerkin coarse sparsification: drop symmetric pairs a_ij with |a_ij| < tol*sqrt(|a_ii a_jj|), add a_ij to
+       a_ii and a_jj (row sums, hence the constant near-nullspace, preserved)"""
+    A = sp.coo_matrix(A); d = A.diagonal(); off = A.row != A.col
+    small = off & (np.abs(A.data) < tol * np.sqrt(np.abs(d[A.row] * d[A.col])))
+    add = np.zeros(A.shape[0]); np.add.at(add, A.row[small], A.data[small])
+    keep = ~small
+    B = sp.csr_matrix((A.data[keep], (A.row[keep], A.col[keep])), shape=A.shape) + sp.diags(add)
+    B = csr(B); B.eliminate_zeros(); return B
 
 
 def opcx(levs, Ac): return (sum(L.A.nnz for L in levs) + Ac.nnz) / levs[0].A.nnz
