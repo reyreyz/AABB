@@ -129,3 +129,26 @@ Reading: **the map improves E exactly where compatible relaxation on E's coarse 
 - rotated anisotropy, RS direct interpolation.
 
 **Not robust gains.** The 6.9× on space–time advection at CFL 4 was a small-size effect: it is 1.8× at m = 64. The recirculating gain for AIR drops from 1.38× to 1.12×. Isotropic elliptic problems (jumps where E converges, graph Laplacians, isotropic Poisson) still show no gain.
+
+### m = 32 → 64 → 128, default twin rung ("tw E k2 R1 post"; full m=128 table: `results_emap_twin_m128.md`)
+
+Cycles/WU for E and for the twin, then the gain WU(E)/WU(twin). "rescued" means E fails and the twin converges.
+
+| case | E | twin | gain |
+|---|---|---|---|
+| heat flux ε=1e-6, AIR | 36/466, 49/756, 52/863 | 13/167, 13/189, 14/214 | 2.8, 4.0, 4.0× |
+| heat flux ε=1e-3, RS direct interpolation | 29/281, 83/833, fail | 22/217, 27/290, 32/354 | 1.3, 2.9×, rescued |
+| aligned anisotropy ε=1e-4, AIR | 14/192, 22/361, 85/1562 | 9/115, 10/150, 19/292 | 1.7, 2.4, 5.4× |
+| rotated anisotropy ε=1e-2, θ=π/8, RS | 40/464, 53/662, 62/802 | 27/281, 27/315, 27/331 | 1.65, 2.1, 2.4× |
+| rotated anisotropy ε=1e-2, θ=π/8, AIR | 8/85, 14/168, 32/401 | 8/93, 9/122, 13/185 | 0.9, 1.4, 2.2× |
+| rotated anisotropy ε=1e-2, θ=π/8, RS direct interpolation | 96/911, fail, fail | 29/290, 33/367, 36/423 | 3.2×, rescued, rescued |
+| rotated anisotropy ε=1e-4, θ=π/4, RS direct interpolation | 10/105, 14/155, 25/280 | 12/107, 13/128, 13/135 | 1.0, 1.2, 2.1× |
+| curved transport, RS | 7/92, 8/111, 12/177 | 4/47, 5/68, 5/72 | 2.0, 1.6, 2.5× |
+| stagnation transport, RS | 6/86, 8/122, 11/162 | 4/46, 4/52, 5/69 | 1.9, 2.3, 2.3× |
+| constant-wind convection–diffusion ε=1e-4, RS | 3/41, 4/61, 6/86 | 3/27, 4/42, 4/44 | 1.5, 1.5, 2.0× |
+| recirculating convection–diffusion ε=1e-4, RS | 71/895, fail, fail | 6/58, 7/78, 23/278 | 15.6×, rescued, rescued |
+
+Limits at m = 128:
+- **Recirculating convection–diffusion:** the twin's cycles grow (7 → 23). It still converges where RS fails, but it is now 3× dearer than AIR (21/305 vs 7/101).
+- **Rotated anisotropy ε=1e-4, θ=π/8, RS:** both E and the twin fail.
+- **Heat flux with classical RS:** the twin becomes cheaper only at m = 128 (1.27×).
