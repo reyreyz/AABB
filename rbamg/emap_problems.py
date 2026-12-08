@@ -113,3 +113,46 @@ FAMILIES = {   # family -> list of (label, generator, params); sparse parameter 
     'F6 spacetime': [('%s cfl%g' % (k, c), spacetime, dict(kind=k, cfl=c)) for k, c in (('adv', 1.0), ('adv', 4.0), ('diff', 1.0))],
     'F7 graph': [(k, graphlap, dict(kind=k)) for k in ('rgg', 'delaunay')],
 }
+
+
+# ---------------------------------------------------------------- 3D families (m^3 unknowns), 7-point FV/FD
+def _fv7(m, kx, ky, kz):
+    """cell-centred 7-point FV for -div(K grad u) with diagonal K = diag(kx, ky, kz) (cellwise arrays), Dirichlet,
+       harmonic face averages"""
+    h = 1.0 / m; n = m ** 3; idx = np.arange(n).reshape(m, m, m); r, c, v = [], [], []; diag = np.zeros(n)
+    for ax, k in ((0, kx), (1, ky), (2, kz)):
+        sl_a = [slice(None)] * 3; sl_b = [slice(None)] * 3; sl_a[ax] = slice(0, m - 1); sl_b[ax] = slice(1, m)
+        a, b = idx[tuple(sl_a)].ravel(), idx[tuple(sl_b)].ravel(); ka, kb = k.ravel()[a], k.ravel()[b]
+        t = 2 * ka * kb / (ka + kb) / h ** 2
+        r += [a, b]; c += [b, a]; v += [-t, -t]; np.add.at(diag, a, t); np.add.at(diag, b, t)
+        for s in (0, m - 1):                                  # Dirichlet faces
+            sl = [slice(None)] * 3; sl[ax] = s; f = idx[tuple(sl)].ravel(); np.add.at(diag, f, 2 * k.ravel()[f] / h ** 2)
+    A = sp.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), shape=(n, n))
+    return csr(A + sp.diags(diag))
+
+
+def aniso3d(m, eps=1e-2, axis='z'):
+    """F8 3D anisotropic diffusion, grid-aligned: weak coupling eps along one axis ('z') or two axes ('yz')"""
+    one = np.ones((m, m, m)); kx, ky, kz = one, one * (eps if 'y' in axis else 1), one * (eps if 'z' in axis else 1)
+    return _fv7(m, kx, ky, kz)
+
+
+def jump3d(m, contrast=1e4, seed=0):
+    """F8 3D lognormal / checker coefficients (isotropic)"""
+    X, Y, Z = np.meshgrid(*(((np.arange(m) + .5) / m,) * 3), indexing='ij')
+    k = np.where((np.floor(4 * X) + np.floor(4 * Y) + np.floor(4 * Z)) % 2 == 0, 1.0, contrast)
+    return _fv7(m, k, k, k)
+
+
+def heatflux3d(m, eps=1e-6):
+    """F8 3D helical anisotropy (NOT true field-aligned diffusion): diagonal of K = b b^T + eps (I - b b^T) in the grid
+       frame, b = helical field around the z-axis; mixed terms dropped so the 7-point stencil stays an M-matrix"""
+    X, Y, Z = np.meshgrid(*(((np.arange(m) + .5) / m,) * 3), indexing='ij')
+    th = np.arctan2(Y - .5, X - .5); bx, by, bz = -np.sin(th) * 0.8, np.cos(th) * 0.8, 0.6 * np.ones_like(th)
+    kx, ky, kz = bx ** 2 + eps * (1 - bx ** 2), by ** 2 + eps * (1 - by ** 2), bz ** 2 + eps * (1 - bz ** 2)
+    return _fv7(m, kx, ky, kz)
+
+
+FAMILIES['F8 3D'] = [('aniso3d z 1e-2', aniso3d, dict(eps=1e-2, axis='z')), ('aniso3d z 1e-4', aniso3d, dict(eps=1e-4, axis='z')),
+                     ('aniso3d yz 1e-3', aniso3d, dict(eps=1e-3, axis='yz')), ('jump3d 1e4', jump3d, dict(contrast=1e4)),
+                     ('helical3d 1e-6', heatflux3d, dict(eps=1e-6)), ('poisson3d', aniso3d, dict(eps=1.0))]

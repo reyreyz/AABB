@@ -1,4 +1,28 @@
-# E -> E' for non-CF (aggregation) literature methods
+# E -> E' for non-CF (aggregation) and other literature methods
+
+## Executive summary (latest)
+
+1. **Aggregation dual (T^T) twins do not pay** (SA, UA, PW): the twin's limit is the CR rate of ker(T^T); T^T P' = I
+   forces P' onto whole neighbouring aggregates -> operator complexity 3-5 and coarse-graph collapse; Krylov or
+   non-Galerkin sparsification do not rescue it (sections 1-4).  The earlier SA twin failure was the Jacobi M.
+2. **Pointwise (root) dual on pairwise aggregation (PWr) works**: PW's P has unit rows at all members, one root per
+   pair-aggregate gives an exact injection dual with local P'.  With F-point GS (flow and smoother) the twin is
+   flat on aligned anisotropy eps=1e-4 (87, 91, 87, 88, 84 cycles, m=32..512) where PW and SA fail; 1.5-3.4x below PW
+   elsewhere; heat flux rescued up to m=256 (fails at 512) (sections 5, 11).
+3. **F-point GS smoother lifts the C/F twins** (CR rate roughly halved).  Best and most robust: Jacobi flow (fixed
+   points are M-independent) + F-GS smoother, `tw JG` (section 7):
+   heat flux AIR 11-15 cycles m=32..512 (E diverges at 512; 20x at 256), rotated aniso RS 19 cycles flat m=32..512
+   (4.7x at 512), stagnation 5.3x at 512, heat flux RS rescue at 512.
+4. **Robustness sweep over all families** (section 8): the fixed twin never fails where E converges (0/116 pairs at
+   m=32 and 64); payoff predicted by E's difficulty: E >= 50 cycles -> 13 rescues + median 2.8x; E < 10 -> no gain.
+5. **Krylov (GMRES) acceleration**: gains persist where E struggles (heat flux AIR 8.5x, stagnation 5.1x, heat flux
+   RS 3.3x at m=256) (section 9).
+6. **Geometric MG** (section 10): rescues non-symmetric problems where Galerkin GMG diverges; loses on elliptic ones.
+7. **3D** (section 12): 7-point aniso/jump/helical: gains only on double anisotropy (RS 4.3x); E needs <= 10 cycles
+   elsewhere, so by the payoff rule no gain is expected and none is seen.
+
+Figures: `latex/figures/emap_strongest_v2.pdf`.
+
 
 Scripts: `agg_diag.py` .. `agg_diag5.py` (dense two-grid, n = 576), `emap.py` (multilevel; methods `SA`, `UA`, `PW`, `RN`).
 All multilevel runs: relative residual 1e-8, maxit 150, strict WU.  NOTE: early scans of this session printed
@@ -331,3 +355,23 @@ recirc4   tw FGS OK  cyc  20 WU    195 oc 2.66
 GMG has F = 3/4 of the points; F-relaxation CR is slow (cf. PW roots), so the twin loses on the elliptic problems where
 GMG is good, but rescues the non-symmetric ones where Galerkin GMG diverges (stagnation transport 194 WU,
 recirculating eps=1e-4 195 WU) and gains 1.6x on rotated anisotropy.
+
+
+## 11. m = 512 (n = 262144), stationary V-cycle (`emap_m512.py` -> `results_emap_m512.jsonl`)
+
+| case | variant | cycles | WU | oc |
+|---|---|---|---|---|
+| heatflux_air | E | div | - | 5.77 |
+| heatflux_air | twin JG | 15 | 186 | 5.01 |
+| aniso_rs | E | 68 | 900 | 2.27 |
+| aniso_rs | twin JG | 19 | 191 | 3.56 |
+| stag_rs | E | 29 | 429 | 1.99 |
+| stag_rs | twin JG | 7 | 81 | 3.03 |
+| heatflux_rs | E | cap | - | 1.74 |
+| heatflux_rs | twin JG | 59 | 501 | 2.82 |
+| pw_aniso4 | PW | cap | - | 1.33 |
+| pw_aniso4 | SA | cap | - | 1.12 |
+| pw_aniso4 | PW twin | 84 | 492 | 1.70 |
+| pw_heatflux | PW | cap | - | 1.27 |
+| pw_heatflux | SA | cap | - | 1.12 |
+| pw_heatflux | PW twin | cap | - | 2.23 |
