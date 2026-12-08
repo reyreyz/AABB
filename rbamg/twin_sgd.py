@@ -200,3 +200,42 @@ def adam(T, th0, kind='S2', steps=200, probes=4, lr=0.01, m=2, seed=0, log_every
             print('    step %4d  loss %.4e  (%.2fs/step)' % (it, float(np.mean(hist[-log_every:])), (time.time() - t0) / it), flush=True)
     adam.nrej = nrej
     return np.asarray(tha / na if na else th), hist, (time.time() - t0) / steps
+
+
+def adam_block(T, th0, m=4, steps=400, r=4, fresh=2, lr=0.03, seed=0, refresh=50, lr_end=0.1, avg=0.2, res_tol=1e-6, verbose=False):
+    """Saddle flow  min_theta max_{V in Gr(r,n)} sum_j ||E^m v_j||^2  (Grassmann note, sections 5 and 11), O(n r) per step.
+    Probe block Z = [V | fresh unit Rademacher columns]; one reverse sweep of psi(theta, Z) = sum_j ||E^m z_j||^2 gives
+        d psi / d theta                 -> Adam descent step on theta (W, Z-feedback, V-restriction values on their patterns)
+        d psi / d Z = 2 (E^m)^T E^m Z   -> ascent: V <- orth(top-r columns), one subspace-iteration step on (E^m)^T E^m.
+    A localized slow mode, invisible to Hutchinson probes (weight ~1/n), is tracked by V with weight ~1.
+    Certified coarse solves with step rejection as in adam()."""
+    th = jnp.array(th0); mom = jnp.zeros_like(th); vel = jnp.zeros_like(th); b1, b2, eps = 0.9, 0.999, 1e-12
+    def psi(t, Z):
+        val, res = T.loss_res(t, Z, 'pow', m)          # = sum_j ||E^m z_j||^2 / (ncol n), worst coarse residual
+        return val * T.n, res                          # unit columns: psi = mean_j ||E^m z_j||^2
+    vg = jax.jit(jax.value_and_grad(psi, argnums=(0, 1), has_aux=True))
+    key = jax.random.PRNGKey(seed); scale = float(np.mean(np.abs(np.asarray(th0)[np.abs(np.asarray(th0)) > 0])))
+    V = np.linalg.qr(np.random.default_rng(seed).standard_normal((T.n, r)))[0]
+    hist = []; t0 = time.time(); tha = jnp.zeros_like(th); na = 0; a0 = int((1 - avg) * steps)
+    th_prev = th; lr_fac = 1.0; nrej = 0
+    for it in range(1, steps + 1):
+        key, sub = jax.random.split(key)
+        Zf = np.asarray(jax.random.rademacher(sub, (T.n, fresh), dtype=jnp.float64)) / np.sqrt(T.n)
+        Z = jnp.array(np.hstack([V, Zf]))
+        (f, res), (g, gZ) = vg(th, Z)
+        if not (float(res) < res_tol and np.isfinite(float(f))):
+            nrej += 1; th = th_prev; lr_fac *= 0.5; T.set_prec(np.asarray(th), 'auto')
+            (f, res), (g, gZ) = vg(th, Z)
+        else: lr_fac = min(1.0, lr_fac * 1.05)
+        th_prev = th
+        gZ = np.asarray(gZ); order = np.argsort(-np.linalg.norm(gZ, axis=0))[:r]   # ascent in span V (power step)
+        V = np.linalg.qr(gZ[:, order])[0]
+        mom = b1 * mom + (1 - b1) * g; vel = b2 * vel + (1 - b2) * g ** 2
+        lrt = lr * lr_fac * (lr_end + (1 - lr_end) * 0.5 * (1 + np.cos(np.pi * (it - 1) / steps)))
+        th = th - lrt * scale * (mom / (1 - b1 ** it)) / (jnp.sqrt(vel / (1 - b2 ** it)) + eps)
+        hist.append(float(f))
+        if it > a0: tha = tha + th; na += 1
+        if refresh and it % refresh == 0: T.set_prec(np.asarray(th), 'auto')
+        if verbose and (it % 50 == 0 or it == 1): print('    step %4d  psi %.4e  (%.2fs/step)' % (it, float(f), (time.time() - t0) / it), flush=True)
+    adam_block.nrej = nrej
+    return np.asarray(tha / na if na else th), hist, (time.time() - t0) / steps
