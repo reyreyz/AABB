@@ -519,3 +519,32 @@ interpolation, since the fixed point -A_ff^-1 A_fc exists for any C), method suf
 (eps = 1e-4, m=64; RS split rho_CR = 0.995) it raises nc/n 0.25 -> 0.41 but rho_CR only to 0.87, and the RS twin still
 fails (`cr_aug_try.py`); on heat flux / rotated anisotropy it adds nothing (rho_CR already < 0.5) and is neutral.
 A good split for such problems needs a proper CR-based coarsening (line/semi-coarsening), not greedy augmentation.
+
+
+## 16. Larger runs: 3D rotated anisotropy to m=48, PW twin k4 PT on the 2D set at m=256
+
+**3D rotated Q1 anisotropy eps = 1e-3** (`rot3d_scaling.py` -> `results_rot3d_scaling.jsonl`; cycles/WU):
+
+| m (n) | SA | PW | RS | RS tw JG | RS tw FGS | gain vs SA |
+|---|---|---|---|---|---|---|
+| 16 (4k) | 35/205 | - | 22/288 | 19/161 | - | 1.27 |
+| 24 (14k) | 54/312 | - | 31/444 | 21/204 | - | 1.53 |
+| 32 (33k) | 72/416 | - | 37/552 | - | 19/232 | 1.79 |
+| 40 (64k) | 88/511 | 126/882 | 40/613 | 26/284 | 20/257 | 1.99 |
+| 48 (111k) | 101/585 | 157/1103 | 45/701 | 30/337 | **21/281** | **2.08** |
+
+The F-GS twin of RS stays at 19-21 cycles while every literature method grows; the gain over the best literature
+method keeps growing with m (setup time of the FGS flow is larger: 113 s vs 14 s for SA at m=48, unoptimised Python).
+
+**PW twin, k=4, R = P'^T at m=256** (`pw_k4_all.py` -> `results_pw_k4_all.jsonl`):
+
+| problem | PW | SA | PW twin k2 R1 | PW twin k4 PT |
+|---|---|---|---|---|
+| Poisson | 82/721 | **9/84** | 45/471 | 25/336 |
+| rotated aniso 1e-2 | fails | 166/1174 | fails | **51/433** (2.7x vs SA) |
+| aligned aniso 1e-4 | 238/1855 | fails | 88/514 | **80/466** |
+| lognormal | 74/684 | **9/84** | fails | 22/284 |
+| heat flux 1e-6 | fails | 272/1924 | 79/588 | **42/364** (5.3x vs SA) |
+
+k4 PT converges on all five problems at m=128, 256 and 512 (tested ones), fixing the k2 R1 failures (rotated aniso,
+lognormal at 256, heat flux at 512).  SA remains much better on the easy elliptic problems.
