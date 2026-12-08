@@ -548,3 +548,7 @@ method keeps growing with m (setup time of the FGS flow is larger: 113 s vs 14 s
 
 k4 PT converges on all five problems at m=128, 256 and 512 (tested ones), fixing the k2 R1 failures (rotated aniso,
 lognormal at 256, heat flux at 512).  SA remains much better on the easy elliptic problems.
+
+PW twin k4 PT in 3D (Q1, 27-point) is not competitive: rotated aniso m=24/32 57/752, 111/1628 (oc 4.5-5.1; SA 312, 416
+WU); field-aligned heat flux 47/710, 53/868 (oc 5.4-5.9; SA ~526 WU at m=24).  The pairwise P' fill-in on 27-point
+stencils drives operator complexity to ~5, so in 3D the C/F twin (RS, tw FGS) is the one to use.
