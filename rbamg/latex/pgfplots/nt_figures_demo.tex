@@ -1,0 +1,20 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}\usetikzlibrary{calc}
+\newcommand{\exonedata}{data}\newcommand{\twindata}{data}\newcommand{\mlsdata}{data}\newcommand{\ntdata}{data}
+\begin{document}
+\input{ex1_styles}\input{twin_styles}\input{mls_styles}
+\begin{figure}[ht]\centering
+\input{nt_figures}
+\caption{Example 1 without injections. Upwind transport, $b=Ax^\ast$, $x^{(0)}=0$, stationary V-cycles to residual
+$10^{-10}$, $m=90,180,360,720$. Non-trivial twin: on every level $P_A=[W_A;I]$ ($W_A$: one-point interpolation after 8
+F-Jacobi sweeps, so $(AP_A)_F=0$), complement $Q=Q_0+P_AZ$ with $Z=-\operatorname{diag}(R_0AP_A)^{-1}R_0AQ_0$
+(entries below $0.9$ of the row maximum dropped), hence $Q^\sharp=[I,-W_A]$, $P^\sharp=[-Z,\,I+ZW_A]$; restriction
+$R_0$ = AIR local restriction; 3 sweeps of $T_Q=I-QQ^\sharp MA$, $M$ = F-Jacobi, run in the coordinates $x=P_Ac+Qf$.
+None of $Q$, $P^\sharp$, $\widehat R$ is an injection. Trivial twin: Example 1 ($Q=Q_0$, $\widehat R=[0\;I]$). All methods
+charged by the same rule: every nonzero touched, including diagonal scalings, injections and the coarse solve.
+SA does not converge (missing points).}
+\end{figure}
+\end{document}

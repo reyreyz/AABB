@@ -110,10 +110,11 @@ def build(A0, cfg, coarsest=150, log=None):
             Z = K.row_drop(Z, cfg.get('zdrop', 0.1)) if cfg.get('zdrop', 0.1) > 0 else Z
             Q = csr(SF + P @ Z)
         elif cfg['Z'] == 'ls':                                    # CR-centric complement: min_Z ||K - B Z||_F column by column
-            Aff, dff = csr(At[F][:, F]), At.diagonal()[F]
-            Kc = sp.csc_matrix(sp.identity(nf) - sp.diags(1 / dff) @ Aff)            # K = I - D_ff^-1 A_ff
-            Bc = sp.csc_matrix(sp.diags(1 / dff) @ csr(At @ P)[F])                   # B = D_ff^-1 (A P)_F
+            GF0 = csr(Qsh @ Mm)                                   # Q# M  (general M: F-Jacobi or Jacobi on all points)
+            Kc = sp.csc_matrix(sp.identity(nf) - GF0 @ (At @ SF))                     # K = Q# T Q0
+            Bc = sp.csc_matrix(GF0 @ (At @ P))                                        # B = Q# M A P
             Z = ls_complement(Kc, Bc, cfg.get('zq', 4), cfg.get('zom', 1.0))
+            if cfg.get('zdrop', 0) > 0: Z = K.row_drop(csr(Z), cfg['zdrop'])
             Q = csr(SF + P @ Z)
         elif cfg['Z'] == 'l2':                                    # approx. L2-orthogonal complement: Q ~ (I - P (P^T P)^-1 P^T) Q0
             Dc = 1.0 + np.asarray(W.multiply(W).sum(axis=0)).ravel()
@@ -151,6 +152,7 @@ def build(A0, cfg, coarsest=150, log=None):
             L.Qsh, L.QshM = Qsh, GF                               # f = Q# x ;  g = Q# M b
             KQ = csr(sp.identity(nf) - GF @ (Am @ Q)); HQ = csr(-(GF @ (Am @ P)))
             if cfg.get('kdrop', 0) > 0: KQ = drop_abs(KQ, cfg['kdrop']); HQ = drop_abs(HQ, cfg['kdrop'])   # absolute, not lumped
+            KQ = drop_abs(KQ, cfg.get('ktol', 1e-13)); HQ = drop_abs(HQ, cfg.get('ktol', 1e-13))   # round-off only
             KQ.eliminate_zeros(); HQ.eliminate_zeros(); L.KQ, L.HQ, L.Qm, L.C = KQ, HQ, Q, C
             L.rtrick = (cfg['M'] == 'F' and cfg.get('rtrick', 1)) or cfg.get('gs', 0)    # r_F = D_ff (K_Q f + h - f): free F-residual
             if L.rtrick:
@@ -160,6 +162,9 @@ def build(A0, cfg, coarsest=150, log=None):
             Am = csr(Arel); AQQ = csr((Am @ Q)[F]); AQP = csr((Am @ P)[F])
             L.AQQ, L.AQP, L.Lo, L.Up = AQQ, AQP, csr(sp.tril(AQQ)), csr(sp.triu(AQQ)); L.AF = csr(Am[F])
         L.coord = bool(cfg.get('coord'))
+        L.fast = bool(cfg.get('coord') and cfg.get('fast') and cfg['M'] == 'F' and cfg['dP'] == 0 and not L.gs)
+        if L.fast:                                                # x = P u + S_F f,  u = c + Z f;  A_C x = (AP)_C u + A_cf f
+            L.APC = csr((csr(Arel) @ P)[C]); L.AcfL = csr(csr(Arel)[C][:, F])
         L.RV = colsupp(Rp); L.AR = csr(Arel[L.RV]); L.RpV = csr(Rp[:, L.RV])
         levs.append(L)
         A = csr(Rp @ At @ Pp); A.eliminate_zeros()
@@ -190,6 +195,22 @@ def cycle(levs, lu, l, b, x, work, nnz0):
         rc = L.RpF @ rF + L.RpC @ (b[L.C] - L.AC @ x); work[0] += (L.RpF.nnz + L.RpC.nnz + L.AC.nnz) / nnz0
         e = cycle(levs, lu, l + 1, rc, np.zeros(len(rc)), work, nnz0)
         x += L.Pp @ e; work[0] += L.Pp.nnz / nnz0
+        return x
+    if L.coord and L.fast:
+        g = L.QshM @ b; work[0] += L.QshM.nnz / nnz0
+        if zero: f = np.zeros(L.KQ.shape[0]); c = np.zeros(len(L.C)); h = g
+        else:
+            f = L.Qsh @ x; c = x[L.C] - (L.Z @ f if L.Z is not None else 0); h = g + L.HQ @ c
+            work[0] += (L.Qsh.nnz + L.HQ.nnz + (L.Z.nnz if L.Z is not None else 0)) / nnz0
+        for it in range(L.nu):
+            if zero and it == 0: f = h.copy()
+            else: f = L.KQ @ f + h; work[0] += L.KQ.nnz / nnz0
+        rF = L.dffr * (L.KQ @ f + h - f); work[0] += (L.KQ.nnz + len(f)) / nnz0
+        u = c + (L.Z @ f if L.Z is not None else 0); work[0] += (L.Z.nnz if L.Z is not None else 0) / nnz0
+        rC = b[L.C] - L.APC @ u - L.AcfL @ f; work[0] += (L.APC.nnz + L.AcfL.nnz) / nnz0
+        rc = L.RpF @ rF + L.RpC @ rC; work[0] += (L.RpF.nnz + L.RpC.nnz) / nnz0
+        e = cycle(levs, lu, l + 1, rc, np.zeros(len(rc)), work, nnz0)
+        x = L.P @ (u + e); x[L.F] += f; work[0] += (L.P.nnz + len(f)) / nnz0
         return x
     if L.coord:
         g = L.QshM @ b; work[0] += L.QshM.nnz / nnz0

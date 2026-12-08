@@ -1,0 +1,47 @@
+% Non-trivial twin (Q = Q0 + P_A Z, P# = [-Z, I + Z W_A], R = AIR) vs the trivial twin of Example 1 and PyAMG.
+% Needs ex1_styles.tex, twin_styles.tex, mls_styles.tex.
+\providecommand{\ntdata}{pgfplots/data}
+\pgfplotsset{ntnt/.style={cTw, line width=1.5pt, mark=*, mark size=1.5pt},
+             nttr/.style={cTw!45!white, line width=1.1pt, densely dashed, mark=o, mark size=1.5pt, mark options={solid}},
+             ntScaleAx/.style={xmode=log, ymode=log, log ticks with fixed point, xtick={1e4,1e5}, xmin=5e3, xmax=8e5},
+             ntEwAx/.style={xmode=normal, ymode=log, ymin=1e-11, ymax=3, ytick={1,1e-3,1e-6,1e-9}, xmin=0}}
+\newcommand{\ntcurves}[2]{% #1 prob, #2 column
+  \addplot[mlsrs, forget plot] table[x=n,y=#2]{\ntdata/nt_#1_rs.dat};
+  \addplot[mlssa, forget plot] table[x=n,y=#2]{\ntdata/nt_#1_sa.dat};
+  \addplot[mlsair, forget plot] table[x=n,y=#2]{\ntdata/nt_#1_air.dat};
+  \addplot[nttr, forget plot] table[x=n,y=#2]{\ntdata/nt_#1_tr.dat};
+  \addplot[ntnt, forget plot] table[x=n,y=#2]{\ntdata/nt_#1_nt.dat};}
+\newcommand{\ntew}[3]{% #1 prob, #2 m, #3 column R or E
+  \addplot[mlsrs, mark=none] table[x=W,y=#3]{\ntdata/ntew_#1_#2_rs.dat};
+  \addplot[mlssa, mark=none] table[x=W,y=#3]{\ntdata/ntew_#1_#2_sa.dat};
+  \addplot[mlsair, mark=none] table[x=W,y=#3]{\ntdata/ntew_#1_#2_air.dat};
+  \addplot[nttr, mark=none] table[x=W,y=#3]{\ntdata/ntew_#1_#2_tr.dat};
+  \addplot[ntnt, mark=none] table[x=W,y=#3]{\ntdata/ntew_#1_#2_nt.dat};}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2, horizontal sep=1.0cm, vertical sep=1.0cm, xlabels at=edge bottom},
+                  exone, width=3.6cm, height=3.0cm, title style={font=\footnotesize, yshift=-2pt}, ntScaleAx, xlabel={unknowns $n$}]
+\nextgroupplot[title={(a) stagnation}, ylabel={V-cycles}, ymin=3, ymax=80, legend to name=ntLegend, legend columns=3]
+  \ntcurves{stagnation}{cyc}
+  \addlegendimage{mlsrs}\addlegendentry{PyAMG RS}\addlegendimage{mlssa}\addlegendentry{PyAMG SA}\addlegendimage{mlsair}\addlegendentry{PyAMG AIR}
+  \addlegendimage{nttr}\addlegendentry{trivial twin (Example 1)}\addlegendimage{ntnt}\addlegendentry{non-trivial twin}
+\nextgroupplot[title={(b) curved}, ymin=3, ymax=80] \ntcurves{curved}{cyc}
+\nextgroupplot[title={(c) jump}, ymin=3, ymax=80] \ntcurves{jump}{cyc}
+\nextgroupplot[ylabel={work units}, ymin=12, ymax=900] \ntcurves{stagnation}{WU}
+\nextgroupplot[ymin=12, ymax=900] \ntcurves{curved}{WU}
+\nextgroupplot[ymin=12, ymax=900] \ntcurves{jump}{WU}
+\end{groupplot}
+\path (group c1r1.north west) -- (group c3r1.north east) node[midway, above=0.7cm] {\pgfplotslegendfromname{ntLegend}};
+\end{tikzpicture}
+
+\vspace{4mm}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2, horizontal sep=1.0cm, vertical sep=1.0cm, xlabels at=edge bottom},
+                  exone, width=3.6cm, height=3.0cm, title style={font=\footnotesize, yshift=-2pt}, ntEwAx, xmax=250, xlabel={work units}]
+\nextgroupplot[ylabel={$\|b-Ax\|/\|b\|$}, title={(d) stagnation, $m=720$}] \ntew{stagnation}{720}{R}
+\nextgroupplot[title={(e) curved, $m=720$}] \ntew{curved}{720}{R}
+\nextgroupplot[title={(f) jump, $m=720$}] \ntew{jump}{720}{R}
+\nextgroupplot[ylabel={$\|x^\ast-x\|/\|x^\ast\|$}] \ntew{stagnation}{720}{E}
+\nextgroupplot \ntew{curved}{720}{E}
+\nextgroupplot \ntew{jump}{720}{E}
+\end{groupplot}
+\end{tikzpicture}
