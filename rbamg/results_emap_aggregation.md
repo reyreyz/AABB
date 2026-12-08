@@ -187,3 +187,147 @@ Cycles/WU, maxit 200:
 - Aligned aniso with AIR diverges at m=256 for E and every twin (E's own hierarchy breaks).
 - For PW with roots the F-GS flow (section 5) beats the Jacobi flow (aligned aniso 514 vs 989-1175 WU at m=256):
   with 3/4 of the points in F the Jacobi flow approaches W* too slowly in k=2 steps.
+
+
+## 8. Robustness sweep: all catalogue families x methods, fixed rungs (`emap_sweep.py ... 'E|tw E k2 R1 post|tw JG|tw FGS'`)
+
+`results_emap_hyb_m32.jsonl`, `results_emap_hyb_m64.jsonl`; summary `emap_hyb_summary.py`, rule `emap_rule.py`.
+Best literature E (min WU over RS, RSd, AIR, PW, SA) vs best twin (C/F methods and PWr), m = 64:
+
+| family | problem | best E (method) | best twin (method, rung) | gain vs best E | per-method gains (E->twin) |
+|---|---|---|---|---|---|
+| F1 aniso | eps1e+00 th0.00 | 5/40 RS | 11/87 RS tw JG | 0.46 | RS 0.5, AIR 1.3, RSd 0.5, PW 2.1 |
+| F1 aniso | eps1e-02 th0.00 | 10/159 AIR | 9/106 AIR tw JG | 1.50 | RS -, AIR 1.5, RSd -, PW 2.6 |
+| F1 aniso | eps1e-02 th0.39 | 14/168 AIR | 9/97 AIR tw JG | 1.73 | RS 3.8, AIR 1.7, RSd rescue, PW rescue |
+| F1 aniso | eps1e-02 th0.79 | 10/111 RSd | 11/83 RSd tw JG | 1.33 | RS 1.6, AIR 2.3, RSd 1.3, PW rescue |
+| F1 aniso | eps1e-04 th0.00 | 22/361 AIR | 11/132 AIR tw JG | 2.75 | RS -, AIR 2.7, RSd -, PW 1.4 |
+| F1 aniso | eps1e-04 th0.39 | 20/242 AIR | 10/114 AIR tw JG | 2.12 | RS 5.9, AIR 2.1, RSd rescue, PW - |
+| F1 aniso | eps1e-04 th0.79 | 14/155 RSd | 11/84 RSd tw JG | 1.84 | RS 2.0, AIR 2.4, RSd 1.8, PW rescue |
+| F2 jump | checker c1e+02 | 8/113 RSd | 13/120 RSd tw JG | 0.94 | RS 1.4, AIR rescue, RSd 0.9, PW 1.0 |
+| F2 jump | checker c1e+06 | 6/85 RS | 13/122 RS tw FGS | 0.69 | RS 0.7, AIR rescue, RSd 0.7, PW 0.7 |
+| F2 jump | layers c1e+02 | 9/83 SA | 10/102 AIR tw FGS | 0.81 | RS 1.0, AIR 1.9, RSd 1.0, PW 3.6 |
+| F2 jump | layers c1e+06 | 9/83 SA | 11/112 AIR tw FGS | 0.74 | RS 0.9, AIR 0.9, RSd 0.9, PW rescue |
+| F2 jump | lognormal c1e+02 | 9/83 SA | 11/112 RSd tw FGS | 0.74 | RS 1.0, AIR 0.6, RSd 0.8, PW 3.0 |
+| F2 jump | lognormal c1e+06 | 9/83 SA | 13/127 RSd tw JG | 0.65 | RS rescue, AIR rescue, RSd rescue, PW 2.2 |
+| F3 convdiff | const eps1e+00 | 9/83 SA | 10/107 RSd tw JG | 0.77 | RS 0.8, AIR 1.5, RSd 0.8, PW 1.9 |
+| F3 convdiff | const eps1e-02 | 7/64 SA | 7/98 AIR tw FGS | 0.66 | RS 1.1, AIR 1.4, RSd 0.9, PW 0.6 |
+| F3 convdiff | const eps1e-04 | 3/26 PW | 4/32 RS tw JG | 0.81 | RS 1.9, AIR 1.4, RSd 1.9, PW 0.3 |
+| F3 convdiff | recirc eps1e+00 | 9/83 SA | 10/107 RSd tw JG | 0.77 | RS 0.8, AIR 0.8, RSd 0.8, PW 1.5 |
+| F3 convdiff | recirc eps1e-02 | 8/74 SA | 12/128 RS tw FGS | 0.58 | RS 0.8, AIR 1.1, RSd 1.2, PW 1.5 |
+| F3 convdiff | recirc eps1e-04 | 7/87 AIR | 7/62 RSd tw FGS | 1.41 | RS rescue, AIR 1.4, RSd rescue, PW 1.8 |
+| F4 transport | curved | 5/74 AIR | 5/52 RSd tw JG | 1.41 | RS 2.1, AIR 1.2, RSd 2.1, PW 0.8 |
+| F4 transport | stagnation | 6/78 AIR | 5/50 RS tw JG | 1.57 | RS 2.4, AIR 0.8, RSd 2.4, PW 0.7 |
+| F4 transport | jump | 4/44 AIR | 5/39 RS tw JG | 1.14 | RS 3.5, AIR 0.9, RSd 3.4, PW 1.1 |
+| F5 heatflux | eps1e-03 | 22/224 RS | 11/126 AIR tw JG | 1.78 | RS 1.5, AIR 5.7, RSd 5.4, PW 2.4 |
+| F5 heatflux | eps1e-06 | 22/223 RS | 11/127 AIR tw JG | 1.76 | RS 1.4, AIR 6.0, RSd 5.6, PW 2.4 |
+| F6 spacetime | adv cfl1 | 2/26 SA | 3/33 RS tw JG | 0.79 | RS 1.5, AIR 0.9, RSd 1.5, PW 0.3 |
+| F6 spacetime | adv cfl4 | 6/61 PW | 4/42 RS tw JG | 1.45 | RS 1.9, AIR 1.1, RSd 1.9, PW 0.7 |
+| F6 spacetime | diff cfl1 | 6/98 RS | 7/84 RSd tw FGS | 1.16 | RS 1.2, AIR 1.2, RSd 1.2, PW 0.6 |
+| F7 graph | rgg | 12/88 RS | 31/188 AIR tw JG | 0.47 | RS 0.4, AIR 0.5, RSd 0.5, PW 0.8 |
+| F7 graph | delaunay | 12/106 RS | 12/123 AIR tw FGS | 0.86 | RS 0.8, AIR 1.0, RSd 0.8, PW 0.9 |
+
+problems: 29; twin better than the best literature E on 14; >=1.5x on 7; >=2x on 2; worse on 15; rescues 0
+
+
+When does E -> E' pay off?  Twin ('tw JG' for C/F, PWr 'tw FGS' for PW) vs E's cycle count, every method x problem:
+
+```
+results_emap_hyb_m32.jsonl
+  E cycles [  0,  10): n=57 | both converge 57, twin cheaper 30, median gain 1.00 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 10,  15): n=19 | both converge 19, twin cheaper 10, median gain 1.05 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 15,  25): n=10 | both converge 10, twin cheaper  8, median gain 1.10 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 25,  50): n=14 | both converge 14, twin cheaper 14, median gain 1.73 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 50,1000): n=16 | both converge  7, twin cheaper  6, median gain 3.76 | rescues  5 | twin fails  0 | both fail  4
+results_emap_hyb_m64.jsonl
+  E cycles [  0,  10): n=47 | both converge 47, twin cheaper 19, median gain 0.93 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 10,  15): n=17 | both converge 17, twin cheaper  9, median gain 1.09 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 15,  25): n=12 | both converge 12, twin cheaper  8, median gain 1.41 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 25,  50): n=10 | both converge 10, twin cheaper  6, median gain 1.51 | rescues  0 | twin fails  0 | both fail  0
+  E cycles [ 50,1000): n=30 | both converge 12, twin cheaper 12, median gain 2.79 | rescues 13 | twin fails  0 | both fail  5
+```
+
+- The fixed twin never fails where E converges (0 of 116 pairs at either size).
+- E needs >= 50 cycles: 13 rescues and median gain 2.8x (m=64); 25-50 cycles: median 1.5-1.7x; < 10 cycles: no gain.
+- Against the best literature method per problem: the twins win across the anisotropy family (1.3-2.75x at m=64),
+  heat flux (1.8x), transport (1.1-1.6x), space-time advection (1.45x), recirculating flow eps=1e-4 (1.4x); they lose
+  wherever SA needs ~9 cycles (isotropic, jumps, smooth convection-diffusion, graphs).
+
+## 9. Krylov acceleration (GMRES(30) preconditioner, strict WU incl. Gram-Schmidt; `emap_krylov_cases.py`)
+
+Iterations/WU:
+
+| case | variant | m=64 | m=128 | m=256 |
+|---|---|---|---|---|
+| heatflux_air | E | 17/352 | 23/532 | 50/1221 |
+| heatflux_air | twin J | 9/164 | 10/190 | 10/193 |
+| heatflux_air | twin JG | 9/136 | 9/141 | 9/143 |
+| aniso_air | E | 16/343 | 28/729 | 56/1540 |
+| aniso_air | twin J | 9/166 | 15/302 | 32/768 |
+| aniso_air | twin JG | 9/139 | 15/256 | 34/695 |
+| aniso_rs | E | 16/281 | 18/331 | 19/357 |
+| aniso_rs | twin J | 13/209 | 13/216 | 14/241 |
+| aniso_rs | twin JG | 11/144 | 11/149 | 12/168 |
+| stag_rs | E | 8/182 | 10/235 | 18/515 |
+| stag_rs | twin J | 4/72 | 5/97 | 5/101 |
+| stag_rs | twin JG | 5/78 | 5/81 | 6/104 |
+| lognormal_rs | E | 7/134 | 7/134 | 5/92 |
+| lognormal_rs | twin J | 10/184 | 10/191 | 9/176 |
+| lognormal_rs | twin JG | 9/137 | 9/142 | 9/148 |
+| heatflux_rs | E | 17/262 | 27/478 | 47/819 |
+| heatflux_rs | twin J | 15/229 | 18/291 | 23/399 |
+| heatflux_rs | twin JG | 13/163 | 14/181 | 18/250 |
+| pw_aniso4 | PW | 21/290 | 27/411 | 34/517 |
+| pw_aniso4 | SA | 71/1035 | 100/1474 | 160/2379 |
+| pw_aniso4 | PW twin | 26/337 | 26/339 | 27/358 |
+| pw_heatflux | PW | 43/625 | 75/1123 | 127/1948 |
+| pw_heatflux | SA | 38/540 | 62/930 | 110/1622 |
+| pw_heatflux | PW twin | 21/280 | 26/379 | 40/577 |
+
+Gains shrink under Krylov acceleration but persist where E struggles (heat flux AIR 8.5x at m=256, heat flux PW
+3x below PW and 2.5x below SA at m=128); the PW twin on aligned anisotropy is only 1.2x under GMRES (it is a
+rescue only for the stationary V-cycle).
+
+## 10. Geometric multigrid (bilinear P, Galerkin, coarse points (odd,odd); method `GMG`), m = 64
+
+```
+poisson   GMG    OK  cyc   6 WU     63 oc 1.57 
+poisson   tw J   OK  cyc  20 WU    255 oc 2.58 
+poisson   tw JG  OK  cyc  13 WU    129 oc 2.58 
+poisson   tw FGS OK  cyc  12 WU    148 oc 3.39 
+aniso2    GMG    OK  cyc  39 WU    316 oc 1.32 
+aniso2    tw J   OK  cyc  67 WU    613 oc 2.08 
+aniso2    tw JG  OK  cyc  42 WU    297 oc 2.08 
+aniso2    tw FGS OK  cyc  28 WU    201 oc 2.13 
+aniso4    GMG    BAD cyc 150 WU   1214 oc 1.32 
+aniso4    tw J   BAD cyc 150 WU   1224 oc 1.78 
+aniso4    tw JG  BAD cyc 150 WU    945 oc 1.78 
+aniso4    tw FGS BAD cyc 150 WU   1114 oc 2.14 
+lognormal GMG    OK  cyc  13 WU    137 oc 1.57 
+lognormal tw J   OK  cyc  24 WU    303 oc 2.56 
+lognormal tw JG  OK  cyc  19 WU    186 oc 2.56 
+lognormal tw FGS OK  cyc  16 WU    170 oc 2.85 
+checker   GMG    BAD cyc 150 WU   1574 oc 1.56 
+checker   tw J   BAD cyc 150 WU   1894 oc 2.58 
+checker   tw JG  BAD cyc 150 WU   1464 oc 2.58 
+checker   tw FGS BAD cyc   4 WU     44 oc 2.98 
+layers    GMG    OK  cyc  34 WU    357 oc 1.56 
+layers    tw J   BAD cyc 150 WU   1934 oc 2.65 
+layers    tw JG  BAD cyc 150 WU   1497 oc 2.66 
+layers    tw FGS BAD cyc   1 WU     11 oc 3.08 
+heatflux  GMG    OK  cyc  51 WU    413 oc 1.32 
+heatflux  tw J   BAD cyc 150 WU   1259 oc 1.88 
+heatflux  tw JG  BAD cyc 150 WU    971 oc 1.88 
+heatflux  tw FGS BAD cyc 150 WU   1046 oc 2.03 
+stag      GMG    BAD cyc   1 WU     14 oc 1.94 
+stag      tw J   OK  cyc  48 WU    762 oc 2.87 
+stag      tw JG  OK  cyc  16 WU    194 oc 2.88 
+stag      tw FGS OK  cyc  17 WU    208 oc 2.88 
+recirc4   GMG    BAD cyc   1 WU     11 oc 1.57 
+recirc4   tw J   BAD cyc 150 WU   1710 oc 2.31 
+recirc4   tw JG  OK  cyc  25 WU    219 oc 2.31 
+recirc4   tw FGS OK  cyc  20 WU    195 oc 2.66 
+```
+
+GMG has F = 3/4 of the points; F-relaxation CR is slow (cf. PW roots), so the twin loses on the elliptic problems where
+GMG is good, but rescues the non-symmetric ones where Galerkin GMG diverges (stagnation transport 194 WU,
+recirculating eps=1e-4 195 WU) and gains 1.6x on rotated anisotropy.

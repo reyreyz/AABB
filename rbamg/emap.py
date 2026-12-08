@@ -45,6 +45,19 @@ def setup_E(A, method, B=None):
         L = ml.levels[0]; C = np.flatnonzero(L.splitting); nc = len(C)
         Sc = csr((np.ones(nc), (C, np.arange(nc))), shape=(n, nc))         # injection on C-points
         return dict(P=csr(L.P), R=csr(L.R), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C)
+    if method == 'GMG':                                       # geometric MG on an m x m grid: bilinear P, coarse points (odd, odd)
+        m = int(round(np.sqrt(n)))
+        if m * m != n or m % 2: raise ValueError('GMG needs an even square grid')
+        mc = m // 2; rows, cols, vals = [], [], []
+        for i in range(m):                                    # 1D linear interpolation: coarse j at fine 2j+1
+            if i % 2 == 1: rows.append(i); cols.append((i - 1) // 2); vals.append(1.0)
+            else:
+                for jc in ((i - 2) // 2 if i >= 2 else None, i // 2 if i // 2 < mc else None):
+                    if jc is not None and 0 <= jc < mc: rows.append(i); cols.append(jc); vals.append(0.5)
+        P1 = sp.csr_matrix((vals, (rows, cols)), shape=(m, mc)); P = csr(sp.kron(P1, P1))   # row-major (i, j) -> i*m + j
+        C = np.array([(2 * a + 1) * m + (2 * b + 1) for a in range(mc) for b in range(mc)])
+        Sc = csr((np.ones(len(C)), (C, np.arange(len(C)))), shape=(n, len(C)))
+        return dict(P=P, R=csr(P.T), Pdag=csr(Sc.T), Rdag=Sc, P0=Sc, R0=csr(Sc.T), C=C)
     if method in ('PWr', 'SAr', 'UAr'):                       # aggregation P with a pointwise dual: one root per aggregate
         if method == 'PWr': P = csr(pyamg.aggregation.pairwise_solver(A, max_levels=2, max_coarse=1).levels[0].P)
         else:
