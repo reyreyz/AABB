@@ -424,9 +424,9 @@ F8 was easy for E (<= 10 cycles), so F9 adds 3D problems where E struggles:
 
 | m (n) | SA (best E) | RS E | RS twin | gain vs best E |
 |---|---|---|---|---|
-| 16 (4096) | 35/205 | ~ | 19/161 (tw JG) | 1.27 |
-| 24 (13824) | 54/312 | ~ | 21/204 (tw JG) | 1.53 |
-| 32 (32768) | 72/416 | ~ | 19/232 (tw FGS) | 1.79 |
+| 16 (4096) | 35/205 | 22/288 | 19/161 (tw JG) | 1.27 |
+| 24 (13824) | 54/312 | 31/444 | 21/204 (tw JG) | 1.53 |
+| 32 (32768) | 72/416 | 37/552 | 19/232 (tw FGS) | 1.79 |
 
 SA's cycle count grows linearly in m, while the twin of RS stays flat at 19-21 cycles (and RSd's twin rescues a failing
 RSd at m=32).  eps = 1e-5 behaves the same (1.31x, 1.52x at m=16, 24).  The gain grows with m, the typical E -> E'
