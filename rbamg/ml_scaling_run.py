@@ -1,6 +1,7 @@
 """Scaling study (is it O(n)?): multilevel E' (O(n) local-subdomain flow setup) vs ML-E (as shipped) and ML-E_blk at m = 32, 64, 128, 256 (2D, n = m^2).
 Per solver: setup time, per-level sizes and nnz, operator/grid complexity, work per cycle W, V-cycle factor rho, cycles to 1e-8, solve time.
-usage: python ml_scaling_run.py out.jsonl m part nparts"""
+usage: python ml_scaling_run.py out.jsonl m part nparts [afilt]
+  with afilt > 0: only the twin, with coarse filtering at tol afilt ('path' lumping; 'strong' for nonsymmetric levels)"""
 import sys, os, json, time, numpy as np, scipy.sparse as sp, ml_twin as MT, ml_twin_run as R
 
 CASES = [('F1 aniso', 'eps1e+00 th0.00', 'RS'), ('F1 aniso', 'eps1e+00 th0.00', 'PW'),          # Poisson sanity checks
@@ -14,17 +15,19 @@ def timed_measure(cyc, A, it=80):
 
 if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
+    AF = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
     done = {(d['fam'], d['prob'], d['method'], d['m']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
     for fam, name, meth in CASES[part::nparts]:
         if (fam, name, meth, m) in done: continue
         g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0], nnzA=A.nnz)
         try:
-            t = time.time(); T = MT.TwinML(A, meth, max_coarse=MC, local=True); ts = time.time() - t
+            t = time.time(); T = MT.TwinML(A, meth, max_coarse=MC, local=True, afilt=AF, fmode='path'); ts = time.time() - t
             st = T.stats(); st['setup'] = ts; st['sizes'] = [lv['A'].shape[0] for lv in T.L] + [T.Acoarse.shape[0]]
             st['nnz'] = [lv['A'].nnz for lv in T.L] + [T.Acoarse.nnz]; st['nnzP'] = [lv['P'].nnz for lv in T.L]
             st['rho'], st['its'], st['tcyc'] = timed_measure(T.cycle, A); o['tw'] = st
         except Exception as ex: o['tw'] = dict(err=repr(ex)[:150])
-        for kind in ('E', 'blk'):
+        if AF > 0: o['afilt'] = AF
+        for kind in (() if AF > 0 else ('E', 'blk')):
             try:
                 t = time.time(); ml = MT.ml_full(A, meth, MC)
                 if kind == 'blk': MT.set_blk(ml, meth)
