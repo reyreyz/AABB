@@ -1,4 +1,4 @@
-"""Error histories vs work units (WU = nnz(A) flops-units per V-cycle, as in ml_work / TwinML.stats) at n = m^2:
+"""Error histories vs work units (WU = nnz(A_0) multiply-adds actually executed per V-cycle, ml_work / TwinML.stats 'W') at n = m^2:
 x* random, b = A x*, x0 = 0; record ||x* - x_k||_2 / ||x*||_2 per cycle for multilevel E' (twin_auto), ML-E (as shipped)
 and ML-E_best (the pyamg variant with the least work to 1e-8 at this n).  Writes latex/data/hist_<tag>.dat.
 usage: python ml_history_run.py m part nparts"""
@@ -30,7 +30,7 @@ if __name__ == '__main__':
             if not np.isfinite(e[-1]) or e[-1] >= 1: return np.inf
             k = len(e) - 1; j = max(1, k - 20); rate = (e[k] / e[j]) ** (1 / (k - j)) if e[j] > 0 else 1
             return np.inf if rate >= 1 else w[-1] + np.log(1e-8 / e[-1]) / np.log(rate) * (w[1] - w[0])
-        bk = min((k for k in kinds if k != 'E'), key=lambda k: score(H[k]))
+        bk = min(kinds, key=lambda k: score(H[k]))   # ML-E itself is a candidate
         out['E'] = H['E']; out['best'] = H[bk]
         L = max(len(v[0]) for v in out.values()); cols = []
         for key_ in ('tw', 'E', 'best'):

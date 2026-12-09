@@ -35,6 +35,8 @@ def line_solver(M, theta=0.5, cap=128):
     ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
     def apply(r, d):
         y = np.empty_like(r); y[perm] = (ll if d == 'f' else lu).solve(r[perm]); return y
+    n = M.shape[0]                                    # multiply-adds of one triangular solve with the stored factors
+    apply.cost = {'f': ll.L.nnz + ll.U.nnz - n, 'b': lu.L.nnz + lu.U.nnz - n}
     return apply
 
 
@@ -223,8 +225,17 @@ class TwinML:
             else: sm = 4.0
             W += (sm + 1) * nn + lv['P'].nnz + lv['R'].nnz
         W += self.Acoarse.nnz
+        # Wnom (W below): old nominal count, 1 nnz(A_l) per sweep -- undercounts block sweeps whose factors fill.
+        # W: the multiply-adds the cycle actually executes (residual + triangular solve with the stored factors, + Q^T, Q)
+        Wo = float(self.Acoarse.nnz)
+        for lv in self.L:
+            nn = lv['A'].nnz; Wo += nn + lv['P'].nnz + lv['R'].nnz
+            for kind, d in lv['pre'] + lv['post']:
+                if kind == 'a': Wo += nn + lv['sa'].cost[d]
+                elif kind == 'q': Wo += nn + 2 * lv['Q'].nnz + lv['sq'].cost[d]
+                else: Wo += nn + lv['sc'].cost[d]
         return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0],
-                    W=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
+                    W=Wo / n0, Wnom=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
 
 
 # ------------------------------------------------------------------ baselines
@@ -247,9 +258,9 @@ def set_blk(ml, meth, full=False):
                 def f(_, x, b):
                     for d in ds: r = b - A_ @ x; x[F] += ap(r[F], d)
                 return f
-            sw = ((), ('f', 'f'))
+            sw = ((), ('f', 'f')); lev.sweep_ops = A_.nnz + ap.cost['f']
         else:
-            ap = line_solver(A_)
+            ap = line_solver(A_); lev.sweep_ops = A_.nnz + ap.cost['f']
             def mk(ds, A_=A_, ap=ap):
                 def f(_, x, b):
                     for d in ds: x += ap(b - A_ @ x, d)
@@ -282,8 +293,19 @@ def ml_work(ml, meth, sm_kind):
         else: sm = 4.0
         W += (sm + 1) * nn + lev.P.nnz + lev.R.nnz
     W += ml.levels[-1].A.nnz
+    # W: multiply-adds actually executed.  pyamg point GS / Jacobi sweeps: nnz of the swept rows; blk sweeps: residual
+    # + triangular solve (lev.sweep_ops); AIR blk / ff smooth F only (2 F sweeps), AIR default: F, F, C (fc_jacobi).
+    Wo = float(ml.levels[-1].A.nnz)
+    for lev in ml.levels[:-1]:
+        A_ = csr(lev.A); nn = A_.nnz; Wo += nn + lev.P.nnz + lev.R.nnz
+        if sm_kind in ('blk', 'blkfull'): Wo += (2 if meth == 'AIR' else 4) * lev.sweep_ops
+        elif meth == 'AIR':
+            F = lev.splitting == 0; rn = np.diff(A_.indptr); nF = rn[F].sum(); nC = rn[~F].sum()
+            Wo += 2 * nF + (nC if sm_kind == 'E' else 0)
+        else: Wo += 4 * nn
     As = [lev.A for lev in ml.levels]
-    return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0], W=W / n0)
+    return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0], W=Wo / n0,
+                Wnom=W / n0)
 
 
 # ------------------------------------------------------------------ measurement
@@ -300,7 +322,7 @@ def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, loca
     """multilevel E' with automatic fill control.  Cascade over coarse-filter tolerances (then no filtering):
     build the hierarchy, estimate rho with k cycles; accept the first with rho <= rho_acc; otherwise keep the candidate with the
     least estimated work to 1e-8, W * log(1e-8)/log(rho).  Level 0 is set up once and shared.  Extra setup cost: at most
-    len(tols) hierarchies and (len(tols)+1)*k cycles.  Returns (TwinML, info)."""
+    len(tols) extra hierarchies (len(tols)+1 in all) and (len(tols)+1)*k cycles.  Returns (TwinML, info)."""
     A = csr(A); lv0 = twin_level(A, meth, np.ones(A.shape[0]), local); cand = []
     for tol in tuple(tols) + (0.0,):
         try:
@@ -313,7 +335,8 @@ def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, loca
         wk = W * np.log(1e-8) / np.log(r) if r < 1 else np.inf; cand.append((wk, tol, r, T))
         if verbose: print('  auto: tol %g  rho_est %.3g  W %.1f  est work %.0f' % (tol, r, W, wk))
         if r <= rho_acc: break
-    wk, tol, r, T = min(cand, key=lambda c: c[0])
+    # accepted -> the accepted candidate (as documented); else the least estimated work among all tried
+    wk, tol, r, T = cand[-1] if cand[-1][2] <= rho_acc else min(cand, key=lambda c: c[0])
     return T, dict(tol=tol, rho_est=r, tried=[(c[1], c[2]) for c in cand])
 
 
@@ -321,7 +344,7 @@ def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
     """rho: asymptotic factor of the error map (b = 0, power iteration); iters: cycles to ||r|| <= tol ||b||, x0 = 0"""
     n = A.shape[0]; z = np.zeros(n)
     rho = TG.rho_power(lambda e: cyc(e, z), n, it=it, seed=seed)
-    b = np.random.default_rng(seed + 7).standard_normal(n); x = np.zeros(n); nb = np.linalg.norm(b); its = maxit
+    b = np.random.default_rng(seed + 7).standard_normal(n); x = np.zeros(n); nb = np.linalg.norm(b); its = None     # None: not converged within maxit (or diverged)
     for i in range(1, maxit + 1):
         x = cyc(x, b); rr = np.linalg.norm(b - A @ x)
         if not np.isfinite(rr) or rr > 1e10 * nb: its = None; break
