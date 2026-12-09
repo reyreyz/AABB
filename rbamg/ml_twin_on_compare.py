@@ -1,6 +1,7 @@
 """Recheck of the multilevel comparison (24 promoted cases) with the O(n) twin configuration.
 Variants of E': 'global' = the original run (global flow, no filtering); 'local' = O(n) local subdomain flow;
-'local+.005', 'local+.001' = local flow + coarse filtering at that tolerance ('path' lumping on symmetric levels).
+'local+.005', 'local+.001' = local flow + coarse filtering at that tolerance ('path' lumping on symmetric levels);
+'auto' = local flow + automatic fallback (ml_twin.twin_auto: .005 -> .001 -> none, accept rho_est <= 0.3, else least estimated work).
 Baseline: ML-E_best = best by rho of ML-E, ML-E_blk, ML-E_blkfull (AIR), ML-E_ff (unchanged; taken from the original run).
 Per variant: rho wins vs ML-E_best (strict), work-to-1e-8 wins, median work ratio, median cycles, median oc.
 Writes results_ml_twin_on_compare.txt (stdout)."""
@@ -15,7 +16,7 @@ ORD = ['RS', 'RSd', 'AIR', 'SA', 'UA', 'PW']
 for m in (64, 128):
     base = load('results_ml_twin_m%d.jsonl' % m)
     V = [('global', {k: o['tw'] for k, o in base.items()})] + [(lab, {k: o['tw'] for k, o in load('results_ml_twin_on_m%d_f%s.jsonl' % (m, f)).items()})
-                                                              for lab, f in (('local', '0'), ('local+.005', '0.005'), ('local+.001', '0.001'))]
+                                                              for lab, f in (('local', '0'), ('local+.005', '0.005'), ('local+.001', '0.001'), ('auto', 'auto'))]
     keys = sorted(base, key=lambda k: (ORD.index(k[2]), k[0], k[1]))
     print('\n## m = %d (n = %d), %d cases' % (m, m * m, len(keys)))
     print('%-34s | %-17s |' % ('case', 'ML-E_best rho its') + ''.join(' %-24s|' % (lab + ': rho its oc') for lab, _ in V))

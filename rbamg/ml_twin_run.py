@@ -15,7 +15,7 @@ G = {f: {n: (g, kw) for n, g, kw in P} for f, P in PP.FAMILIES.items()}
 
 if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
-    ON = len(sys.argv) > 5; AF = float(sys.argv[5]) if ON else 0.0
+    ON = len(sys.argv) > 5; AUTO = ON and sys.argv[5] == 'auto'; AF = 0.0 if AUTO or not ON else float(sys.argv[5])
     done = {(d['fam'], d['prob'], d['method']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
     for fam, name, meth in CASES[part::nparts]:
         if (fam, name, meth) in done: continue
@@ -27,6 +27,8 @@ if __name__ == '__main__':
             except Exception as ex: st = dict(err=repr(ex)[:120])
             st['t'] = round(time.time() - t0, 1); o[lab] = st
         def tw():
+            if AUTO:
+                T, info = MT.twin_auto(A, meth, max_coarse=MC); st = T.stats(); st.update(auto=info); return T.cycle, st
             T = MT.TwinML(A, meth, max_coarse=MC, local=ON, afilt=AF, fmode='path'); return T.cycle, T.stats()
         def base(kind):
             def f():
@@ -38,6 +40,6 @@ if __name__ == '__main__':
             return f
         rec('tw', tw)
         for kind in ([] if ON else ['E', 'blk'] + (['blkfull'] if meth == 'AIR' else []) + ['ff']): rec(kind, base(kind))
-        if ON: o.update(local=True, afilt=AF)
+        if ON: o.update(local=True, afilt='auto' if AUTO else AF)
         open(out, 'a').write(json.dumps(o) + '\n')
         print(json.dumps({k: ({kk: (round(vv, 4) if isinstance(vv, float) else vv) for kk, vv in v.items()} if isinstance(v, dict) else v) for k, v in o.items()}), flush=True)

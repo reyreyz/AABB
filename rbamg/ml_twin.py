@@ -180,10 +180,12 @@ def filter_lump(A, tol, mode='abs'):
 
 
 class TwinML:
-    def __init__(self, A, meth, max_coarse=50, max_levels=12, local=False, pcap=False, afilt=0.0, capf=1.0, cap0=False, fmode='abs', capfix=None):
+    def __init__(self, A, meth, max_coarse=50, max_levels=12, local=False, pcap=False, afilt=0.0, capf=1.0, cap0=False, fmode='abs', capfix=None, lv0=None):
         A = csr(A); self.meth = meth; self.L = []; B = np.ones(A.shape[0])
         while A.shape[0] > max_coarse and len(self.L) < max_levels - 1:
-            lv = twin_level(A, meth, B, local, (pcap or capfix is not None) and (cap0 or len(self.L) >= 1), capf, capfix); lv['A'] = A
+            if lv0 is not None and not self.L: lv = lv0                # level 0 shared between hierarchies (auto fallback)
+            else: lv = twin_level(A, meth, B, local, (pcap or capfix is not None) and (cap0 or len(self.L) >= 1), capf, capfix)
+            lv['A'] = A
             Ac = csr(lv['R'] @ A @ lv['P']); Ac.data[np.abs(Ac.data) < 1e-14 * np.abs(Ac.data).max()] = 0; Ac.eliminate_zeros()
             if afilt > 0: Ac = filter_lump(Ac, afilt, fmode)
             self.L.append(lv)
@@ -285,6 +287,31 @@ def ml_work(ml, meth, sm_kind):
 
 
 # ------------------------------------------------------------------ measurement
+def rho_estimate(cyc, n, k=15, skip=5, seed=3):
+    """cheap asymptotic-factor estimate: k cycles on b = 0 from a random error, rho ~ (|e_k| / |e_skip|)^(1/(k-skip))"""
+    e = np.random.default_rng(seed).standard_normal(n); z = np.zeros(n); nrm = []
+    for i in range(k):
+        e = cyc(e, z); nrm.append(np.linalg.norm(e))
+        if not np.isfinite(nrm[-1]) or nrm[-1] > 1e8 * nrm[0]: return np.inf
+    return (nrm[-1] / nrm[skip - 1]) ** (1.0 / (k - skip))
+
+
+def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, local=True, verbose=False):
+    """multilevel E' with automatic fill control.  Cascade over coarse-filter tolerances (then no filtering):
+    build the hierarchy, estimate rho with k cycles; accept the first with rho <= rho_acc; otherwise keep the candidate with the
+    least estimated work to 1e-8, W * log(1e-8)/log(rho).  Level 0 is set up once and shared.  Extra setup cost: at most
+    len(tols) hierarchies and (len(tols)+1)*k cycles.  Returns (TwinML, info)."""
+    A = csr(A); lv0 = twin_level(A, meth, np.ones(A.shape[0]), local); cand = []
+    for tol in tuple(tols) + (0.0,):
+        T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode='path', lv0=lv0)
+        r = rho_estimate(T.cycle, A.shape[0], k); W = T.stats()['W']
+        wk = W * np.log(1e-8) / np.log(r) if r < 1 else np.inf; cand.append((wk, tol, r, T))
+        if verbose: print('  auto: tol %g  rho_est %.3g  W %.1f  est work %.0f' % (tol, r, W, wk))
+        if r <= rho_acc: break
+    wk, tol, r, T = min(cand, key=lambda c: c[0])
+    return T, dict(tol=tol, rho_est=r, tried=[(c[1], c[2]) for c in cand])
+
+
 def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
     """rho: asymptotic factor of the error map (b = 0, power iteration); iters: cycles to ||r|| <= tol ||b||, x0 = 0"""
     n = A.shape[0]; z = np.zeros(n)

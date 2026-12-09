@@ -15,7 +15,7 @@ def timed_measure(cyc, A, it=80):
 
 if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
-    AF = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
+    AUTO = len(sys.argv) > 5 and sys.argv[5] == 'auto'; AF = 0.0 if AUTO or len(sys.argv) <= 5 else float(sys.argv[5])
     done = {(d['fam'], d['prob'], d['method'], d['m']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
     SEL = os.environ.get('CASESEL')
     cases = [c for c in CASES if not SEL or ('%s|%s|%s' % c) in SEL.split(';')]
@@ -23,13 +23,17 @@ if __name__ == '__main__':
         if (fam, name, meth, m) in done: continue
         g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0], nnzA=A.nnz)
         try:
-            t = time.time(); T = MT.TwinML(A, meth, max_coarse=MC, local=True, afilt=AF, fmode='path'); ts = time.time() - t
-            st = T.stats(); st['setup'] = ts; st['sizes'] = [lv['A'].shape[0] for lv in T.L] + [T.Acoarse.shape[0]]
+            t = time.time()
+            if AUTO: T, info = MT.twin_auto(A, meth, max_coarse=MC)
+            else: T = MT.TwinML(A, meth, max_coarse=MC, local=True, afilt=AF, fmode='path')
+            ts = time.time() - t; st = T.stats()
+            if AUTO: st['auto'] = info
+            st['setup'] = ts; st['sizes'] = [lv['A'].shape[0] for lv in T.L] + [T.Acoarse.shape[0]]
             st['nnz'] = [lv['A'].nnz for lv in T.L] + [T.Acoarse.nnz]; st['nnzP'] = [lv['P'].nnz for lv in T.L]
             st['rho'], st['its'], st['tcyc'] = timed_measure(T.cycle, A); o['tw'] = st
         except Exception as ex: o['tw'] = dict(err=repr(ex)[:150])
-        if AF > 0: o['afilt'] = AF
-        for kind in (() if AF > 0 else ('E', 'blk')):
+        if AF > 0 or AUTO: o['afilt'] = 'auto' if AUTO else AF
+        for kind in (() if AF > 0 or AUTO else ('E', 'blk')):
             try:
                 t = time.time(); ml = MT.ml_full(A, meth, MC)
                 if kind == 'blk': MT.set_blk(ml, meth)
