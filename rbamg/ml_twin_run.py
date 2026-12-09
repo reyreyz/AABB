@@ -12,12 +12,17 @@ CASES = [('F3 convdiff', 'recirc eps1e-04', 'RS'), ('F1 aniso', 'eps1e-04 th0.79
          ('F4 transport', 'jump', 'UA'), ('F3 convdiff', 'const eps1e+00', 'UA'), ('F2 jump', 'lognormal c1e+02', 'UA'), ('F2 jump', 'checker c1e+02', 'UA'),
          ('F3 convdiff', 'recirc eps1e+00', 'PW'), ('F3 convdiff', 'const eps1e+00', 'PW'), ('F3 convdiff', 'recirc eps1e-04', 'PW'), ('F1 aniso', 'eps1e+00 th0.00', 'PW')]
 G = {f: {n: (g, kw) for n, g, kw in P} for f, P in PP.FAMILIES.items()}
+if os.environ.get('PROBSRC') == 'pyamg':          # replace own assemblies by pyamg-library ones where pyamg has them
+    import problems_pyamg as PL
+    for (f_, n_), gk in PL.MAP.items(): G[f_][n_] = gk
 
 if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
     ON = len(sys.argv) > 5; AUTO = ON and sys.argv[5] == 'auto'; AF = 0.0 if AUTO or not ON else float(sys.argv[5])
     done = {(d['fam'], d['prob'], d['method']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
-    for fam, name, meth in CASES[part::nparts]:
+    SEL = os.environ.get('CASESEL')
+    cases = [c for c in CASES if not SEL or ('%s|%s|%s' % c) in SEL.split(';')]
+    for fam, name, meth in cases[part::nparts]:
         if (fam, name, meth) in done: continue
         g, kw = G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0])
         def rec(lab, f):
