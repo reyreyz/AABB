@@ -17,7 +17,9 @@ if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
     AF = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
     done = {(d['fam'], d['prob'], d['method'], d['m']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
-    for fam, name, meth in CASES[part::nparts]:
+    SEL = os.environ.get('CASESEL')
+    cases = [c for c in CASES if not SEL or ('%s|%s|%s' % c) in SEL.split(';')]
+    for fam, name, meth in cases[part::nparts]:
         if (fam, name, meth, m) in done: continue
         g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0], nnzA=A.nnz)
         try:

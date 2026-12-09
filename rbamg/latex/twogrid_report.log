@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 21:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 22:15
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -959,7 +959,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <9> on input line 1.
 )
-<figures/twogrid_winloss.pdf, id=23, 739.17831pt x 913.37923pt>
+<figures/twogrid_winloss.pdf, id=27, 739.17831pt x 913.37923pt>
 File: figures/twogrid_winloss.pdf Graphic file (type pdf)
 <use figures/twogrid_winloss.pdf>
 Package pdftex.def Info: figures/twogrid_winloss.pdf  used on input line 59.
@@ -974,31 +974,31 @@ Overfull \vbox (357.54651pt too high) has occurred while \output is active []
 
 
 [2 <./figures/twogrid_winloss.pdf>]
-<figures/twogrid_losses.pdf, id=132, 851.63483pt x 621.64981pt>
+<figures/twogrid_losses.pdf, id=136, 851.63483pt x 621.64981pt>
 File: figures/twogrid_losses.pdf Graphic file (type pdf)
 <use figures/twogrid_losses.pdf>
 Package pdftex.def Info: figures/twogrid_losses.pdf  used on input line 64.
 (pdftex.def)             Requested size: 489.10307pt x 357.01901pt.
-<figures/twogrid_stats_scatter_E.pdf, id=133, 722.7pt x 332.44202pt>
+<figures/twogrid_stats_scatter_E.pdf, id=137, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E.pdf  used on input lin
 e 69.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
  [3 <./figures/twogrid_losses.pdf>]
-<figures/twogrid_stats_scatter_E_best.pdf, id=233, 722.7pt x 332.44202pt>
+<figures/twogrid_stats_scatter_E_best.pdf, id=237, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E_best.pdf  used on inpu
 t line 74.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
-<figures/twogrid_stats_ratio_E.pdf, id=234, 722.7pt x 274.626pt>
+<figures/twogrid_stats_ratio_E.pdf, id=238, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E.pdf  used on input line 
 79.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
-<figures/twogrid_stats_ratio_E_best.pdf, id=235, 722.7pt x 274.626pt>
+<figures/twogrid_stats_ratio_E_best.pdf, id=239, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E_best.pdf  used on input 
@@ -1006,13 +1006,13 @@ line 80.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
  [4 <./figures/twogrid_stats_scatter_E.pdf> <./figures/twogrid_stats_scatter_E_
 best.pdf>]
-<figures/twogrid_stats_work.pdf, id=444, 722.7pt x 317.98799pt>
+<figures/twogrid_stats_work.pdf, id=448, 722.7pt x 317.98799pt>
 File: figures/twogrid_stats_work.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_work.pdf>
 Package pdftex.def Info: figures/twogrid_stats_work.pdf  used on input line 85.
 
 (pdftex.def)             Requested size: 489.10307pt x 215.20517pt.
-<figures/twogrid_stats_meshdep.pdf, id=445, 867.24pt x 628.74902pt>
+<figures/twogrid_stats_meshdep.pdf, id=449, 867.24pt x 628.74902pt>
 File: figures/twogrid_stats_meshdep.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_meshdep.pdf>
 Package pdftex.def Info: figures/twogrid_stats_meshdep.pdf  used on input line 
@@ -1045,20 +1045,27 @@ oreground'...
 Package pgfplots info on input line 49: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 )
-(./figures/ml_twin_index_m64_table.tex) [8] [9] (./twogrid_report.aux)
+(./figures/ml_twin_index_m64_table.tex) [8]
+<figures/ml_scaling_filt.pdf, id=822, 779.75514pt x 308.25966pt>
+File: figures/ml_scaling_filt.pdf Graphic file (type pdf)
+<use figures/ml_scaling_filt.pdf>
+Package pdftex.def Info: figures/ml_scaling_filt.pdf  used on input line 132.
+(pdftex.def)             Requested size: 489.10307pt x 193.35324pt.
+ [9] (./figures/ml_scaling_table.tex) [10 <./figures/ml_scaling_filt.pdf>] [11]
+ (./twogrid_report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `twogrid_report.out' has not changed.
-(rerunfilecheck)             Checksum: 74C98CE8C240B82AE2BB8FB1E373D241;249.
+(rerunfilecheck)             Checksum: FED66099CA2FABE6170A7EC4ACB247C5;435.
  ) 
 Here is how much of TeX's memory you used:
- 33293 strings out of 476182
- 776930 string characters out of 5795595
+ 33321 strings out of 476182
+ 777552 string characters out of 5795595
  2004975 words of memory out of 5000000
- 54716 multiletter control sequences out of 15000+600000
- 642289 words of font info for 94 fonts, out of 8000000 for 9000
+ 54732 multiletter control sequences out of 15000+600000
+ 651256 words of font info for 97 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  99i,20n,107p,5463b,2301s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
@@ -1077,10 +1084,10 @@ pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/
 type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmsy9.pfb>
-Output written on twogrid_report.pdf (9 pages, 639674 bytes).
+Output written on twogrid_report.pdf (11 pages, 702466 bytes).
 PDF statistics:
- 951 PDF objects out of 1000 (max. 8388607)
- 317 compressed objects within 4 object streams
- 29 named destinations out of 1000 (max. 500000)
- 77 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1103 PDF objects out of 1200 (max. 8388607)
+ 355 compressed objects within 4 object streams
+ 36 named destinations out of 1000 (max. 500000)
+ 90 words of extra memory for PDF output out of 10000 (max. 10000000)
 

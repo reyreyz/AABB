@@ -109,4 +109,44 @@ Top: asymptotic V-cycle factor ($\rho\ge1$ drawn at 1). Bottom: work to $10^{-8}
 $10^6$ checkerboard, where neither converges.}\label{fig:mlindex}
 \end{figure}
 \begin{table}[H]\centering\footnotesize\input{figures/ml_twin_index_m64_table.tex}\caption{Problem index of Figure~\ref{fig:mlindex}.}\label{tab:mlindex}\end{table}
+
+\subsection{Scaling and fill control}
+Ten problems are run at $n=32^2,\dots,256^2$ with the $O(n)$ setup (local subdomain flow, clusters of $\approx48$ columns,
+BFS subdomains grown until the ring values fall below $0.1\cdot\mathrm{drop}\cdot$column max).
+Without control, the coarse operators fill in level by level (RS recirculation at $n=65\,536$: 5, 11, 20, 38, 67, 125, 177
+nonzeros per row), so operator complexity grows with $n$ (up to $\mathrm{oc}\approx n^{0.13}$).
+
+\paragraph{Coarse filtering.} After each Galerkin product, off-diagonal entries with $|a_{ij}|<\tau\sqrt{m_im_j}$,
+$m_i=\max_{k\ne i}|a_{ik}|$, are removed. On symmetric levels the removed mass is rerouted so that stability is kept:
+a positive $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$, i.e.\ $A\mapsto A+a_{ij}(e_i-e_j)(e_i-e_j)^T$;
+a negative $a_{ij}=-w$ is moved onto a kept common neighbour $k$ using
+\[
+(u+v)(u+v)^T\preceq(1+t)\,uu^T+(1+1/t)\,vv^T,\qquad u=e_i-e_k,\; v=e_k-e_j,\; t=c_{ik}/c_{kj},
+\]
+so the couplings $(i,k)$ and $(k,j)$ grow by $w(1+t)$ and $w(1+1/t)$. The filtered operator satisfies
+$A_f\succeq A_c$ and $A_f\mathbf 1=A_c\mathbf 1$, hence $\|I-PA_f^{-1}P^TA\|_A\le1$: the coarse correction cannot overshoot.
+(Lumping into the diagonal alone made the anisotropic coarse operators indefinite and the V-cycle diverge.)
+On nonsymmetric levels the removed mass of row $i$ is distributed over its strong couplings, so row sums are kept.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/ml_scaling_filt.pdf}
+\caption{Multilevel $E'$ vs $n$: with coarse filtering $\tau=.005$ (solid) and without (dashed). Operator complexity and work per
+cycle stop growing ($\mathrm{oc}\sim n^{0.01\text{--}0.05}$ for every problem). Cycles stay flat except for the strongly anisotropic
+RS and the two AIR problems, which the filter harms (AIR checker diverges).}\label{fig:mlscalef}
+\end{figure}
+
+\begin{table}[H]\centering\scriptsize\input{figures/ml_scaling_table.tex}
+\caption{Cycles to $10^{-8}$ vs $n$ for multilevel $E'$ without filtering, with $\tau=.005$ and (for the three problems it harms)
+$\tau=.001$, and for the best pyamg V-cycle (ML-$E$ as shipped or with line-block smoothing).
+oc: operator complexity at $n=256^2$. Work exp.: fitted exponent of (work per cycle $\times$ cycles) in $n$; $0$ is $O(n)$ solve work.}
+\label{tab:mlscale}
+\end{table}
+
+\paragraph{Outcome.} With $\tau=.005$, fill is bounded on all ten problems and total solve work at $n=65\,536$ drops on
+heat flux (111 vs 168 $\mathrm{nnz}(A)$), PW recirculation (112 vs 157), SA anisotropy (138 vs 297) and UA (119 vs 129);
+it is unchanged on Poisson and RS recirculation. On strongly anisotropic RS and both AIR problems the dropped couplings carry
+modes the coarse grid must correct: even $\tau=.001$ raises the cycle count (RS aniso 8$\to$32, AIR aniso 11$\to$19, AIR checker
+8$\to$23 at $n=65\,536$) while lowering oc only from 3.8--6.0 to 3.1--3.9. For these, unfiltered $E'$ has the smallest solve work,
+at the price of growing fill. Setup time grows like $n^{1.1\text{--}1.3}$ with filtering ($n^{1.06\text{--}1.45}$ without); the
+pyamg baselines reach the 200-cycle cap on 9 of 10 problems at $n=65\,536$.
 \end{document}
