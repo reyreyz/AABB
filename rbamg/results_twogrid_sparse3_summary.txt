@@ -1,0 +1,26 @@
+
+## 2D m=64, 116 pairs (RS/RSd/AIR/PW)
+v3 vs v2   better/worse: 34/15   median rho v2 0.009 -> v3 0.009   median nnz/col 6.1 -> 8.3
+v2 vs E    better/worse: 87/1 ;  vs E_best 78/10
+v3 vs E    better/worse: 88/1 ;  vs E_best 80/8
+non-trivial (E_best >= 0.1 and v3 <= E_best/2): v2 42, v3 49
+  F1 aniso  eps1e-04 th0.00        AIR  E 0.520 Ebest 0.085 v2 0.281 (6) v3 0.582 (7)
+  F1 aniso  eps1e-02 th0.00        AIR  E 0.199 Ebest 0.065 v2 0.042 (6) v3 0.141 (7)
+  F7 graph  rgg                    RSd  E 0.407 Ebest 0.356 v2 0.060 (17) v3 0.086 (24)
+  F7 graph  rgg                    RS   E 0.339 Ebest 0.288 v2 0.056 (16) v3 0.080 (24)
+  F7 graph  delaunay               AIR  E 0.213 Ebest 0.075 v2 0.077 (9) v3 0.083 (13)
+  F1 aniso  eps1e-04 th0.00        PW   E 0.744 Ebest 0.004 v2 0.014 (7) v3 0.014 (7)
+  F3 convdiff const eps1e-04         AIR  E 0.010 Ebest 0.000 v2 0.009 (3) v3 0.009 (3)
+  F1 aniso  eps1e-04 th0.00        RSd  E 0.992 Ebest 0.006 v2 0.023 (9) v3 0.023 (9)
+  F3 convdiff recirc eps1e-04        AIR  E 0.052 Ebest 0.022 v2 0.051 (3) v3 0.049 (3)
+  F1 aniso  eps1e-04 th0.00        RS   E 0.992 Ebest 0.004 v2 0.047 (9) v3 0.024 (9)
+
+## 3D m=16, 44 pairs (RS/RSd/AIR/PW)
+v3 vs v2   better/worse: 17/2   median rho v2 0.007 -> v3 0.005   median nnz/col 6.2 -> 6.4
+v2 vs E    better/worse: 42/0 ;  vs E_best 35/3
+v3 vs E    better/worse: 42/0 ;  vs E_best 35/3
+non-trivial (E_best >= 0.1 and v3 <= E_best/2): v2 13, v3 18
+  F8 3D     jump3d 1e4             PW   E 0.595 Ebest 0.594 v2 0.316 (13) v3 0.357 (26)
+  F9 3D hard heatflux3d fe 1e-6     AIR  E 0.346 Ebest 0.069 v2 0.080 (7) v3 0.083 (9)
+  F9 3D hard convdiff3d recirc 1e-4 AIR  E 0.031 Ebest 0.009 v2 0.026 (3) v3 0.026 (3)
+  F9 3D hard convdiff3d helical 1e-4 AIR  E 0.027 Ebest 0.005 v2 0.012 (3) v3 0.012 (3)

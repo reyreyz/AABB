@@ -105,6 +105,13 @@ AIR ε=1e-4 θ=.79 0.15 → 0.064; lognormal PW 0.72 → 0.18. SA/UA on rotated 
 (coarse-space limited: the exact-transfer rate is reached already). Checker 1e6 SA 0.98 → 0.63 at 37 nnz — still open.
 3D SA aniso gets slightly worse with smaller drop (0.42 → 0.47): the row-sum rescale over more entries hurts there.
 
+### Fixed rule v3 (`results_twogrid_sparse3_summary.txt`): k = 2, drop 0.02 for RS/RSd/AIR/PW on every pair (SA/UA unchanged)
+2D m=64, 116 pairs: v3 vs v2 better 34 / worse 15, median nnz/col 6.1 → 8.3; vs E 88/1; vs E_best 80/8 (v2: 78/10);
+non-trivial wins (E_best ≥ 0.1, ρ′ ≤ E_best/2) 42 → 49. 3D m=16, 44 pairs: v3 vs v2 17/2; vs E 42/0; non-trivial 13 → 18.
+By method, v3 vs v2 better/worse: RS 12/3, RSd 10/3, PW 20/6, AIR 9/5. AIR loses badly on grid-aligned aniso
+(ε=1e-4: 0.28 → 0.58; ε=1e-2: 0.042 → 0.141), so the recommended fixed rule is v3 for RS/RSd/PW and v2 (k=1, drop 0.05) for AIR.
+The losses that remain vs E_best are mostly AIR (E_blk with F-line blocks is very strong on aligned anisotropy) and rgg RS/RSd (still 4–5× better than E_best).
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
