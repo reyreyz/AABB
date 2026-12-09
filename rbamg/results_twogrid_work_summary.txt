@@ -1,0 +1,36 @@
+
+### m32: 174 pairs; per-work rate rho^(1/W): twin better 145, worse 25
+median W: E 5.74, twin 6.74; median operator complexity: E 1.33, twin 1.74
+problems with rho_E >= 0.2: 93; twin better per work on 92; median speed-up in iterations-per-work log(rE)/W / (log(rT)/W): 3.5
+  worse: F2 jump layers c1e+06 SA rhoE 0.208 (W 6.3) twin 0.185 (W 6.9)
+  worse: F2 jump lognormal c1e+02 AIR rhoE 0.000 (W 4.1) twin 0.000 (W 4.4)
+  worse: F3 convdiff const eps1e+00 AIR rhoE 0.000 (W 4.1) twin 0.000 (W 4.4)
+  worse: F3 convdiff const eps1e-02 SA rhoE 0.032 (W 6.3) twin 0.062 (W 7.6)
+  worse: F3 convdiff const eps1e-04 AIR rhoE 0.005 (W 3.6) twin 0.005 (W 3.7)
+  worse: F3 convdiff const eps1e-04 SA rhoE 0.000 (W 6.3) twin 0.000 (W 7.4)
+  worse: F3 convdiff const eps1e-04 UA rhoE 0.000 (W 5.6) twin 0.000 (W 7.4)
+  worse: F3 convdiff const eps1e-04 PW rhoE 0.000 (W 5.7) twin 0.000 (W 7.1)
+  worse: F3 convdiff recirc eps1e+00 AIR rhoE 0.000 (W 4.1) twin 0.000 (W 4.4)
+  worse: F3 convdiff recirc eps1e+00 SA rhoE 0.147 (W 6.3) twin 0.099 (W 7.8)
+  worse: F4 transport curved AIR rhoE 0.000 (W 4.0) twin 0.000 (W 4.1)
+  worse: F4 transport jump AIR rhoE 0.000 (W 3.6) twin 0.000 (W 3.7)
+  worse: F4 transport jump PW rhoE 0.000 (W 5.7) twin 0.000 (W 6.6)
+  worse: F6 spacetime adv cfl1 RS rhoE 0.000 (W 6.3) twin 0.000 (W 6.7)
+  worse: F6 spacetime adv cfl1 RSd rhoE 0.000 (W 6.3) twin 0.000 (W 6.7)
+  worse: F6 spacetime adv cfl1 AIR rhoE 0.000 (W 4.0) twin 0.000 (W 4.1)
+  worse: F6 spacetime adv cfl1 SA rhoE 0.000 (W 7.0) twin 0.000 (W 10.0)
+  worse: F6 spacetime adv cfl1 UA rhoE 0.000 (W 6.0) twin 0.000 (W 10.0)
+  worse: F6 spacetime adv cfl1 PW rhoE 0.000 (W 5.9) twin 0.000 (W 8.4)
+  worse: F6 spacetime adv cfl4 RS rhoE 0.000 (W 6.3) twin 0.000 (W 6.7)
+  worse: F6 spacetime adv cfl4 RSd rhoE 0.000 (W 6.3) twin 0.000 (W 6.7)
+  worse: F6 spacetime adv cfl4 AIR rhoE 0.000 (W 4.2) twin 0.000 (W 4.5)
+  worse: F6 spacetime adv cfl4 SA rhoE 0.000 (W 7.0) twin 0.004 (W 8.6)
+  worse: F6 spacetime adv cfl4 PW rhoE 0.000 (W 5.9) twin 0.000 (W 7.5)
+  worse: F6 spacetime diff cfl1 AIR rhoE 0.000 (W 4.0) twin 0.000 (W 4.2)
+
+### m12_3d: 66 pairs; per-work rate rho^(1/W): twin better 63, worse 3
+median W: E 5.67, twin 6.48; median operator complexity: E 1.44, twin 1.96
+problems with rho_E >= 0.2: 39; twin better per work on 39; median speed-up in iterations-per-work log(rE)/W / (log(rT)/W): 2.6
+  worse: F8 3D helical3d 1e-6 AIR rhoE 0.008 (W 4.5) twin 0.007 (W 4.8)
+  worse: F8 3D poisson3d AIR rhoE 0.000 (W 4.4) twin 0.000 (W 4.7)
+  worse: F9 3D hard convdiff3d recirc 1e-4 AIR rhoE 0.018 (W 3.6) twin 0.017 (W 3.8)

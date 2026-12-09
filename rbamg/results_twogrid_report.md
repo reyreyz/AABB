@@ -56,7 +56,13 @@ Examples: recirc ε=1e-4 RS 0.87 → 0.001 at equal width (3 vs 3); heat flux RS
 rgg RS 0.43 → 0.056 (16 vs 8); aniso θ=.39 PW 0.86 → 0.12 (14 vs 4); checker 1e2 AIR 0.57 → 0.013 (4 vs 2).
 Losses vs E_best are mostly small-ρ cases (≤ 0.07, where E_best uses a line smoother) plus SA aniso θ=.79 (0.37 → 0.42).
 
+### Work-normalised (`results_twogrid_work_summary.txt`)
+W = work per cycle in units of nnz(A) = smoothing sweeps + residual + (nnz P + nnz R + nnz A_c)/nnz A; rate per work ρ^(1/W).
+* median W: E 5.7, sparse E′ 6.7 (2D) / 5.7 vs 6.5 (3D); operator complexity 1.33 → 1.74 (2D), 1.44 → 1.96 (3D).
+* problems with ρ_E ≥ 0.2: sparse E′ wins per unit work on 92/93 (2D) and 39/39 (3D); median gain in digits per unit work 3.5× (2D), 2.6× (3D).
+* per-work losses are almost all cases where both E and E′ are exact (ρ ≈ 0) and E′ costs more per cycle; real ones: SA convdiff const ε=1e-2, SA recirc ε=1.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
-* Sparse E′ transfers are ~2.3× wider than E's: per-cycle cost of R′AP′ is higher; no work-normalised comparison yet.
+* Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
 * The smoother rules were chosen after seeing results on this problem set (fixed per method/symmetry, but not blind).
