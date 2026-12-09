@@ -283,3 +283,17 @@ def ridge_refit(A, Q, P0, P, V, Phi, lam=1e-2, w1=None):
         X[i, J] = P[i, J] + np.linalg.solve(G + lam * sc * np.eye(J.size), Cj.T @ (t - Cj @ P[i, J]))
     QtQ = spla.splu(sp.csc_matrix(Q.T @ Q)); P0d = P0.toarray() if sp.issparse(P0) else P0
     return P0d - Q @ QtQ.solve(Q.T @ (P0d - X))
+
+
+def cr_rate(A, Q, ops=(('q', 'f'), ('q', 'f'), ('q', 'b'), ('q', 'b')), theta=0.5, cap=128):
+    """mock cycle in the A-orthogonal form: rate of complement relaxation y <- y - N_B (A_Q y) (line-block GS on A_Q = Q^T A Q),
+    i.e. compatible relaxation with the coarse variables Phi e = 0 held fixed. Needs only the sparse A_Q (no P*)."""
+    from emap_q import block_parts
+    AQ = csr(Q.T @ csr(A) @ Q); lab = strong_labels(AQ, theta, cap); perm = np.argsort(lab, kind='stable')
+    _, LB, UB = block_parts(AQ[perm][:, perm], lab[perm])
+    ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+    def step(y):
+        for _, d in ops:
+            r = (AQ @ y)[perm]; z = np.empty_like(y); z[perm] = (ll if d == 'f' else lu).solve(r); y = y - z
+        return y
+    return TG.rho_power(step, AQ.shape[0])
