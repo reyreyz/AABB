@@ -138,6 +138,11 @@ RS/RSd v3, AIR v2, SA/UA/PW v5 — fixed per method, never per problem.
 The 18 + 4 losses vs E_best are mostly cases where E_blk (line GS) on grid-aligned anisotropy or E_ff on advection
 already reaches ≤ 0.02, plus grid-aligned SA/UA (coarse-space/sparsity limit above).
 
+### Work-normalised, recommended rule (`results_twogrid_work_rec_summary.txt`), rate ρ^(1/W)
+2D m=64: better per work 142 / worse 32 of 174; on all 95 pairs with ρ_E ≥ 0.2 the twin is better per work (median 4.5× more digits per unit work, min 1.11×).
+3D m=16: 63 / 1 of 66; all 39 pairs with ρ_E ≥ 0.2 better (median 3.3×, min 1.61×). Every per-work loss has ρ_E ≤ 0.15 (29 of 33 have ρ_E < 0.1):
+E is already fast there and the twin's extra P/R/A_c nnz (median W 6.9 vs 5.7) is not repaid.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
