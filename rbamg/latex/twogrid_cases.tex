@@ -3,12 +3,12 @@
 \toprule set & family & problem & method & $\rho(E)$ & $\rho(E_{\mathrm{best}})$ & sparse $\rho^\prime$ (nnz) & exact $\rho^\prime$\\ \midrule\endhead
 \bottomrule\endfoot
 2D & jump & checker c1e+06 & AIR & 0.570 & 0.517 & 0.000 (5) & 0.000\\
+2D & jump & checker c1e+02 & AIR & 0.556 & 0.519 & 0.000 (5) & 0.000\\
 2D & convdiff & recirc eps1e-04 & RS & 0.960 & 0.960 & 0.001 (3) & 0.000\\
 2D & convdiff & recirc eps1e-04 & RSd & 0.960 & 0.960 & 0.001 (3) & 0.000\\
 2D & aniso & eps1e-04 th0.00 & PW & 0.744 & 0.004 & 0.014 (7) & 0.004\\
 2D & aniso & eps1e-04 th0.00 & RSd & 0.992 & 0.006 & 0.023 (9) & 0.004\\
 2D & aniso & eps1e-04 th0.00 & RS & 0.992 & 0.004 & 0.024 (9) & 0.004\\
-2D & jump & checker c1e+02 & AIR & 0.556 & 0.519 & 0.014 (5) & 0.000\\
 2D & aniso & eps1e-02 th0.00 & PW & 0.742 & 0.291 & 0.020 (7) & 0.004\\
 2D & aniso & eps1e-04 th0.79 & RS & 0.361 & 0.305 & 0.015 (12) & 0.000\\
 2D & aniso & eps1e-04 th0.00 & SA & 0.992 & 0.004 & 0.042 (16) & 0.004\\
@@ -17,11 +17,11 @@
 2D & aniso & eps1e-04 th0.39 & RS & 0.904 & 0.840 & 0.048 (23) & 0.043\\
 2D & convdiff & recirc eps1e+00 & PW & 0.490 & 0.490 & 0.027 (16) & 0.007\\
 2D & convdiff & const eps1e+00 & PW & 0.483 & 0.483 & 0.027 (16) & 0.005\\
-2D & heatflux & eps1e-03 & AIR & 0.718 & 0.176 & 0.045 (5) & 0.029\\
-2D & heatflux & eps1e-06 & AIR & 0.718 & 0.166 & 0.045 (5) & 0.028\\
+2D & heatflux & eps1e-03 & AIR & 0.718 & 0.176 & 0.042 (5) & 0.029\\
+2D & heatflux & eps1e-06 & AIR & 0.718 & 0.166 & 0.042 (5) & 0.028\\
 2D & convdiff & recirc eps1e-04 & PW & 0.405 & 0.405 & 0.027 (6) & 0.016\\
 2D & aniso & eps1e+00 th0.00 & PW & 0.629 & 0.621 & 0.042 (16) & 0.008\\
-2D & aniso & eps1e-04 th0.00 & AIR & 0.520 & 0.085 & 0.039 (6) & 0.026\\
+2D & aniso & eps1e-04 th0.00 & AIR & 0.520 & 0.085 & 0.036 (6) & 0.026\\
 2D & aniso & eps1e-04 th0.39 & AIR & 0.569 & 0.553 & 0.042 (7) & 0.000\\
 2D & aniso & eps1e-02 th0.79 & AIR & 0.448 & 0.135 & 0.035 (9) & 0.014\\
 2D & aniso & eps1e-02 th0.39 & AIR & 0.417 & 0.403 & 0.033 (7) & 0.000\\
@@ -97,6 +97,7 @@
 3D & 3D hard & convdiff3d recirc 1e-4 & RS & 0.588 & 0.588 & 0.002 (3) & 0.000\\
 3D & 3D hard & convdiff3d recirc 1e-4 & RSd & 0.588 & 0.588 & 0.002 (3) & 0.000\\
 3D & 3D & aniso3d z 1e-2 & PW & 0.432 & 0.430 & 0.046 (12) & 0.002\\
+3D & 3D hard & heatflux3d fe 1e-6 & AIR & 0.346 & 0.069 & 0.040 (7) & 0.038\\
 3D & 3D & aniso3d z 1e-4 & PW & 0.434 & 0.431 & 0.051 (12) & 0.002\\
 3D & 3D & helical3d 1e-6 & UA & 0.678 & 0.530 & 0.104 (27) & 0.019\\
 3D & 3D & helical3d 1e-6 & PW & 0.426 & 0.372 & 0.067 (12) & 0.001\\
@@ -105,7 +106,6 @@
 3D & 3D hard & aniso3d rot 1e-3 & RSd & 0.792 & 0.611 & 0.163 (31) & 0.047\\
 3D & 3D & helical3d 1e-6 & SA & 0.496 & 0.229 & 0.104 (27) & 0.019\\
 3D & 3D hard & aniso3d rot 1e-5 & RSd & 0.797 & 0.617 & 0.170 (31) & 0.048\\
-3D & 3D hard & heatflux3d fe 1e-6 & AIR & 0.346 & 0.069 & 0.080 (7) & 0.038\\
 3D & 3D & jump3d 1e4 & UA & 0.999 & 0.999 & 0.236 (27) & 0.033\\
 3D & 3D & jump3d 1e4 & SA & 0.996 & 0.996 & 0.236 (27) & 0.033\\
 3D & 3D & aniso3d z 1e-4 & UA & 0.854 & 0.850 & 0.231 (25) & 0.144\\
