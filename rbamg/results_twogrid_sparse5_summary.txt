@@ -1,0 +1,32 @@
+
+## 2D m=64, 87 pairs (SA/UA/PW)
+v5 vs v2 better/worse 28/25; median rho 0.103 -> 0.104; nnz 19.4 -> 19.5
+v2 vs E 74/2, vs E_best 64/11;  v5 vs E 75/1, vs E_best 64/11
+non-trivial (E_best>=0.1, rho<=E_best/2): v2 42, v5 47
+  F2 jump    checker c1e+06 SA            E 1.000 Ebest 1.000 exact-twin 0.026 | v2 0.983 -> v5 0.204
+  F2 jump    checker c1e+06 UA            E 1.000 Ebest 1.000 exact-twin 0.026 | v2 0.983 -> v5 0.204
+  F2 jump    lognormal c1e+06 PW          E 0.609 Ebest 0.601 exact-twin 0.019 | v2 0.717 -> v5 0.190
+  F2 jump    layers c1e+06 UA             E 0.669 Ebest 0.664 exact-twin 0.024 | v2 0.210 -> v5 0.109
+  F2 jump    layers c1e+06 SA             E 0.270 Ebest 0.245 exact-twin 0.024 | v2 0.210 -> v5 0.109
+  F1 aniso   eps1e-04 th0.39 UA           E 0.966 Ebest 0.917 exact-twin 0.102 | v2 0.360 -> v5 0.313
+  F1 aniso   eps1e-04 th0.39 SA           E 0.939 Ebest 0.884 exact-twin 0.102 | v2 0.360 -> v5 0.313
+  F2 jump    layers c1e+06 PW             E 0.602 Ebest 0.598 exact-twin 0.011 | v2 0.276 -> v5 0.229
+  F3 convdiff const eps1e+00 PW            E 0.483 Ebest 0.483 exact-twin 0.005 | v2 0.070 -> v5 0.027
+  F2 jump    checker c1e+02 SA            E 0.799 Ebest 0.766 exact-twin 0.019 | v2 0.175 -> v5 0.137
+  F2 jump    checker c1e+02 UA            E 0.951 Ebest 0.946 exact-twin 0.019 | v2 0.175 -> v5 0.137
+  F5 heatflux eps1e-06 PW                  E 0.874 Ebest 0.781 exact-twin 0.087 | v2 0.218 -> v5 0.189
+  F5 heatflux eps1e-03 PW                  E 0.872 Ebest 0.779 exact-twin 0.086 | v2 0.217 -> v5 0.188
+  F1 aniso   eps1e-02 th0.00 UA           E 0.940 Ebest 0.150 exact-twin 0.004 | v2 0.299 -> v5 0.323
+  F1 aniso   eps1e-02 th0.00 SA           E 0.940 Ebest 0.119 exact-twin 0.004 | v2 0.299 -> v5 0.323
+
+## 3D m=16, 33 pairs (SA/UA/PW)
+v5 vs v2 better/worse 15/7; median rho 0.129 -> 0.132; nnz 25.1 -> 24.6
+v2 vs E 33/0, vs E_best 29/1;  v5 vs E 33/0, vs E_best 28/1
+non-trivial (E_best>=0.1, rho<=E_best/2): v2 13, v5 21
+  F8 3D      jump3d 1e4 UA                E 0.999 Ebest 0.999 exact-twin 0.033 | v2 0.862 -> v5 0.236
+  F8 3D      jump3d 1e4 SA                E 0.996 Ebest 0.996 exact-twin 0.033 | v2 0.862 -> v5 0.236
+  F8 3D      aniso3d z 1e-4 SA            E 0.833 Ebest 0.828 exact-twin 0.144 | v2 0.494 -> v5 0.231
+  F8 3D      aniso3d z 1e-4 UA            E 0.854 Ebest 0.850 exact-twin 0.144 | v2 0.494 -> v5 0.231
+  F8 3D      aniso3d z 1e-2 UA            E 0.806 Ebest 0.800 exact-twin 0.138 | v2 0.416 -> v5 0.221
+  F8 3D      aniso3d z 1e-2 SA            E 0.762 Ebest 0.755 exact-twin 0.138 | v2 0.416 -> v5 0.221
+  F8 3D      jump3d 1e4 PW                E 0.595 Ebest 0.594 exact-twin 0.013 | v2 0.316 -> v5 0.246

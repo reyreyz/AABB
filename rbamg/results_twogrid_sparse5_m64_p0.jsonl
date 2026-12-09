@@ -9,3 +9,22 @@
 {"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 14.3232421875, "rho_sp": 0.3782426482273088, "t": 143.024578332901}
 {"fam": "F2 jump", "prob": "layers c1e+02", "m": 64, "method": "SA", "sym": true, "c1dev": 1.6457513110645912, "nnzP": 20.230113636363637, "rho_sp": 0.11085497470182344, "t": 205.98469710350037}
 {"fam": "F2 jump", "prob": "layers c1e+02", "m": 64, "method": "UA", "sym": true, "c1dev": 1.6457513110645912, "nnzP": 20.230113636363637, "rho_sp": 0.11085497470182344, "t": 241.25099182128906}
+{"fam": "F2 jump", "prob": "layers c1e+02", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 13.427317073170732, "rho_sp": 0.23208369547071497, "t": 253.60376119613647}
+{"fam": "F2 jump", "prob": "lognormal c1e+06", "m": 64, "method": "SA", "sym": true, "c1dev": 1.6457513110645912, "nnzP": 20.980113636363637, "rho_sp": 0.11913462107350069, "t": 250.90834403038025}
+{"fam": "F2 jump", "prob": "lognormal c1e+06", "m": 64, "method": "UA", "sym": true, "c1dev": 1.6457513110645912, "nnzP": 20.980113636363637, "rho_sp": 0.11913462107350069, "t": 205.4996612071991}
+{"fam": "F2 jump", "prob": "lognormal c1e+06", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 13.423923444976076, "rho_sp": 0.19005593692575307, "t": 256.0201187133789}
+{"fam": "F3 convdiff", "prob": "const eps1e-04", "m": 64, "method": "SA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 19.586647727272727, "rho_sp": 0.00014101274857883812, "t": 35.312994956970215}
+{"fam": "F3 convdiff", "prob": "const eps1e-04", "m": 64, "method": "UA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 19.586647727272727, "rho_sp": 0.00014101274857883812, "t": 34.27501034736633}
+{"fam": "F3 convdiff", "prob": "const eps1e-04", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 13.7236328125, "rho_sp": 0.0001802620238640412, "t": 54.43973231315613}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "m": 64, "method": "SA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 18.724431818181817, "rho_sp": 0.10176060383623776, "t": 42.246057987213135}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "m": 64, "method": "UA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 18.724431818181817, "rho_sp": 0.10176060383623776, "t": 42.10367941856384}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 6.083840432724814, "rho_sp": 0.026725462493090282, "t": 141.3915364742279}
+{"fam": "F4 transport", "prob": "jump", "m": 64, "method": "SA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 21.025568181818183, "rho_sp": 6.1976569921119e-05, "t": 37.34751081466675}
+{"fam": "F4 transport", "prob": "jump", "m": 64, "method": "UA", "sym": false, "c1dev": 1.6457513110645912, "nnzP": 21.025568181818183, "rho_sp": 6.1976569921119e-05, "t": 38.991454124450684}
+{"fam": "F4 transport", "prob": "jump", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 9.4306640625, "rho_sp": 5.655975039389237e-06, "t": 47.74359750747681}
+{"fam": "F6 spacetime", "prob": "adv cfl1", "m": 64, "method": "SA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 12.78125, "rho_sp": 0.0, "t": 25.95720934867859}
+{"fam": "F6 spacetime", "prob": "adv cfl1", "m": 64, "method": "UA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 12.78125, "rho_sp": 0.0, "t": 26.551591634750366}
+{"fam": "F6 spacetime", "prob": "adv cfl1", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 14.259765625, "rho_sp": 0.0, "t": 221.6196744441986}
+{"fam": "F7 graph", "prob": "rgg", "m": 64, "method": "SA", "sym": true, "c1dev": 4.656854249492381, "nnzP": 30.466836734693878, "rho_sp": 0.4260960873955502, "t": 90.84736633300781}
+{"fam": "F7 graph", "prob": "rgg", "m": 64, "method": "UA", "sym": true, "c1dev": 4.656854249492381, "nnzP": 30.466836734693878, "rho_sp": 0.4260960873955502, "t": 89.72373723983765}
+{"fam": "F7 graph", "prob": "rgg", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 13.718483412322275, "rho_sp": 0.09673297749033029, "t": 221.57977771759033}

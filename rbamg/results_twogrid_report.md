@@ -112,6 +112,20 @@ By method, v3 vs v2 better/worse: RS 12/3, RSd 10/3, PW 20/6, AIR 9/5. AIR loses
 (ε=1e-4: 0.28 → 0.58; ε=1e-2: 0.042 → 0.141), so the recommended fixed rule is v3 for RS/RSd/PW and v2 (k=1, drop 0.05) for AIR.
 The losses that remain vs E_best are mostly AIR (E_blk with F-line blocks is very strong on aligned anisotropy) and rgg RS/RSd (still 4–5× better than E_best).
 
+### Near-kernel-preserving rescale + 4 flow steps: v5 for SA/UA/PW (`results_twogrid_sparse5_summary.txt`)
+Diagnosis (checker 1e6 SA, m=64): under A v = λ D v there are 18 island-constant modes at λ ≈ 10^-7.5. The exact flow captures them
+(A-norm defect 0.31), drop 0.05 + row-sum does not (0.73). Cause: the row-sum rescale preserves P 1_c, but SA's tentative is normalised,
+so the coarse representative of the near-kernel b = 1 is Φ1 = sqrt|agg| ≠ 1_c (P0 Φ1 = 1 exactly). Rule v5: after each drop, rescale
+non-core rows multiplicatively so (P Φ1)_i keeps its pre-drop value (for C/F and PW Φ1 = 1_c, i.e. the old row sum), and use k = 4 flow steps
+(3D SA cases were flow-step limited: k = 2 without any drop gives only 0.50 / 0.78). An additive min-norm version and multi-vector versions
+(smoothed random candidates) were worse or unstable.
+2D m=64, 87 pairs: vs v2 better 28 / worse 25 (losses all < 0.03 in ρ), vs E 75/1, non-trivial wins 42 → 47; same nnz (19.5).
+3D m=16, 33 pairs: vs v2 15/7, vs E 33/0, non-trivial wins 13 → 21.
+Largest gains (v2 → v5, E in brackets): checker 1e6 SA/UA 0.983 → 0.204 (1.000); lognormal 1e6 PW 0.717 → 0.190 (0.609);
+layers 1e6 SA 0.210 → 0.109; jump3d 1e4 SA/UA 0.862 → 0.236 (0.996); aniso3d z 1e-4 SA 0.494 → 0.231 (0.833); convdiff ε=1 PW 0.070 → 0.027.
+Remaining gap to the exact twin is a sparsity limit: grid-aligned aniso SA (exact 0.004, sparse 0.32) needs long-range weights along lines
+that SA's square aggregates do not supply.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
