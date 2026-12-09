@@ -1,2 +1,3 @@
 {"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 64, "method": "RS", "sym": true, "nnzP": 20.046875, "rho_sp": 0.02161840711900155, "t": 34.99724984169006}
 {"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 64, "method": "RSd", "sym": true, "nnzP": 20.046875, "rho_sp": 0.021618407119001665, "t": 35.947688579559326}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 64, "method": "AIR", "sym": true, "nnzP": 20.076171875, "rho_sp": 0.1702356310605138, "t": 26.075602769851685}
