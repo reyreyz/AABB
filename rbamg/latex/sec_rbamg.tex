@@ -1,0 +1,290 @@
+% ---------------------------------------------------------------------------------------------------------------
+%  Relaxation-based AMG twins E -> E': problems, formalism, approximations, multilevel extension, numerics.
+%  Data: latex/data/*.dat (rbamg_section_data.py, ml_history_run.py).  Requires pgfplots (groupplots), booktabs, amsmath.
+% ---------------------------------------------------------------------------------------------------------------
+\definecolor{cBlue}{HTML}{257DE0}\definecolor{cOrange}{HTML}{F47230}\definecolor{cAqua}{HTML}{00B894}
+\definecolor{cYellow}{HTML}{F2A600}\definecolor{cMagenta}{HTML}{EE7FAC}\definecolor{cGreen}{HTML}{008A17}
+\definecolor{cViolet}{HTML}{6A4CE2}\definecolor{cRed}{HTML}{EC4647}\definecolor{cGray}{HTML}{8C8C8C}\definecolor{cInk}{HTML}{191919}
+\pgfplotsset{rbstyle/.style={width=6.4cm,height=4.6cm,tick label style={font=\scriptsize},label style={font=\small},
+  title style={font=\small},grid=major,major grid style={draw=black!8},axis line style={draw=black!55},tick style={draw=black!55},
+  every axis plot/.append style={line width=0.9pt,mark size=1.6pt},unbounded coords=jump,legend style={font=\scriptsize,draw=none,fill=none}}}
+\input{data/scal_fit.tex}
+\newcommand{\fit}[2]{\csname fit#1#2\endcsname}
+
+\section{Relaxation-based twins of algebraic multigrid methods}\label{sec:rbamg}
+
+\subsection{Problems}\label{sec:rb:problems}
+All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from two-dimensional scalar boundary-value problems on the unit square
+with homogeneous Dirichlet data, on an $m\times m$ grid, $n=m^2$. Seven families are used (Table~\ref{tab:rb:problems}). Only the
+anisotropic diffusion family, which contains the Poisson problem as $\varepsilon=1$, is taken from the \textsc{pyamg} gallery as it
+stands (\texttt{diffusion\_stencil\_2d} assembled by \texttt{stencil\_grid}); the heat-flux operator uses the same \textsc{pyamg}
+stencil routine pointwise, with a rotation angle that varies from node to node; the remaining families are assembled directly.
+Symmetric positive definite (SPD) operators arise from diffusion, nonsymmetric ones from convection and transport.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llll@{}}\toprule
+family & operator & discretisation & source\\\midrule
+anisotropic diffusion & $-\nabla\!\cdot\!(K\nabla u)$, $K=Q_\theta\,\mathrm{diag}(1,\varepsilon)\,Q_\theta^{\!\top}$ & bilinear FE, 9-point & \textsc{pyamg} gallery\\
+jump coefficients & $-\nabla\!\cdot\!(\kappa\nabla u)$, $\kappa$: checkerboard / layers / lognormal & cell-centred FV, 5-point & own\\
+convection--diffusion & $-\varepsilon\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b$ constant or recirculating & upwind FD, 5-point & own\\
+transport & $-10^{-6}\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b=(\operatorname{sign}y,\,0.3)$ & upwind FD, 5-point & own\\
+heat flux & $-\nabla\!\cdot\!(K\nabla u)$, $K=\varepsilon I+(1-\varepsilon)\mathbf b\mathbf b^{\!\top}$, circular $\mathbf b$ & FD, 9-point, per node & \textsc{pyamg} stencil\\\bottomrule
+\end{tabular}
+\caption{Problem families. Parameters: anisotropy $\varepsilon\in\{1,10^{-2},10^{-4}\}$, angle $\theta\in\{0,\pi/8,\pi/4\}$ (written $\theta=0.39$,
+$0.79$); contrast $c=\max\kappa/\min\kappa\in\{10^2,10^6\}$ (checkerboard of $8\times8$ blocks, ten horizontal layers, or a lognormal field
+with correlation length $1/16$); recirculating wind $\mathbf b=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$ or constant $\mathbf b=(\cos30^\circ,\sin30^\circ)$.}
+\label{tab:rb:problems}
+\end{table}
+
+\subsection{The method $E$}\label{sec:rb:E}
+By a method $E$ we understand one of the six algebraic multigrid methods of \textsc{pyamg}: classical Ruge--St\"uben coarsening with
+standard (RS) or direct (RSd) interpolation, approximate ideal restriction (AIR), smoothed (SA), unsmoothed (UA) and pairwise (PW)
+aggregation, each used with its default parameters. Its two-level setup on $A$ yields a prolongation $P_E\in\mathbb R^{n\times n_c}$,
+a restriction $R_E$ ($R_E=P_E^{\top}$ except for AIR), the Galerkin operator $A_c=R_EAP_E$ and a pair of smoothers with error
+propagators $S_{\rm pre}$, $S_{\rm post}$. The two-grid error propagator is
+\begin{equation}\label{eq:rb:E}
+E=S_{\rm post}\,\bigl(I-P_E A_c^{-1}R_EA\bigr)\,S_{\rm pre},
+\end{equation}
+and its asymptotic convergence factor is the spectral radius $\rho(E)$. The C/F methods (RS, RSd, AIR) select a set $C$ of $n_c$ coarse
+points; the aggregation methods (SA, UA, PW) partition the points into $n_c$ aggregates and build from a near-kernel vector $B$ (here
+$B=\mathbf 1$) the tentative prolongation $T$, piecewise equal to $B$ on each aggregate and normalised; SA smooths $T$ once with damped
+Jacobi, UA and PW use $T$ itself.
+
+\subsection{The twin $E'$}\label{sec:rb:Eprime}
+The twin keeps everything of $E$ that defines the coarse space and replaces the transfers and the smoother. Let $\Phi\in\mathbb R^{n_c\times n}$
+be the coarse functionals of $E$: injection at the C points for the C/F methods; for aggregation, the $B$-weighted value at a root point of
+each aggregate. Let $Q\in\mathbb R^{n\times(n-n_c)}$ be a sparse basis of $\ker\Phi$: unit vectors at the F points, or unit vectors at the
+non-root points of each aggregate, so that $\Phi Q=0$. A start prolongation $P_0$ with $\Phi P_0=I$ is taken from $E$: for the C/F methods
+$P_0=P_E$ and $R_0=R_E$; for aggregation $P_0=T$ and $R_0=T^{\top}$. With the complement operator $A_Q=Q^{\top}AQ$ the \emph{limit
+transfers} are
+\begin{equation}\label{eq:rb:limit}
+P^\ast=\bigl(I-QA_Q^{-1}Q^{\top}A\bigr)P_0,\qquad R^\ast=R_0\bigl(I-AQA_Q^{-1}Q^{\top}\bigr).
+\end{equation}
+They satisfy $Q^{\top}AP^\ast=0$ and $R^\ast AQ=0$, i.e.\ the coarse space is $A$-orthogonal to the complement. Since
+$(I-QA_Q^{-1}Q^{\top}A)Q=0$, $P^\ast$ depends on $P_0$ only through $\Phi P_0=I$: it is the ideal prolongation of the splitting
+$\Phi$, and for SPD $A$ each column has minimal energy among all prolongations with the same coarse values. The twin is
+\begin{equation}\label{eq:rb:Ep}
+E'=S'_{\rm post}\,\bigl(I-P^\ast(R^\ast AP^\ast)^{-1}R^\ast A\bigr)\,S'_{\rm pre},
+\end{equation}
+where the smoother alternates relaxation on $A$ with relaxation on the complement, $x\mapsto x+QN(Q^{\top}(b-Ax))$, and $N$ is a
+line-block Gauss--Seidel sweep on $A_Q$. Lines are chains of mutually strong connections ($|a_{ij}|\ge\frac12\max_{k\ne i}|a_{ik}|$, at most two
+per point), so a sweep is a sequence of tridiagonal solves. For SPD $A$ the cycle is V$(2,2)$ with sweeps $(A\!\rightarrow,\,Q\!\rightarrow\,|\,
+Q\!\leftarrow,\,A\!\leftarrow)$; for nonsymmetric $A$ it is $(A\!\rightarrow,\,Q\!\leftarrow\,|\,Q\!\rightarrow,\,A\!\leftarrow)$; for AIR only
+post-relaxation is used, $(Q\!\rightarrow,Q\!\rightarrow,C\!\rightarrow)$. With exact transfers \eqref{eq:rb:limit} the coarse correction removes
+exactly the coarse component; if only the complement sweeps $S_Q$ are used, $\rho(E')=\rho(S_{Q,\rm post}S_{Q,\rm pre})$, i.e.\ the twin converges at
+the compatible-relaxation rate of its own complement. The additional sweeps on $A$ treat the error left by truncating the transfers.
+
+\subsection{Truncation, sparsification and the $O(n)$ setup}\label{sec:rb:sparse}
+The limit \eqref{eq:rb:limit} is dense; it is replaced by $k$ steps of the flow
+\begin{equation}\label{eq:rb:flow}
+P_{j+1}=P_j-Q\,N_B\,Q^{\top}AP_j,\qquad j=0,\dots,k-1,
+\end{equation}
+where $N_B$ is a symmetric line-block Gauss--Seidel sweep on $A_Q$; as $k\to\infty$, $P_k\to P^\ast$. After each step every column $p$ is
+truncated: entries with $|p_i|<\delta\max_i|p_i|$ outside the root rows are set to zero, and each row is rescaled so that $(P\,\Phi B)_i$ keeps
+its value before truncation. This keeps the near kernel exactly interpolated ($P\,\Phi B=B$ on the rows of the starting operator). $R$ is
+$P^{\top}$ for symmetric $A$ and the same flow applied to $A^{\top}$ otherwise. One fixed rule per method is used for all problems
+(Table~\ref{tab:rb:rule}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+method & start $P_0$ & steps $k$ & drop $\delta$ & restriction\\\midrule
+RS, RSd & $P_E$ & 2 & 0.02 & $P^{\top}$; nonsymmetric: flow on $A^{\top}$, $k=2$, $\delta=0.01$\\
+SA, UA, PW & $T$ & 4 & 0.05 & as above\\
+AIR & $P_E$ & 1 & 0.05 & flow of $R_E^{\top}$, $k=1$, $\delta=0.01$; each row keeps at least $\mathrm{nnz}$ of the row of $R_E$\\\bottomrule
+\end{tabular}
+\caption{Truncation rule. The rule depends on the method only; it is not adapted to the problem.}\label{tab:rb:rule}
+\end{table}
+
+The columns of \eqref{eq:rb:flow} are independent, and a column decays geometrically away from its root. The flow is therefore evaluated
+locally: the columns are grouped by breadth-first search into clusters of about 48 columns with neighbouring roots; for each cluster the
+iteration is carried out on the subdomain of points within $d$ graph steps of the roots (graph of $|A|+|A^{\top}|$), with zero values outside.
+The radius starts at $d=4$ and is doubled while any column keeps on the outermost ring a value larger than $0.1\,\delta$ times its maximum,
+so that the local result agrees with the global one to within the truncation. For bounded $d$ the cost is $O(1)$ per column, and the setup
+is $O(n)$.
+
+What remains is the Galerkin product. On coarse levels $R_\ell A_\ell P_\ell$ fills in from level to level, and the operator complexity grows
+with $n$. After each product, off-diagonal entries with $|a_{ij}|<\tau\sqrt{m_im_j}$, $m_i=\max_{k\ne i}|a_{ik}|$, are removed. Lumping the removed
+entries into the diagonal destroys definiteness: a coupling $a_{ij}=-w<0$ contributes $w(e_i-e_j)(e_i-e_j)^{\top}\succeq0$ to $A$, and removing it
+from $A$ lowers the energy. On symmetric levels the coupling is instead moved onto a path through a retained common neighbour $k$. With
+$u=e_i-e_k$, $v=e_k-e_j$ and any $t>0$,
+\begin{equation}\label{eq:rb:path}
+(u+v)(u+v)^{\top}\preceq(1+t)\,uu^{\top}+(1+t^{-1})\,vv^{\top},
+\end{equation}
+so increasing the couplings $(i,k)$ and $(k,j)$ by $w(1+t)$ and $w(1+t^{-1})$, $t=|a_{ik}|/|a_{kj}|$, gives an operator $A_f\succeq A_c$ with
+$A_f\mathbf 1=A_c\mathbf 1$. A positive entry $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$, which again only increases $A$. Hence
+$\|I-PA_f^{-1}P^{\top}A\|_A\le1$: the filtered coarse correction cannot amplify the error. On nonsymmetric levels the removed mass of row $i$
+is distributed over its strong couplings, keeping the row sums.
+
+No single $\tau$ suits all problems: on strongly anisotropic and AIR problems the removed couplings carry precisely the modes the coarse
+grid has to correct. $\tau$ is therefore chosen during setup. For $\tau=0.005$ and then $\tau=0.001$ the coarse hierarchy is built and its
+convergence factor is estimated from fifteen cycles on a random error, $\hat\rho=(\|e_{15}\|/\|e_5\|)^{1/10}$. The first hierarchy with
+$\hat\rho\le0.3$ is accepted. Otherwise the unfiltered hierarchy is built as well, and the candidate with the least estimated work
+$W\ln10^{-8}/\ln\hat\rho$ is kept. The finest level is shared by all candidates, so the additional cost is at most two coarse hierarchies and
+45 cycles, independently of $n$.
+
+\subsection{Multilevel extension}\label{sec:rb:ml}
+The construction is applied recursively. On level $\ell$, with $A_0=A$ and $B_0=\mathbf 1$, the two-level setup of $E$ is run on $A_\ell$
+(\textsc{pyamg} with two levels), $Q_\ell$, $P_{0,\ell}$ and the sparse transfers $P_\ell$, $R_\ell$ are formed as above, and
+\begin{equation}\label{eq:rb:recursion}
+A_{\ell+1}=\mathcal F_\tau\!\left(R_\ell A_\ell P_\ell\right),\qquad B_{\ell+1}=\Phi_\ell B_\ell,
+\end{equation}
+where $\mathcal F_\tau$ is the filter of \S\ref{sec:rb:sparse}. The recursion stops when $n_\ell\le50$, where a sparse LU factorisation is used. The
+V-cycle applies on each level the smoothing sweeps of \eqref{eq:rb:Ep} with $A_\ell$ and $Q_\ell$ (Fig.~\ref{fig:rb:scheme}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  lev/.style={draw=black!60,rounded corners=2pt,minimum width=2.6cm,minimum height=.62cm,fill=white},
+  ar/.style={-{Stealth[length=2mm]},draw=black!60,line width=.6pt}]
+  \node[lev] (a0) at (0,0) {$A_0=A,\ B_0=\mathbf 1$};
+  \node[lev] (a1) at (0,-1.35) {$A_1,\ B_1$};
+  \node[lev] (a2) at (0,-2.7) {$A_2,\ B_2$};
+  \node (dots) at (0,-3.65) {$\vdots$};
+  \node[lev] (aL) at (0,-4.55) {$A_L$, $n_L\le50$: LU};
+  \foreach \u/\v in {a0/a1,a1/a2} {\draw[ar] (\u.south) -- (\v.north);}
+  \draw[ar] (a2.south) -- (dots.north); \draw[ar] (dots.south) -- (aL.north);
+  \node[align=left,anchor=west] at (1.8,-.67) {$E$ on $A_\ell$ $\to$ $\Phi_\ell$, $Q_\ell$, $P_{0,\ell}$;\ \ flow \eqref{eq:rb:flow} $\to P_\ell$, $R_\ell$;\ \ $A_{\ell+1}=\mathcal F_\tau(R_\ell A_\ell P_\ell)$};
+  \node[align=left,anchor=west] at (1.8,-2.02) {smoothing on level $\ell$: line-block GS on $A_\ell$ and on $A_{Q,\ell}=Q_\ell^{\top}A_\ell Q_\ell$};
+  \node[align=left,anchor=west,text=black!70] at (1.8,-3.37) {$\tau\in\{0.005,\,0.001,\,0\}$ chosen once by $\hat\rho$ (\S\ref{sec:rb:sparse})};
+  \begin{scope}[shift={(11.6,-.2)},x=.55cm,y=.55cm]
+    \foreach \i/\y in {0/0,1/-2,2/-4,3/-6} {\fill[cBlue] (\i,\y) circle (2.4pt); \fill[cBlue] (8-\i,\y) circle (2.4pt);}
+    \draw[cBlue,line width=.8pt] (0,0) -- (1,-2) -- (2,-4) -- (3,-6) -- (4,-8) -- (5,-6) -- (6,-4) -- (7,-2) -- (8,0);
+    \fill[cInk] (4,-8) circle (2.6pt); \node[font=\scriptsize,below] at (4,-8.2) {LU};
+    \node[font=\scriptsize,above] at (0,.2) {pre}; \node[font=\scriptsize,above] at (8,.2) {post};
+  \end{scope}
+\end{tikzpicture}
+\caption{Multilevel twin: recursive setup (left) and V-cycle (right). Each level reuses the coarse space of $E$; the transfers, the smoothers
+and the coarse operators are those of the twin.}\label{fig:rb:scheme}
+\end{figure}
+
+Costs are measured in work units (WU), one WU being $\mathrm{nnz}(A_0)$ multiply--adds. A V-cycle costs
+\begin{equation}\label{eq:rb:W}
+W=\frac{1}{\mathrm{nnz}(A_0)}\Bigl[\sum_{\ell<L}\bigl((s_\ell+1)\,\mathrm{nnz}(A_\ell)+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(R_\ell)\bigr)+\mathrm{nnz}(A_L)\Bigr]
+\end{equation}
+WU, with $s_\ell=4$ sweeps per level (for AIR, $s_\ell=(2n_F+n_C)/n_\ell$), one residual and the two transfers. The baselines are counted in the same
+way: ML-$E$ is the full \textsc{pyamg} hierarchy of $E$ with its default smoothers; ML-$E_{\rm best}$ is, per problem, the best of ML-$E$ and of the
+same hierarchy with line-block Gauss--Seidel ($A$ or F-lines; for AIR also full lines) or with two forward point Gauss--Seidel sweeps. The setup is not
+counted in WU and is reported separately as time.
+
+\subsection{Numerical results}\label{sec:rb:num}
+All runs use the configuration of \S\S\ref{sec:rb:sparse}--\ref{sec:rb:ml}: local flow, automatic filter, a single fixed rule per method.
+$\rho$ is the asymptotic factor of the V-cycle error propagator, obtained by power iteration; the iteration counts refer to the reduction of the
+residual by $10^{-8}$ from $x_0=0$.
+
+\paragraph{Linear complexity.} Ten problems, two Poisson problems and eight of the hardest pairs, were solved for $n=32^2,\dots,256^2$
+(Fig.~\ref{fig:rb:scaling}). The number of cycles is essentially independent of $n$ for the Poisson, heat-flux, lognormal, checkerboard-AIR and recirculating ($\varepsilon=1$)
+problems and grows slowly for the others: from \fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} for recirculating flow at $\varepsilon=10^{-4}$ and from
+\fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} for SA on rotated anisotropy. Fitting $\mathrm{WU}\propto n^\beta$ to the work needed for $10^{-8}$ gives
+$\beta\le0.09$ on seven problems and $\beta=\fit{saaniso}{wu}$, \fit{rsrecirc}{wu}, \fit{airaniso}{wu} on SA anisotropy, RS recirculation and AIR
+anisotropy. Where the filter is accepted, the operator complexity is bounded (exponent $\le0.05$). On the two strongly anisotropic problems and
+on checkerboard AIR the selector chooses the unfiltered hierarchy at the larger $n$, keeping the cycle count but letting the fill grow (exponent
+\fit{rsaniso}{oc}, \fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown grows like $n^{0.1\text{--}0.4}$; the operation count of the
+local flow is $O(n)$, and the excess is due to radius doubling near boundary layers and to the filtering candidates.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.7cm,vertical sep=1.55cm},rbstyle,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
+\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
+  legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{data/scal_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{data/scal_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{data/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{data/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{data/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{data/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{data/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=x] table[x=n,y=cyc]{data/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=+] table[x=n,y=cyc]{data/scal_ualogn.dat}; \addlegendentry{UA lognormal}
+  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
+\nextgroupplot[ylabel={WU to $10^{-8}$},title={(b) solve work per unknown},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data/scal_\t.dat};}\tmp}
+\nextgroupplot[ylabel={operator complexity},title={(c) operator complexity},ymin=1,ymax=6.5]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{data/scal_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ylabel={setup time / $n$ [ms]},title={(d) setup time per unknown}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=setup]{data/scal_\t.dat};}\tmp}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbscal}
+\caption{Multilevel $E'$ for $n=32^2,\dots,256^2$. Linear complexity requires (a), (b) and (c) to be flat and (d) to be constant; WU are in units of
+$\mathrm{nnz}(A)$, so a flat (b) means total solve work proportional to $n$.}\label{fig:rb:scaling}
+\end{figure}
+
+\paragraph{Convergence factor.} The 24 problem--method pairs with the largest two-level gain (four per method) were compared at $n=128^2$
+(Fig.~\ref{fig:rb:rates}a). The twin has the smaller factor in all 24 cases. The median factor falls from $0.91$ for ML-$E_{\rm best}$ to $0.15$, so the
+number of digits gained per cycle, $-\log_{10}\rho$, rises by a median factor of about 20. ML-$E_{\rm best}$ fails to converge within 200 cycles on 9
+problems, the twin on one, SA on the $10^6$ checkerboard, where no method converges.
+
+\paragraph{Work.} In work units the gain is smaller, because a twin cycle is more expensive: line smoothing on two operators and denser transfers,
+median $W=12.3$ against $8.2$ WU for ML-$E$ at $n=128^2$. The twin needs less work for $10^{-8}$ on 23 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median
+ratio of $0.10$ and a geometric mean of $0.14$. Where the baseline does not converge, its work is counted at 200 cycles and the ratio is an upper bound.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
+\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={$\rho$, ML-$E_{\rm best}$},ylabel={$\rho$, multilevel $E'$},
+  title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
+  legend style={at={(0.03,0.97)},anchor=north west},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
+  3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=0.4:1.05,samples=2,forget plot] {x};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=rhoB,y=rhoT,meta=meth]{data/rates.dat};
+  \legend{RS,RSd,AIR,SA,UA,PW}
+\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={WU to $10^{-8}$, ML-$E_{\rm best}$},ylabel={WU to $10^{-8}$, multilevel $E'$},
+  title={(b) work},xtick={100,300,1000,3000},xticklabels={100,300,1000,3000},ytick={50,100,300,1000,3000},yticklabels={50,100,300,1000,3000},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=50:3000,samples=2] {x}; \addplot[cGray,dotted,line width=.8pt,mark=none,domain=500:3000,samples=2] {x/10};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=south] at (axis cs:160,160) {equal};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=north] at (axis cs:800,80) {$\times\frac1{10}$};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=wuB,y=wuT,meta=meth]{data/rates.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The 24 promoted problems at $n=128^2$. (a) Asymptotic factors; factors $\ge1$ are drawn at 1, factors below $10^{-4}$ at $10^{-4}$. (b) Work for a
+residual reduction of $10^{-8}$; baselines that do not converge within 200 cycles are counted at 200 cycles (the right-hand column of points).
+Points below the dashed line favour the twin. Colour: C/F (blue), AIR (orange), aggregation (aqua).}\label{fig:rb:rates}
+\end{figure}
+
+\paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error $\|x^\ast-x_k\|_2/\|x^\ast\|_2$ (random $x^\ast$, $b=Ax^\ast$, $x_0=0$) as a function of
+the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the convergence factors per WU. The twin reaches
+$10^{-10}$ after 150--330 WU on all six problems. After 1000 WU the \textsc{pyamg} hierarchies stand between $10^{-2}$ and $10^{-7}$, and on the AIR
+checkerboard both diverge. The most expensive twin cycle, 33 WU on RS anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even so,
+$10^{-8}$ is reached after 260 WU, where ML-$E_{\rm best}$ stands at $8\cdot10^{-4}$ after 1000 WU.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.55cm,vertical sep=1.75cm,y descriptions at=edge left},rbstyle,width=5.4cm,height=4.4cm,
+  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,250,500,750,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={WU},ylabel={$\|e_k\|/\|e_0\|$},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+  every axis plot/.append style={mark=none,line width=1.1pt}]
+\nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel $E'$}
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{ML-$E$ (\textsc{pyamg} as shipped)}
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{ML-$E_{\rm best}$}
+\nextgroupplot[title={RS, aniso.\ $10^{-4}$, $\theta=0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsaniso.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsaniso.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsaniso.dat};
+\nextgroupplot[title={AIR, checker $c=10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_airchk.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_airchk.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_airchk.dat};
+\nextgroupplot[title={SA, aniso.\ $10^{-2}$, $\theta=0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_saaniso.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_saaniso.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_saaniso.dat};
+\nextgroupplot[title={UA, lognormal $c=10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_ualogn.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_ualogn.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_ualogn.dat};
+\nextgroupplot[title={PW, recirc.\ $\varepsilon=1$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_pwrecirc.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_pwrecirc.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_pwrecirc.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbhist}
+\caption{Relative error against accumulated work, $n=256^2$. One WU is $\mathrm{nnz}(A)$ multiply--adds; the setup is not included. ML-$E_{\rm best}$ is
+the \textsc{pyamg} variant (default, line-block or forward Gauss--Seidel smoothing) with the least work for this problem.}\label{fig:rb:hist}
+\end{figure}
