@@ -35,6 +35,9 @@ E_best = E with the best of {as shipped, point GS ff, line-block GS, full-A line
 | 2D m=32 | 174 | 143 / 30 / 1 | 131 / 42 / 1 | 66 |
 | 3D m=12 | 66 | 64 / 2 / 0 | 57 / 9 / 0 | 27 |
 
+3D at m = 16 (n = 4096, `results_twogrid_final_m16_3d_summary.txt`), same final rules: E′ vs E_best better 57, tie 9, worse 0;
+e.g. heatflux3d RS 0.82 → 0.086, PW 0.72 → 0.034; convdiff3d recirc RS 0.59 → 0.000; jump3d SA 0.996 → 0.033; rot3d RS 0.41 → 0.047.
+
 Weighted complement vs root complement (symmetric aggregation pairs): better on 30/45 (2D) and 20/27 (3D), geo-mean ρ
 ratio 0.59 / 0.54, 0 losses vs E_best; e.g. jump3d SA 0.30 → 0.033, layers 1e6 PW 0.114 → 0.018, aniso θ=.79 SA 0.21 → 0.10.
 It is worse on nonsymmetric convection (3D convdiff), hence r0 there.

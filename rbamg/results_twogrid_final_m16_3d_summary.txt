@@ -1,0 +1,69 @@
+aniso3d z 1e-2           RS   E=0.043 Ebest=0.020 Etw=0.002 better
+aniso3d z 1e-2           RSd  E=0.043 Ebest=0.020 Etw=0.002 better
+aniso3d z 1e-2           AIR  E=0.016 Ebest=0.016 Etw=0.000 better
+aniso3d z 1e-2           SA   E=0.762 Ebest=0.755 Etw=0.138 better
+aniso3d z 1e-2           UA   E=0.806 Ebest=0.800 Etw=0.138 better
+aniso3d z 1e-2           PW   E=0.432 Ebest=0.430 Etw=0.002 better
+aniso3d z 1e-4           RS   E=0.043 Ebest=0.020 Etw=0.003 better
+aniso3d z 1e-4           RSd  E=0.043 Ebest=0.020 Etw=0.003 better
+aniso3d z 1e-4           AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+aniso3d z 1e-4           SA   E=0.833 Ebest=0.828 Etw=0.144 better
+aniso3d z 1e-4           UA   E=0.854 Ebest=0.850 Etw=0.144 better
+aniso3d z 1e-4           PW   E=0.434 Ebest=0.431 Etw=0.002 better
+aniso3d yz 1e-3          RS   E=0.045 Ebest=0.000 Etw=0.000 tie
+aniso3d yz 1e-3          RSd  E=0.045 Ebest=0.000 Etw=0.000 tie
+aniso3d yz 1e-3          AIR  E=0.005 Ebest=0.000 Etw=0.000 tie
+aniso3d yz 1e-3          SA   E=0.847 Ebest=0.000 Etw=0.000 tie
+aniso3d yz 1e-3          UA   E=0.848 Ebest=0.000 Etw=0.000 tie
+aniso3d yz 1e-3          PW   E=0.653 Ebest=0.000 Etw=0.000 tie
+jump3d 1e4               RS   E=0.050 Ebest=0.016 Etw=0.002 better
+jump3d 1e4               RSd  E=0.050 Ebest=0.016 Etw=0.002 better
+jump3d 1e4               AIR  E=0.156 Ebest=0.156 Etw=0.000 better
+jump3d 1e4               SA   E=0.996 Ebest=0.996 Etw=0.033 better
+jump3d 1e4               UA   E=0.999 Ebest=0.999 Etw=0.033 better
+jump3d 1e4               PW   E=0.595 Ebest=0.594 Etw=0.013 better
+helical3d 1e-6           RS   E=0.045 Ebest=0.012 Etw=0.000 better
+helical3d 1e-6           RSd  E=0.045 Ebest=0.012 Etw=0.000 better
+helical3d 1e-6           AIR  E=0.011 Ebest=0.011 Etw=0.000 better
+helical3d 1e-6           SA   E=0.496 Ebest=0.229 Etw=0.019 better
+helical3d 1e-6           UA   E=0.678 Ebest=0.530 Etw=0.019 better
+helical3d 1e-6           PW   E=0.426 Ebest=0.372 Etw=0.001 better
+poisson3d                RS   E=0.043 Ebest=0.021 Etw=0.003 better
+poisson3d                RSd  E=0.043 Ebest=0.021 Etw=0.003 better
+poisson3d                AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+poisson3d                SA   E=0.167 Ebest=0.132 Etw=0.021 better
+poisson3d                UA   E=0.440 Ebest=0.420 Etw=0.021 better
+poisson3d                PW   E=0.332 Ebest=0.323 Etw=0.017 better
+aniso3d rot 1e-3         RS   E=0.579 Ebest=0.407 Etw=0.047 better
+aniso3d rot 1e-3         RSd  E=0.792 Ebest=0.611 Etw=0.047 better
+aniso3d rot 1e-3         AIR  E=0.221 Ebest=0.107 Etw=0.011 better
+aniso3d rot 1e-3         SA   E=0.726 Ebest=0.542 Etw=0.284 better
+aniso3d rot 1e-3         UA   E=0.760 Ebest=0.573 Etw=0.284 better
+aniso3d rot 1e-3         PW   E=0.726 Ebest=0.536 Etw=0.064 better
+aniso3d rot 1e-5         RS   E=0.589 Ebest=0.418 Etw=0.048 better
+aniso3d rot 1e-5         RSd  E=0.797 Ebest=0.617 Etw=0.048 better
+aniso3d rot 1e-5         AIR  E=0.222 Ebest=0.111 Etw=0.011 better
+aniso3d rot 1e-5         SA   E=0.733 Ebest=0.552 Etw=0.290 better
+aniso3d rot 1e-5         UA   E=0.766 Ebest=0.581 Etw=0.290 better
+aniso3d rot 1e-5         PW   E=0.728 Ebest=0.539 Etw=0.065 better
+convdiff3d helical 1e-4  RS   E=0.011 Ebest=0.011 Etw=0.000 better
+convdiff3d helical 1e-4  RSd  E=0.011 Ebest=0.011 Etw=0.000 better
+convdiff3d helical 1e-4  AIR  E=0.027 Ebest=0.005 Etw=0.005 tie
+convdiff3d helical 1e-4  SA   E=0.040 Ebest=0.040 Etw=0.007 better
+convdiff3d helical 1e-4  UA   E=0.107 Ebest=0.107 Etw=0.007 better
+convdiff3d helical 1e-4  PW   E=0.066 Ebest=0.066 Etw=0.003 better
+convdiff3d recirc 1e-4   RS   E=0.588 Ebest=0.588 Etw=0.000 better
+convdiff3d recirc 1e-4   RSd  E=0.588 Ebest=0.588 Etw=0.000 better
+convdiff3d recirc 1e-4   AIR  E=0.031 Ebest=0.009 Etw=0.000 better
+convdiff3d recirc 1e-4   SA   E=0.556 Ebest=0.556 Etw=0.152 better
+convdiff3d recirc 1e-4   UA   E=0.609 Ebest=0.609 Etw=0.152 better
+convdiff3d recirc 1e-4   PW   E=0.134 Ebest=0.134 Etw=0.013 better
+heatflux3d fe 1e-6       RS   E=0.860 Ebest=0.820 Etw=0.086 better
+heatflux3d fe 1e-6       RSd  E=0.884 Ebest=0.839 Etw=0.086 better
+heatflux3d fe 1e-6       AIR  E=0.346 Ebest=0.069 Etw=0.038 better
+heatflux3d fe 1e-6       SA   E=0.873 Ebest=0.774 Etw=0.584 better
+heatflux3d fe 1e-6       UA   E=0.888 Ebest=0.815 Etw=0.584 better
+heatflux3d fe 1e-6       PW   E=0.797 Ebest=0.724 Etw=0.034 better
+3D m=16 pairs 66 better 57 worse 0 errors 0 []
+
+[exited with code 0]
