@@ -43,7 +43,7 @@ if __name__ == '__main__':
                 if kind == 'ff': MT.set_ff(ml, meth)
                 return MT.pyamg_cycle(ml), MT.ml_work(ml, meth, kind)
             return f
-        rec('tw', tw)
+        if not (os.environ.get('SKIPTW') and not ON): rec('tw', tw)
         for kind in ([] if ON else ['E', 'blk'] + (['blkfull'] if meth == 'AIR' else []) + ['ff']): rec(kind, base(kind))
         if ON: o.update(local=True, afilt='auto' if AUTO else AF)
         open(out, 'a').write(json.dumps(o) + '\n')
