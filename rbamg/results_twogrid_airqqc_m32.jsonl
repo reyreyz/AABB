@@ -1,0 +1,29 @@
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 32, "method": "AIR", "rho_QQC": 0.08764420349322082, "t": 0.6984989643096924}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 32, "method": "AIR", "rho_QQC": 0.025023838160548963, "t": 3.4387435913085938}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 32, "method": "AIR", "rho_QQC": 4.916321656633272e-15, "t": 2.9709889888763428}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.79", "m": 32, "method": "AIR", "rho_QQC": 0.013190222458302023, "t": 1.2618131637573242}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 32, "method": "AIR", "rho_QQC": 0.025588212514748916, "t": 4.0497801303863525}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "m": 32, "method": "AIR", "rho_QQC": 6.732535956985216e-15, "t": 8.863100290298462}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.79", "m": 32, "method": "AIR", "rho_QQC": 0.014013755828239447, "t": 1.1361708641052246}
+{"fam": "F2 jump", "prob": "checker c1e+02", "m": 32, "method": "AIR", "rho_QQC": 4.224938768207163e-14, "t": 8.253983736038208}
+{"fam": "F2 jump", "prob": "checker c1e+06", "m": 32, "method": "AIR", "rho_QQC": 2.3455304835035476e-10, "t": 8.29936933517456}
+{"fam": "F2 jump", "prob": "layers c1e+02", "m": 32, "method": "AIR", "rho_QQC": 1.309559555698056e-14, "t": 8.303406715393066}
+{"fam": "F2 jump", "prob": "layers c1e+06", "m": 32, "method": "AIR", "rho_QQC": 9.607820418982296e-15, "t": 6.3907129764556885}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "m": 32, "method": "AIR", "rho_QQC": 5.048543399471342e-15, "t": 3.387519598007202}
+{"fam": "F2 jump", "prob": "lognormal c1e+06", "m": 32, "method": "AIR", "rho_QQC": 5.49000118805301e-14, "t": 1.313042402267456}
+{"fam": "F3 convdiff", "prob": "const eps1e+00", "m": 32, "method": "AIR", "rho_QQC": 1.037485468570347e-14, "t": 2.4912381172180176}
+{"fam": "F3 convdiff", "prob": "const eps1e-02", "m": 32, "method": "AIR", "rho_QQC": 6.549725441152854e-16, "t": 4.867820501327515}
+{"fam": "F3 convdiff", "prob": "const eps1e-04", "m": 32, "method": "AIR", "rho_QQC": 3.0098032214381974e-16, "t": 8.294103384017944}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "m": 32, "method": "AIR", "rho_QQC": 2.0847150077863752e-15, "t": 6.491427183151245}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-02", "m": 32, "method": "AIR", "rho_QQC": 2.2533317208094505e-15, "t": 2.4472146034240723}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "m": 32, "method": "AIR", "rho_QQC": 1.555554352128649e-06, "t": 3.009129285812378}
+{"fam": "F4 transport", "prob": "curved", "m": 32, "method": "AIR", "rho_QQC": 1.181581601020178e-16, "t": 1.5698773860931396}
+{"fam": "F4 transport", "prob": "stagnation", "m": 32, "method": "AIR", "rho_QQC": 3.031211961766142e-16, "t": 1.7739307880401611}
+{"fam": "F4 transport", "prob": "jump", "m": 32, "method": "AIR", "rho_QQC": 5.965337860079122e-16, "t": 0.33167195320129395}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 32, "method": "AIR", "rho_QQC": 0.019470705661350406, "t": 0.4102964401245117}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "m": 32, "method": "AIR", "rho_QQC": 0.019555434228594057, "t": 0.32715940475463867}
+{"fam": "F6 spacetime", "prob": "adv cfl1", "m": 32, "method": "AIR", "rho_QQC": 8.347116164684728e-20, "t": 0.2909281253814697}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 32, "method": "AIR", "rho_QQC": 4.080773962395702e-16, "t": 0.311276912689209}
+{"fam": "F6 spacetime", "prob": "diff cfl1", "m": 32, "method": "AIR", "rho_QQC": 2.3334423860412555e-16, "t": 0.22294211387634277}
+{"fam": "F7 graph", "prob": "rgg", "m": 32, "method": "AIR", "rho_QQC": 0.12413818657981024, "t": 0.3349745273590088}
+{"fam": "F7 graph", "prob": "delaunay", "m": 32, "method": "AIR", "rho_QQC": 0.02028932277836745, "t": 0.3753335475921631}

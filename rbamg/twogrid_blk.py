@@ -117,7 +117,7 @@ def twin_projblk(A, Q, P0, R0, sweeps, theta=0.5, cap=128, Fonly=None):
     return TG.rho_power(step, A.shape[0])
 
 
-def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None):
+def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None):
     """E' with limit transfers and a sequence of sweeps, each ('q', d): line-block GS on A_Q (stays in range Q), or
     ('p', d): projected line-block GS on A (Fonly: lines of A_FF on F points), M' = (I - P* Phi) M_B."""
     from emap_q import block_parts
@@ -130,8 +130,12 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None):
         return perm, spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'), spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
     pq, lq, uq = lines(AQ)
     idx = np.arange(A.shape[0]) if Fonly is None else Fonly; pa, la, ua = lines(A[idx][:, idx])
+    if Conly is not None: pc, lc, uc = lines(A[Conly][:, Conly])
     def sw(e, op):
         kind, d = op
+        if kind == 'c':                                # projected C-point line GS: y on C, e <- e - (y - P* Phi y)
+            r = (A @ e)[Conly][pc]; ys = np.empty(len(Conly)); ys[pc] = (lc if d == 'f' else uc).solve(r)
+            y = np.zeros_like(e); y[Conly] = ys; return e - (y - P @ (Phi @ y))
         if kind == 'q':
             r = (Q.T @ (A @ e))[pq]; y = np.empty(Q.shape[1]); y[pq] = (lq if d == 'f' else uq).solve(r); return e - Q @ y
         r = (A @ e)[idx][pa]; ys = np.empty(len(idx)); ys[pa] = (la if d == 'f' else ua).solve(r)

@@ -1,0 +1,11 @@
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "AIR", "rho_QQC": 1.5971408836135809e-15, "t": 5.830388307571411}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-4", "m": 12, "method": "AIR", "rho_QQC": 4.169236509591471e-15, "t": 4.003730773925781}
+{"fam": "F8 3D", "prob": "aniso3d yz 1e-3", "m": 12, "method": "AIR", "rho_QQC": 3.7911028853703464e-15, "t": 9.683094501495361}
+{"fam": "F8 3D", "prob": "jump3d 1e4", "m": 12, "method": "AIR", "rho_QQC": 8.155754976972345e-13, "t": 10.930689334869385}
+{"fam": "F8 3D", "prob": "helical3d 1e-6", "m": 12, "method": "AIR", "rho_QQC": 1.1191501090542302e-15, "t": 11.042801141738892}
+{"fam": "F8 3D", "prob": "poisson3d", "m": 12, "method": "AIR", "rho_QQC": 8.977301702647988e-16, "t": 11.034693717956543}
+{"fam": "F9 3D hard", "prob": "aniso3d rot 1e-3", "m": 12, "method": "AIR", "rho_QQC": 0.010353954423927234, "t": 5.6544928550720215}
+{"fam": "F9 3D hard", "prob": "aniso3d rot 1e-5", "m": 12, "method": "AIR", "rho_QQC": 0.010468329191751944, "t": 5.000696897506714}
+{"fam": "F9 3D hard", "prob": "convdiff3d helical 1e-4", "m": 12, "method": "AIR", "rho_QQC": 0.011034979968182044, "t": 11.284693717956543}
+{"fam": "F9 3D hard", "prob": "convdiff3d recirc 1e-4", "m": 12, "method": "AIR", "rho_QQC": 4.672898930369232e-06, "t": 9.296821594238281}
+{"fam": "F9 3D hard", "prob": "heatflux3d fe 1e-6", "m": 12, "method": "AIR", "rho_QQC": 0.02613533261530644, "t": 5.563447713851929}
