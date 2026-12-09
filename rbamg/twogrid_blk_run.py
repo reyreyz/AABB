@@ -1,4 +1,4 @@
-"""Two-grid sweep with strength-block GS smoothers (theta = 0.5, cap 128), sweeps ff|ff (AIR: -|ff on F only).
+"""Two-grid sweep with strength LINE-block GS smoothers (theta = 0.5, <= 2 strongest neighbours per point, cap 128), sweeps ff|ff (AIR: -|ff on F only).
 rhoE      : E as shipped
 rhoE_blk  : E's hierarchy with block GS on A (strength blocks of A) -- matched-smoother baseline
 rho_twblk : E' = limit transfers + block GS on A_Q (strength blocks of A_Q); complement cf (RS, RSd, AIR) / r0 (SA, UA, PW)

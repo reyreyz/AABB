@@ -11,10 +11,18 @@ import twogrid as TG
 csr = sp.csr_matrix
 
 
-def strong_labels(M, theta=0.5, cap=128):
+def strong_labels(M, theta=0.5, cap=128, maxdeg=2):
+    """maxdeg = 2: each point keeps its (at most) 2 strongest strong neighbours -> mutual graph has degree <= 2,
+    so every block is a chain/cycle (line relaxation, tridiagonal-like cost) and never a 2D patch"""
     M = csr(M); C = sp.coo_matrix(M); off = C.row != C.col
     a = np.abs(C.data) * off; mx = np.zeros(M.shape[0]); np.maximum.at(mx, C.row, a)
     s = off & (a >= theta * mx[C.row]) & (a > 0)
+    if maxdeg is not None:                             # rank strong entries within each row, keep the top maxdeg
+        o = np.lexsort((-a, C.row)); rk = np.zeros(len(a), int); r_s = C.row[o]
+        first = np.r_[0, np.flatnonzero(np.diff(r_s)) + 1]; pos = np.arange(len(o)) - np.repeat(first, np.diff(np.r_[first, len(o)]))
+        so = s[o]; cs = np.cumsum(so) ; base = np.repeat(np.r_[0, cs][first], np.diff(np.r_[first, len(o)]))
+        rank = cs - base                                # 1-based rank among strong entries of the row (by strength)
+        keep = np.zeros(len(a), bool); keep[o] = so & (rank <= maxdeg); s = keep
     S = csr((np.ones(s.sum()), (C.row[s], C.col[s])), shape=M.shape); S = S.multiply(S.T)     # mutually strong
     nc, lab = connected_components(S, directed=False)
     out = np.empty_like(lab); nxt = 0
