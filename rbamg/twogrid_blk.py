@@ -117,7 +117,7 @@ def twin_projblk(A, Q, P0, R0, sweeps, theta=0.5, cap=128, Fonly=None):
     return TG.rho_power(step, A.shape[0])
 
 
-def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None, PR=None):
+def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None, PR=None, slow=0, slow_it=60):
     """E' with limit transfers and a sequence of sweeps, each ('q', d): line-block GS on A_Q (stays in range Q), or
     ('p', d): projected line-block GS on A (Fonly: lines of A_FF on F points), M' = (I - P* Phi) M_B."""
     from emap_q import block_parts
@@ -154,6 +154,11 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
         e = e - P @ (Aci @ (R @ (A @ e)))
         for op in post: e = sw(e, op)
         return e
+    if slow:                                           # bootstrap: subspace iteration on the two-grid error map, returns its slowest modes
+        V = np.random.default_rng(3).standard_normal((A.shape[0], slow))
+        for _ in range(slow_it):
+            V = np.column_stack([step(V[:, j]) for j in range(slow)]); V, _ = np.linalg.qr(V)
+        return V
     return TG.rho_power(step, A.shape[0])
 
 
@@ -261,3 +266,20 @@ def smoothed_candidates(A, Phi, r=6, sweeps=20, seed=0, ones=True):
         x = np.ascontiguousarray(B[:, j]); gauss_seidel(A, x, b, iterations=sweeps, sweep='symmetric'); B[:, j] = x / np.abs(x).max()
     if ones: B = np.column_stack([np.ones(A.shape[0]), B])
     return np.asarray(Phi @ B)
+
+
+def ridge_refit(A, Q, P0, P, V, Phi, lam=1e-2, w1=None):
+    """bootstrap refit (cf. Brandt-Livne, ridge-regularised LS interpolation): on each non-core row i, with the pattern J_i of P fixed,
+    x_i = argmin sum_v (v_i - x . (Phi v)_J)^2 + lam ||x - p_i||^2  (+ optional heavy weight w1 on a near-kernel vector);
+    then projected back to P0 + range Q (Phi P = I kept)."""
+    V = V / np.abs(V).max(axis=0, keepdims=True); C = np.asarray(Phi @ V); Vt = V; core = np.zeros(A.shape[0], bool); core[np.unique(Phi.indices)] = True
+    X = P.copy()
+    for i in np.flatnonzero(~core):
+        J = np.flatnonzero(P[i])
+        if not J.size: continue
+        Cj = C[J].T; t = Vt[i]                           # rows: test vectors; cols: kept coarse entries
+        if w1 is not None: Cj = np.vstack([Cj, w1[0] * w1[1][J]]); t = np.append(t, w1[0] * 1.0)
+        G = Cj.T @ Cj; sc = max(np.trace(G) / J.size, 1e-30)
+        X[i, J] = P[i, J] + np.linalg.solve(G + lam * sc * np.eye(J.size), Cj.T @ (t - Cj @ P[i, J]))
+    QtQ = spla.splu(sp.csc_matrix(Q.T @ Q)); P0d = P0.toarray() if sp.issparse(P0) else P0
+    return P0d - Q @ QtQ.solve(Q.T @ (P0d - X))

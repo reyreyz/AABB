@@ -167,6 +167,13 @@ Tried: smaller drop (0.01: 0.134 at 111 nnz/col), energy-scaled drop, flow from 
 E_best 0.119. The harmonic weights decay slowly along strong lines, so a sparse P needs ~a line length per column; SA's square
 aggregates are not aligned with the anisotropy. Fixing this means changing E's aggregation, outside E → E′.
 
+### Ideas from Brandt–Livne (multilevel stochastic optimization draft) — tested, negative
+(a) Bootstrap: slowest modes of the sparse two-grid map (subspace iteration, r = 4–8) as test vectors, ridge-LS refit of P on its pattern
+(x_i = argmin Σ_v (v_i − x·(Φv)_J)² + λ‖x − p_i‖², plus the Φ1 constraint), 3 rounds: aligned aniso SA 0.323 → 0.38–0.50.
+(b) Relaxed test vectors (50–200 sym-GS sweeps on Ax = 0, r = 8–16), same ridge fit: aligned aniso 0.323 → 0.37–0.45;
+checker 1e6 SA 0.204 → 0.23–0.36. More ridge (less change) is always less bad: the Euclidean LS fit fights the energy-optimality the
+flow already provides (P* is the A-orthogonal choice; their mock cycle / HCR corresponds to our identity ρ(E′) = ρ(S_Q)).
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
