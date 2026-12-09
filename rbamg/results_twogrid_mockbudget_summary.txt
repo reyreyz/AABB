@@ -1,0 +1,35 @@
+
+## 2D m=64: 174 pairs; budget increased on 15; target met on 171
+adaptive vs fixed rule: 15 / 159 / 0; median nnz/col 12.8 -> 12.8 (adapted pairs: 30.4 -> 45.8)
+vs E: fixed 139 / 34 / 1 | adaptive 139 / 34 / 1
+vs E_best: fixed 125 / 35 / 14 | adaptive 125 / 35 / 14
+hard (E_best>=0.1, n=94): halved fixed 78 adaptive 78; /10 fixed 20 adaptive 27; geo-mean factor fixed 5.8 adaptive 7.2
+rho_CR vs exact twin: corr(log) 0.82; rho_CR >= exact on 148/174 (median ratio 1.1)
+adapted pairs: approx. per-work gain (digits/work, adaptive / fixed): median 1.39, min 1.17, max 3.10
+  F1 aniso   eps1e-04 th0.79          PW   E 0.962 Ebest 0.939 CR 0.011 exact 0.013 | fixed 0.378 (14) -> adaptive 0.025 (42)
+  F1 aniso   eps1e-04 th0.39          PW   E 0.958 Ebest 0.907 CR 0.012 exact 0.025 | fixed 0.263 (16) -> adaptive 0.022 (28)
+  F1 aniso   eps1e-02 th0.79          PW   E 0.936 Ebest 0.904 CR 0.010 exact 0.011 | fixed 0.263 (14) -> adaptive 0.025 (31)
+  F1 aniso   eps1e-02 th0.39          RS   E 0.821 Ebest 0.732 CR 0.005 exact 0.031 | fixed 0.226 (20) -> adaptive 0.026 (28)
+  F1 aniso   eps1e-02 th0.39          RSd  E 0.950 Ebest 0.892 CR 0.005 exact 0.031 | fixed 0.226 (20) -> adaptive 0.028 (29)
+  F1 aniso   eps1e-02 th0.79          RS   E 0.279 Ebest 0.212 CR 0.002 exact 0.000 | fixed 0.075 (10) -> adaptive 0.010 (16)
+  F1 aniso   eps1e-02 th0.39          PW   E 0.926 Ebest 0.854 CR 0.011 exact 0.020 | fixed 0.149 (15) -> adaptive 0.022 (26)
+  F1 aniso   eps1e-02 th0.00          RSd  E 0.982 Ebest 0.395 CR 0.016 exact 0.004 | fixed 0.149 (36) -> adaptive 0.047 (63)
+  F1 aniso   eps1e-02 th0.00          RS   E 0.983 Ebest 0.395 CR 0.016 exact 0.004 | fixed 0.184 (36) -> adaptive 0.072 (90)
+  F1 aniso   eps1e-02 th0.00          SA   E 0.940 Ebest 0.119 CR 0.017 exact 0.004 | fixed 0.323 (32) -> adaptive 0.195 (51)
+  F1 aniso   eps1e-02 th0.00          UA   E 0.940 Ebest 0.150 CR 0.017 exact 0.004 | fixed 0.323 (32) -> adaptive 0.195 (51)
+  F1 aniso   eps1e-04 th0.39          UA   E 0.966 Ebest 0.917 CR 0.145 exact 0.102 | fixed 0.313 (30) -> adaptive 0.231 (46)
+  F1 aniso   eps1e-04 th0.39          SA   E 0.939 Ebest 0.884 CR 0.145 exact 0.102 | fixed 0.313 (30) -> adaptive 0.231 (46)
+  F1 aniso   eps1e-04 th0.79          SA   E 0.716 Ebest 0.683 CR 0.299 exact 0.140 | fixed 0.609 (31) -> adaptive 0.546 (47)
+  F1 aniso   eps1e-04 th0.79          UA   E 0.974 Ebest 0.952 CR 0.299 exact 0.140 | fixed 0.609 (31) -> adaptive 0.546 (47)
+
+## 3D m=16: 66 pairs; budget increased on 4; target met on 66
+adaptive vs fixed rule: 4 / 62 / 0; median nnz/col 11.9 -> 11.9 (adapted pairs: 30.9 -> 66.5)
+vs E: fixed 64 / 2 / 0 | adaptive 64 / 2 / 0
+vs E_best: fixed 54 / 9 / 3 | adaptive 54 / 9 / 3
+hard (E_best>=0.1, n=39): halved fixed 31 adaptive 31; /10 fixed 4 adaptive 4; geo-mean factor fixed 4.4 adaptive 4.6
+rho_CR vs exact twin: corr(log) 0.86; rho_CR >= exact on 55/66 (median ratio 1.4)
+adapted pairs: approx. per-work gain (digits/work, adaptive / fixed): median 1.06, min 1.03, max 1.09
+  F9 3D hard aniso3d rot 1e-5         RS   E 0.589 Ebest 0.418 CR 0.068 exact 0.048 | fixed 0.182 (31) -> adaptive 0.102 (67)
+  F9 3D hard aniso3d rot 1e-3         RS   E 0.579 Ebest 0.407 CR 0.066 exact 0.047 | fixed 0.174 (31) -> adaptive 0.099 (67)
+  F9 3D hard aniso3d rot 1e-5         RSd  E 0.797 Ebest 0.617 CR 0.068 exact 0.048 | fixed 0.170 (31) -> adaptive 0.104 (66)
+  F9 3D hard aniso3d rot 1e-3         RSd  E 0.792 Ebest 0.611 CR 0.066 exact 0.047 | fixed 0.163 (31) -> adaptive 0.102 (65)

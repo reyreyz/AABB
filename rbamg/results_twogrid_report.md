@@ -178,3 +178,21 @@ flow already provides (P* is the A-orthogonal choice; their mock cycle / HCR cor
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
 * The smoother rules were chosen after seeing results on this problem set (fixed per method/symmetry, but not blind).
+
+## Mock-cycle sparsity budget (complete, 240 pairs)
+
+Rule: rho_CR = rate of complement sweeps on A_Q (the mock cycle). Target = max(2 rho_CR, 0.05). Halve drop until the target is met or nnz exceeds 3x the start.
+
+| | 2D m=64 (174) | 3D m=16 (66) |
+|---|---|---|
+| budget increased | 15 | 4 |
+| adaptive vs fixed (better/same/worse) | 15/159/0 | 4/62/0 |
+| vs E (fixed = adaptive) | 139/34/1 | 64/2/0 |
+| vs E_best (fixed = adaptive) | 125/35/14 | 54/9/3 |
+| hard pairs reduced 10x: fixed -> adaptive | 20 -> 27 (of 94) | 4 -> 4 (of 39) |
+| geo-mean reduction on hard pairs | 5.8 -> 7.2 | 4.4 -> 4.6 |
+| nnz/col on adapted pairs | 30 -> 46 | 31 -> 67 |
+| per-work gain on adapted pairs (median, approx.) | 1.39 | 1.06 |
+| corr(log rho_CR, log exact twin) | 0.82 | 0.86 |
+
+Takeaways: the budget never hurts and flags exactly the pairs where sparsity was the bottleneck. The big 2D wins are PW and RS anisotropic, e.g. 0.378 -> 0.025. The win/loss counts against E and E_best do not change, and the 14 E_best losses remain. SA/UA aligned aniso improves 0.32 -> 0.20 but stays behind E_best (0.12). In 3D the rate improves but doubling the nnz roughly cancels it per work. rho_CR is a cheap, reliable predictor of the exact-limit rate.
