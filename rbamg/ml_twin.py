@@ -1,0 +1,237 @@
+"""Multilevel E' (recursive twin) and multilevel baselines.
+
+Twin hierarchy, level l with operator A_l (A_0 = A):
+  1. run the literature method's own two-level setup on A_l (pyamg, max_levels=2) -> splitting / aggregates, P_E, R_E
+  2. complement Q_l, start P0_l (C/F: P_E; aggregation: tentative T with near-kernel B_l), R0_l
+  3. sparse transfer flow (recommended fixed rule, same as the two-grid study):
+       RS/RSd v3 : k=2 from P_E, drop 0.02, row-sum;   R k=2 drop 0.01 (R = P^T if A_l symmetric)
+       SA/UA/PW v5: k=4 from T,  drop 0.05, multiplicative rescale preserving P (Phi B_l);  R as above
+       AIR v9    : P k=1 from P_E drop 0.05 row-sum;  R k=1 from R_E drop 0.01, per-row budget nnz(R_E row)
+  4. A_{l+1} = R_l A_l P_l (Galerkin, sparse), B_{l+1} = Phi_l B_l;  stop when n <= max_coarse (sparse LU there).
+Smoothers per level (as in the two-grid study): symmetric (a f, q f | q b, a b), nonsymmetric (a f, q b | q f, a b),
+AIR (- | q f, q f, C f);  a = line-block GS on A_l, q = line-block GS on A_Q, C = line GS on the C points.
+
+Baselines (full pyamg hierarchies, same max_coarse, sparse LU on the coarsest level):
+  ML-E      : the method as shipped (default smoothers)
+  ML-E_blk  : same hierarchy, line-block GS on A_l at every level (AIR: on the F points), sweeps (f,f | f,f) / (- | f,f)
+  ML-E_blkfull (AIR): line-block GS on all of A_l
+  ML-E_ff   : point GS, 2 forward sweeps pre and post (AIR: post only, F points)
+  ML-E_best = the best of these per problem.
+
+The transfer flow is computed in column chunks with sparse storage between steps (columns of the flow are independent;
+the row rescale is applied after each step from row sums accumulated over the chunks), so it runs at any size.
+"""
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
+import twogrid as TG, twogrid_blk as TB, emap_q as EQ
+warnings.filterwarnings('ignore')
+csr = sp.csr_matrix
+
+
+# ------------------------------------------------------------------ line-block GS helpers
+def line_solver(M, theta=0.5, cap=128):
+    """returns apply(r, d): block-lower ('f') / block-upper ('b') solve of the strength-line splitting of M"""
+    M = csr(M); lab = TB.strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable')
+    _, LB, UB = EQ.block_parts(M[perm][:, perm], lab[perm])
+    ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+    def apply(r, d):
+        y = np.empty_like(r); y[perm] = (ll if d == 'f' else lu).solve(r[perm]); return y
+    return apply
+
+
+# ------------------------------------------------------------------ complement with a near-kernel vector B
+def complement_B(A, meth, ml, B):
+    n = A.shape[0]
+    if meth in ('RS', 'RSd', 'AIR'):
+        C = np.flatnonzero(ml.levels[0].splitting); F = np.setdiff1d(np.arange(n), C)
+        Q = csr((np.ones(len(F)), (F, np.arange(len(F)))), shape=(n, len(F)))
+        P0 = csr((np.ones(len(C)), (C, np.arange(len(C)))), shape=(n, len(C)))
+        return Q, P0, csr(P0.T), C
+    if meth == 'PW': Agg = csr(ml.levels[0].P); Agg.data[:] = 1
+    else: Agg = csr(ml.levels[0].AggOp)
+    T, Q, _, qa = EQ.build_TQ_core(A, Agg, B, 0)
+    return Q, T, csr(T.T), None
+
+
+# ------------------------------------------------------------------ sparse, chunked transfer flow
+def flow_sparse(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, chunk=384, theta=0.5, cap=128):
+    """X_{j+1} = X0 - Q Y_{j+1},  Y_{j+1} = Y_j + N_B (Bm - M Y_j)  (N_B: symmetric line-block GS on M), then drop
+    |x_ij| < drop * max_i |x_ij| on rows outside keep_rows (budget: also keep the budget[j] largest of column j), then
+    (cvec given) multiplicative row rescale x_i *= (X c)_i,pre / (X c)_i,post on non-core rows; Y recovered from X."""
+    N1 = line_solver(M, theta, cap); M = csr(M)
+    def N(R):
+        Z = N1(R, 'f'); return Z + N1(R - M @ Z, 'b')
+    X0 = sp.csc_matrix(X0); Bm = sp.csc_matrix(Bm); Qc = csr(Q); QtQ = spla.splu(sp.csc_matrix(Q.T @ Q))
+    n, nc = X0.shape; Y = sp.csc_matrix((Q.shape[1], nc)); X = None
+    for _ in range(k):
+        blocks, s0, s1 = [], np.zeros(n), np.zeros(n)
+        for c0 in range(0, nc, chunk):
+            cs = slice(c0, min(c0 + chunk, nc))
+            Yc = Y[:, cs].toarray(); Yc = Yc + N(Bm[:, cs].toarray() - M @ Yc)
+            Xc = X0[:, cs].toarray() - Qc @ Yc; Xs = np.abs(Xc)
+            small = (Xs < drop * Xs.max(axis=0, keepdims=True)) & ~keep_rows[:, None]
+            if budget is not None:
+                topk = np.zeros_like(small)
+                for jj, j in enumerate(range(cs.start, cs.stop)):
+                    c = np.where(keep_rows, -np.inf, Xs[:, jj]); kk = max(int(budget[j]) - int((Xc[keep_rows, jj] != 0).sum()), 0)
+                    if kk > 0: topk[np.argpartition(-c, min(kk, n - 1))[:kk], jj] = True
+                small &= ~topk
+            if cvec is not None: s0 += Xc @ cvec[cs]
+            Xc[small] = 0
+            if cvec is not None: s1 += Xc @ cvec[cs]
+            blocks.append(sp.csc_matrix(Xc))
+        X = sp.hstack(blocks, format='csc')
+        if cvec is not None:
+            ok = (~keep_rows) & (np.abs(s1) > 1e-14); f = np.ones(n); f[ok] = s0[ok] / s1[ok]; X = sp.csc_matrix(sp.diags(f) @ X)
+        D = (Qc.T @ (X0 - X)).tocsc(); yb = []
+        for c0 in range(0, nc, chunk):
+            Yc = QtQ.solve(D[:, c0:min(c0 + chunk, nc)].toarray()); Yc[np.abs(Yc) < 1e-15 * max(np.abs(Yc).max(), 1e-300)] = 0
+            yb.append(sp.csc_matrix(Yc))
+        Y = sp.hstack(yb, format='csc')
+    X = csr(X); X.eliminate_zeros(); return X
+
+
+# ------------------------------------------------------------------ one twin level
+def is_sym(A): return bool(abs(A - A.T).max() <= 1e-12 * abs(A).max())
+
+
+def twin_level(A, meth, B):
+    """returns dict(P, R, Q, C, sym, Bc) for the recommended sparse rule on A with near-kernel B"""
+    A = csr(A); sym = is_sym(A); ml = TG.ml_E(A, meth) if meth not in ('SA', 'UA') else \
+        pyamg.smoothed_aggregation_solver(A, B=B.reshape(-1, 1), max_levels=2, max_coarse=1, keep=True, coarse_solver='splu',
+                                          **({} if meth == 'SA' else dict(smooth=None)))
+    Q, P0, R0, C = complement_B(A, meth, ml, B)
+    Phi = TG.phi_of(Q, P0); keep = np.zeros(A.shape[0], bool); keep[np.unique(Phi.indices)] = True
+    AQ = csr(Q.T @ A @ Q); AQT = csr(AQ.T)
+    if meth in ('RS', 'RSd', 'AIR'):
+        PE, RE = csr(ml.levels[0].P), csr(ml.levels[0].R)
+        if meth == 'AIR':
+            P = flow_sparse(A, Q, PE, AQ, Q.T @ (A @ PE), 1, 0.05, keep, cvec=np.ones(PE.shape[1]))
+            RT = flow_sparse(A, Q, RE.T, AQT, Q.T @ (A.T @ RE.T), 1, 0.01, keep, budget=np.diff(RE.indptr))
+            return dict(P=P, R=csr(RT.T), Q=Q, C=C, sym=sym, Bc=None, AQ=AQ)
+        S0, T0 = PE, RE; cv = np.ones(PE.shape[1]); k, dp = 2, 0.02; Bc = None
+    else:
+        S0, T0 = P0, R0; Bc = np.asarray(Phi @ B).ravel(); cv = Bc; k, dp = 4, 0.05
+    P = flow_sparse(A, Q, S0, AQ, Q.T @ (A @ S0), k, dp, keep, cvec=cv)
+    R = csr(P.T) if sym else csr(flow_sparse(A, Q, T0.T, AQT, Q.T @ (A.T @ T0.T), k, 0.01, keep).T)
+    return dict(P=P, R=R, Q=Q, C=C, sym=sym, Bc=Bc, AQ=AQ)
+
+
+class TwinML:
+    def __init__(self, A, meth, max_coarse=50, max_levels=12):
+        A = csr(A); self.meth = meth; self.L = []; B = np.ones(A.shape[0])
+        while A.shape[0] > max_coarse and len(self.L) < max_levels - 1:
+            lv = twin_level(A, meth, B); lv['A'] = A
+            Ac = csr(lv['R'] @ A @ lv['P']); Ac.data[np.abs(Ac.data) < 1e-14 * np.abs(Ac.data).max()] = 0; Ac.eliminate_zeros()
+            self.L.append(lv)
+            if Ac.shape[0] >= 0.97 * A.shape[0]: A = Ac; break     # stalled coarsening
+            A = Ac; B = lv['Bc'] if lv['Bc'] is not None else np.ones(A.shape[0])
+        self.Acoarse = A; self.lu = spla.splu(sp.csc_matrix(A))
+        for lv in self.L:                                          # smoothers
+            A_ = lv['A']; lv['sa'] = line_solver(A_); lv['sq'] = line_solver(lv['AQ'])
+            if meth == 'AIR':
+                C = lv['C']; lv['sc'] = line_solver(A_[C][:, C]); lv['pre'] = []; lv['post'] = [('q', 'f'), ('q', 'f'), ('C', 'f')]
+            elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
+            else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
+
+    def _sm(self, lv, op, x, b):
+        kind, d = op; r = b - lv['A'] @ x
+        if kind == 'a': return x + lv['sa'](r, d)
+        if kind == 'q': return x + lv['Q'] @ lv['sq'](lv['Q'].T @ r, d)
+        y = np.zeros_like(x); C = lv['C']; y[C] = lv['sc'](r[C], d); return x + y
+
+    def cycle(self, x, b, l=0):
+        if l == len(self.L): return self.lu.solve(b)
+        lv = self.L[l]
+        for op in lv['pre']: x = self._sm(lv, op, x, b)
+        r = b - lv['A'] @ x; x = x + lv['P'] @ self.cycle(np.zeros(lv['P'].shape[1]), lv['R'] @ r, l + 1)
+        for op in lv['post']: x = self._sm(lv, op, x, b)
+        return x
+
+    def stats(self):
+        n0 = self.L[0]['A'].nnz; As = [lv['A'] for lv in self.L] + [self.Acoarse]
+        W = 0.0
+        for lv in self.L:
+            A_ = lv['A']; nn = A_.nnz
+            if self.meth == 'AIR':
+                nC = len(lv['C']); sm = (2 * (A_.shape[0] - nC) + nC) / A_.shape[0]
+            else: sm = 4.0
+            W += (sm + 1) * nn + lv['P'].nnz + lv['R'].nnz
+        W += self.Acoarse.nnz
+        return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0],
+                    W=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
+
+
+# ------------------------------------------------------------------ baselines
+def ml_full(A, meth, max_coarse=50):
+    kw = dict(max_coarse=max_coarse, keep=True, coarse_solver='splu')
+    if meth == 'RS': return pyamg.ruge_stuben_solver(A, **kw)
+    if meth == 'RSd': return pyamg.ruge_stuben_solver(A, interpolation='direct', **kw)
+    if meth == 'AIR': return pyamg.air_solver(A, **kw)
+    if meth == 'SA': return pyamg.smoothed_aggregation_solver(A, **kw)
+    if meth == 'UA': return pyamg.smoothed_aggregation_solver(A, smooth=None, **kw)
+    if meth == 'PW': return pyamg.aggregation.pairwise_solver(A, max_coarse=max_coarse, coarse_solver='splu')
+
+
+def set_blk(ml, meth, full=False):
+    for lev in ml.levels[:-1]:
+        A_ = csr(lev.A)
+        if meth == 'AIR' and not full:
+            F = np.flatnonzero(lev.splitting == 0); ap = line_solver(A_[F][:, F])
+            def mk(ds, A_=A_, F=F, ap=ap):
+                def f(_, x, b):
+                    for d in ds: r = b - A_ @ x; x[F] += ap(r[F], d)
+                return f
+            sw = ((), ('f', 'f'))
+        else:
+            ap = line_solver(A_)
+            def mk(ds, A_=A_, ap=ap):
+                def f(_, x, b):
+                    for d in ds: x += ap(b - A_ @ x, d)
+                return f
+            sw = ((), ('f', 'f')) if meth == 'AIR' else (('f', 'f'), ('f', 'f'))
+        lev.presmoother = mk(sw[0]); lev.postsmoother = mk(sw[1])
+    return ml
+
+
+def set_ff(ml, meth):
+    from pyamg.relaxation.relaxation import gauss_seidel_indexed, gauss_seidel
+    for lev in ml.levels[:-1]:
+        if meth == 'AIR':
+            F = np.flatnonzero(lev.splitting == 0).astype(np.int32)
+            lev.presmoother = lambda A, x, b: None
+            lev.postsmoother = (lambda F: lambda A, x, b: gauss_seidel_indexed(A, x, b, F, iterations=2, sweep='forward'))(F)
+        else:
+            f = lambda A, x, b: gauss_seidel(A, x, b, iterations=2, sweep='forward'); lev.presmoother = f; lev.postsmoother = f
+    return ml
+
+
+def ml_work(ml, meth, sm_kind):
+    """work per V-cycle in nnz(A_0): smoothing sweeps + residual + transfers, + coarsest nnz"""
+    n0 = ml.levels[0].A.nnz; W = 0.0
+    for lev in ml.levels[:-1]:
+        A_ = lev.A; nn = A_.nnz
+        if meth == 'AIR':
+            nC = int(lev.splitting.sum()); sm = (2 * (A_.shape[0] - nC) + nC) / A_.shape[0]
+            if sm_kind == 'blkfull': sm = 2.0
+        else: sm = 4.0
+        W += (sm + 1) * nn + lev.P.nnz + lev.R.nnz
+    W += ml.levels[-1].A.nnz
+    As = [lev.A for lev in ml.levels]
+    return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0], W=W / n0)
+
+
+# ------------------------------------------------------------------ measurement
+def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
+    """rho: asymptotic factor of the error map (b = 0, power iteration); iters: cycles to ||r|| <= tol ||b||, x0 = 0"""
+    n = A.shape[0]; z = np.zeros(n)
+    rho = TG.rho_power(lambda e: cyc(e, z), n, it=it, seed=seed)
+    b = np.random.default_rng(seed + 7).standard_normal(n); x = np.zeros(n); nb = np.linalg.norm(b); its = maxit
+    for i in range(1, maxit + 1):
+        x = cyc(x, b); rr = np.linalg.norm(b - A @ x)
+        if not np.isfinite(rr) or rr > 1e10 * nb: its = None; break
+        if rr <= tol * nb: its = i; break
+    return rho, its
+
+
+def pyamg_cycle(ml):
+    return lambda x, b: ml.solve(b, x0=x, tol=1e-300, maxiter=1, cycle='V', accel=None)
