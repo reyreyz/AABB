@@ -134,8 +134,14 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
     pq, lq, uq = lines(AQ)
     idx = np.arange(A.shape[0]) if Fonly is None else Fonly; pa, la, ua = lines(A[idx][:, idx])
     if Conly is not None: pc, lc, uc = lines(A[Conly][:, Conly])
+    pA, lA, uA = (pa, la, ua) if Fonly is None else lines(A)
     def sw(e, op):
         kind, d = op
+        if kind == 'a':                                # unprojected line-block GS on all of A (A-stable for SPD)
+            r = (A @ e)[pA]; y = np.empty_like(e); y[pA] = (lA if d == 'f' else uA).solve(r); return e - y
+        if kind == 'C':                                # unprojected C-point line GS (AIR's C-relaxation)
+            r = (A @ e)[Conly][pc]; ys = np.empty(len(Conly)); ys[pc] = (lc if d == 'f' else uc).solve(r)
+            y = np.zeros_like(e); y[Conly] = ys; return e - y
         if kind == 'c':                                # projected C-point line GS: y on C, e <- e - (y - P* Phi y)
             r = (A @ e)[Conly][pc]; ys = np.empty(len(Conly)); ys[pc] = (lc if d == 'f' else uc).solve(r)
             y = np.zeros_like(e); y[Conly] = ys; return e - (y - P @ (Phi @ y))
@@ -174,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None):
     """as flow_PR but the dropping acts on the transfer itself: entries of P (R^T) below drop * column max are removed
     on rows outside the support of Phi (so Phi P = I is kept); Y is then recovered from P = P0 - Q Y (least squares,
     exact since the kept P stays in P0 + range Q on the dropped rows only when they are Q-unit rows)."""
@@ -188,7 +194,7 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False):
         def N(Rr):
             Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - M @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
         return N
-    def run(M, B, X0):
+    def run(M, B, X0, k=k, drop=drop, rowsum=rowsum):
         N = solver(M); Y = np.zeros_like(B)
         for _ in range(k):
             Y = Y + N(B - M @ Y); X = X0 - Q @ Y
@@ -200,5 +206,6 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False):
             Y = QtQ.solve(Q.T @ (X0 - X))
         return X0 - Q @ Y
     P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray())
-    RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray())
+    RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray(), k if kR is None else kR,
+             drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR)
     return P, RT.T, (np.abs(P) > 1e-14).sum() / P.shape[1]

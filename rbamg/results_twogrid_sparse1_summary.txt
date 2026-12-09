@@ -1,0 +1,142 @@
+
+### m32: 174 pairs
+sparse E' vs E      better 129 tie 26 worse 19
+   worse: F1 aniso eps1e+00 th0.00 RS  0.052 -> 0.167
+   worse: F1 aniso eps1e+00 th0.00 RSd  0.052 -> 0.167
+   worse: F1 aniso eps1e+00 th0.00 SA  0.121 -> 0.145
+   worse: F1 aniso eps1e-02 th0.00 SA  0.915 -> 7.349
+   worse: F1 aniso eps1e-02 th0.00 UA  0.915 -> 7.349
+   worse: F2 jump layers c1e+06 SA  0.208 -> 0.267
+   worse: F2 jump lognormal c1e+06 AIR  0.025 -> 0.033
+   worse: F3 convdiff const eps1e-02 SA  0.032 -> 0.046
+   worse: F3 convdiff recirc eps1e-02 AIR  0.020 -> 0.024
+   worse: F3 convdiff recirc eps1e-04 AIR  0.035 -> 0.044
+   worse: F6 spacetime adv cfl1 SA  0.000 -> 0.012
+   worse: F6 spacetime adv cfl1 UA  0.000 -> 0.012
+   worse: F6 spacetime adv cfl1 PW  0.000 -> 0.003
+   worse: F6 spacetime adv cfl4 AIR  0.000 -> 0.030
+   worse: F6 spacetime adv cfl4 SA  0.000 -> 0.344
+   worse: F6 spacetime adv cfl4 UA  0.034 -> 0.344
+   worse: F7 graph rgg RS  0.434 -> 0.579
+   worse: F7 graph rgg RSd  0.452 -> 0.579
+   worse: F7 graph rgg AIR  0.348 -> 0.611
+sparse E' vs E_best better 109 tie 31 worse 34
+   worse: F1 aniso eps1e+00 th0.00 RS  0.049 -> 0.167
+   worse: F1 aniso eps1e+00 th0.00 RSd  0.049 -> 0.167
+   worse: F1 aniso eps1e+00 th0.00 SA  0.066 -> 0.145
+   worse: F1 aniso eps1e-02 th0.00 RS  0.031 -> 0.363
+   worse: F1 aniso eps1e-02 th0.00 RSd  0.031 -> 0.363
+   worse: F1 aniso eps1e-02 th0.00 SA  0.010 -> 7.349
+   worse: F1 aniso eps1e-02 th0.00 UA  0.010 -> 7.349
+   worse: F1 aniso eps1e-04 th0.00 RS  0.004 -> 0.012
+   worse: F1 aniso eps1e-04 th0.00 RSd  0.005 -> 0.012
+   worse: F1 aniso eps1e-04 th0.00 SA  0.004 -> 0.023
+   worse: F1 aniso eps1e-04 th0.00 UA  0.004 -> 0.023
+   worse: F1 aniso eps1e-04 th0.79 AIR  0.141 -> 0.177
+   worse: F2 jump layers c1e+06 SA  0.164 -> 0.267
+   worse: F2 jump lognormal c1e+06 RS  0.038 -> 0.052
+   worse: F2 jump lognormal c1e+06 RSd  0.038 -> 0.052
+   worse: F2 jump lognormal c1e+06 AIR  0.014 -> 0.033
+   worse: F3 convdiff const eps1e-02 AIR  0.000 -> 0.008
+   worse: F3 convdiff const eps1e-02 SA  0.020 -> 0.046
+   worse: F3 convdiff const eps1e-04 AIR  0.000 -> 0.005
+   worse: F3 convdiff recirc eps1e-02 AIR  0.000 -> 0.024
+   worse: F3 convdiff recirc eps1e-04 AIR  0.012 -> 0.044
+   worse: F4 transport stagnation UA  0.000 -> 0.002
+   worse: F5 heatflux eps1e-03 AIR  0.100 -> 0.202
+   worse: F5 heatflux eps1e-06 AIR  0.101 -> 0.203
+   worse: F6 spacetime adv cfl1 SA  0.000 -> 0.012
+   worse: F6 spacetime adv cfl1 UA  0.000 -> 0.012
+   worse: F6 spacetime adv cfl1 PW  0.000 -> 0.003
+   worse: F6 spacetime adv cfl4 AIR  0.000 -> 0.030
+   worse: F6 spacetime adv cfl4 SA  0.000 -> 0.344
+   worse: F6 spacetime adv cfl4 UA  0.000 -> 0.344
+   worse: F7 graph rgg RS  0.334 -> 0.579
+   worse: F7 graph rgg RSd  0.362 -> 0.579
+   worse: F7 graph rgg AIR  0.294 -> 0.611
+   worse: F7 graph delaunay AIR  0.060 -> 0.072
+non-trivial wins (E_best >= .2, sparse E' <= E_best/2): 51
+median nnz/col: P_k 10.6, E P 4.6
+   F2 jump      checker c1e+06         AIR  E=0.58 Ebest=0.58 sparseE'=0.000  nnz 4 vs 2
+   F2 jump      checker c1e+02         AIR  E=0.57 Ebest=0.57 sparseE'=0.008  nnz 4 vs 2
+   F3 convdiff  const eps1e+00         PW   E=0.45 Ebest=0.45 sparseE'=0.027  nnz 15 vs 4
+   F3 convdiff  recirc eps1e+00        PW   E=0.47 Ebest=0.47 sparseE'=0.030  nnz 15 vs 4
+   F3 convdiff  recirc eps1e-04        PW   E=0.32 Ebest=0.32 sparseE'=0.023  nnz 6 vs 3
+   F3 convdiff  const eps1e+00         UA   E=0.59 Ebest=0.59 sparseE'=0.055  nnz 18 vs 6
+   F2 jump      lognormal c1e+02       PW   E=0.63 Ebest=0.61 sparseE'=0.056  nnz 13 vs 4
+   F3 convdiff  recirc eps1e+00        UA   E=0.61 Ebest=0.61 sparseE'=0.061  nnz 19 vs 6
+   F2 jump      lognormal c1e+06       UA   E=0.68 Ebest=0.66 sparseE'=0.066  nnz 19 vs 6
+   F3 convdiff  recirc eps1e-02        UA   E=0.63 Ebest=0.63 sparseE'=0.083  nnz 20 vs 6
+   F2 jump      lognormal c1e+02       UA   E=0.62 Ebest=0.59 sparseE'=0.081  nnz 20 vs 6
+   F1 aniso     eps1e+00 th0.00        PW   E=0.54 Ebest=0.53 sparseE'=0.079  nnz 15 vs 4
+   F3 convdiff  recirc eps1e-02        PW   E=0.45 Ebest=0.45 sparseE'=0.068  nnz 13 vs 4
+   F2 jump      lognormal c1e+06       PW   E=0.62 Ebest=0.61 sparseE'=0.094  nnz 12 vs 4
+   F6 spacetime diff cfl1              UA   E=0.36 Ebest=0.26 sparseE'=0.041  nnz 20 vs 6
+   F2 jump      layers c1e+02          UA   E=0.61 Ebest=0.59 sparseE'=0.099  nnz 19 vs 6
+   F7 graph     rgg                    PW   E=0.62 Ebest=0.48 sparseE'=0.082  nnz 14 vs 4
+   F5 heatflux  eps1e-03               PW   E=0.72 Ebest=0.52 sparseE'=0.091  nnz 14 vs 4
+   F5 heatflux  eps1e-06               PW   E=0.72 Ebest=0.52 sparseE'=0.092  nnz 14 vs 4
+   F7 graph     delaunay               PW   E=0.48 Ebest=0.40 sparseE'=0.074  nnz 15 vs 4
+   F1 aniso     eps1e-02 th0.39        UA   E=0.88 Ebest=0.70 sparseE'=0.140  nnz 28 vs 8
+   F5 heatflux  eps1e-03               RSd  E=0.65 Ebest=0.49 sparseE'=0.102  nnz 8 vs 5
+   F5 heatflux  eps1e-06               RSd  E=0.65 Ebest=0.49 sparseE'=0.103  nnz 8 vs 5
+   F7 graph     delaunay               UA   E=0.59 Ebest=0.51 sparseE'=0.107  nnz 36 vs 10
+   F1 aniso     eps1e-02 th0.39        SA   E=0.82 Ebest=0.63 sparseE'=0.140  nnz 28 vs 22
+   F2 jump      checker c1e+02         UA   E=0.95 Ebest=0.93 sparseE'=0.237  nnz 17 vs 6
+   F1 aniso     eps1e-02 th0.39        PW   E=0.86 Ebest=0.68 sparseE'=0.174  nnz 14 vs 4
+   F3 convdiff  recirc eps1e-04        UA   E=0.54 Ebest=0.54 sparseE'=0.143  nnz 17 vs 6
+   F1 aniso     eps1e+00 th0.00        UA   E=0.54 Ebest=0.53 sparseE'=0.145  nnz 33 vs 8
+   F1 aniso     eps1e-04 th0.39        PW   E=0.89 Ebest=0.74 sparseE'=0.219  nnz 16 vs 4
+   F2 jump      checker c1e+06         UA   E=1.00 Ebest=1.00 sparseE'=0.315  nnz 17 vs 6
+   F2 jump      checker c1e+06         SA   E=1.00 Ebest=1.00 sparseE'=0.315  nnz 17 vs 14
+   F1 aniso     eps1e-02 th0.79        PW   E=0.87 Ebest=0.78 sparseE'=0.246  nnz 14 vs 4
+   F2 jump      checker c1e+02         SA   E=0.77 Ebest=0.75 sparseE'=0.237  nnz 17 vs 14
+   F1 aniso     eps1e-04 th0.39        UA   E=0.91 Ebest=0.76 sparseE'=0.253  nnz 28 vs 8
+   F1 aniso     eps1e-02 th0.39        RSd  E=0.89 Ebest=0.73 sparseE'=0.248  nnz 12 vs 7
+   F1 aniso     eps1e-04 th0.39        SA   E=0.87 Ebest=0.71 sparseE'=0.253  nnz 28 vs 22
+   F5 heatflux  eps1e-03               UA   E=0.83 Ebest=0.55 sparseE'=0.203  nnz 33 vs 8
+   F5 heatflux  eps1e-06               UA   E=0.83 Ebest=0.55 sparseE'=0.204  nnz 33 vs 8
+   F1 aniso     eps1e-04 th0.79        PW   E=0.90 Ebest=0.82 sparseE'=0.318  nnz 14 vs 4
+
+### m12_3d: 66 pairs
+sparse E' vs E      better 54 tie 3 worse 9
+   worse: F8 3D helical3d 1e-6 AIR  0.008 -> 0.075
+   worse: F9 3D hard aniso3d rot 1e-3 AIR  0.214 -> 0.364
+   worse: F9 3D hard aniso3d rot 1e-3 SA  0.639 -> 1.741
+   worse: F9 3D hard aniso3d rot 1e-3 UA  0.664 -> 1.741
+   worse: F9 3D hard aniso3d rot 1e-5 AIR  0.215 -> 0.371
+   worse: F9 3D hard aniso3d rot 1e-5 SA  0.646 -> 3.595
+   worse: F9 3D hard aniso3d rot 1e-5 UA  0.670 -> 3.595
+   worse: F9 3D hard heatflux3d fe 1e-6 RS  0.866 -> 9.457
+   worse: F9 3D hard heatflux3d fe 1e-6 RSd  0.860 -> 9.457
+sparse E' vs E_best better 45 tie 7 worse 14
+   worse: F8 3D aniso3d yz 1e-3 AIR  0.000 -> 0.004
+   worse: F8 3D helical3d 1e-6 AIR  0.008 -> 0.075
+   worse: F8 3D poisson3d SA  0.085 -> 0.118
+   worse: F9 3D hard aniso3d rot 1e-3 AIR  0.067 -> 0.364
+   worse: F9 3D hard aniso3d rot 1e-3 SA  0.392 -> 1.741
+   worse: F9 3D hard aniso3d rot 1e-3 UA  0.416 -> 1.741
+   worse: F9 3D hard aniso3d rot 1e-5 AIR  0.069 -> 0.371
+   worse: F9 3D hard aniso3d rot 1e-5 SA  0.400 -> 3.595
+   worse: F9 3D hard aniso3d rot 1e-5 UA  0.424 -> 3.595
+   worse: F9 3D hard convdiff3d helical 1e-4 AIR  0.011 -> 0.019
+   worse: F9 3D hard convdiff3d recirc 1e-4 AIR  0.007 -> 0.014
+   worse: F9 3D hard heatflux3d fe 1e-6 RS  0.765 -> 9.457
+   worse: F9 3D hard heatflux3d fe 1e-6 RSd  0.764 -> 9.457
+   worse: F9 3D hard heatflux3d fe 1e-6 AIR  0.046 -> 0.167
+non-trivial wins (E_best >= .2, sparse E' <= E_best/2): 14
+median nnz/col: P_k 10.9, E P 5.6
+   F8 3D        aniso3d z 1e-4         PW   E=0.39 Ebest=0.38 sparseE'=0.046  nnz 11 vs 4
+   F8 3D        aniso3d z 1e-2         PW   E=0.39 Ebest=0.38 sparseE'=0.057  nnz 11 vs 4
+   F8 3D        helical3d 1e-6         PW   E=0.40 Ebest=0.32 sparseE'=0.061  nnz 12 vs 4
+   F8 3D        poisson3d              PW   E=0.28 Ebest=0.27 sparseE'=0.082  nnz 12 vs 4
+   F8 3D        helical3d 1e-6         UA   E=0.57 Ebest=0.36 sparseE'=0.121  nnz 27 vs 8
+   F9 3D hard   convdiff3d recirc 1e-4 UA   E=0.48 Ebest=0.48 sparseE'=0.187  nnz 22 vs 8
+   F8 3D        poisson3d              UA   E=0.34 Ebest=0.30 sparseE'=0.118  nnz 27 vs 8
+   F9 3D hard   heatflux3d fe 1e-6     PW   E=0.73 Ebest=0.65 sparseE'=0.273  nnz 18 vs 4
+   F9 3D hard   convdiff3d recirc 1e-4 SA   E=0.44 Ebest=0.44 sparseE'=0.187  nnz 22 vs 26
+   F9 3D hard   convdiff3d recirc 1e-4 RSd  E=0.45 Ebest=0.45 sparseE'=0.201  nnz 3 vs 3
+   F9 3D hard   convdiff3d recirc 1e-4 RS   E=0.45 Ebest=0.45 sparseE'=0.201  nnz 3 vs 3
+   F9 3D hard   aniso3d rot 1e-3       RSd  E=0.69 Ebest=0.44 sparseE'=0.202  nnz 14 vs 11
+   F9 3D hard   aniso3d rot 1e-5       RSd  E=0.69 Ebest=0.45 sparseE'=0.207  nnz 14 vs 11
+   F8 3D        aniso3d z 1e-2         UA   E=0.71 Ebest=0.70 sparseE'=0.344  nnz 23 vs 8
