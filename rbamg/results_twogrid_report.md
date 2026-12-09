@@ -1,0 +1,62 @@
+# Two-grid E vs E′ — overnight report
+
+E is a literature AMG method (pyamg two-level hierarchy, exact coarse solve): RS, RS-direct, AIR, SA, UA, PW.
+E′ = E(P′, R′, M′) keeps E's coarse/complement split (C/F injection complement, or root complement r0 for aggregation).
+
+## 1. Objects
+* Q: complement basis (C/F: F-injection; aggregation r0: unit vectors at non-root points + root differences), A_Q = QᵀAQ.
+* Limit transfers: P* = (I − Q A_Q⁻¹QᵀA)P₀, R* = R₀(I − AQ A_Q⁻¹Qᵀ); QᵀAP* = 0, R*AQ = 0.
+* Φ: local functional with ΦQ = 0, ΦP₀ = I (C/F: injection), valid for every P′ = P₀ + QY.
+* Coarse correction C′ = I − P′(R′AP′)⁻¹R′A.
+
+## 2. Key identity (exact transfers)
+In the basis [P* Q], C* = diag(0, I) and a smoother x ← x − Q N QᵀA x is diag(I, S_Q): ρ(E′) = ρ(S_Q,post S_Q,pre), S_Q = I − N A_Q.
+So with exact transfers **only the smoother on A_Q matters**, which drove every fix below.
+
+## 3. Smoothers (each fixed per method / symmetry of A, never per problem)
+| symbol | sweep | meaning |
+|---|---|---|
+| q | line-block GS on A_Q | blocks = chains of mutually strong couplings (≤ 2 strongest neighbours/point), stays in range Q |
+| p | (I − P*Φ) M_B | the paper's projected smoother M′ = QQ†M, M_B = line-block GS on A |
+| a | M_B on A, unprojected | stable with inexact P′ |
+| c / C | projected / plain C-point line GS | AIR's C-relaxation |
+
+Why two same-direction sweeps (ff) instead of fb: for 2-cyclic A_FF (5-point stencils), forward GS = (red, black) updates and
+updating a colour twice in a row = once, so fb = RBR ≈ one GS sweep (ρ_J²) while ff = RBRB (ρ_J⁴). Check (AIR, convdiff ε=1e-2):
+ρ_fb = 0.0547, ρ_ff = 0.0030 ≈ 0.0547². Forward and backward pairs give the same ρ (no wind information used).
+
+## 4. Exact-transfer results (`results_twogrid_final.md`)
+Rules: RS/RSd → p,p | p,p ; AIR → post q,q,c (cost 2n_F+n_C = AIR's FFC) ; SA/UA/PW → symmetric A: p,p|p,p, nonsymmetric: p,q_b|q_b,p.
+E_best = E with the best of {as shipped, point GS ff, line-block GS, full-A line GS}: the matched-smoother baseline.
+
+| set | pairs | vs E: better/tie/worse | vs E_best: better/tie/worse | non-trivial wins (E_best ≥ 0.2, E′ ≤ E_best/2) |
+|---|---|---|---|---|
+| 2D m=32 | 174 | 143 / 30 / 1 | 131 / 42 / 1 | 63 |
+| 3D m=12 | 66 | 64 / 2 / 0 | 57 / 9 / 0 | 26 |
+
+Only loss: SA, convdiff const ε=1e-2: E_best 0.020 (E with forward GS, which here is the downwind ordering) vs E′ 0.044.
+
+Mesh dependence (`results_twogrid_meshdep.jsonl`), m = 32 → 48 → 64: E degrades, E′ flat, e.g.
+heat flux RS 0.31→0.41→0.50 vs 0.014→0.022→0.025; aniso θ=.39 SA 0.82→0.87→0.89 vs 0.030→0.031→0.035;
+recirc ε=1e-4 PW 0.32→0.37→0.41 vs 0.015→0.028→0.016; checker 1e6 SA 1.00 vs 0.06–0.10.
+
+## 5. Sparse transfers (`results_twogrid_sparse2_summary.txt`)
+P* is dense; the flow P_{j+1} = P_j − Q N_B Qᵀ A P_j (symmetric line-block GS on A_Q), started from E's own P_E for C/F
+(k=1) or from T for aggregation (k=2), entries < 5% of the column max dropped on non-core rows with **row-sum rescaling**
+(keeps ΦP = I and the near-kernel), R = Pᵀ for symmetric A (AIR keeps its own R_E: dropping R destroys R*AQ ≈ 0).
+Projected sweeps are unstable once P′ ≠ P* (I − P′Φ is an oblique, non-A-stable projector): sparse rules use only a and q
+sweeps (symmetric order for symmetric A) and C-relaxation for AIR.
+
+| set | pairs | vs E | vs E_best | non-trivial wins | median nnz/col P′ vs E's P |
+|---|---|---|---|---|---|
+| 2D m=32 | 174 | 142 / 30 / 2 | 118 / 34 / 22 | 56 | 10.7 vs 4.6 |
+| 3D m=12 | 66 | 61 / 5 / 0 | 51 / 10 / 5 | 13 | 10.9 vs 5.6 |
+
+Examples: recirc ε=1e-4 RS 0.87 → 0.001 at equal width (3 vs 3); heat flux RSd 0.65 → 0.051 (8 vs 5);
+rgg RS 0.43 → 0.056 (16 vs 8); aniso θ=.39 PW 0.86 → 0.12 (14 vs 4); checker 1e2 AIR 0.57 → 0.013 (4 vs 2).
+Losses vs E_best are mostly small-ρ cases (≤ 0.07, where E_best uses a line smoother) plus SA aniso θ=.79 (0.37 → 0.42).
+
+## 6. Caveats
+* Two-grid only, exact coarse solve; ρ by power iteration (300 its).
+* Sparse E′ transfers are ~2.3× wider than E's: per-cycle cost of R′AP′ is higher; no work-normalised comparison yet.
+* The smoother rules were chosen after seeing results on this problem set (fixed per method/symmetry, but not blind).
