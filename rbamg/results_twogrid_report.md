@@ -143,6 +143,15 @@ already reaches ≤ 0.02, plus grid-aligned SA/UA (coarse-space/sparsity limit a
 3D m=16: 63 / 1 of 66; all 39 pairs with ρ_E ≥ 0.2 better (median 3.3×, min 1.61×). Every per-work loss has ρ_E ≤ 0.15 (29 of 33 have ρ_E < 0.1):
 E is already fast there and the twin's extra P/R/A_c nnz (median W 6.9 vs 5.7) is not repaid.
 
+### AIR with a flowed sparse R (v7, `results_twogrid_sparse7_summary.txt`)
+Diagnosis (aniso ε=1e-4 θ=0, m=64): the sparse P (6 nnz/col) is not the bottleneck — with exact R* it gives 0.025 (exact twin 0.026);
+with R_E it gives 0.28–0.58. ‖R_E A Q‖ = 0.020 vs 0 for R*, though R_E and R* differ by only 1.7 %. v7: R flowed like P (kR=1),
+drop 0.01, NO row-sum (the earlier "dropping R breaks AIR" was the row-sum rescale) → ‖R A Q‖ 0.012, 8.8 nnz/row (R_E 11.7), ρ 0.039.
+2D m=64, 29 problems: v7 vs v2 better 11 / worse 1; vs E_best 15/1 (v2 11/5); non-trivial wins 6 → 11
+(e.g. aniso ε=1e-4 θ=.79 0.151 → 0.045, heat flux 0.109 → 0.045, delaunay 0.077 → 0.040, isotropic 0.213 → 0.103 at 35 nnz/row R).
+3D m=16, 11 problems: 2/2 — aniso3d rot gets worse (0.039 → 0.067/0.088) with R at half R_E's nnz; heatflux3d improves 0.080 → 0.055.
+Rule: AIR v7 in 2D; mixed in 3D (kept as is, reported both).
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).

@@ -4,3 +4,6 @@
 {"fam": "F2 jump", "prob": "lognormal c1e+02", "m": 64, "method": "AIR", "nnzP": 4.9375, "nnzR": 4.9375, "nnzRE": 4.9375, "rho_sp": 1.0006264305882392e-14, "t": 35.4109263420105}
 {"fam": "F3 convdiff", "prob": "const eps1e-02", "m": 64, "method": "AIR", "nnzP": 4.9375, "nnzR": 4.9375, "nnzRE": 4.9375, "rho_sp": 7.386719049022918e-16, "t": 54.11783814430237}
 {"fam": "F3 convdiff", "prob": "recirc eps1e-02", "m": 64, "method": "AIR", "nnzP": 4.9375, "nnzR": 4.9375, "nnzRE": 4.9375, "rho_sp": 4.182293263303359e-15, "t": 35.41583204269409}
+{"fam": "F4 transport", "prob": "stagnation", "m": 64, "method": "AIR", "nnzP": 2.6103896103896105, "nnzR": 2.6690550828481863, "nnzRE": 2.6157635467980294, "rho_sp": 6.373079009075655e-16, "t": 24.205025911331177}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "m": 64, "method": "AIR", "nnzP": 5.369171695008228, "nnzR": 12.01700493691717, "nnzRE": 11.825013713658803, "rho_sp": 0.04544806332491741, "t": 48.90052247047424}
+{"fam": "F6 spacetime", "prob": "diff cfl1", "m": 64, "method": "AIR", "nnzP": 3.984375, "nnzR": 3.984375, "nnzRE": 3.984375, "rho_sp": 8.641577156174833e-17, "t": 25.257813453674316}

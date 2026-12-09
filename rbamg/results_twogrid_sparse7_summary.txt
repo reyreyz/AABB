@@ -1,0 +1,24 @@
+
+## 2D m=64 AIR, 29 problems: v7 vs v2 11/1; vs E: v2 15/0 v7 16/0; vs E_best: v2 11/5 v7 15/1
+median nnz/row R: R_E 4.9, v7 4.9; nnz/col P 4.9
+non-trivial wins: v2 6, v7 11
+  F1 aniso   eps1e-04 th0.00          E 0.520 Ebest 0.085 exact 0.026 | v2 0.281 -> v7 0.039 (R nnz 8.8 vs 11.7)
+  F1 aniso   eps1e+00 th0.00          E 0.723 Ebest 0.723 exact 0.089 | v2 0.213 -> v7 0.103 (R nnz 34.8 vs 16.4)
+  F1 aniso   eps1e-04 th0.79          E 0.463 Ebest 0.146 exact 0.015 | v2 0.151 -> v7 0.045 (R nnz 16.3 vs 16.4)
+  F1 aniso   eps1e-02 th0.79          E 0.448 Ebest 0.135 exact 0.014 | v2 0.101 -> v7 0.035 (R nnz 16.3 vs 16.4)
+  F5 heatflux eps1e-06                 E 0.718 Ebest 0.166 exact 0.028 | v2 0.109 -> v7 0.045 (R nnz 12.0 vs 11.8)
+  F5 heatflux eps1e-03                 E 0.718 Ebest 0.176 exact 0.029 | v2 0.108 -> v7 0.045 (R nnz 12.1 vs 11.9)
+  F7 graph   rgg                      E 0.335 Ebest 0.247 exact 0.163 | v2 0.153 -> v7 0.115 (R nnz 20.5 vs 14.9)
+  F7 graph   delaunay                 E 0.213 Ebest 0.075 exact 0.034 | v2 0.077 -> v7 0.040 (R nnz 15.0 vs 12.0)
+  F3 convdiff recirc eps1e-04          E 0.052 Ebest 0.022 exact 0.000 | v2 0.051 -> v7 0.017 (R nnz 3.3 vs 2.7)
+  F1 aniso   eps1e-02 th0.00          E 0.199 Ebest 0.065 exact 0.025 | v2 0.042 -> v7 0.038 (R nnz 8.9 vs 11.7)
+  F4 transport stagnation               E 0.007 Ebest 0.001 exact 0.000 | v2 0.002 -> v7 0.000 (R nnz 2.7 vs 2.6)
+  F1 aniso   eps1e-04 th0.39          E 0.569 Ebest 0.553 exact 0.000 | v2 0.040 -> v7 0.042 (R nnz 8.8 vs 8.8)
+
+## 3D m=16 AIR, 11 problems: v7 vs v2 2/2; vs E: v2 9/0 v7 9/0; vs E_best: v2 5/3 v7 6/2
+median nnz/row R: R_E 6.1, v7 6.1; nnz/col P 5.8
+non-trivial wins: v2 3, v7 1
+  F9 3D hard heatflux3d fe 1e-6       E 0.346 Ebest 0.069 exact 0.038 | v2 0.080 -> v7 0.055 (R nnz 13.6 vs 25.9)
+  F9 3D hard convdiff3d recirc 1e-4   E 0.031 Ebest 0.009 exact 0.000 | v2 0.026 -> v7 0.018 (R nnz 2.7 vs 2.6)
+  F9 3D hard aniso3d rot 1e-5         E 0.222 Ebest 0.111 exact 0.011 | v2 0.039 -> v7 0.067 (R nnz 20.9 vs 39.7)
+  F9 3D hard aniso3d rot 1e-3         E 0.221 Ebest 0.107 exact 0.011 | v2 0.039 -> v7 0.088 (R nnz 19.7 vs 39.7)
