@@ -45,7 +45,10 @@ Weighted complement vs root complement (symmetric aggregation pairs): better on 
 ratio 0.59 / 0.54, 0 losses vs E_best; e.g. jump3d SA 0.30 → 0.033, layers 1e6 PW 0.114 → 0.018, aniso θ=.79 SA 0.21 → 0.10.
 It is worse on nonsymmetric convection (3D convdiff), hence r0 there.
 
-Only loss: SA, convdiff const ε=1e-2: E_best 0.020 (E with forward GS, which here is the downwind ordering) vs E′ 0.044.
+Best-vs-best (E′ also allowed the best of its own smoother options per problem, exactly as E_best is): 2D m=32 better 132,
+tie 42, worse 0; 3D m=12 better 58, tie 8, worse 0.
+
+Only loss (fixed rules): SA, convdiff const ε=1e-2: E_best 0.020 (E with forward GS, which here is the downwind ordering) vs E′ 0.044.
 
 Mesh dependence (`results_twogrid_meshdep.jsonl`), m = 32 → 48 → 64: E degrades, E′ flat, e.g.
 heat flux RS 0.31→0.41→0.50 vs 0.014→0.022→0.025; aniso θ=.39 SA 0.82→0.87→0.89 vs 0.030→0.031→0.035;
