@@ -74,6 +74,10 @@ of E′, much slower than E's. **Failure:** checker 1e6 with SA/PW at m ≥ 48 (
 E itself 1.00/0.6). E's aggregates miss the per-square near-kernel; only exact Q-elimination recovers it, and any
 truncation (column- or row-wise, with/without row-sum, pattern-restricted energy minimisation) loses it.
 
+Negative: the √diag-weighted complement does **not** help sparse transfers: its A_Q is poorly conditioned for the line-GS
+flow (q-only smoothing 0.6–1.0), so k = 1–2 steps stay far from P* (checker 0.999, rgg SA 0.66 even with dense-ish P);
+sparse rules therefore keep the root complement r0.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
