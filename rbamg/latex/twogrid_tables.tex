@@ -1,0 +1,36 @@
+\begin{table}[t]\centering\small\caption{Two-grid convergence factors over all problem/method pairs. Better / tie / worse uses a tie band $|\Delta\rho|\le 2\cdot10^{-3}$. ``Hard'' pairs have reference $\rho\ge 0.1$.}\label{tab:summary}
+\begin{tabular}{l rr rr}\toprule & \multicolumn{2}{c}{2D, $m=64$ (174 pairs)} & \multicolumn{2}{c}{3D, $m=16$ (66 pairs)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} & exact $E^\prime$ & sparse $E^\prime$ & exact $E^\prime$ & sparse $E^\prime$\\ \midrule
+\multicolumn{5}{l}{\emph{reference $E$}}\\
+\quad better / tie / worse & 140 / 34 / 0 & 139 / 34 / 1 & 64 / 2 / 0 & 64 / 2 / 0\\
+\quad hard pairs & 105 & 105 & 43 & 43\\
+\quad hard: $\rho^\prime\le\rho_{\mathrm{ref}}/2$ & 104 & 90 & 41 & 36\\
+\quad hard: $\rho^\prime\le\rho_{\mathrm{ref}}/10$ & 74 & 31 & 28 & 7\\
+\quad hard: geo-mean $\rho_{\mathrm{ref}}/\rho^\prime$ & 38.3 & 7.3 & 28.8 & 8.4\\
+\multicolumn{5}{l}{\emph{reference $E_{\mathrm{best}}$}}\\
+\quad better / tie / worse & 132 / 41 / 1 & 125 / 35 / 14 & 57 / 9 / 0 & 53 / 9 / 4\\
+\quad hard pairs & 94 & 94 & 39 & 39\\
+\quad hard: $\rho^\prime\le\rho_{\mathrm{ref}}/2$ & 91 & 78 & 35 & 31\\
+\quad hard: $\rho^\prime\le\rho_{\mathrm{ref}}/10$ & 61 & 20 & 18 & 4\\
+\quad hard: geo-mean $\rho_{\mathrm{ref}}/\rho^\prime$ & 29.6 & 5.3 & 16.4 & 4.3\\
+\midrule
+median $\rho^\prime$ & 0.004 & 0.037 & 0.009 & 0.043\\
+median $\rho(E)$ / $\rho(E_{\mathrm{best}})$ & \multicolumn{2}{c}{0.335 / 0.142} & \multicolumn{2}{c}{0.433 / 0.192}\\
+median nnz/col of $P$ & -- & 12.8 & -- & 11.9\\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[t]\centering\small\caption{Sparse $E^\prime$ per method: better / tie / worse and median $\rho$.}\label{tab:method}
+\begin{tabular}{l cc ccc cc ccc}\toprule & \multicolumn{5}{c}{2D, $m=64$} & \multicolumn{5}{c}{3D, $m=16$}\\ \cmidrule(lr){2-6}\cmidrule(lr){7-11}
+method & vs $E$ & vs $E_{\mathrm{best}}$ & $\rho(E)$ & $\rho(E_{\mathrm{best}})$ & $\rho^\prime$ & vs $E$ & vs $E_{\mathrm{best}}$ & $\rho(E)$ & $\rho(E_{\mathrm{best}})$ & $\rho^\prime$\\ \midrule
+RS & 24 / 5 / 0 & 23 / 5 / 1 & 0.054 & 0.022 & 0.000 & 11 / 0 / 0 & 10 / 1 / 0 & 0.045 & 0.020 & 0.001\\
+RSd & 24 / 5 / 0 & 23 / 5 / 1 & 0.054 & 0.022 & 0.000 & 11 / 0 / 0 & 10 / 1 / 0 & 0.045 & 0.020 & 0.001\\
+AIR & 16 / 13 / 0 & 15 / 13 / 1 & 0.052 & 0.022 & 0.004 & 9 / 2 / 0 & 5 / 3 / 3 & 0.027 & 0.011 & 0.007\\
+SA & 25 / 3 / 1 & 19 / 3 / 7 & 0.254 & 0.119 & 0.108 & 11 / 0 / 0 & 8 / 2 / 1 & 0.733 & 0.552 & 0.221\\
+UA & 25 / 4 / 0 & 22 / 4 / 3 & 0.681 & 0.669 & 0.108 & 11 / 0 / 0 & 10 / 1 / 0 & 0.766 & 0.581 & 0.221\\
+PW & 25 / 4 / 0 & 23 / 5 / 1 & 0.557 & 0.535 & 0.097 & 11 / 0 / 0 & 10 / 1 / 0 & 0.434 & 0.430 & 0.067\\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[t]\centering\small\caption{Work-normalised comparison: digits per unit work $-\log_{10}\rho/W$, with $W$ = smoothing sweeps $+1+(\mathrm{nnz}P+\mathrm{nnz}R+\mathrm{nnz}A_c)/\mathrm{nnz}A$.}\label{tab:work}
+\begin{tabular}{l cc}\toprule & 2D, $m=64$ & 3D, $m=16$\\ \midrule
+per-work rate better / worse (all pairs) & 143 / 31 & 63 / 1\\
+median $W$: $E$ / sparse $E^\prime$ & 5.74 / 6.89 & 5.73 / 6.68\\
+$\rho(E)\ge0.2$: $E^\prime$ better per work & 95 of 95 & 39 of 39\\
+$\rho(E)\ge0.2$: speed-up median / min & 4.5$\times$ / 1.11$\times$ & 3.3$\times$ / 1.61$\times$\\
+\bottomrule\end{tabular}\end{table}

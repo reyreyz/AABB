@@ -2,7 +2,7 @@
 Writes latex/figures/twogrid_stats_{scatter,ratio,work,meshdep}.png and results_twogrid_stats.md"""
 import json, glob, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 COL = {'RS': '#257de0', 'RSd': '#00b894', 'AIR': '#f47230', 'SA': '#ee7fac', 'UA': '#f2a600', 'PW': '#008a17'}
-plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': .6})
+plt.rcParams.update({'font.family': 'serif', 'font.serif': ['DejaVu Serif'], 'mathtext.fontset': 'cm', 'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': .6})
 def L(pat, key): return {(r['fam'], r['prob'], r['method']): r for f in glob.glob(pat) for r in map(json.loads, open(f)) if key in r}
 def dataset(d2, d, dF, air):
     F = L('results_twogrid_final_%s.jsonl' % dF, 'rhoE'); W = L('results_twogrid_work_rec_%s.jsonl' % d, 'WT')
@@ -17,28 +17,30 @@ def dataset(d2, d, dF, air):
     return rows
 D = {'2D m=64': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D m=16': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
 fl = 1e-4; cl = lambda x: np.maximum(np.asarray(x, float), fl)
-# 1. scatter E_best vs E' (sparse filled, exact hollow)
-fig, ax = plt.subplots(1, 2, figsize=(10, 4.6), constrained_layout=True)
-for a, (lab, rows) in zip(ax, D.items()):
-    for m, c in COL.items():
-        r = [x for x in rows if x['m'] == m]
-        a.scatter(cl([x['B'] for x in r]), cl([x['S'] for x in r]), s=22, color=c, label=m, edgecolor='white', linewidth=.6, zorder=3)
-        a.scatter(cl([x['B'] for x in r]), cl([x['X'] for x in r]), s=14, facecolor='none', edgecolor=c, linewidth=.8, alpha=.6, zorder=2)
-    t = np.logspace(-4, 0, 50); a.plot(t, t, color='#666', lw=1); a.plot(t, t / 2, color='#999', lw=.8, ls='--'); a.plot(t, t / 10, color='#bbb', lw=.8, ls=':')
-    a.text(0.5, 0.62, 'equal', color='#666', fontsize=8, rotation=38); a.text(0.6, 0.21, '÷2', color='#888', fontsize=8); a.text(0.6, 0.042, '÷10', color='#999', fontsize=8)
-    a.set(xscale='log', yscale='log', xlim=(fl, 1.05), ylim=(fl, 1.05), xlabel='ρ(E_best)  (best of E, point-GS ff, line-block GS)', ylabel="ρ(E′)", title='%s, %d pairs' % (lab, len(rows)))
-ax[0].legend(title='method (filled: sparse E′, hollow: exact E′)', fontsize=8, title_fontsize=8, loc='upper left', frameon=False)
-fig.savefig('latex/figures/twogrid_stats_scatter.png', dpi=200)
-# 2. distribution of improvement factor rho(E_best)/rho(E') for hard pairs (E_best >= 0.1)
-fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True); bins = np.logspace(-1, 3, 25)
-for a, (lab, rows) in zip(ax, D.items()):
-    h = [x for x in rows if x['B'] >= 0.1]
-    a.hist([x['B'] / max(x['X'], fl) for x in h], bins=bins, color='#b6d5f8', edgecolor='white', label='exact E′')
-    a.hist([x['B'] / max(x['S'], fl) for x in h], bins=bins, color='#257de0', edgecolor='white', alpha=.9, label='sparse E′ (recommended rule)')
-    a.axvline(1, color='#666', lw=1); a.axvline(2, color='#999', lw=.8, ls='--')
-    a.set(xscale='log', xlabel='ρ(E_best) / ρ(E′)  (> 1: E′ better)', ylabel='pairs', title='%s, %d hard pairs (ρ(E_best) ≥ 0.1)' % (lab, len(h)))
-ax[0].legend(frameon=False, fontsize=8)
-fig.savefig('latex/figures/twogrid_stats_ratio.png', dpi=200)
+REF = {'E': (r'$\rho(E)$  (method as shipped)', 'E'), 'B': (r'$\rho(E_{\mathrm{best}})$  (best of $E$, $E_{\mathrm{ff}}$, $E_{\mathrm{blk}}$)', 'E_best')}
+def save(fig, name): fig.savefig('latex/figures/%s.png' % name, dpi=200); fig.savefig('latex/figures/%s.pdf' % name)
+for ref, (xl, tag) in REF.items():
+    fig, ax = plt.subplots(1, 2, figsize=(10, 4.6), constrained_layout=True)
+    for a, (lab, rows) in zip(ax, D.items()):
+        for m, c in COL.items():
+            r = [x for x in rows if x['m'] == m]
+            a.scatter(cl([x[ref] for x in r]), cl([x['S'] for x in r]), s=22, color=c, label=m, edgecolor='white', linewidth=.6, zorder=3)
+            a.scatter(cl([x[ref] for x in r]), cl([x['X'] for x in r]), s=14, facecolor='none', edgecolor=c, linewidth=.8, alpha=.6, zorder=2)
+        t = np.logspace(-4, 0, 50); a.plot(t, t, color='#666', lw=1); a.plot(t, t / 2, color='#999', lw=.8, ls='--'); a.plot(t, t / 10, color='#bbb', lw=.8, ls=':')
+        a.text(0.2, 0.32, '=', color='#666', fontsize=9); a.text(0.45, 0.13, r'$\div 2$', color='#888', fontsize=8); a.text(0.45, 0.027, r'$\div 10$', color='#999', fontsize=8)
+        a.set(xscale='log', yscale='log', xlim=(fl, 1.05), ylim=(fl, 1.05), xlabel=xl, ylabel=r"$\rho(E')$", title='%s, %d pairs' % (lab, len(rows)))
+    ax[0].legend(title="filled: sparse $E'$, hollow: exact $E'$", fontsize=8, title_fontsize=8, loc='upper left', frameon=False)
+    save(fig, 'twogrid_stats_scatter_%s' % tag)
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True); bins = np.logspace(-1, 3.5, 28)
+    for a, (lab, rows) in zip(ax, D.items()):
+        h = [x for x in rows if x[ref] >= 0.1]
+        a.hist([x[ref] / max(x['X'], fl) for x in h], bins=bins, color='#b6d5f8', edgecolor='white', label="exact $E'$")
+        a.hist([x[ref] / max(x['S'], fl) for x in h], bins=bins, color='#257de0', edgecolor='white', alpha=.9, label="sparse $E'$")
+        a.axvline(1, color='#666', lw=1); a.axvline(2, color='#999', lw=.8, ls='--')
+        a.set(xscale='log', xlabel=r"$\rho(%s)\,/\,\rho(E')$   ($>1$: $E'$ better)" % ('E' if ref == 'E' else r'E_{\mathrm{best}}'), ylabel='pairs',
+              title=r'%s, %d hard pairs ($\rho(%s)\geq 0.1$)' % (lab, len(h), 'E' if ref == 'E' else r'E_{\mathrm{best}}'))
+    ax[0].legend(frameon=False, fontsize=8)
+    save(fig, 'twogrid_stats_ratio_%s' % tag)
 # 3. work-normalised: digits per unit work, E vs sparse E'
 fig, ax = plt.subplots(1, 2, figsize=(10, 4.4), constrained_layout=True)
 for a, (lab, rows) in zip(ax, D.items()):
@@ -46,9 +48,9 @@ for a, (lab, rows) in zip(ax, D.items()):
         r = [x for x in rows if x['m'] == m and x['WE']]
         a.scatter([-np.log10(max(x['E'], 1e-6)) / x['WE'] for x in r], [-np.log10(max(x['S'], 1e-6)) / x['WT'] for x in r], s=22, color=c, label=m, edgecolor='white', linewidth=.6)
     t = np.linspace(0, 1.2, 10); a.plot(t, t, color='#666', lw=1)
-    a.set(xlim=(0, 1.0), ylim=(0, 1.0), xlabel='digits gained per unit work, E   (−log10 ρ / W; ρ floored at 1e-6)', ylabel="digits per unit work, sparse E′", title=lab)
+    a.set(xlim=(0, 1.0), ylim=(0, 1.0), xlabel=r'digits per unit work, $E$:  $-\log_{10}\rho/W$', ylabel=r"digits per unit work, sparse $E'$", title=lab)
 ax[0].legend(fontsize=8, frameon=False, loc='lower right')
-fig.savefig('latex/figures/twogrid_stats_work.png', dpi=200)
+save(fig, 'twogrid_stats_work')
 # 4. mesh dependence
 M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for r in map(json.loads, open('results_twogrid_meshdep_sparse.jsonl')) if 'rho_sp' in r]
 cases = sorted({(r['fam'], r['prob'], r['method']) for r in M})
@@ -58,13 +60,13 @@ fig, ax = plt.subplots(nr, nc, figsize=(12, 2.9 * nr), constrained_layout=True, 
 for a in ax[len(cases):]: a.axis('off')
 for a, cs in zip(ax, cases):
     g = sorted([r for r in M if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m']); gs = sorted([r for r in MS if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m'])
-    a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label='E')
-    if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label='E line-GS', ms=4)
-    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label='sparse E′ (v2 rule)')
-    a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label='exact E′')
+    a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label=r'$E$')
+    if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label=r'$E_{\mathrm{blk}}$ (line GS)', ms=4)
+    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label="sparse $E'$ (v2 rule)")
+    a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label="exact $E'$")
     a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1], cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
-[a.set_ylabel('two-grid ρ') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
-fig.savefig('latex/figures/twogrid_stats_meshdep.png', dpi=200)
+[a.set_ylabel(r'two-grid $\rho$') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
+save(fig, 'twogrid_stats_meshdep')
 # statistics
 out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v7 in 2D / v2 in 3D). Tie band |Δρ| ≤ 2e-3.', '']
 for lab, rows in D.items():

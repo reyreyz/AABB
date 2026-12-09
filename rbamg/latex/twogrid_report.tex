@@ -1,0 +1,82 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,float,caption,lmodern,longtable}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\Ebest}{E_{\mathrm{best}}}
+\title{Two-grid AMG: methods $E$ versus twins $E'$}
+\author{}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Setting}
+Each literature method $E$ (pyamg two-level: Ruge--St\"uben RS, RS with distance-two interpolation RSd,
+AIR, smoothed aggregation SA, unsmoothed aggregation UA, pairwise PW; exact coarse solve) supplies
+a tentative transfer pair $(P_0,R_0)$ and a complement basis $Q$ with $\Phi Q = 0$, $\Phi P_0 = I$
+(C/F: $Q$ injects F-points; aggregation: unit vectors at non-root points plus root differences).
+With $A_Q = Q^{\top}AQ$ the limit transfers are
+\[
+  P^\ast = \bigl(I - Q A_Q^{-1} Q^{\top} A\bigr) P_0, \qquad
+  R^\ast = R_0 \bigl(I - A Q A_Q^{-1} Q^{\top}\bigr),
+\]
+so $R^\ast A Q = 0$ and $Q^{\top} A P^\ast = 0$. The twin $E' = E(P',R',M')$ uses these transfers and a
+smoother acting on the complement. For exact transfers $\rho(E') = \rho(S_{Q,\mathrm{post}} S_{Q,\mathrm{pre}})$,
+i.e.\ the compatible-relaxation rate of the complement (verified to four digits, e.g.\ $0.0136/0.0136$).
+
+\paragraph{Sparse $E'$.} $P^\ast$ is approximated by $k$ steps of the flow
+$P_{j+1} = P_j - Q N_B Q^{\top} A P_j$ ($N_B$: symmetric line-block Gauss--Seidel on $A_Q$), dropping
+entries below a fraction of the column maximum on non-root rows after each step and rescaling each row
+so that $(P\,\Phi\mathbf 1)_i$ keeps its pre-drop value (the coarse representative of the near-kernel
+constant; for SA $\Phi\mathbf 1 = \sqrt{|\mathrm{agg}|}\neq\mathbf 1_c$). Fixed rule per method, never per problem:
+RS/RSd: $k=2$, drop $0.02$ from $E$'s $P_E$; SA/UA/PW: $k=4$, drop $0.05$ from the tentative $T$;
+AIR: $k=1$, drop $0.05$, and in 2D a flowed sparse $R$ (drop $0.01$, no rescale), in 3D $R=R_E$.
+$R = P^{\top}$ for symmetric $A$.
+
+\paragraph{Baselines.} $E$ is the method as shipped; $\Ebest$ is the best of $E$, $E$ with point
+Gauss--Seidel ``ff'' sweeps, and $E$ with line-block Gauss--Seidel (F-lines and full lines for AIR).
+Problems: anisotropic diffusion (aligned and rotated), jump coefficients (checkerboard, layers, lognormal,
+contrast up to $10^6$), convection--diffusion, transport, heat flux, space--time, graph Laplacians,
+3D anisotropy, jumps, rotated anisotropy and helical/recirculating flow.
+
+\section{Summary}
+\input{twogrid_tables.tex}
+
+Tables~\ref{tab:summary}--\ref{tab:work} collect the statistics; Figures~\ref{fig:scE}--\ref{fig:mesh} show them.
+Against $E$, the sparse twin is worse on one of 174 pairs in 2D and none of 66 in 3D; the exact twin is never worse.
+Against the strongest baseline $\Ebest$ the sparse twin loses on 14 (2D) and 4 (3D) pairs, mostly
+where $\Ebest$ is already below $0.02$, and on grid-aligned anisotropy with SA/UA, where a sparse $P$
+cannot carry the long-range weights along strong lines that SA's square aggregates require
+(exact twin $0.004$, sparse $0.32$, $\Ebest$ $0.12$).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_stats_scatter_E.pdf}
+\caption{$\rho(E')$ against $\rho(E)$. Filled: sparse $E'$; hollow: exact $E'$. Lines: equal, $\div2$, $\div10$; values below $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:scE}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_stats_scatter_E_best.pdf}
+\caption{$\rho(E')$ against $\rho(\Ebest)$.}\label{fig:scB}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_stats_ratio_E.pdf}\\[2mm]
+\includegraphics[width=\textwidth]{figures/twogrid_stats_ratio_E_best.pdf}
+\caption{Improvement factor on hard pairs: top against $E$, bottom against $\Ebest$.}\label{fig:ratio}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_stats_work.pdf}
+\caption{Digits gained per unit work, $-\log_{10}\rho/W$, for $E$ and sparse $E'$ ($\rho$ floored at $10^{-6}$; the cluster near $0.87$ is $\rho'\approx0$).}\label{fig:work}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_stats_meshdep.pdf}
+\caption{Mesh dependence, $m=32,48,64$, hard cases. The sparse curves use the earlier v2 rule; the
+checkerboard spikes are the failure fixed by the $\Phi\mathbf 1$ rescale (current rule: $0.20$ at $m=64$).}\label{fig:mesh}
+\end{figure}
+
+\clearpage
+\input{twogrid_cases.tex}
+\end{document}
