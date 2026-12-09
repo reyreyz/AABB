@@ -180,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False, Pphi=None):
     """Bc (n_c x r): after dropping, each non-core row gets the minimum-norm correction on its kept pattern that restores
     (X Bc)_i to its pre-drop value (multi-vector generalisation of the row-sum rescale; applied to P only).
     wdrop: compare entries in the energy scale |x_ij| sqrt(a_ii) (relative to its column max) instead of |x_ij|.
@@ -188,7 +188,7 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
     on rows outside the support of Phi (so Phi P = I is kept); Y is then recovered from P = P0 - Q Y (least squares,
     exact since the kept P stays in P0 + range Q on the dropped rows only when they are Q-unit rows)."""
     from emap_q import block_parts
-    A = csr(A); AQ = csr(Q.T @ A @ Q); Phi = TG.phi_of(Q, P0); core = np.unique(Phi.indices)
+    A = csr(A); AQ = csr(Q.T @ A @ Q); Phi = TG.phi_of(Q, P0 if Pphi is None else Pphi); core = np.unique(Phi.indices)   # Pphi: start P0 need not satisfy Phi P0 = I (e.g. SA's smoothed P_E)
     keep_rows = np.zeros(A.shape[0], bool); keep_rows[core] = True
     QtQ = spla.splu(sp.csc_matrix(Q.T @ Q)); dsq = np.sqrt(np.abs(A.diagonal()))
     def solver(M):

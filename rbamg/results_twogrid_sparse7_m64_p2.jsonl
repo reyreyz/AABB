@@ -1,0 +1,5 @@
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 64, "method": "AIR", "nnzP": 6.8447265625, "nnzR": 8.751953125, "nnzRE": 8.751953125, "rho_sp": 0.03265053127012826, "t": 33.75879263877869}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "m": 64, "method": "AIR", "nnzP": 6.8447265625, "nnzR": 8.751953125, "nnzRE": 8.751953125, "rho_sp": 0.04226717885723898, "t": 34.59030079841614}
+{"fam": "F2 jump", "prob": "checker c1e+06", "m": 64, "method": "AIR", "nnzP": 4.71875, "nnzR": 4.71875, "nnzRE": 4.71875, "rho_sp": 1.4509708799961958e-06, "t": 40.00137543678284}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "m": 64, "method": "AIR", "nnzP": 4.9375, "nnzR": 4.9375, "nnzRE": 4.9375, "rho_sp": 1.0006264305882392e-14, "t": 35.4109263420105}
+{"fam": "F3 convdiff", "prob": "const eps1e-02", "m": 64, "method": "AIR", "nnzP": 4.9375, "nnzR": 4.9375, "nnzRE": 4.9375, "rho_sp": 7.386719049022918e-16, "t": 54.11783814430237}
