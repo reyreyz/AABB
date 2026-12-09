@@ -1,0 +1,177 @@
+F1 aniso     eps1e+00 th0.00      RS   E=0.054 Ebest=0.051 Etw=0.002 better
+F1 aniso     eps1e+00 th0.00      RSd  E=0.054 Ebest=0.051 Etw=0.002 better
+F1 aniso     eps1e+00 th0.00      AIR  E=0.723 Ebest=0.723 Etw=0.089 better
+F1 aniso     eps1e+00 th0.00      SA   E=0.123 Ebest=0.073 Etw=0.023 better
+F1 aniso     eps1e+00 th0.00      UA   E=0.637 Ebest=0.636 Etw=0.023 better
+F1 aniso     eps1e+00 th0.00      PW   E=0.629 Ebest=0.621 Etw=0.008 better
+F1 aniso     eps1e-02 th0.00      RS   E=0.983 Ebest=0.395 Etw=0.004 better
+F1 aniso     eps1e-02 th0.00      RSd  E=0.982 Ebest=0.395 Etw=0.004 better
+F1 aniso     eps1e-02 th0.00      AIR  E=0.199 Ebest=0.065 Etw=0.025 better
+F1 aniso     eps1e-02 th0.00      SA   E=0.940 Ebest=0.119 Etw=0.004 better
+F1 aniso     eps1e-02 th0.00      UA   E=0.940 Ebest=0.150 Etw=0.004 better
+F1 aniso     eps1e-02 th0.00      PW   E=0.742 Ebest=0.291 Etw=0.004 better
+F1 aniso     eps1e-02 th0.39      RS   E=0.821 Ebest=0.732 Etw=0.031 better
+F1 aniso     eps1e-02 th0.39      RSd  E=0.950 Ebest=0.892 Etw=0.031 better
+F1 aniso     eps1e-02 th0.39      AIR  E=0.417 Ebest=0.403 Etw=0.000 better
+F1 aniso     eps1e-02 th0.39      SA   E=0.889 Ebest=0.808 Etw=0.079 better
+F1 aniso     eps1e-02 th0.39      UA   E=0.940 Ebest=0.872 Etw=0.079 better
+F1 aniso     eps1e-02 th0.39      PW   E=0.926 Ebest=0.854 Etw=0.020 better
+F1 aniso     eps1e-02 th0.79      RS   E=0.279 Ebest=0.212 Etw=0.000 better
+F1 aniso     eps1e-02 th0.79      RSd  E=0.236 Ebest=0.221 Etw=0.000 better
+F1 aniso     eps1e-02 th0.79      AIR  E=0.448 Ebest=0.135 Etw=0.014 better
+F1 aniso     eps1e-02 th0.79      SA   E=0.572 Ebest=0.520 Etw=0.116 better
+F1 aniso     eps1e-02 th0.79      UA   E=0.957 Ebest=0.929 Etw=0.116 better
+F1 aniso     eps1e-02 th0.79      PW   E=0.936 Ebest=0.904 Etw=0.011 better
+F1 aniso     eps1e-04 th0.00      RS   E=0.992 Ebest=0.004 Etw=0.004 tie
+F1 aniso     eps1e-04 th0.00      RSd  E=0.992 Ebest=0.006 Etw=0.004 better
+F1 aniso     eps1e-04 th0.00      AIR  E=0.520 Ebest=0.085 Etw=0.026 better
+F1 aniso     eps1e-04 th0.00      SA   E=0.992 Ebest=0.004 Etw=0.004 tie
+F1 aniso     eps1e-04 th0.00      UA   E=0.992 Ebest=0.004 Etw=0.004 tie
+F1 aniso     eps1e-04 th0.00      PW   E=0.744 Ebest=0.004 Etw=0.004 tie
+F1 aniso     eps1e-04 th0.39      RS   E=0.904 Ebest=0.840 Etw=0.043 better
+F1 aniso     eps1e-04 th0.39      RSd  E=0.972 Ebest=0.926 Etw=0.043 better
+F1 aniso     eps1e-04 th0.39      AIR  E=0.569 Ebest=0.553 Etw=0.000 better
+F1 aniso     eps1e-04 th0.39      SA   E=0.939 Ebest=0.884 Etw=0.102 better
+F1 aniso     eps1e-04 th0.39      UA   E=0.966 Ebest=0.917 Etw=0.102 better
+F1 aniso     eps1e-04 th0.39      PW   E=0.958 Ebest=0.907 Etw=0.025 better
+F1 aniso     eps1e-04 th0.79      RS   E=0.361 Ebest=0.305 Etw=0.000 better
+F1 aniso     eps1e-04 th0.79      RSd  E=0.252 Ebest=0.235 Etw=0.000 better
+F1 aniso     eps1e-04 th0.79      AIR  E=0.463 Ebest=0.146 Etw=0.015 better
+F1 aniso     eps1e-04 th0.79      SA   E=0.716 Ebest=0.683 Etw=0.140 better
+F1 aniso     eps1e-04 th0.79      UA   E=0.974 Ebest=0.952 Etw=0.140 better
+F1 aniso     eps1e-04 th0.79      PW   E=0.962 Ebest=0.939 Etw=0.013 better
+F2 jump      checker c1e+02       RS   E=0.065 Ebest=0.018 Etw=0.003 better
+F2 jump      checker c1e+02       RSd  E=0.065 Ebest=0.018 Etw=0.003 better
+F2 jump      checker c1e+02       AIR  E=0.556 Ebest=0.519 Etw=0.000 better
+F2 jump      checker c1e+02       SA   E=0.799 Ebest=0.766 Etw=0.019 better
+F2 jump      checker c1e+02       UA   E=0.951 Ebest=0.946 Etw=0.019 better
+F2 jump      checker c1e+02       PW   E=0.553 Ebest=0.552 Etw=0.006 better
+F2 jump      checker c1e+06       RS   E=0.067 Ebest=0.015 Etw=0.002 better
+F2 jump      checker c1e+06       RSd  E=0.067 Ebest=0.015 Etw=0.002 better
+F2 jump      checker c1e+06       AIR  E=0.570 Ebest=0.517 Etw=0.000 better
+F2 jump      checker c1e+06       SA   E=1.000 Ebest=1.000 Etw=0.026 better
+F2 jump      checker c1e+06       UA   E=1.000 Ebest=1.000 Etw=0.026 better
+F2 jump      checker c1e+06       PW   E=0.557 Ebest=0.557 Etw=0.007 better
+F2 jump      layers c1e+02        RS   E=0.047 Ebest=0.019 Etw=0.003 better
+F2 jump      layers c1e+02        RSd  E=0.047 Ebest=0.019 Etw=0.003 better
+F2 jump      layers c1e+02        AIR  E=0.152 Ebest=0.152 Etw=0.000 better
+F2 jump      layers c1e+02        SA   E=0.254 Ebest=0.227 Etw=0.019 better
+F2 jump      layers c1e+02        UA   E=0.677 Ebest=0.672 Etw=0.019 better
+F2 jump      layers c1e+02        PW   E=0.595 Ebest=0.590 Etw=0.007 better
+F2 jump      layers c1e+06        RS   E=0.047 Ebest=0.018 Etw=0.003 better
+F2 jump      layers c1e+06        RSd  E=0.047 Ebest=0.018 Etw=0.003 better
+F2 jump      layers c1e+06        AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F2 jump      layers c1e+06        SA   E=0.270 Ebest=0.245 Etw=0.024 better
+F2 jump      layers c1e+06        UA   E=0.669 Ebest=0.664 Etw=0.024 better
+F2 jump      layers c1e+06        PW   E=0.602 Ebest=0.598 Etw=0.011 better
+F2 jump      lognormal c1e+02     RS   E=0.045 Ebest=0.021 Etw=0.003 better
+F2 jump      lognormal c1e+02     RSd  E=0.045 Ebest=0.021 Etw=0.003 better
+F2 jump      lognormal c1e+02     AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F2 jump      lognormal c1e+02     SA   E=0.150 Ebest=0.109 Etw=0.014 better
+F2 jump      lognormal c1e+02     UA   E=0.691 Ebest=0.687 Etw=0.014 better
+F2 jump      lognormal c1e+02     PW   E=0.654 Ebest=0.645 Etw=0.015 better
+F2 jump      lognormal c1e+06     RS   E=0.058 Ebest=0.039 Etw=0.002 better
+F2 jump      lognormal c1e+06     RSd  E=0.058 Ebest=0.039 Etw=0.002 better
+F2 jump      lognormal c1e+06     AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F2 jump      lognormal c1e+06     SA   E=0.160 Ebest=0.115 Etw=0.011 better
+F2 jump      lognormal c1e+06     UA   E=0.695 Ebest=0.690 Etw=0.011 better
+F2 jump      lognormal c1e+06     PW   E=0.609 Ebest=0.601 Etw=0.019 better
+F7 graph     rgg                  RS   E=0.339 Ebest=0.288 Etw=0.024 better
+F7 graph     rgg                  RSd  E=0.407 Ebest=0.356 Etw=0.024 better
+F7 graph     rgg                  AIR  E=0.335 Ebest=0.247 Etw=0.163 better
+F7 graph     rgg                  SA   E=0.618 Ebest=0.498 Etw=0.238 better
+F7 graph     rgg                  UA   E=0.715 Ebest=0.641 Etw=0.238 better
+F7 graph     rgg                  PW   E=0.597 Ebest=0.546 Etw=0.002 better
+F7 graph     delaunay             RS   E=0.335 Ebest=0.252 Etw=0.013 better
+F7 graph     delaunay             RSd  E=0.338 Ebest=0.255 Etw=0.013 better
+F7 graph     delaunay             AIR  E=0.213 Ebest=0.075 Etw=0.034 better
+F7 graph     delaunay             SA   E=0.395 Ebest=0.277 Etw=0.118 better
+F7 graph     delaunay             UA   E=0.606 Ebest=0.524 Etw=0.118 better
+F7 graph     delaunay             PW   E=0.479 Ebest=0.391 Etw=0.003 better
+F3 convdiff  const eps1e+00       RS   E=0.045 Ebest=0.021 Etw=0.000 better
+F3 convdiff  const eps1e+00       RSd  E=0.045 Ebest=0.021 Etw=0.000 better
+F3 convdiff  const eps1e+00       AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e+00       SA   E=0.150 Ebest=0.110 Etw=0.054 better
+F3 convdiff  const eps1e+00       UA   E=0.673 Ebest=0.669 Etw=0.054 better
+F3 convdiff  const eps1e+00       PW   E=0.483 Ebest=0.483 Etw=0.005 better
+F3 convdiff  const eps1e-02       RS   E=0.031 Ebest=0.022 Etw=0.000 better
+F3 convdiff  const eps1e-02       RSd  E=0.031 Ebest=0.022 Etw=0.000 better
+F3 convdiff  const eps1e-02       AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-02       SA   E=0.058 Ebest=0.045 Etw=0.060 WORSE
+F3 convdiff  const eps1e-02       UA   E=0.355 Ebest=0.294 Etw=0.060 better
+F3 convdiff  const eps1e-02       PW   E=0.353 Ebest=0.306 Etw=0.135 better
+F3 convdiff  const eps1e-04       RS   E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-04       RSd  E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-04       AIR  E=0.010 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-04       SA   E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-04       UA   E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  const eps1e-04       PW   E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  recirc eps1e+00      RS   E=0.045 Ebest=0.021 Etw=0.000 better
+F3 convdiff  recirc eps1e+00      RSd  E=0.045 Ebest=0.021 Etw=0.000 better
+F3 convdiff  recirc eps1e+00      AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  recirc eps1e+00      SA   E=0.150 Ebest=0.109 Etw=0.071 better
+F3 convdiff  recirc eps1e+00      UA   E=0.681 Ebest=0.679 Etw=0.071 better
+F3 convdiff  recirc eps1e+00      PW   E=0.490 Ebest=0.490 Etw=0.007 better
+F3 convdiff  recirc eps1e-02      RS   E=0.038 Ebest=0.038 Etw=0.000 better
+F3 convdiff  recirc eps1e-02      RSd  E=0.038 Ebest=0.038 Etw=0.000 better
+F3 convdiff  recirc eps1e-02      AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F3 convdiff  recirc eps1e-02      SA   E=0.139 Ebest=0.139 Etw=0.077 better
+F3 convdiff  recirc eps1e-02      UA   E=0.692 Ebest=0.690 Etw=0.077 better
+F3 convdiff  recirc eps1e-02      PW   E=0.539 Ebest=0.535 Etw=0.062 better
+F3 convdiff  recirc eps1e-04      RS   E=0.960 Ebest=0.960 Etw=0.000 better
+F3 convdiff  recirc eps1e-04      RSd  E=0.960 Ebest=0.960 Etw=0.000 better
+F3 convdiff  recirc eps1e-04      AIR  E=0.052 Ebest=0.022 Etw=0.000 better
+F3 convdiff  recirc eps1e-04      SA   E=0.365 Ebest=0.365 Etw=0.132 better
+F3 convdiff  recirc eps1e-04      UA   E=0.677 Ebest=0.677 Etw=0.132 better
+F3 convdiff  recirc eps1e-04      PW   E=0.405 Ebest=0.405 Etw=0.016 better
+F4 transport curved               RS   E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport curved               RSd  E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport curved               AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport curved               SA   E=0.010 Ebest=0.004 Etw=0.000 better
+F4 transport curved               UA   E=0.001 Ebest=0.000 Etw=0.000 tie
+F4 transport curved               PW   E=0.007 Ebest=0.000 Etw=0.000 tie
+F4 transport stagnation           RS   E=0.034 Ebest=0.004 Etw=0.000 better
+F4 transport stagnation           RSd  E=0.034 Ebest=0.004 Etw=0.000 better
+F4 transport stagnation           AIR  E=0.007 Ebest=0.001 Etw=0.000 tie
+F4 transport stagnation           SA   E=0.046 Ebest=0.046 Etw=0.000 better
+F4 transport stagnation           UA   E=0.050 Ebest=0.000 Etw=0.000 tie
+F4 transport stagnation           PW   E=0.043 Ebest=0.042 Etw=0.000 better
+F4 transport jump                 RS   E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport jump                 RSd  E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport jump                 AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F4 transport jump                 SA   E=0.076 Ebest=0.076 Etw=0.009 better
+F4 transport jump                 UA   E=0.217 Ebest=0.217 Etw=0.009 better
+F4 transport jump                 PW   E=0.000 Ebest=0.000 Etw=0.000 tie
+F5 heatflux  eps1e-03             RS   E=0.503 Ebest=0.359 Etw=0.024 better
+F5 heatflux  eps1e-03             RSd  E=0.864 Ebest=0.791 Etw=0.024 better
+F5 heatflux  eps1e-03             AIR  E=0.718 Ebest=0.176 Etw=0.029 better
+F5 heatflux  eps1e-03             SA   E=0.813 Ebest=0.683 Etw=0.233 better
+F5 heatflux  eps1e-03             UA   E=0.910 Ebest=0.820 Etw=0.233 better
+F5 heatflux  eps1e-03             PW   E=0.872 Ebest=0.779 Etw=0.086 better
+F5 heatflux  eps1e-06             RS   E=0.504 Ebest=0.361 Etw=0.025 better
+F5 heatflux  eps1e-06             RSd  E=0.865 Ebest=0.794 Etw=0.025 better
+F5 heatflux  eps1e-06             AIR  E=0.718 Ebest=0.166 Etw=0.028 better
+F5 heatflux  eps1e-06             SA   E=0.819 Ebest=0.687 Etw=0.235 better
+F5 heatflux  eps1e-06             UA   E=0.912 Ebest=0.823 Etw=0.235 better
+F5 heatflux  eps1e-06             PW   E=0.874 Ebest=0.781 Etw=0.087 better
+F6 spacetime adv cfl1             RS   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl1             RSd  E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl1             AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl1             SA   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl1             UA   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl1             PW   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             RS   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             RSd  E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             SA   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             UA   E=0.002 Ebest=0.000 Etw=0.000 tie
+F6 spacetime adv cfl4             PW   E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime diff cfl1            RS   E=0.035 Ebest=0.028 Etw=0.000 better
+F6 spacetime diff cfl1            RSd  E=0.035 Ebest=0.028 Etw=0.000 better
+F6 spacetime diff cfl1            AIR  E=0.000 Ebest=0.000 Etw=0.000 tie
+F6 spacetime diff cfl1            SA   E=0.120 Ebest=0.051 Etw=0.042 better
+F6 spacetime diff cfl1            UA   E=0.375 Ebest=0.310 Etw=0.042 better
+F6 spacetime diff cfl1            PW   E=0.141 Ebest=0.066 Etw=0.000 better
+2D m=64 pairs 174 vs E_best better 132 worse 1 | worse than E 0 | non-trivial wins 81 | errors 0 []
+
+[exited with code 0]
