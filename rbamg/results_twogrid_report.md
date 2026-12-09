@@ -26,13 +26,18 @@ updating a colour twice in a row = once, so fb = RBR ≈ one GS sweep (ρ_J²) w
 ρ_fb = 0.0547, ρ_ff = 0.0030 ≈ 0.0547². Forward and backward pairs give the same ρ (no wind information used).
 
 ## 4. Exact-transfer results (`results_twogrid_final.md`)
-Rules: RS/RSd → p,p | p,p ; AIR → post q,q,c (cost 2n_F+n_C = AIR's FFC) ; SA/UA/PW → symmetric A: p,p|p,p, nonsymmetric: p,q_b|q_b,p.
+Rules: RS/RSd → p,p | p,p ; AIR → post q,q,c (cost 2n_F+n_C = AIR's FFC) ; SA/UA/PW → symmetric A: √diag-weighted complement
+(Φ_a = w_aᵀ, w = diag(A)^½, Q = span{e_j − (w_j/w_r)e_r}), p,p|p,p ; nonsymmetric: root complement r0, p,q_b|q_b,p.
 E_best = E with the best of {as shipped, point GS ff, line-block GS, full-A line GS}: the matched-smoother baseline.
 
 | set | pairs | vs E: better/tie/worse | vs E_best: better/tie/worse | non-trivial wins (E_best ≥ 0.2, E′ ≤ E_best/2) |
 |---|---|---|---|---|
-| 2D m=32 | 174 | 143 / 30 / 1 | 131 / 42 / 1 | 63 |
-| 3D m=12 | 66 | 64 / 2 / 0 | 57 / 9 / 0 | 26 |
+| 2D m=32 | 174 | 143 / 30 / 1 | 131 / 42 / 1 | 66 |
+| 3D m=12 | 66 | 64 / 2 / 0 | 57 / 9 / 0 | 27 |
+
+Weighted complement vs root complement (symmetric aggregation pairs): better on 30/45 (2D) and 20/27 (3D), geo-mean ρ
+ratio 0.59 / 0.54, 0 losses vs E_best; e.g. jump3d SA 0.30 → 0.033, layers 1e6 PW 0.114 → 0.018, aniso θ=.79 SA 0.21 → 0.10.
+It is worse on nonsymmetric convection (3D convdiff), hence r0 there.
 
 Only loss: SA, convdiff const ε=1e-2: E_best 0.020 (E with forward GS, which here is the downwind ordering) vs E′ 0.044.
 

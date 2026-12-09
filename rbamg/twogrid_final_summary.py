@@ -1,7 +1,8 @@
 """Final two-grid table E vs E' under FIXED rules (chosen per method and per symmetry of A, never per problem):
   RS, RSd        : C/F complement, projected line-block GS on A, ff | ff                         (pblk)
   AIR            : C/F complement, post only: line-GS on A_FF, line-GS on A_FF, projected C sweep (QQC; cost 2nF+nC = AIR's FFC)
-  SA, UA, PW     : root complement r0;  A symmetric -> pblk;  A nonsymmetric -> C = pf qb | qb pf
+  SA, UA, PW     : A symmetric -> sqrt(diag A)-weighted aggregate complement (Phi_a = w_a^T), pblk;
+                   A nonsymmetric -> root complement r0, C = pf qb | qb pf
                    (q = line-block GS on A_Q, p = projected line-block GS on A)
 E      : pyamg as shipped.   E_best : min over E with {its default smoothing, point GS ff, line-block GS, full-A line GS (AIR)}.
 usage: python twogrid_final_summary.py [out.md]"""
@@ -12,7 +13,7 @@ def load(f):
     except FileNotFoundError: return {}
 lines = []; p = lambda s='': lines.append(s)
 for suf, title in (('m32', '2D, m = 32 (n = 1024)'), ('m12_3d', '3D, m = 12 (n = 1728)')):
-    ff, bk, pb, mx = (load('results_twogrid_%s_%s.jsonl' % (k, suf)) for k in ('ff', 'blk', 'pb', 'mix'))
+    ff, bk, pb, mx, wc = (load('results_twogrid_%s_%s.jsonl' % (k, suf)) for k in ('ff', 'blk', 'pb', 'mix', 'wcomp'))
     qq = {(k[0], k[1]): v for k, v in load('results_twogrid_airqqc_%s.jsonl' % suf).items()}
     rows = {}
     for k, b in bk.items():
@@ -21,7 +22,7 @@ for suf, title in (('m32', '2D, m = 32 (n = 1024)'), ('m12_3d', '3D, m = 12 (n =
         meth = k[2]
         if meth in ('RS', 'RSd'): tw = c.get('rho_twpb')
         elif meth == 'AIR': tw = qq.get((k[0], k[1]), {}).get('rho_QQC')
-        else: tw = (c.get('rho_twpb') if d.get('sym') else d.get('rho_C')) if d else None
+        else: tw = (wc.get(k, {}).get('rho_w') if d.get('sym') else d.get('rho_C')) if d else None
         if tw is not None: rows[k] = (b['rhoE'], min(Es), tw)
     p('## %s — %d (problem, method) pairs' % (title, len(rows)))
     for j, nm in ((0, 'E (as shipped)'), (1, 'E_best (E with its best smoother option)')):
