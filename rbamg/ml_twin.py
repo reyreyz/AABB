@@ -94,13 +94,18 @@ def flow_sparse(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, chu
 def is_sym(A): return bool(abs(A - A.T).max() <= 1e-12 * abs(A).max())
 
 
-def twin_level(A, meth, B, local=False):
+def twin_level(A, meth, B, local=False, pcap=False, capf=1.0, capfix=None):
     """returns dict(P, R, Q, C, sym, Bc) for the recommended sparse rule on A with near-kernel B"""
     A = csr(A); sym = is_sym(A); ml = TG.ml_E(A, meth) if meth not in ('SA', 'UA') else \
         pyamg.smoothed_aggregation_solver(A, B=B.reshape(-1, 1), max_levels=2, max_coarse=1, keep=True, coarse_solver='splu',
                                           **({} if meth == 'SA' else dict(smooth=None)))
     Q, P0, R0, C = complement_B(A, meth, ml, B)
-    flow = (lambda *a, **k: flow_local(*a, **k)[0]) if local else flow_sparse
+    def flow(A_, Q_, X0, *a, **k):
+        if pcap:                                     # cap column j at capf x nnz of the literature method's own column (C/F: P_E / R_E^T;
+            Z = sp.csc_matrix(X0)                    #   aggregation: one smoothing step of T, i.e. nnz(|A| |T|)[:, j])
+            if meth in ('SA', 'UA', 'PW'): G = csr(abs(A_)); G.data[:] = 1; Zb = csr(abs(Z)); Zb.data[:] = 1; Z = sp.csc_matrix(G @ Zb)
+            k['colcap'] = np.ceil(capf * np.diff(Z.indptr)).astype(int) if capfix is None else np.full(Z.shape[1], int(capfix))
+        return flow_local(A_, Q_, X0, *a, **k)[0] if (local or pcap) else flow_sparse(A_, Q_, X0, *a, **k)
     Phi = TG.phi_of(Q, P0); keep = np.zeros(A.shape[0], bool); keep[np.unique(Phi.indices)] = True
     AQ = csr(Q.T @ A @ Q); AQT = csr(AQ.T)
     if meth in ('RS', 'RSd', 'AIR'):
@@ -117,12 +122,70 @@ def twin_level(A, meth, B, local=False):
     return dict(P=P, R=R, Q=Q, C=C, sym=sym, Bc=Bc, AQ=AQ)
 
 
+def _filter_path(A, C, drop):
+    """symmetric A. A dropped off-diagonal a_ij > 0 contributes -a(e_i-e_j)(e_i-e_j)^T; removing it and adding a to a_ii, a_jj
+    gives A + a(e_i-e_j)(e_i-e_j)^T >= A.  A dropped a_ij = -w < 0 is the edge w(e_i-e_j)(e_i-e_j)^T; it is rerouted through
+    a kept common neighbour k using (u+v)(u+v)^T <= (1+t)uu^T + (1+1/t)vv^T  (u = e_i-e_k, v = e_k-e_j), i.e. edge (i,k)
+    gains w(1+t), edge (k,j) gains w(1+1/t), t = c_ik/c_kj (equal relative growth).  Hence A_f >= A (coarse correction cannot
+    overshoot) and A_f 1 = A 1 (constants kept).  Edges with no common neighbour are kept."""
+    n = A.shape[0]; r, c, v = C.row, C.col, C.data
+    up = drop & (r < c); keepm = ~drop & (r != c)
+    K = csr((np.where(v[keepm] < 0, -v[keepm], 0.0), (r[keepm], c[keepm])), shape=(n, n)); K.eliminate_zeros(); K.sort_indices()
+    keys = np.repeat(np.arange(n), np.diff(K.indptr)).astype(np.int64) * n + K.indices; kv = K.data
+    di, dj, dv = r[up], c[up], v[up]
+    dD = np.zeros(n); rows, cols, vals = [], [], []
+    pos = dv > 0                                      # positive entries: pair lumping
+    np.add.at(dD, di[pos], dv[pos]); np.add.at(dD, dj[pos], dv[pos])
+    ng = np.flatnonzero(~pos); I, J, W = di[ng], dj[ng], -dv[ng]
+    deg = np.diff(K.indptr)[I]; E = np.repeat(np.arange(len(ng)), deg)
+    off = np.repeat(K.indptr[I], deg) + (np.arange(deg.sum()) - np.repeat(np.cumsum(deg) - deg, deg))
+    kk = K.indices[off]; cik = kv[off]; q = J[E].astype(np.int64) * n + kk
+    p = np.clip(np.searchsorted(keys, q), 0, len(keys) - 1); ckj = np.where(keys[p] == q, kv[p], 0.0)
+    sc = np.minimum(cik, ckj); o = np.lexsort((-sc, E)); first = np.r_[True, E[o][1:] != E[o][:-1]][:len(o)]
+    sel = o[first]; sel = sel[sc[sel] > 0]; e = E[sel]
+    found = np.zeros(len(ng), bool); found[e] = True
+    i_, j_, k_, w_ = I[e], J[e], kk[sel], W[e]; t = cik[sel] / ckj[sel]
+    gik, gkj = w_ * (1 + t), w_ * (1 + 1 / t)
+    for (a_, b_, g) in ((i_, k_, gik), (k_, j_, gkj)):
+        rows += [a_, b_]; cols += [b_, a_]; vals += [-g, -g]; np.add.at(dD, a_, g); np.add.at(dD, b_, g)
+    np.add.at(dD, i_, -w_); np.add.at(dD, j_, -w_)
+    kd = ~drop; nf = ng[~found]                       # restore unrerouted negative entries (both triangles)
+    rows += [di[nf], dj[nf]]; cols += [dj[nf], di[nf]]; vals += [dv[nf], dv[nf]]
+    B = csr((v[kd], (r[kd], c[kd])), shape=(n, n))
+    if rows: B = B + csr((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
+    return csr(B + sp.diags(dD))
+
+
+def filter_lump(A, tol, mode='abs'):
+    """drop off-diagonal a_ij with |a_ij| < tol * sqrt(m_i m_j), m_i = max_k!=i |a_ik| (symmetric criterion).
+    mode 'sum': add a_ij to a_ii (row sums kept; can lower the energy -> coarse correction may overshoot).
+    mode 'abs': add |a_ij| to a_ii (each dropped pair adds |a|(e_i + s e_j)(e_i + s e_j)^T >= 0, so the filtered operator is
+                >= the Galerkin one in the Loewner order for symmetric A: the coarse correction cannot overshoot)."""
+    A = csr(A, copy=True); A.sum_duplicates(); A.sort_indices(); C = sp.coo_matrix(A, copy=True); off = C.row != C.col; a = np.abs(C.data) * off
+    mx = np.zeros(A.shape[0]); np.maximum.at(mx, C.row, a)
+    drop = off & (a < tol * np.sqrt(mx[C.row] * mx[C.col]))
+    if mode == 'path' and is_sym(A):                 # SPD- and constant-preserving rerouting (edge-Laplacian view):
+        return _filter_path(A, C, drop)
+    if mode in ('strong', 'path'):                             # distribute the dropped mass of row i over its kept strong couplings,
+        n = A.shape[0]; dsum = np.bincount(C.row[drop], C.data[drop], n)          # proportionally to a_ik (row sums kept,
+        st = off & ~drop & (a >= 0.25 * mx[C.row])                                  # diagonal untouched); then symmetrise
+        ssum = np.bincount(C.row[st], C.data[st], n); val = C.data.copy()           # if A was symmetric
+        ok = st & (np.abs(ssum[C.row]) > 1e-300); val[ok] += dsum[C.row[ok]] * C.data[ok] / ssum[C.row[ok]]
+        nos = np.abs(ssum) <= 1e-300; keep = ~drop
+        B = csr((val[keep], (C.row[keep], C.col[keep])), shape=A.shape) + sp.diags(np.where(nos, dsum, 0))
+        if is_sym(A): B = (B + B.T) / 2
+        return csr(B)
+    lump = np.bincount(C.row[drop], (np.abs(C.data) if mode == 'abs' else C.data)[drop], A.shape[0])
+    B = csr((C.data[~drop], (C.row[~drop], C.col[~drop])), shape=A.shape); return csr(B + sp.diags(lump))
+
+
 class TwinML:
-    def __init__(self, A, meth, max_coarse=50, max_levels=12, local=False):
+    def __init__(self, A, meth, max_coarse=50, max_levels=12, local=False, pcap=False, afilt=0.0, capf=1.0, cap0=False, fmode='abs', capfix=None):
         A = csr(A); self.meth = meth; self.L = []; B = np.ones(A.shape[0])
         while A.shape[0] > max_coarse and len(self.L) < max_levels - 1:
-            lv = twin_level(A, meth, B, local); lv['A'] = A
+            lv = twin_level(A, meth, B, local, (pcap or capfix is not None) and (cap0 or len(self.L) >= 1), capf, capfix); lv['A'] = A
             Ac = csr(lv['R'] @ A @ lv['P']); Ac.data[np.abs(Ac.data) < 1e-14 * np.abs(Ac.data).max()] = 0; Ac.eliminate_zeros()
+            if afilt > 0: Ac = filter_lump(Ac, afilt, fmode)
             self.L.append(lv)
             if Ac.shape[0] >= 0.97 * A.shape[0]: A = Ac; break     # stalled coarsening
             A = Ac; B = lv['Bc'] if lv['Bc'] is not None else np.ones(A.shape[0])
@@ -268,7 +331,7 @@ def _clusters(Gi, Gp, home, c, n):
     return out
 
 
-def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48, d0=4, theta=0.5, cap=128, tau=0.1):
+def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48, d0=4, theta=0.5, cap=128, tau=0.1, colcap=None):
     """same iteration as flow_sparse, but each chunk of ~c spatially clustered columns is solved on a local subdomain:
     the Q-unknowns whose points lie within d graph hops (of A) of the chunk's home points, zero outside.  If any column
     keeps a value >= drop * (column max) on the outermost ring, d is doubled for that chunk (so the result matches the
@@ -307,6 +370,11 @@ def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48
                     cc = np.where(keep_rows[rows], -np.inf, Xs[:, jj]); kk = max(int(budget[j]) - int((Xc[keep_rows[rows], jj] != 0).sum()), 0)
                     if kk > 0: topk[np.argpartition(-cc, min(kk, len(rows) - 1))[:kk], jj] = True
                 small &= ~topk
+            if colcap is not None:                       # hard cap: at most colcap[j] entries per column (core entries count, are kept)
+                kr = keep_rows[rows]
+                for jj, j in enumerate(J):
+                    kept = np.flatnonzero(~small[:, jj] & ~kr & (Xc[:, jj] != 0)); room = max(int(colcap[j]) - int((Xc[kr, jj] != 0).sum()), 0)
+                    if len(kept) > room: small[kept[np.argsort(-Xs[kept, jj])[room:]], jj] = True
             if cvec is not None: s0[rows] += Xc @ cvec[J]
             Xc[small] = 0
             if cvec is not None: s1[rows] += Xc @ cvec[J]
