@@ -26,7 +26,7 @@ updating a colour twice in a row = once, so fb = RBR ≈ one GS sweep (ρ_J²) w
 ρ_fb = 0.0547, ρ_ff = 0.0030 ≈ 0.0547². Forward and backward pairs give the same ρ (no wind information used).
 
 ## 4. Exact-transfer results (`results_twogrid_final.md`)
-Rules: RS/RSd → p,p | p,p ; AIR → post q,q,c (cost 2n_F+n_C = AIR's FFC) ; SA/UA/PW → symmetric A: √diag-weighted complement
+Rules: RS/RSd → symmetric A: p,p | p,p, nonsymmetric: q,q | q,q ; AIR → post q,q,c (cost 2n_F+n_C = AIR's FFC) ; SA/UA/PW → symmetric A: √diag-weighted complement
 (Φ_a = w_aᵀ, w = diag(A)^½, Q = span{e_j − (w_j/w_r)e_r}), p,p|p,p ; nonsymmetric: root complement r0, p,q_b|q_b,p.
 E_best = E with the best of {as shipped, point GS ff, line-block GS, full-A line GS}: the matched-smoother baseline.
 

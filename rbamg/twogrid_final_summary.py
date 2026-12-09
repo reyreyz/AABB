@@ -1,5 +1,5 @@
 """Final two-grid table E vs E' under FIXED rules (chosen per method and per symmetry of A, never per problem):
-  RS, RSd        : C/F complement, projected line-block GS on A, ff | ff                         (pblk)
+  RS, RSd        : C/F complement; A symmetric -> projected line-block GS on A, ff|ff (pblk); nonsymmetric -> line-block GS on A_Q (qblk)
   AIR            : C/F complement, post only: line-GS on A_FF, line-GS on A_FF, projected C sweep (QQC; cost 2nF+nC = AIR's FFC)
   SA, UA, PW     : A symmetric -> sqrt(diag A)-weighted aggregate complement (Phi_a = w_a^T), pblk;
                    A nonsymmetric -> root complement r0, C = pf qb | qb pf
@@ -20,7 +20,7 @@ for suf, title in (('m32', '2D, m = 32 (n = 1024)'), ('m12_3d', '3D, m = 12 (n =
         a, c, d = ff.get(k, {}), pb.get(k, {}), mx.get(k, {})
         Es = [b['rhoE'], b['rhoE_blk']] + ([a['rhoE_ff']] if 'rhoE_ff' in a else []) + ([c['rhoE_blkfull']] if 'rhoE_blkfull' in c else [])
         meth = k[2]
-        if meth in ('RS', 'RSd'): tw = c.get('rho_twpb')
+        if meth in ('RS', 'RSd'): tw = c.get('rho_twpb') if d.get('sym', mx.get((k[0], k[1], 'SA'), {}).get('sym')) else b['rho_twblk']
         elif meth == 'AIR': tw = qq.get((k[0], k[1]), {}).get('rho_QQC')
         else: tw = (wc.get(k, {}).get('rho_w') if d.get('sym') else d.get('rho_C')) if d else None
         if tw is not None: rows[k] = (b['rhoE'], min(Es), tw)
