@@ -94,33 +94,34 @@ def flow_sparse(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, chu
 def is_sym(A): return bool(abs(A - A.T).max() <= 1e-12 * abs(A).max())
 
 
-def twin_level(A, meth, B):
+def twin_level(A, meth, B, local=False):
     """returns dict(P, R, Q, C, sym, Bc) for the recommended sparse rule on A with near-kernel B"""
     A = csr(A); sym = is_sym(A); ml = TG.ml_E(A, meth) if meth not in ('SA', 'UA') else \
         pyamg.smoothed_aggregation_solver(A, B=B.reshape(-1, 1), max_levels=2, max_coarse=1, keep=True, coarse_solver='splu',
                                           **({} if meth == 'SA' else dict(smooth=None)))
     Q, P0, R0, C = complement_B(A, meth, ml, B)
+    flow = (lambda *a, **k: flow_local(*a, **k)[0]) if local else flow_sparse
     Phi = TG.phi_of(Q, P0); keep = np.zeros(A.shape[0], bool); keep[np.unique(Phi.indices)] = True
     AQ = csr(Q.T @ A @ Q); AQT = csr(AQ.T)
     if meth in ('RS', 'RSd', 'AIR'):
         PE, RE = csr(ml.levels[0].P), csr(ml.levels[0].R)
         if meth == 'AIR':
-            P = flow_sparse(A, Q, PE, AQ, Q.T @ (A @ PE), 1, 0.05, keep, cvec=np.ones(PE.shape[1]))
-            RT = flow_sparse(A, Q, RE.T, AQT, Q.T @ (A.T @ RE.T), 1, 0.01, keep, budget=np.diff(RE.indptr))
+            P = flow(A, Q, PE, AQ, Q.T @ (A @ PE), 1, 0.05, keep, cvec=np.ones(PE.shape[1]))
+            RT = flow(A, Q, RE.T, AQT, Q.T @ (A.T @ RE.T), 1, 0.01, keep, budget=np.diff(RE.indptr))
             return dict(P=P, R=csr(RT.T), Q=Q, C=C, sym=sym, Bc=None, AQ=AQ)
         S0, T0 = PE, RE; cv = np.ones(PE.shape[1]); k, dp = 2, 0.02; Bc = None
     else:
         S0, T0 = P0, R0; Bc = np.asarray(Phi @ B).ravel(); cv = Bc; k, dp = 4, 0.05
-    P = flow_sparse(A, Q, S0, AQ, Q.T @ (A @ S0), k, dp, keep, cvec=cv)
-    R = csr(P.T) if sym else csr(flow_sparse(A, Q, T0.T, AQT, Q.T @ (A.T @ T0.T), k, 0.01, keep).T)
+    P = flow(A, Q, S0, AQ, Q.T @ (A @ S0), k, dp, keep, cvec=cv)
+    R = csr(P.T) if sym else csr(flow(A, Q, T0.T, AQT, Q.T @ (A.T @ T0.T), k, 0.01, keep).T)
     return dict(P=P, R=R, Q=Q, C=C, sym=sym, Bc=Bc, AQ=AQ)
 
 
 class TwinML:
-    def __init__(self, A, meth, max_coarse=50, max_levels=12):
+    def __init__(self, A, meth, max_coarse=50, max_levels=12, local=False):
         A = csr(A); self.meth = meth; self.L = []; B = np.ones(A.shape[0])
         while A.shape[0] > max_coarse and len(self.L) < max_levels - 1:
-            lv = twin_level(A, meth, B); lv['A'] = A
+            lv = twin_level(A, meth, B, local); lv['A'] = A
             Ac = csr(lv['R'] @ A @ lv['P']); Ac.data[np.abs(Ac.data) < 1e-14 * np.abs(Ac.data).max()] = 0; Ac.eliminate_zeros()
             self.L.append(lv)
             if Ac.shape[0] >= 0.97 * A.shape[0]: A = Ac; break     # stalled coarsening
@@ -235,3 +236,84 @@ def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
 
 def pyamg_cycle(ml):
     return lambda x, b: ml.solve(b, x0=x, tol=1e-300, maxiter=1, cycle='V', accel=None)
+
+
+# ------------------------------------------------------------------ O(n) transfer flow: local subdomain solves
+def _bfs(Gi, Gp, seeds, radius, mark):
+    """multi-source BFS on the graph (CSR indptr Gp, indices Gi) up to `radius` hops; returns (points, dist) and leaves mark clean"""
+    pts = [np.asarray(seeds)]; mark[pts[0]] = True; front = pts[0]; dist = [np.zeros(len(front), int)]
+    for r in range(1, radius + 1):
+        if len(front) == 0: break
+        nb = np.concatenate([Gi[Gp[i]:Gp[i + 1]] for i in front]) if len(front) < 64 else \
+             Gi[np.concatenate([np.arange(Gp[i], Gp[i + 1]) for i in front])]
+        nb = np.unique(nb); nb = nb[~mark[nb]]; mark[nb] = True; pts.append(nb); dist.append(np.full(len(nb), r)); front = nb
+    P = np.concatenate(pts); mark[P] = False; return P, np.concatenate(dist)
+
+
+def _clusters(Gi, Gp, home, c, n):
+    """greedy compact clusters of ~c columns: BFS from the first unassigned column's home point, collecting unassigned columns"""
+    nc = len(home); owner = -np.ones(n, int); owner[home] = np.arange(nc)          # home points are distinct for C/F and roots
+    by_pt = {}
+    for j, h in enumerate(home): by_pt.setdefault(h, []).append(j)
+    assigned = np.zeros(nc, bool); mark = np.zeros(n, bool); out = []
+    for s in range(nc):
+        if assigned[s]: continue
+        got = [s]; assigned[s] = True; vis = [home[s]]; mark[home[s]] = True; front = np.array([home[s]])
+        while len(got) < c and len(front):
+            nb = np.unique(Gi[np.concatenate([np.arange(Gp[i], Gp[i + 1]) for i in front])]); nb = nb[~mark[nb]]; mark[nb] = True; vis.append(nb); front = nb
+            for p in nb:
+                for j in by_pt.get(p, ()):
+                    if not assigned[j] and len(got) < c: got.append(j); assigned[j] = True
+        mark[np.concatenate([np.atleast_1d(v) for v in vis])] = False; out.append(np.array(got))
+    return out
+
+
+def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48, d0=4, theta=0.5, cap=128, tau=0.1):
+    """same iteration as flow_sparse, but each chunk of ~c spatially clustered columns is solved on a local subdomain:
+    the Q-unknowns whose points lie within d graph hops (of A) of the chunk's home points, zero outside.  If any column
+    keeps a value >= drop * (column max) on the outermost ring, d is doubled for that chunk (so the result matches the
+    global flow up to the drop tolerance).  Cost O(n) for bounded d."""
+    A = csr(A); M = csr(M); Qc = csr(Q); Qcsc = sp.csc_matrix(Q); n, nc = X0.shape; nQ = Q.shape[1]
+    G = csr(abs(A) + abs(A.T)); Gp, Gi = G.indptr, G.indices                     # symmetrised graph (coarse operators need not be)
+    lab = TB.strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); pos = np.empty(nQ, int); pos[perm] = np.arange(nQ)
+    _, LB, UB = EQ.block_parts(M[perm][:, perm], lab[perm]); LB = csr(LB); UB = csr(UB)
+    X0 = sp.csc_matrix(X0); Bm = csr(Bm); QtQ = csr(Q.T @ Q)
+    home = np.array([X0.indices[X0.indptr[j] + np.argmax(np.abs(X0.data[X0.indptr[j]:X0.indptr[j + 1]]))] for j in range(nc)])
+    CL = _clusters(Gi, Gp, home, c, n); mark = np.zeros(n, bool)
+    Y = sp.csc_matrix((nQ, nc)); X = None; dloc = {i: d0 for i in range(len(CL))}; stats = []
+    for _ in range(k):
+        cols_r, cols_c, cols_v = [], [], []; s0, s1 = np.zeros(n), np.zeros(n); Ynew = []
+        for ci, J in enumerate(CL):
+            d = dloc[ci]
+            while True:
+                pts, dist = _bfs(Gi, Gp, home[J], d, mark)
+                Sq = np.unique(Qc[pts].indices); Sq = Sq[np.argsort(pos[Sq])]          # local Q-unknowns, in global line order
+                Lp = pos[Sq]; LBs = sp.csc_matrix(LB[Lp][:, Lp]); UBs = sp.csc_matrix(UB[Lp][:, Lp]); Ms = M[Sq][:, Sq]
+                ll = spla.splu(LBs, permc_spec='NATURAL'); lu = spla.splu(UBs, permc_spec='NATURAL')
+                Yc = Y[:, J][Sq].toarray(); Bc_ = Bm[Sq][:, J].toarray()
+                Rr = Bc_ - Ms @ Yc; Z = ll.solve(Rr); Yc = Yc + Z + lu.solve(Rr - Ms @ Z)
+                rows = np.unique(np.r_[Qcsc[:, Sq].indices, X0[:, J].indices])            # fine rows touched
+                Xc = X0[:, J][rows].toarray() - Qc[rows][:, Sq] @ Yc
+                if d >= 4 * n: break
+                ring = np.zeros(n, bool); ring[pts[dist == dist.max()]] = True
+                cm = np.abs(Xc).max(axis=0); rb = ring[rows]
+                if len(pts) >= n or not rb.any() or (np.abs(Xc[rb]) < tau * drop * cm).all(): break
+                d *= 2
+            dloc[ci] = d; stats.append(len(Sq))
+            Xs = np.abs(Xc); small = (Xs < drop * Xs.max(axis=0, keepdims=True)) & ~keep_rows[rows][:, None]
+            if budget is not None:
+                topk = np.zeros_like(small)
+                for jj, j in enumerate(J):
+                    cc = np.where(keep_rows[rows], -np.inf, Xs[:, jj]); kk = max(int(budget[j]) - int((Xc[keep_rows[rows], jj] != 0).sum()), 0)
+                    if kk > 0: topk[np.argpartition(-cc, min(kk, len(rows) - 1))[:kk], jj] = True
+                small &= ~topk
+            if cvec is not None: s0[rows] += Xc @ cvec[J]
+            Xc[small] = 0
+            if cvec is not None: s1[rows] += Xc @ cvec[J]
+            r_, c_ = np.nonzero(Xc); cols_r.append(rows[r_]); cols_c.append(J[c_]); cols_v.append(Xc[r_, c_])
+        X = sp.csc_matrix((np.concatenate(cols_v), (np.concatenate(cols_r), np.concatenate(cols_c))), shape=(n, nc))
+        if cvec is not None:
+            ok = (~keep_rows) & (np.abs(s1) > 1e-14); f = np.ones(n); f[ok] = s0[ok] / s1[ok]; X = sp.csc_matrix(sp.diags(f) @ X)
+        D = csr(Qc.T @ (X0 - X)); Y = sp.csc_matrix(spla.spsolve(sp.csc_matrix(QtQ), sp.csc_matrix(D)) if not (abs(QtQ - sp.identity(nQ)).max() < 1e-14) else D)
+        Y.eliminate_zeros()
+    X = csr(X); X.eliminate_zeros(); return X, dict(mean_sub=float(np.mean(stats)), max_sub=int(np.max(stats)), dmax=int(max(dloc.values())))
