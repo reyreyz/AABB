@@ -1,0 +1,11 @@
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 32, "method": "SA", "sym": true, "rho_w": 0.01886837119178501, "t": 0.8772826194763184}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 32, "method": "UA", "sym": true, "rho_w": 0.01886837119178501, "t": 0.47833847999572754}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "m": 32, "method": "PW", "sym": true, "rho_w": 0.007110982716063472, "t": 0.92510986328125}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 32, "method": "SA", "sym": true, "rho_w": 0.0034862627041587417, "t": 0.5783019065856934}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 32, "method": "UA", "sym": true, "rho_w": 0.0034862627041587417, "t": 0.5627548694610596}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 32, "method": "PW", "sym": true, "rho_w": 0.003534165988534158, "t": 1.4385273456573486}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 32, "method": "SA", "sym": true, "rho_w": 0.07013067467739426, "t": 0.9745757579803467}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 32, "method": "UA", "sym": true, "rho_w": 0.07013067467739426, "t": 1.0236666202545166}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 32, "method": "PW", "sym": true, "rho_w": 0.017556613866421964, "t": 1.0785012245178223}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.79", "m": 32, "method": "SA", "sym": true, "rho_w": 0.08563539441280404, "t": 0.965707540512085}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.79", "m": 32, "method": "UA", "sym": true, "rho_w": 0.08563539441280404, "t": 0.8809671401977539}

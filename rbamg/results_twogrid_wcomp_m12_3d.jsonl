@@ -1,0 +1,3 @@
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "SA", "sym": true, "rho_w": 0.17821388313402145, "t": 2.3050029277801514}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "UA", "sym": true, "rho_w": 0.17821388313402145, "t": 1.417740821838379}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "PW", "sym": true, "rho_w": 0.0016268356502310594, "t": 5.7868053913116455}
