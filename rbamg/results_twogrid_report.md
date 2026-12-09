@@ -126,6 +126,18 @@ layers 1e6 SA 0.210 → 0.109; jump3d 1e4 SA/UA 0.862 → 0.236 (0.996); aniso3d
 Remaining gap to the exact twin is a sparsity limit: grid-aligned aniso SA (exact 0.004, sparse 0.32) needs long-range weights along lines
 that SA's square aggregates do not supply.
 
+### RS/RSd with k = 4 (v6, `results_twogrid_sparse6_summary.txt`): no gain — C/F is drop-limited, not flow-limited
+v6 (k=4, drop 0.05) vs v3 (k=2, drop 0.02): better 6 / worse 14 (2D), 1 / 7 (3D). v3 stays.
+
+### Recommended fixed sparse rule (`results_twogrid_sparse_rec.md`)
+RS/RSd v3, AIR v2, SA/UA/PW v5 — fixed per method, never per problem.
+| set | pairs | vs E better/tie/worse | vs E_best better/tie/worse | non-trivial wins | median nnz/col | median ρ: E / E_best / sparse E′ / exact E′ |
+|---|---|---|---|---|---|---|
+| 2D m=64 | 174 | 138 / 35 / 1 | 121 / 35 / 18 | 73 | 12.8 | 0.335 / 0.142 / 0.042 / 0.004 |
+| 3D m=16 | 66 | 64 / 2 / 0 | 53 / 9 / 4 | 31 | 11.9 | 0.433 / 0.192 / 0.043 / 0.009 |
+The 18 + 4 losses vs E_best are mostly cases where E_blk (line GS) on grid-aligned anisotropy or E_ff on advection
+already reaches ≤ 0.02, plus grid-aligned SA/UA (coarse-space/sparsity limit above).
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).

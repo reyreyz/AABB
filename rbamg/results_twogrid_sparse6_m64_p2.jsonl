@@ -1,0 +1,18 @@
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 64, "method": "RS", "sym": true, "nnzP": 12.448351648351649, "rho_sp": 0.21368909071093636, "t": 57.18562316894531}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "m": 64, "method": "RSd", "sym": true, "nnzP": 12.448351648351649, "rho_sp": 0.213688343848761, "t": 60.75623035430908}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "m": 64, "method": "RS", "sym": true, "nnzP": 12.44908424908425, "rho_sp": 0.3874266360648354, "t": 63.54035186767578}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "m": 64, "method": "RSd", "sym": true, "nnzP": 12.44908424908425, "rho_sp": 0.38742552644636974, "t": 65.54810857772827}
+{"fam": "F2 jump", "prob": "checker c1e+06", "m": 64, "method": "RS", "sym": true, "nnzP": 4.71875, "rho_sp": 8.885887996848728e-07, "t": 45.98035526275635}
+{"fam": "F2 jump", "prob": "checker c1e+06", "m": 64, "method": "RSd", "sym": true, "nnzP": 4.71875, "rho_sp": 8.885887996848728e-07, "t": 43.853729009628296}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "m": 64, "method": "RS", "sym": true, "nnzP": 4.9375, "rho_sp": 1.150362975408524e-14, "t": 45.33486270904541}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "m": 64, "method": "RSd", "sym": true, "nnzP": 4.9375, "rho_sp": 9.605547964824551e-15, "t": 44.85544157028198}
+{"fam": "F3 convdiff", "prob": "const eps1e-02", "m": 64, "method": "RS", "sym": false, "nnzP": 4.9375, "rho_sp": 5.986965021565197e-16, "t": 41.77030301094055}
+{"fam": "F3 convdiff", "prob": "const eps1e-02", "m": 64, "method": "RSd", "sym": false, "nnzP": 4.9375, "rho_sp": 5.986965021565197e-16, "t": 40.691563844680786}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-02", "m": 64, "method": "RS", "sym": false, "nnzP": 4.9375, "rho_sp": 3.971866593442971e-15, "t": 43.33722805976868}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-02", "m": 64, "method": "RSd", "sym": false, "nnzP": 4.9375, "rho_sp": 2.5947473731532457e-15, "t": 44.60688614845276}
+{"fam": "F4 transport", "prob": "stagnation", "m": 64, "method": "RS", "sym": false, "nnzP": 3.3498942917547567, "rho_sp": 2.668021309809827e-07, "t": 71.98332953453064}
+{"fam": "F4 transport", "prob": "stagnation", "m": 64, "method": "RSd", "sym": false, "nnzP": 3.3498942917547567, "rho_sp": 2.668021309747035e-07, "t": 69.89960741996765}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "m": 64, "method": "RS", "sym": false, "nnzP": 7.679630850362558, "rho_sp": 0.07178425124547502, "t": 114.2229516506195}
+{"fam": "F5 heatflux", "prob": "eps1e-06", "m": 64, "method": "RSd", "sym": false, "nnzP": 7.678971654581411, "rho_sp": 0.07222340218665615, "t": 121.31546449661255}
+{"fam": "F6 spacetime", "prob": "diff cfl1", "m": 64, "method": "RS", "sym": false, "nnzP": 3.984375, "rho_sp": 3.528776520942497e-17, "t": 44.02881908416748}
+{"fam": "F6 spacetime", "prob": "diff cfl1", "m": 64, "method": "RSd", "sym": false, "nnzP": 3.984375, "rho_sp": 3.528776520942497e-17, "t": 44.055492877960205}

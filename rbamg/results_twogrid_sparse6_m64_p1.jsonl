@@ -1,0 +1,20 @@
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 64, "method": "RS", "sym": true, "nnzP": 18.2265625, "rho_sp": 0.141977764918576, "t": 67.85197758674622}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 64, "method": "RSd", "sym": true, "nnzP": 18.2265625, "rho_sp": 0.1419679406969714, "t": 68.85645508766174}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 64, "method": "RS", "sym": true, "nnzP": 8.8134765625, "rho_sp": 0.023215654698834083, "t": 72.152587890625}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 64, "method": "RSd", "sym": true, "nnzP": 8.8134765625, "rho_sp": 0.023218037979519653, "t": 66.75286722183228}
+{"fam": "F2 jump", "prob": "checker c1e+02", "m": 64, "method": "RS", "sym": true, "nnzP": 4.71875, "rho_sp": 0.00846890255754361, "t": 43.40253734588623}
+{"fam": "F2 jump", "prob": "checker c1e+02", "m": 64, "method": "RSd", "sym": true, "nnzP": 4.71875, "rho_sp": 0.008468902557542842, "t": 44.37694811820984}
+{"fam": "F2 jump", "prob": "layers c1e+06", "m": 64, "method": "RS", "sym": true, "nnzP": 4.796875, "rho_sp": 1.1952484124214966e-07, "t": 43.63229441642761}
+{"fam": "F2 jump", "prob": "layers c1e+06", "m": 64, "method": "RSd", "sym": true, "nnzP": 4.796875, "rho_sp": 1.1952484124214966e-07, "t": 42.919553995132446}
+{"fam": "F3 convdiff", "prob": "const eps1e+00", "m": 64, "method": "RS", "sym": false, "nnzP": 4.9375, "rho_sp": 6.501581268308766e-15, "t": 40.91748762130737}
+{"fam": "F3 convdiff", "prob": "const eps1e+00", "m": 64, "method": "RSd", "sym": false, "nnzP": 4.9375, "rho_sp": 6.501581268308766e-15, "t": 43.13175892829895}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "m": 64, "method": "RS", "sym": false, "nnzP": 4.9375, "rho_sp": 4.474909000024943e-15, "t": 44.776824951171875}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "m": 64, "method": "RSd", "sym": false, "nnzP": 4.9375, "rho_sp": 4.187381666284613e-15, "t": 48.02325201034546}
+{"fam": "F4 transport", "prob": "curved", "m": 64, "method": "RS", "sym": false, "nnzP": 3.6954087346024638, "rho_sp": 0.0, "t": 75.57280206680298}
+{"fam": "F4 transport", "prob": "curved", "m": 64, "method": "RSd", "sym": false, "nnzP": 3.6954087346024638, "rho_sp": 0.0, "t": 83.77662754058838}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "RS", "sym": false, "nnzP": 7.677653263019117, "rho_sp": 0.07121370570827447, "t": 124.24954390525818}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "RSd", "sym": false, "nnzP": 7.672379696769941, "rho_sp": 0.07160217081499673, "t": 119.66743993759155}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 64, "method": "RS", "sym": false, "nnzP": 3.2489583333333334, "rho_sp": 4.30022601512881e-21, "t": 31.124206066131592}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 64, "method": "RSd", "sym": false, "nnzP": 3.2489583333333334, "rho_sp": 4.30022601512881e-21, "t": 20.17535710334778}
+{"fam": "F7 graph", "prob": "delaunay", "m": 64, "method": "RS", "sym": true, "nnzP": 15.23866090712743, "rho_sp": 0.06516980776397051, "t": 82.94292736053467}
+{"fam": "F7 graph", "prob": "delaunay", "m": 64, "method": "RSd", "sym": true, "nnzP": 15.242980561555076, "rho_sp": 0.06518327135373429, "t": 78.09555006027222}
