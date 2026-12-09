@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,float,caption,lmodern,longtable}
 \usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
+\usepackage{pgfplots}\usepgfplotslibrary{groupplots}\pgfplotsset{compat=1.17}
 \captionsetup{font=small,labelfont=bf}
 \newcommand{\Ebest}{E_{\mathrm{best}}}
 \title{Two-grid AMG: methods $E$ versus twins $E'$}
@@ -92,4 +93,34 @@ cannot carry the long-range weights along strong lines that SA's square aggregat
 
 \clearpage
 \input{twogrid_cases.tex}
+
+\section{Multilevel}
+The most promising pairs (four per method, largest two-grid gain over $\Ebest$) are promoted to V-cycles.
+Multilevel $E'$ is built recursively: on each level the method's own two-level setup is run on the current operator,
+the sparse transfers are flowed with the same fixed rule as above, and $A_{\ell+1}=R_\ell A_\ell P_\ell$, down to at most
+50 unknowns (sparse LU). Multilevel $E$ is the full pyamg hierarchy as shipped, with the same coarsest size.
+Work is counted in units of $\mathrm{nnz}(A)$ per V-cycle (smoothing sweeps, residual, transfers), times the number
+of cycles to reduce the residual by $10^{-8}$; setup is not included.
+\begin{figure}[H]\centering
+\input{figures/ml_twin_index_m64_pgf.tex}
+\caption{2D, $n=4096$: multilevel $E$ (pyamg as shipped) and multilevel $E'$ per problem (Table~\ref{tab:mlindex}).
+Top: asymptotic V-cycle factor ($\rho\ge1$ drawn at 1). Bottom: work to $10^{-8}$; triangles mark runs not converged in 200 cycles
+(work is then a lower bound). $E'$ needs less work on 23 of 24 problems (median ratio 0.18); the exception is SA on the
+$10^6$ checkerboard, where neither converges.}\label{fig:mlindex}
+\end{figure}
+\begin{table}[H]\centering\footnotesize\begin{tabular}{rll@{\qquad}rll}\toprule
+\# & method & problem & \# & method & problem\\\midrule
+1 & RS & aniso $\varepsilon$=1e-04 $\theta$=0.39 & 13 & SA & aniso $\varepsilon$=1e-02 $\theta$=0.39 \\
+2 & RS & aniso $\varepsilon$=1e-04 $\theta$=0.79 & 14 & SA & jump checker $c$=1e2 \\
+3 & RS & convdiff recirc $\varepsilon$=1e-04 & 15 & SA & jump checker $c$=1e6 \\
+4 & RS & heatflux $\varepsilon$=1e-03 & 16 & SA & convdiff recirc $\varepsilon$=1e-04 \\
+5 & RSd & aniso $\varepsilon$=1e-04 $\theta$=0.39 & 17 & UA & jump checker $c$=1e2 \\
+6 & RSd & aniso $\varepsilon$=1e-04 $\theta$=0.79 & 18 & UA & jump lognormal $c$=1e2 \\
+7 & RSd & convdiff recirc $\varepsilon$=1e-04 & 19 & UA & convdiff const $\varepsilon$=1e+00 \\
+8 & RSd & heatflux $\varepsilon$=1e-03 & 20 & UA & transport jump \\
+9 & AIR & aniso $\varepsilon$=1e-04 $\theta$=0.39 & 21 & PW & aniso $\varepsilon$=1e+00 $\theta$=0.00 \\
+10 & AIR & jump checker $c$=1e2 & 22 & PW & convdiff const $\varepsilon$=1e+00 \\
+11 & AIR & jump checker $c$=1e6 & 23 & PW & convdiff recirc $\varepsilon$=1e+00 \\
+12 & AIR & jump layers $c$=1e2 & 24 & PW & convdiff recirc $\varepsilon$=1e-04 \\
+\bottomrule\end{tabular}\caption{Problem index of Figure~\ref{fig:mlindex}.}\label{tab:mlindex}\end{table}
 \end{document}
