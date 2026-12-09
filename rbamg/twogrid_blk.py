@@ -92,3 +92,26 @@ def E_blk(A, ml, sweeps, theta=0.5, cap=128, Fonly=None):
         return f
     lev.presmoother = mk(sweeps[0]); lev.postsmoother = mk(sweeps[1])
     return TG.rho_E(A, ml)
+
+
+def twin_projblk(A, Q, P0, R0, sweeps, theta=0.5, cap=128, Fonly=None):
+    """E' with exact limit transfers and the paper's projected smoother M' = (I - P* Phi) M_B, M_B = line-block GS on A
+    (strength lines of A; Fonly: lines of A_FF on the F points, as in AIR's F-relaxation).  Phi Q = 0, Phi P0 = I."""
+    A = csr(A); AQ = csr(Q.T @ A @ Q); luQ = spla.splu(sp.csc_matrix(AQ))
+    P = P0.toarray() - Q @ luQ.solve((Q.T @ (A @ P0)).toarray())
+    R = R0.toarray() - (luQ.solve((R0 @ (A @ Q)).toarray().T, trans='T')).T @ Q.T
+    Aci = np.linalg.inv(R @ (A @ P)); Phi = TG.phi_of(Q, P0)
+    from emap_q import block_parts
+    idx = np.arange(A.shape[0]) if Fonly is None else Fonly
+    As = A[idx][:, idx]; lab = strong_labels(As, theta, cap); perm = np.argsort(lab, kind='stable')
+    _, LB, UB = block_parts(As[perm][:, perm], lab[perm])
+    ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+    def sw(e, d):                                     # e <- e - (I - P* Phi) M_B A e
+        r = (A @ e)[idx][perm]; ys = np.empty(len(idx)); ys[perm] = (ll if d == 'f' else lu).solve(r)
+        y = np.zeros_like(e); y[idx] = ys; return e - (y - P @ (Phi @ y))
+    def step(e):
+        for d in sweeps[0]: e = sw(e, d)
+        e = e - P @ (Aci @ (R @ (A @ e)))
+        for d in sweeps[1]: e = sw(e, d)
+        return e
+    return TG.rho_power(step, A.shape[0])

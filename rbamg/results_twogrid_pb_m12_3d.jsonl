@@ -1,0 +1,8 @@
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "SA", "rho_twpb": 0.2039642952170991, "t": 3.5480055809020996}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "UA", "rho_twpb": 0.2039642952170991, "t": 5.035857439041138}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-2", "m": 12, "method": "PW", "rho_twpb": 0.002885339533879271, "t": 14.010848999023438}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-4", "m": 12, "method": "SA", "rho_twpb": 0.20864150446186241, "t": 4.6657395362854}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-4", "m": 12, "method": "UA", "rho_twpb": 0.20864150446186241, "t": 4.968207836151123}
+{"fam": "F8 3D", "prob": "aniso3d z 1e-4", "m": 12, "method": "PW", "rho_twpb": 0.002749582052353033, "t": 15.136486291885376}
+{"fam": "F8 3D", "prob": "aniso3d yz 1e-3", "m": 12, "method": "SA", "rho_twpb": 7.850065556747326e-14, "t": 2.6596992015838623}
+{"fam": "F8 3D", "prob": "aniso3d yz 1e-3", "m": 12, "method": "UA", "rho_twpb": 7.850065556747326e-14, "t": 1.9110705852508545}
