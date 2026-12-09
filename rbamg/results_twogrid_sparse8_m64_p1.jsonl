@@ -21,3 +21,10 @@
 {"fam": "F4 transport", "prob": "curved", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 9.93268292682927, "rho_aq": 0.0, "rho_aa": 0.0, "t": 158.42364263534546}
 {"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "SA", "sym": false, "c1dev": 2.0, "nnzP": 37.03305785123967, "rho_aq": 0.28321677957879093, "rho_aa": 0.3051744705253303, "t": 66.27421689033508}
 {"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "UA", "sym": false, "c1dev": 2.0, "nnzP": 37.03305785123967, "rho_aq": 0.28321677957879093, "rho_aa": 0.3051744705253303, "t": 48.83974075317383}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 13.644787644787645, "rho_aq": 0.18788061869418496, "rho_aa": 0.2502919470586016, "t": 431.39816665649414}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 64, "method": "SA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 14.81640625, "rho_aq": 2.5975824627802415e-05, "rho_aa": 8.125837642679628e-11, "t": 83.40035796165466}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 64, "method": "UA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 14.81640625, "rho_aq": 2.5975824627802415e-05, "rho_aa": 8.125837642679628e-11, "t": 85.74390888214111}
+{"fam": "F6 spacetime", "prob": "adv cfl4", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 9.009765625, "rho_aq": 1.6647195784910068e-08, "rho_aa": 2.828682183928877e-14, "t": 164.89204597473145}
+{"fam": "F7 graph", "prob": "delaunay", "m": 64, "method": "SA", "sym": true, "c1dev": 3.795831523312719, "nnzP": 38.869017632241814, "rho_aq": 0.3283891049745896, "rho_aa": 0.3047843867098459, "t": 24.765825033187866}
+{"fam": "F7 graph", "prob": "delaunay", "m": 64, "method": "UA", "sym": true, "c1dev": 3.795831523312719, "nnzP": 38.869017632241814, "rho_aq": 0.3283891049745896, "rho_aa": 0.3047843867098459, "t": 33.36821103096008}
+{"fam": "F7 graph", "prob": "delaunay", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 14.414563106796116, "rho_aq": 0.10450899529776315, "rho_aa": 0.12041405063540037, "t": 24.41437005996704}

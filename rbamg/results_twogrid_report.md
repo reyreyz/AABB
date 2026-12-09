@@ -152,6 +152,10 @@ drop 0.01, NO row-sum (the earlier "dropping R breaks AIR" was the row-sum resca
 3D m=16, 11 problems: 2/2 — aniso3d rot gets worse (0.039 → 0.067/0.088) with R at half R_E's nnz; heatflux3d improves 0.080 → 0.055.
 Rule: AIR v7 in 2D; mixed in 3D (kept as is, reported both).
 
+### Smoother check (v8, `results_twogrid_sparse8_summary.txt`): complement sweeps are needed — negative for pure line GS
+Same v5 transfers, smoother aq (a f, q f | q b, a b) vs aa (line-block GS on A only): aa better 11 / worse 55 (2D), 2 / 23 (3D);
+median ρ 0.104 → 0.160 (2D). aa wins only on grid-aligned aniso SA/UA (0.323 → 0.222) and rgg SA/UA. aq stays.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).

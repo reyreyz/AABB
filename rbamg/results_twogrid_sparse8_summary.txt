@@ -1,0 +1,64 @@
+2D m=64 SA   n=29  aa vs aq better 5 worse 17; median aq 0.108 aa 0.160; min(aq,aa) median 0.108
+2D m=64 UA   n=29  aa vs aq better 5 worse 17; median aq 0.108 aa 0.160; min(aq,aa) median 0.108
+2D m=64 PW   n=29  aa vs aq better 1 worse 21; median aq 0.097 aa 0.139; min(aq,aa) median 0.097
+2D m=64 all  n=87  aa vs aq better 11 worse 55; median aq 0.104 aa 0.160; min(aq,aa) median 0.104
+   F1 aniso   eps1e-02 th0.00          SA  aq 0.323 aa 0.222
+   F1 aniso   eps1e-02 th0.00          UA  aq 0.323 aa 0.222
+   F7 graph   rgg                      SA  aq 0.426 aa 0.380
+   F7 graph   rgg                      UA  aq 0.426 aa 0.380
+   F7 graph   rgg                      PW  aq 0.097 aa 0.127
+   F1 aniso   eps1e-04 th0.39          PW  aq 0.263 aa 0.295
+   F1 aniso   eps1e-04 th0.39          SA  aq 0.313 aa 0.355
+   F1 aniso   eps1e-04 th0.39          UA  aq 0.313 aa 0.355
+   F2 jump    lognormal c1e+06         SA  aq 0.119 aa 0.161
+   F2 jump    lognormal c1e+06         UA  aq 0.119 aa 0.161
+   F2 jump    lognormal c1e+02         SA  aq 0.097 aa 0.140
+   F2 jump    lognormal c1e+02         UA  aq 0.097 aa 0.140
+   F2 jump    lognormal c1e+02         PW  aq 0.104 aa 0.147
+   F1 aniso   eps1e-02 th0.39          SA  aq 0.175 aa 0.219
+   F1 aniso   eps1e-02 th0.39          UA  aq 0.175 aa 0.219
+   F3 convdiff recirc eps1e-02          PW  aq 0.095 aa 0.139
+   F3 convdiff recirc eps1e+00          SA  aq 0.101 aa 0.144
+   F3 convdiff recirc eps1e+00          UA  aq 0.101 aa 0.144
+   F1 aniso   eps1e+00 th0.00          SA  aq 0.108 aa 0.154
+   F1 aniso   eps1e+00 th0.00          UA  aq 0.108 aa 0.154
+   F1 aniso   eps1e+00 th0.00          PW  aq 0.042 aa 0.089
+   F2 jump    layers c1e+02            SA  aq 0.111 aa 0.161
+   F2 jump    layers c1e+02            UA  aq 0.111 aa 0.161
+   F1 aniso   eps1e-02 th0.39          PW  aq 0.149 aa 0.199
+   F2 jump    layers c1e+06            SA  aq 0.109 aa 0.160
+   F2 jump    layers c1e+06            UA  aq 0.109 aa 0.160
+   F1 aniso   eps1e-04 th0.79          PW  aq 0.378 aa 0.430
+   F2 jump    checker c1e+02           SA  aq 0.137 aa 0.189
+   F2 jump    checker c1e+02           UA  aq 0.137 aa 0.189
+   F3 convdiff const eps1e-02           SA  aq 0.084 aa 0.138
+   F3 convdiff const eps1e-02           UA  aq 0.084 aa 0.138
+   F3 convdiff const eps1e-02           PW  aq 0.175 aa 0.229
+   F1 aniso   eps1e-02 th0.79          PW  aq 0.263 aa 0.319
+   F3 convdiff const eps1e+00           SA  aq 0.087 aa 0.144
+   F3 convdiff const eps1e+00           UA  aq 0.087 aa 0.144
+   F3 convdiff recirc eps1e-02          SA  aq 0.100 aa 0.160
+   F3 convdiff recirc eps1e-02          UA  aq 0.100 aa 0.160
+   F5 heatflux eps1e-03                 PW  aq 0.188 aa 0.250
+   F5 heatflux eps1e-06                 PW  aq 0.189 aa 0.251
+   F3 convdiff const eps1e+00           PW  aq 0.027 aa 0.101
+   F2 jump    checker c1e+02           PW  aq 0.230 aa 0.304
+   F3 convdiff recirc eps1e+00          PW  aq 0.027 aa 0.102
+   F2 jump    checker c1e+06           PW  aq 0.227 aa 0.305
+   F6 spacetime diff cfl1                PW  aq 0.000 aa 0.100
+   F3 convdiff recirc eps1e-04          PW  aq 0.027 aa 0.180
+   F3 convdiff recirc eps1e-04          SA  aq 0.102 aa 0.264
+   F3 convdiff recirc eps1e-04          UA  aq 0.102 aa 0.264
+3D m=16 SA   n=11  aa vs aq better 1 worse 7; median aq 0.221 aa 0.236; min(aq,aa) median 0.221
+3D m=16 UA   n=11  aa vs aq better 1 worse 7; median aq 0.221 aa 0.236; min(aq,aa) median 0.221
+3D m=16 PW   n=11  aa vs aq better 0 worse 9; median aq 0.067 aa 0.084; min(aq,aa) median 0.067
+3D m=16 all  n=33  aa vs aq better 2 worse 23; median aq 0.132 aa 0.154; min(aq,aa) median 0.132
+   F8 3D      aniso3d z 1e-4           PW  aq 0.051 aa 0.082
+   F8 3D      aniso3d z 1e-4           SA  aq 0.231 aa 0.264
+   F8 3D      aniso3d z 1e-4           UA  aq 0.231 aa 0.264
+   F8 3D      aniso3d z 1e-2           SA  aq 0.221 aa 0.254
+   F8 3D      aniso3d z 1e-2           UA  aq 0.221 aa 0.254
+   F8 3D      aniso3d z 1e-2           PW  aq 0.046 aa 0.084
+   F9 3D hard aniso3d rot 1e-5         PW  aq 0.226 aa 0.265
+   F9 3D hard aniso3d rot 1e-3         PW  aq 0.205 aa 0.252
+   F9 3D hard convdiff3d recirc 1e-4   PW  aq 0.010 aa 0.072

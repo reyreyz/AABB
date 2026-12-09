@@ -28,3 +28,6 @@
 {"fam": "F9 3D hard", "prob": "convdiff3d recirc 1e-4", "m": 16, "method": "SA", "sym": false, "c1dev": 2.3166247903554, "nnzP": 25.22568093385214, "rho_aq": 0.11299973266394954, "rho_aa": 0.11987516091658834, "t": 70.2917013168335}
 {"fam": "F9 3D hard", "prob": "convdiff3d recirc 1e-4", "m": 16, "method": "UA", "sym": false, "c1dev": 2.3166247903554, "nnzP": 25.22568093385214, "rho_aq": 0.11299973266394954, "rho_aa": 0.11987516091658834, "t": 72.50701236724854}
 {"fam": "F9 3D hard", "prob": "convdiff3d recirc 1e-4", "m": 16, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 5.709677419354839, "rho_aq": 0.009811424172630196, "rho_aa": 0.07210587241771012, "t": 151.48791933059692}
+{"fam": "F9 3D hard", "prob": "heatflux3d fe 1e-6", "m": 16, "method": "SA", "sym": true, "c1dev": 4.196152422706631, "nnzP": 72.86111111111111, "rho_aq": 0.7848722546025372, "rho_aa": 0.7812202707777514, "t": 55.3030526638031}
+{"fam": "F9 3D hard", "prob": "heatflux3d fe 1e-6", "m": 16, "method": "UA", "sym": true, "c1dev": 4.196152422706631, "nnzP": 72.86111111111111, "rho_aq": 0.7848722546025372, "rho_aa": 0.7812202707777514, "t": 50.30487775802612}
+{"fam": "F9 3D hard", "prob": "heatflux3d fe 1e-6", "m": 16, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 18.25658536585366, "rho_aq": 0.33536513325856504, "rho_aa": 0.35621875637633266, "t": 293.03508019447327}
