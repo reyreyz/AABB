@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 20:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 20:33
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -544,65 +544,70 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <9> on input line 1.
 )
-<figures/twogrid_winloss.pdf, id=16, 851.63483pt x 1138.57327pt>
+<figures/twogrid_winloss.pdf, id=16, 739.17831pt x 913.37923pt>
 File: figures/twogrid_winloss.pdf Graphic file (type pdf)
 <use figures/twogrid_winloss.pdf>
 Package pdftex.def Info: figures/twogrid_winloss.pdf  used on input line 58.
-(pdftex.def)             Requested size: 489.10307pt x 653.89276pt.
+(pdftex.def)             Requested size: 489.10307pt x 604.37917pt.
  [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
 re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
 lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
-Overfull \vbox (396.0601pt too high) has occurred while \output is active []
+Overfull \vbox (357.54651pt too high) has occurred while \output is active []
 
 
 [2 <./figures/twogrid_winloss.pdf>]
-<figures/twogrid_stats_scatter_E.pdf, id=153, 722.7pt x 332.44202pt>
+<figures/twogrid_losses.pdf, id=125, 851.63483pt x 621.64981pt>
+File: figures/twogrid_losses.pdf Graphic file (type pdf)
+<use figures/twogrid_losses.pdf>
+Package pdftex.def Info: figures/twogrid_losses.pdf  used on input line 63.
+(pdftex.def)             Requested size: 489.10307pt x 357.01901pt.
+<figures/twogrid_stats_scatter_E.pdf, id=126, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E.pdf  used on input lin
-e 63.
+e 68.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
-<figures/twogrid_stats_scatter_E_best.pdf, id=154, 722.7pt x 332.44202pt>
+ [3 <./figures/twogrid_losses.pdf>]
+<figures/twogrid_stats_scatter_E_best.pdf, id=226, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E_best.pdf  used on inpu
-t line 68.
+t line 73.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
-<figures/twogrid_stats_ratio_E.pdf, id=155, 722.7pt x 274.626pt>
+<figures/twogrid_stats_ratio_E.pdf, id=227, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E.pdf  used on input line 
-73.
+78.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
-<figures/twogrid_stats_ratio_E_best.pdf, id=156, 722.7pt x 274.626pt>
+<figures/twogrid_stats_ratio_E_best.pdf, id=228, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E_best.pdf  used on input 
-line 74.
+line 79.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
- [3 <./figures/twogrid_stats_scatter_E.pdf> <./figures/twogrid_stats_scatter_E_
+ [4 <./figures/twogrid_stats_scatter_E.pdf> <./figures/twogrid_stats_scatter_E_
 best.pdf>]
-<figures/twogrid_stats_work.pdf, id=365, 722.7pt x 317.98799pt>
+<figures/twogrid_stats_work.pdf, id=437, 722.7pt x 317.98799pt>
 File: figures/twogrid_stats_work.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_work.pdf>
-Package pdftex.def Info: figures/twogrid_stats_work.pdf  used on input line 79.
+Package pdftex.def Info: figures/twogrid_stats_work.pdf  used on input line 84.
 
 (pdftex.def)             Requested size: 489.10307pt x 215.20517pt.
-<figures/twogrid_stats_meshdep.pdf, id=366, 867.24pt x 628.74902pt>
+<figures/twogrid_stats_meshdep.pdf, id=438, 867.24pt x 628.74902pt>
 File: figures/twogrid_stats_meshdep.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_meshdep.pdf>
 Package pdftex.def Info: figures/twogrid_stats_meshdep.pdf  used on input line 
-84.
+89.
 (pdftex.def)             Requested size: 489.10307pt x 354.60106pt.
- [4 <./figures/twogrid_stats_ratio_E.pdf> <./figures/twogrid_stats_ratio_E_best
-.pdf> <./figures/twogrid_stats_work.pdf>] [5 <./figures/twogrid_stats_meshdep.p
-df>] (./twogrid_cases.tex [6
+ [5 <./figures/twogrid_stats_ratio_E.pdf> <./figures/twogrid_stats_ratio_E_best
+.pdf> <./figures/twogrid_stats_work.pdf>] [6 <./figures/twogrid_stats_meshdep.p
+df>] (./twogrid_cases.tex [7
 
-])
-[7] (./twogrid_report.aux)
+]) [8] (./twogrid_report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -611,13 +616,13 @@ Package rerunfilecheck Info: File `twogrid_report.out' has not changed.
 (rerunfilecheck)             Checksum: CB3E930BF7C05FBFCAA36AC181B753DB;156.
  ) 
 Here is how much of TeX's memory you used:
- 12100 strings out of 476182
- 189637 string characters out of 5795595
+ 12110 strings out of 476182
+ 189926 string characters out of 5795595
  2004975 words of memory out of 5000000
- 33893 multiletter control sequences out of 15000+600000
+ 33901 multiletter control sequences out of 15000+600000
  636354 words of font info for 92 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,79p,377b,602s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,420b,602s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/pu
@@ -632,10 +637,10 @@ share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public
 f/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy
 5.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts
 /type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy9.pfb>
-Output written on twogrid_report.pdf (7 pages, 558438 bytes).
+Output written on twogrid_report.pdf (8 pages, 589573 bytes).
 PDF statistics:
- 847 PDF objects out of 1000 (max. 8388607)
- 280 compressed objects within 3 object streams
- 22 named destinations out of 1000 (max. 500000)
- 52 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 918 PDF objects out of 1000 (max. 8388607)
+ 293 compressed objects within 3 object streams
+ 24 named destinations out of 1000 (max. 500000)
+ 57 words of extra memory for PDF output out of 10000 (max. 10000000)
 

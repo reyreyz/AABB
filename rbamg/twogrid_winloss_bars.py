@@ -13,7 +13,7 @@ def stack(a, labels, data, title):
             if vi / sum(data[0]) >= .06: a.text(l + vi / 2, yi, '%d' % vi, ha='center', va='center', fontsize=8, color='white' if k != 'tie' else '#333')
         left += v
     a.set(yticks=y, title=title); a.set_yticklabels(['%s\n%d / %d / %d' % (l, *d) for l, d in zip(labels, data)], fontsize=8); a.grid(axis='y', visible=False); a.set_xlabel('number of problem–method pairs')
-fig = plt.figure(figsize=(11, 19)); gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.25, 5], hspace=.55, wspace=.35)
+fig = plt.figure(figsize=(11, 15)); gs = fig.add_gridspec(4, 2, height_ratios=[1, 1.25, 1.3, 1.3], hspace=.55, wspace=.35)
 for i, (lab, rows) in enumerate(D.items()):
     a = {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S')}
     stack(fig.add_subplot(gs[0, i]), ["sparse E′ vs E", "sparse E′ vs E_best", "exact E′ vs E", "exact E′ vs E_best"],
@@ -22,13 +22,31 @@ for i, (lab, rows) in enumerate(D.items()):
     stack(fig.add_subplot(gs[1, i]), ms, [cnt(np.array([r['S'] for r in rows if r['m'] == m]), np.array([r['B'] for r in rows if r['m'] == m])) for m in ms],
           '%s: sparse E′ vs E_best, per method' % lab)
 fig.axes[0].legend(ncol=3, fontsize=8, frameon=False, loc='lower left', bbox_to_anchor=(0, 1.12))
+# magnitude: every pair, sorted gap in rho, and iterations to 1e-8
+it = lambda r: np.ceil(-8 / np.log10(np.clip(r, 1e-300, 1 - 1e-12)))
+for i, (lab, rows) in enumerate(D.items()):
+    b = np.array([r['B'] for r in rows]); s_ = np.array([r['S'] for r in rows]); d = np.sort(b - s_)[::-1]
+    a = fig.add_subplot(gs[2, i]); x = np.arange(len(d))
+    a.bar(x, d, width=1.0, color=np.where(d > 0, C['better'], np.where(d < 0, C['worse'], C['tie'])), linewidth=0)
+    a.axhline(0, color='#333', lw=.8); a.set_xlim(-1, len(d)); a.set_ylim(-1, 1); a.grid(axis='x', visible=False)
+    a.set(title='%s: gap ρ(E_best) − ρ(sparse E′), every pair' % lab, xlabel='pairs, sorted', ylabel='Δρ  (> 0: we win)')
+    a.text(.98, .06, 'largest loss %.3f\nlargest win %.2f' % (-d.min(), d.max()), transform=a.transAxes, ha='right', va='bottom', fontsize=8)
+    ib, is_ = it(b), it(s_); dd = (ib - is_).astype(int)
+    a = fig.add_subplot(gs[3, i]); bins = np.arange(min(dd.min(), -1) - .5, min(dd.max(), 40) + 1.5)
+    for sel, k in ((dd > 0, 'better'), (dd == 0, 'tie'), (dd < 0, 'worse')):
+        a.hist(np.minimum(dd[sel], 40), bins=bins, color=C[k], edgecolor='white', linewidth=.5, label='%s: %d' % (k, sel.sum()))
+    a.set(title='%s: iterations to 10⁻⁸ saved vs E_best' % lab, xlabel='iterations(E_best) − iterations(sparse E′)   (40 = 40 or more)', ylabel='pairs')
+    a.legend(fontsize=8, frameon=False); a.grid(axis='x', visible=False)
+fig.savefig('latex/figures/twogrid_winloss.png', dpi=200, bbox_inches='tight'); fig.savefig('latex/figures/twogrid_winloss.pdf', bbox_inches='tight')
+# detail of the strict losses, separate figure
+fig = plt.figure(figsize=(11, 10)); gs = fig.add_gridspec(1, 1)
 # loss cases
 L_ = [(lab[:2], r) for lab, rows in D.items() for r in rows if r['S'] > r['B'] + tb]
 L_.sort(key=lambda t: -t[1]['S'] / max(t[1]['B'], 1e-16))
-a = fig.add_subplot(gs[2, :]); y = np.arange(len(L_))[::-1]; w = .27; f = 1e-16
+a = fig.add_subplot(gs[0, :]); y = np.arange(len(L_))[::-1]; w = .27; f = 1e-16
 for j, (k, nm, col) in enumerate((('B', 'E_best', '#8a8f98'), ('S', 'sparse E′', '#e0583a'), ('X', 'exact E′', '#257de0'))):
     a.barh(y - (j - 1) * w, [max(t[1][k], f) for t in L_], w, color=col, edgecolor='white', linewidth=.8, label=nm)
 a.set_xscale('log'); a.set_xlim(f, 1); a.set_xlabel(r'two-grid $\rho$ (log scale; values below $10^{-16}$ drawn at $10^{-16}$)')
 a.set_yticks(y); a.set_yticklabels(['%s %s · %s %s' % (d, t['k'][2], t['k'][0].split(' ', 1)[1], t['k'][1].replace('eps', 'ε=').replace('th', 'θ=')) for d, t in L_], fontsize=7)
 a.set_title('The %d losses vs E_best (strict: E_best ρ < sparse E′ ρ), sorted by ratio sparse E′ / E_best' % len(L_)); a.legend(fontsize=8, frameon=True, loc='upper left', bbox_to_anchor=(1.0, 1.0)); a.grid(axis='y', visible=False)
-fig.savefig('latex/figures/twogrid_winloss.png', dpi=200, bbox_inches='tight'); fig.savefig('latex/figures/twogrid_winloss.pdf', bbox_inches='tight')
+fig.savefig('latex/figures/twogrid_losses.png', dpi=200, bbox_inches='tight'); fig.savefig('latex/figures/twogrid_losses.pdf', bbox_inches='tight')

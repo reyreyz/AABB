@@ -50,13 +50,18 @@ Against $E$, the sparse twin is worse on 10 of 174 pairs in 2D and 1 of 66 in 3D
 (both methods are exact to round-off) and only one has $\rho(E')\ge 10^{-2}$.
 Against $\Ebest$ the sparse twin loses on 30 (2D) and 10 (3D) pairs; 15 of these 40 have $\rho(E')\ge 10^{-2}$.
 The exact twin loses to $\Ebest$ on 23 (2D) and 3 (3D) pairs, all but one with $\rho(E')<10^{-2}$, so the losses with
-non-negligible $\rho$ come from sparsification. The largest are grid-aligned anisotropy with SA/UA, where a sparse $P$
+non-negligible $\rho$ come from sparsification. Measured in iterations to reach $10^{-8}$, the sparse twin needs more iterations than $\Ebest$ on 19 (2D) and 7 (3D) pairs, 21 of them by one or two iterations, and fewer on 131 and 55 pairs (median saving 10 and 9 iterations). The largest losses are grid-aligned anisotropy with SA/UA, where a sparse $P$
 cannot carry the long-range weights along strong lines that SA's square aggregates require
 (exact twin $0.004$, sparse $0.32$, $\Ebest$ $0.12$).
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_winloss.pdf}
-\caption{Strict wins / ties / losses, overall and per method, and every loss against $\Ebest$ with the three rates.}\label{fig:winloss}
+\caption{Strict wins / ties / losses (top two rows). Bottom rows: size of every win and loss against $\Ebest$, as the gap in $\rho$ (sorted) and as iterations saved to reach $10^{-8}$. Most strict losses are a gap below $10^{-3}$ or at most 2 iterations.}\label{fig:winloss}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_losses.pdf}
+\caption{Every strict loss against $\Ebest$, with $\rho$ of $\Ebest$, sparse $E'$ and exact $E'$ (log scale).}\label{fig:losses}
 \end{figure}
 
 \begin{figure}[H]\centering
