@@ -180,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False, Pphi=None, Rbudget=None):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False, Pphi=None, Rbudget=None, Pbudget=None):
     """Bc (n_c x r): after dropping, each non-core row gets the minimum-norm correction on its kept pattern that restores
     (X Bc)_i to its pre-drop value (multi-vector generalisation of the row-sum rescale; applied to P only).
     wdrop: compare entries in the energy scale |x_ij| sqrt(a_ii) (relative to its column max) instead of |x_ij|.
@@ -223,7 +223,7 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
                 s1 = X.sum(axis=1); ok = (~keep_rows) & (np.abs(s1) > 1e-14); X[ok] *= (s0[ok] / s1[ok])[:, None]
             Y = QtQ.solve(Q.T @ (X0 - X))
         return X0 - Q @ Y
-    P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray(), Bc=Bc)
+    P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray(), Bc=Bc, budget=Pbudget)   # Pbudget: per-column nnz budget (e.g. nnz of E's P_E columns), union with threshold
     RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray(), k if kR is None else kR,
              drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR,
              budget=None if Rbudget is None else np.diff(sp.csr_matrix(R0).indptr) if isinstance(Rbudget, str) else Rbudget)   # Rbudget='R0': nnz of each row of R0

@@ -52,7 +52,7 @@ for a, (lab, rows) in zip(ax, D.items()):
 ax[0].legend(fontsize=8, frameon=False, loc='lower right')
 save(fig, 'twogrid_stats_work')
 # 4. mesh dependence
-M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for f in glob.glob('results_twogrid_meshdep_rec_m*.jsonl') for r in map(json.loads, open(f)) if 'rho_sp' in r]
+M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for f in glob.glob('results_twogrid_meshdep_rec_m*.jsonl') for r in map(json.loads, open(f)) if 'rho_sp' in r and r['method'] != 'AIR'] + [r for f in glob.glob('results_twogrid_meshdep_air9_m*.jsonl') for r in map(json.loads, open(f)) if 'rho_sp' in r]
 cases = sorted({(r['fam'], r['prob'], r['method']) for r in M})
 cases = [c for c in cases if max(r['rhoE'] for r in M if (r['fam'], r['prob'], r['method']) == c) >= 0.3][:12]   # hard cases only
 nc = 4; nr = -(-len(cases) // nc)

@@ -161,6 +161,12 @@ v7's R lost in 3D rotated aniso because drop 0.01 halved R's nnz (19.7 vs 39.7 f
 entries above 0.01·column max and the nnz(R_E row) largest ones. 2D: v9 vs v2 13/1, vs v7 5/0; 3D: vs v2 5/0, vs v7 4/0.
 3D aniso rot 0.039 (R_E) → 0.033 at equal nnz; heatflux3d 0.080 → 0.040; 2D aniso ε=1e-4 0.281 → 0.036. AIR rule = v9 in 2D and 3D.
 
+### Grid-aligned aniso with SA/UA — remains open (coarse-space limit of E's aggregates)
+Tried: smaller drop (0.01: 0.134 at 111 nnz/col), energy-scaled drop, flow from P_E (0.19; drop 0.02 0.11 at 66 nnz), pure line-GS smoother
+(0.222), per-column budget = nnz(P_E column) unioned with the threshold (0.306 at 33 nnz; 2× budget 0.219 at 46 nnz). Exact twin 0.004,
+E_best 0.119. The harmonic weights decay slowly along strong lines, so a sparse P needs ~a line length per column; SA's square
+aggregates are not aligned with the anisotropy. Fixing this means changing E's aggregation, outside E → E′.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
