@@ -180,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False):
     """as flow_PR but the dropping acts on the transfer itself: entries of P (R^T) below drop * column max are removed
     on rows outside the support of Phi (so Phi P = I is kept); Y is then recovered from P = P0 - Q Y (least squares,
     exact since the kept P stays in P0 + range Q on the dropped rows only when they are Q-unit rows)."""
@@ -198,7 +198,8 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
         N = solver(M); Y = np.zeros_like(B)
         for _ in range(k):
             Y = Y + N(B - M @ Y); X = X0 - Q @ Y
-            small = (np.abs(X) < drop * np.abs(X).max(axis=0, keepdims=True)) & ~keep_rows[:, None]
+            ref = np.abs(X).max(axis=1, keepdims=True) if rowwise else np.abs(X).max(axis=0, keepdims=True)   # row-wise = classical AMG truncation
+            small = (np.abs(X) < drop * ref) & ~keep_rows[:, None]
             if rowsum: s0 = X.sum(axis=1)               # row sums before dropping (near-kernel 1_c -> P 1_c)
             X[small] = 0
             if rowsum:                                  # rescale kept weights on non-core rows to keep the row sum
@@ -209,3 +210,26 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
     RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray(), k if kR is None else kR,
              drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR)
     return P, RT.T, (np.abs(P) > 1e-14).sum() / P.shape[1]
+
+
+def flow_PR_pattern(A, Q, P0, R0, k_pat=2, k_more=10, theta=0.5, cap=128, drop=0.05, rowsum_final=False, sym=True):
+    """pattern-restricted flow: pattern S of P from flow_PR_pdrop(k_pat, drop, row-sum); then k_more further flow steps
+    X <- X - mask_S( Q N_B Q^T A X ) (core rows fixed), i.e. block-GS iteration toward the energy minimiser on S with Phi X = I.
+    returns P, R (R = P^T if sym), nnz/col"""
+    from emap_q import block_parts
+    Pk, Rk, _ = flow_PR_pdrop(A, Q, P0, R0, k_pat, theta, cap, drop=drop, rowsum=True)
+    A = csr(A); AQ = csr(Q.T @ A @ Q); Phi = TG.phi_of(Q, P0); core = np.zeros(A.shape[0], bool); core[np.unique(Phi.indices)] = True
+    lab = strong_labels(AQ, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(AQ[perm][:, perm], lab[perm])
+    ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+    def N(Rr):
+        Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - AQ @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
+    def refine(X, M):
+        mask = (np.abs(X) > 0) & ~core[:, None]; cnt = np.maximum(mask.sum(axis=1, keepdims=True), 1)
+        for _ in range(k_more):
+            D = (Q @ N(Q.T @ (M @ X))) * mask
+            if rowsum_final: D = (D - D.sum(axis=1, keepdims=True) / cnt) * mask   # keep row sums (near-kernel 1) fixed
+            X = X - D
+        return X
+    P = refine(Pk.copy(), A)
+    R = P.T if sym else refine(Rk.T.copy(), csr(A.T)).T
+    return P, R, (np.abs(P) > 0).sum() / P.shape[1]

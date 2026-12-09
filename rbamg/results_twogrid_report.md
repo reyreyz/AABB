@@ -62,6 +62,13 @@ W = work per cycle in units of nnz(A) = smoothing sweeps + residual + (nnz P + n
 * problems with ρ_E ≥ 0.2: sparse E′ wins per unit work on 92/93 (2D) and 39/39 (3D); median gain in digits per unit work 3.5× (2D), 2.6× (3D).
 * per-work losses are almost all cases where both E and E′ are exact (ρ ≈ 0) and E′ costs more per cycle; real ones: SA convdiff const ε=1e-2, SA recirc ε=1.
 
+### Sparse mesh dependence (`results_twogrid_meshdep_sparse.jsonl`, fixed k and drop), m = 32 → 48 → 64
+heat flux RS 0.31→0.50 (E) vs 0.051→0.067→0.080; heat flux PW 0.72→0.87 vs 0.13→0.18→0.22; aniso θ=.39 PW 0.86→0.93 vs
+0.12→0.14→0.16; recirc ε=1e-4 RS 0.87→0.96 vs 0.001→0.003→0.002; rgg PW 0.62→0.60 vs 0.105→0.085→0.089. Mild growth
+of E′, much slower than E's. **Failure:** checker 1e6 with SA/PW at m ≥ 48 (sparse 0.98–1.00; dense E′ 0.10/0.17;
+E itself 1.00/0.6). E's aggregates miss the per-square near-kernel; only exact Q-elimination recovers it, and any
+truncation (column- or row-wise, with/without row-sum, pattern-restricted energy minimisation) loses it.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
