@@ -18,3 +18,6 @@
 {"fam": "F3 convdiff", "prob": "recirc eps1e+00", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 16.2724609375, "rho_aq": 0.026575305977850308, "rho_aa": 0.10183760912807967, "t": 208.83147025108337}
 {"fam": "F4 transport", "prob": "curved", "m": 64, "method": "SA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 11.489423076923076, "rho_aq": 1.6092868581174744e-19, "rho_aa": 6.423760919281044e-22, "t": 43.70632004737854}
 {"fam": "F4 transport", "prob": "curved", "m": 64, "method": "UA", "sym": false, "c1dev": 1.2360679774997898, "nnzP": 11.489423076923076, "rho_aq": 1.6092868581174744e-19, "rho_aa": 6.423760919281044e-22, "t": 40.318779945373535}
+{"fam": "F4 transport", "prob": "curved", "m": 64, "method": "PW", "sym": false, "c1dev": 1.0, "nnzP": 9.93268292682927, "rho_aq": 0.0, "rho_aa": 0.0, "t": 158.42364263534546}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "SA", "sym": false, "c1dev": 2.0, "nnzP": 37.03305785123967, "rho_aq": 0.28321677957879093, "rho_aa": 0.3051744705253303, "t": 66.27421689033508}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "m": 64, "method": "UA", "sym": false, "c1dev": 2.0, "nnzP": 37.03305785123967, "rho_aq": 0.28321677957879093, "rho_aa": 0.3051744705253303, "t": 48.83974075317383}

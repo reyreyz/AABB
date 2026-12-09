@@ -180,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False, Pphi=None):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False, Pphi=None, Rbudget=None):
     """Bc (n_c x r): after dropping, each non-core row gets the minimum-norm correction on its kept pattern that restores
     (X Bc)_i to its pre-drop value (multi-vector generalisation of the row-sum rescale; applied to P only).
     wdrop: compare entries in the energy scale |x_ij| sqrt(a_ii) (relative to its column max) instead of |x_ij|.
@@ -197,13 +197,19 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
         def N(Rr):
             Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - M @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
         return N
-    def run(M, B, X0, k=k, drop=drop, rowsum=rowsum, Bc=None):
+    def run(M, B, X0, k=k, drop=drop, rowsum=rowsum, Bc=None, budget=None):
         N = solver(M); Y = np.zeros_like(B)
         for _ in range(k):
             Y = Y + N(B - M @ Y); X = X0 - Q @ Y
             Xs = np.abs(X) * dsq[:, None] if wdrop else np.abs(X)        # energy scale: |x_ij| sqrt(a_ii)
             ref = Xs.max(axis=1, keepdims=True) if rowwise else Xs.max(axis=0, keepdims=True)   # row-wise = classical AMG truncation
             small = (Xs < drop * ref) & ~keep_rows[:, None]
+            if budget is not None:                       # per-column budget: also keep the budget[j] largest entries of column j (union with the threshold rule)
+                small_t = small; small = np.zeros_like(small)
+                for j in range(X.shape[1]):
+                    c = np.where(keep_rows, -np.inf, Xs[:, j]); kk = max(int(budget[j]) - int((X[keep_rows, j] != 0).sum()), 0)   # budget counts core entries too
+                    if kk < c.size: small[np.argpartition(-c, kk)[kk:], j] = True
+                small &= ~keep_rows[:, None]; small &= small_t
             if rowsum: s0 = X.sum(axis=1)               # row sums before dropping (near-kernel 1_c -> P 1_c)
             if Bc is not None: T = X @ Bc                # targets (X Bc)_i before dropping
             X[small] = 0
@@ -219,7 +225,8 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
         return X0 - Q @ Y
     P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray(), Bc=Bc)
     RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray(), k if kR is None else kR,
-             drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR)
+             drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR,
+             budget=None if Rbudget is None else np.diff(sp.csr_matrix(R0).indptr) if isinstance(Rbudget, str) else Rbudget)   # Rbudget='R0': nnz of each row of R0
     return P, RT.T, (np.abs(P) > 1e-14).sum() / P.shape[1]
 
 

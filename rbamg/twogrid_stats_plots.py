@@ -52,7 +52,7 @@ for a, (lab, rows) in zip(ax, D.items()):
 ax[0].legend(fontsize=8, frameon=False, loc='lower right')
 save(fig, 'twogrid_stats_work')
 # 4. mesh dependence
-M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for r in map(json.loads, open('results_twogrid_meshdep_sparse.jsonl')) if 'rho_sp' in r]
+M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for f in glob.glob('results_twogrid_meshdep_rec_m*.jsonl') for r in map(json.loads, open(f)) if 'rho_sp' in r]
 cases = sorted({(r['fam'], r['prob'], r['method']) for r in M})
 cases = [c for c in cases if max(r['rhoE'] for r in M if (r['fam'], r['prob'], r['method']) == c) >= 0.3][:12]   # hard cases only
 nc = 4; nr = -(-len(cases) // nc)
@@ -62,7 +62,7 @@ for a, cs in zip(ax, cases):
     g = sorted([r for r in M if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m']); gs = sorted([r for r in MS if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m'])
     a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label=r'$E$')
     if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label=r'$E_{\mathrm{blk}}$ (line GS)', ms=4)
-    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label="sparse $E'$ (v2 rule)")
+    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label="sparse $E'$")
     a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label="exact $E'$")
     a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1], cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
 [a.set_ylabel(r'two-grid $\rho$') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
