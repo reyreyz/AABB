@@ -156,6 +156,11 @@ Rule: AIR v7 in 2D; mixed in 3D (kept as is, reported both).
 Same v5 transfers, smoother aq (a f, q f | q b, a b) vs aa (line-block GS on A only): aa better 11 / worse 55 (2D), 2 / 23 (3D);
 median ρ 0.104 → 0.160 (2D). aa wins only on grid-aligned aniso SA/UA (0.323 → 0.222) and rgg SA/UA. aq stays.
 
+### AIR v9 (`results_twogrid_sparse9_summary.txt`): flowed R with an R_E row budget — adopted
+v7's R lost in 3D rotated aniso because drop 0.01 halved R's nnz (19.7 vs 39.7 for R_E). v9 keeps, per row of R, the union of
+entries above 0.01·column max and the nnz(R_E row) largest ones. 2D: v9 vs v2 13/1, vs v7 5/0; 3D: vs v2 5/0, vs v7 4/0.
+3D aniso rot 0.039 (R_E) → 0.033 at equal nnz; heatflux3d 0.080 → 0.040; 2D aniso ε=1e-4 0.281 → 0.036. AIR rule = v9 in 2D and 3D.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).

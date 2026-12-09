@@ -1,0 +1,23 @@
+
+## 2D m=64 AIR, 29 problems; median nnz/row R: R_E 4.9 v7 4.9 v9 4.9
+v9 vs v2 13/1, v9 vs v7 5/0; vs E: v2 15/0 v7 16/0 v9 16/0; vs E_best: v2 11/5 v7 15/1 v9 15/1
+non-trivial wins: v2 6, v7 11, v9 11
+  F2 jump    checker c1e+02           E 0.556 Ebest 0.519 | v2 0.013 v7 0.014 v9 0.000 (R 4.9 / R_E 4.7)
+  F2 jump    layers c1e+02            E 0.152 Ebest 0.152 | v2 0.003 v7 0.004 v9 0.000 (R 4.9 / R_E 4.8)
+  F5 heatflux eps1e-06                 E 0.718 Ebest 0.166 | v2 0.109 v7 0.045 v9 0.042 (R 13.1 / R_E 11.8)
+  F5 heatflux eps1e-03                 E 0.718 Ebest 0.176 | v2 0.108 v7 0.045 v9 0.042 (R 13.1 / R_E 11.9)
+  F1 aniso   eps1e-04 th0.00          E 0.520 Ebest 0.085 | v2 0.281 v7 0.039 v9 0.036 (R 11.8 / R_E 11.7)
+  F1 aniso   eps1e-04 th0.79          E 0.463 Ebest 0.146 | v2 0.151 v7 0.045 v9 0.045 (R 16.4 / R_E 16.4)
+  F1 aniso   eps1e-02 th0.79          E 0.448 Ebest 0.135 | v2 0.101 v7 0.035 v9 0.035 (R 16.4 / R_E 16.4)
+  F3 convdiff recirc eps1e-04          E 0.052 Ebest 0.022 | v2 0.051 v7 0.017 v9 0.017 (R 3.3 / R_E 2.7)
+  F1 aniso   eps1e+00 th0.00          E 0.723 Ebest 0.723 | v2 0.213 v7 0.103 v9 0.103 (R 34.8 / R_E 16.4)
+  F7 graph   rgg                      E 0.335 Ebest 0.247 | v2 0.153 v7 0.115 v9 0.115 (R 20.5 / R_E 14.9)
+  F7 graph   delaunay                 E 0.213 Ebest 0.075 | v2 0.077 v7 0.040 v9 0.040 (R 15.0 / R_E 12.0)
+
+## 3D m=16 AIR, 11 problems; median nnz/row R: R_E 6.1 v7 6.1 v9 6.5
+v9 vs v2 5/0, v9 vs v7 4/0; vs E: v2 9/0 v7 9/0 v9 9/0; vs E_best: v2 5/3 v7 6/2 v9 6/2
+non-trivial wins: v2 3, v7 1, v9 3
+  F9 3D hard aniso3d rot 1e-3         E 0.221 Ebest 0.107 | v2 0.039 v7 0.088 v9 0.033 (R 39.7 / R_E 39.7)
+  F9 3D hard aniso3d rot 1e-5         E 0.222 Ebest 0.111 | v2 0.039 v7 0.067 v9 0.033 (R 39.7 / R_E 39.7)
+  F9 3D hard heatflux3d fe 1e-6       E 0.346 Ebest 0.069 | v2 0.080 v7 0.055 v9 0.040 (R 25.9 / R_E 25.9)
+  F8 3D      helical3d 1e-6           E 0.011 Ebest 0.011 | v2 0.007 v7 0.007 v9 0.004 (R 6.5 / R_E 6.4)

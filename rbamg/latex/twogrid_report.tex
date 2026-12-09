@@ -31,7 +31,8 @@ entries below a fraction of the column maximum on non-root rows after each step 
 so that $(P\,\Phi\mathbf 1)_i$ keeps its pre-drop value (the coarse representative of the near-kernel
 constant; for SA $\Phi\mathbf 1 = \sqrt{|\mathrm{agg}|}\neq\mathbf 1_c$). Fixed rule per method, never per problem:
 RS/RSd: $k=2$, drop $0.02$ from $E$'s $P_E$; SA/UA/PW: $k=4$, drop $0.05$ from the tentative $T$;
-AIR: $k=1$, drop $0.05$, and in 2D a flowed sparse $R$ (drop $0.01$, no rescale), in 3D $R=R_E$.
+AIR: $k=1$, drop $0.05$, and a flowed sparse $R$ (one step, no rescale) keeping in each row the entries above $0.01$ of the
+column maximum together with the $\mathrm{nnz}$ of the corresponding row of $R_E$ largest ones (so $R$ is never sparser than $R_E$).
 $R = P^{\top}$ for symmetric $A$.
 
 \paragraph{Baselines.} $E$ is the method as shipped; $\Ebest$ is the best of $E$, $E$ with point

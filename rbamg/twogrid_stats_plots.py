@@ -7,7 +7,7 @@ def L(pat, key): return {(r['fam'], r['prob'], r['method']): r for f in glob.glo
 def dataset(d2, d, dF, air):
     F = L('results_twogrid_final_%s.jsonl' % dF, 'rhoE'); W = L('results_twogrid_work_rec_%s.jsonl' % d, 'WT')
     S = {'RS': L('results_twogrid_sparse3_%s.jsonl' % d, 'rho_sp'), 'SA': L('results_twogrid_sparse5_%s.jsonl' % d, 'rho_sp'),
-         'AIR': L('results_twogrid_sparse%s_%s.jsonl' % (air, d if air == '7' else d2), 'rho_sp')}
+         'AIR': L('results_twogrid_sparse9_%s.jsonl' % d, 'rho_sp')}
     S['RSd'] = S['RS']; S['UA'] = S['PW'] = S['SA']; rows = []
     for k, f in F.items():
         s = S[k[2]].get(k)
@@ -68,7 +68,7 @@ for a, cs in zip(ax, cases):
 [a.set_ylabel(r'two-grid $\rho$') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
 save(fig, 'twogrid_stats_meshdep')
 # statistics
-out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v7 in 2D / v2 in 3D). Tie band |Δρ| ≤ 2e-3.', '']
+out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Tie band |Δρ| ≤ 2e-3.', '']
 for lab, rows in D.items():
     a = {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S', 'nnz')}
     t = lambda p, q: '%d / %d / %d' % ((p < q - 2e-3).sum(), (abs(p - q) <= 2e-3).sum(), (p > q + 2e-3).sum())
