@@ -1,0 +1,6 @@
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 64, "method": "SA", "sym": true, "c1dev": 2.0, "nnzP": 32.33057851239669, "rho_sp": 0.3232556310836221, "t": 25.14764714241028}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 64, "method": "UA", "sym": true, "c1dev": 2.0, "nnzP": 32.33057851239669, "rho_sp": 0.3232556310836221, "t": 25.9071683883667}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.00", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 6.8125, "rho_sp": 0.020000235869572985, "t": 393.18915820121765}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 64, "method": "SA", "sym": true, "c1dev": 2.0, "nnzP": 15.919421487603305, "rho_sp": 0.041557686738228614, "t": 23.94894051551819}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 64, "method": "UA", "sym": true, "c1dev": 2.0, "nnzP": 15.919421487603305, "rho_sp": 0.041557686738228614, "t": 26.883554935455322}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.00", "m": 64, "method": "PW", "sym": true, "c1dev": 1.0, "nnzP": 6.8125, "rho_sp": 0.014090334377193028, "t": 359.0607941150665}
