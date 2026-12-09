@@ -37,7 +37,28 @@ def line_solver(M, theta=0.5, cap=128):
         y = np.empty_like(r); y[perm] = (ll if d == 'f' else lu).solve(r[perm]); return y
     n = M.shape[0]                                    # multiply-adds of one triangular solve with the stored factors
     apply.cost = {'f': ll.L.nnz + ll.U.nnz - n, 'b': lu.L.nnz + lu.U.nnz - n}
+    # efficient in-place block GS: off-block entries read once + solve with an LU of the diagonal blocks (fill-reducing order)
+    Mp = sp.coo_matrix(M[perm][:, perm]); inb = lab[perm][Mp.row] == lab[perm][Mp.col]
+    D = sp.csc_matrix((Mp.data[inb], (Mp.row[inb], Mp.col[inb])), shape=M.shape); fd = spla.splu(D)
+    apply.cost_eff = M.nnz - D.nnz + fd.L.nnz + fd.U.nnz - n
+    apply.diag_nnz = D.nnz
     return apply
+
+
+def sweep_cost(A, ap, Q=None, rows=None):
+    """multiply-adds of ONE in-place block-GS sweep x_I <- D_II^{-1}(b_I - sum_{J != I} M_IJ x_J) on the matrix M that the
+    line solver ap was built for (ap.cost_eff = off-block nnz(M) + LU solve of the diagonal blocks):
+      M = A                                : ap.cost_eff
+      M = A[rows][:, rows] (C/F subset)    : couplings to the other rows nnz(A[rows]) - nnz(M), + ap.cost_eff
+      M = A_Q = Q^T A Q, Q = selection*diag: as a subset, + |rows| scalings
+      M = A_Q, general Q                   : residual nnz(A) + Q^T r nnz(Q) + ap.cost_eff + prolongation nnz(Q)"""
+    A = csr(A); rn = np.diff(A.indptr); nM = ap.cost_eff
+    if rows is not None: return rn[rows].sum() - (A[rows][:, rows]).nnz + nM
+    if Q is None: return nM
+    Q = sp.csc_matrix(Q)
+    if np.all(np.diff(Q.indptr) == 1):
+        sel = Q.indices; return rn[sel].sum() - (A[sel][:, sel]).nnz + nM + len(sel)
+    return A.nnz + 2 * Q.nnz + nM
 
 
 # ------------------------------------------------------------------ complement with a near-kernel vector B
@@ -225,17 +246,18 @@ class TwinML:
             else: sm = 4.0
             W += (sm + 1) * nn + lv['P'].nnz + lv['R'].nnz
         W += self.Acoarse.nnz
-        # Wnom (W below): old nominal count, 1 nnz(A_l) per sweep -- undercounts block sweeps whose factors fill.
-        # W: the multiply-adds the cycle actually executes (residual + triangular solve with the stored factors, + Q^T, Q)
-        Wo = float(self.Acoarse.nnz)
+        # Wnom (the W above): old nominal count, 1 nnz(A_l) per sweep -- undercounts the complement sweeps on A_Q.
+        # W: multiply-adds of an efficient (in-place block GS) implementation of exactly this cycle, see sweep_cost.
+        # Wexec: multiply-adds this code executes (residual + splu triangular solves, whose L factor fills: L_IJ = A_IJ U_JJ^-1).
+        We = Wx = float(self.Acoarse.nnz)
         for lv in self.L:
-            nn = lv['A'].nnz; Wo += nn + lv['P'].nnz + lv['R'].nnz
+            A_ = lv['A']; nn = A_.nnz; t = nn + lv['P'].nnz + lv['R'].nnz; We += t; Wx += t
             for kind, d in lv['pre'] + lv['post']:
-                if kind == 'a': Wo += nn + lv['sa'].cost[d]
-                elif kind == 'q': Wo += nn + 2 * lv['Q'].nnz + lv['sq'].cost[d]
-                else: Wo += nn + lv['sc'].cost[d]
+                if kind == 'a': We += sweep_cost(A_, lv['sa']); Wx += nn + lv['sa'].cost[d]
+                elif kind == 'q': We += sweep_cost(A_, lv['sq'], lv['Q']); Wx += nn + 2 * lv['Q'].nnz + lv['sq'].cost[d]
+                else: We += sweep_cost(A_, lv['sc'], rows=lv['C']); Wx += nn + lv['sc'].cost[d]
         return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0],
-                    W=Wo / n0, Wnom=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
+                    W=We / n0, Wexec=Wx / n0, Wnom=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
 
 
 # ------------------------------------------------------------------ baselines
@@ -258,9 +280,9 @@ def set_blk(ml, meth, full=False):
                 def f(_, x, b):
                     for d in ds: r = b - A_ @ x; x[F] += ap(r[F], d)
                 return f
-            sw = ((), ('f', 'f')); lev.sweep_ops = A_.nnz + ap.cost['f']
+            sw = ((), ('f', 'f')); lev.sweep_ops = A_.nnz + ap.cost['f']; lev.sweep_eff = sweep_cost(A_, ap, rows=F)
         else:
-            ap = line_solver(A_); lev.sweep_ops = A_.nnz + ap.cost['f']
+            ap = line_solver(A_); lev.sweep_ops = A_.nnz + ap.cost['f']; lev.sweep_eff = sweep_cost(A_, ap)
             def mk(ds, A_=A_, ap=ap):
                 def f(_, x, b):
                     for d in ds: x += ap(b - A_ @ x, d)
@@ -293,19 +315,22 @@ def ml_work(ml, meth, sm_kind):
         else: sm = 4.0
         W += (sm + 1) * nn + lev.P.nnz + lev.R.nnz
     W += ml.levels[-1].A.nnz
-    # W: multiply-adds actually executed.  pyamg point GS / Jacobi sweeps: nnz of the swept rows; blk sweeps: residual
-    # + triangular solve (lev.sweep_ops); AIR blk / ff smooth F only (2 F sweeps), AIR default: F, F, C (fc_jacobi).
-    Wo = float(ml.levels[-1].A.nnz)
+    # W: multiply-adds of an efficient implementation.  pyamg point GS / Jacobi sweeps: nnz of the swept rows; blk sweeps:
+    # in-place block GS (sweep_cost); AIR blk / ff smooth F only (2 F sweeps), AIR default: F, F, C (fc_jacobi).
+    # Wexec: as executed here (blk: residual + splu triangular solve, lev.sweep_ops).
+    We = Wx = float(ml.levels[-1].A.nnz)
     for lev in ml.levels[:-1]:
-        A_ = csr(lev.A); nn = A_.nnz; Wo += nn + lev.P.nnz + lev.R.nnz
-        if sm_kind in ('blk', 'blkfull'): Wo += (2 if meth == 'AIR' else 4) * lev.sweep_ops
+        A_ = csr(lev.A); nn = A_.nnz; t = nn + lev.P.nnz + lev.R.nnz; We += t; Wx += t
+        rn = np.diff(A_.indptr)
+        if sm_kind in ('blk', 'blkfull'):
+            ns = 2 if meth == 'AIR' else 4; Wx += ns * lev.sweep_ops
+            We += ns * lev.sweep_eff
         elif meth == 'AIR':
-            F = lev.splitting == 0; rn = np.diff(A_.indptr); nF = rn[F].sum(); nC = rn[~F].sum()
-            Wo += 2 * nF + (nC if sm_kind == 'E' else 0)
-        else: Wo += 4 * nn
+            F = lev.splitting == 0; nF = rn[F].sum(); nC = rn[~F].sum(); w = 2 * nF + (nC if sm_kind == 'E' else 0); We += w; Wx += w
+        else: We += 4 * nn; Wx += 4 * nn
     As = [lev.A for lev in ml.levels]
-    return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0], W=Wo / n0,
-                Wnom=W / n0)
+    return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0], W=We / n0,
+                Wexec=Wx / n0, Wnom=W / n0)
 
 
 # ------------------------------------------------------------------ measurement

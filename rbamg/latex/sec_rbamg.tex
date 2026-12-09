@@ -14,8 +14,9 @@
 \section{Relaxation-based twins of algebraic multigrid methods}\label{sec:rbamg}
 
 \subsection{Problems}\label{sec:rb:problems}
-All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from two-dimensional scalar boundary-value problems on the unit square
-with homogeneous Dirichlet data, on an $m\times m$ grid, $n=m^2$. Seven families are used (Table~\ref{tab:rb:problems}). Only the
+All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from two-dimensional scalar boundary-value problems on a square
+(the unit square, except the transport problem, which is posed on $[-1,1]^2$ so that $\operatorname{sign}y$ switches across the
+mid-line) with homogeneous Dirichlet data, on an $m\times m$ grid, $n=m^2$. Five families are used (Table~\ref{tab:rb:problems}). Only the
 anisotropic diffusion family, which contains the Poisson problem as $\varepsilon=1$, is taken from the \textsc{pyamg} gallery as it
 stands (\texttt{diffusion\_stencil\_2d} assembled by \texttt{stencil\_grid}); the heat-flux operator uses the same \textsc{pyamg}
 stencil routine pointwise, with a rotation angle that varies from node to node; the remaining families are assembled directly.

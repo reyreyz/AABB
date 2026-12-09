@@ -12,6 +12,15 @@ conv = lambda s: bool(s.get('its')) and s['its'] < CAP
 its = lambda s: s['its'] if conv(s) else CAP
 U = {(key(o), o['m']): o for o in map(json.loads, open('results_ml_scaling.jsonl'))}
 F = {(key(o), o['m']): o for o in map(json.loads, open('results_ml_scaling_auto.jsonl'))}
+# work per cycle: replace the stored nominal W (1 nnz per sweep) by the in-place-implementation count of ml_twin.sweep_cost
+# (results_wops_*.jsonl, same hierarchies: operator complexities checked equal).  rho / cycles are unchanged.
+def override(D, wfile, tw_only=False, by_m=True, kinds=('tw', 'E', 'blk', 'blkfull', 'ff')):
+    for w in map(json.loads, open(wfile)):
+        o = D.get((key(w), w['m']) if by_m else key(w))
+        if o is None: continue
+        for q in (('tw',) if tw_only else kinds):
+            if q in o and q in w and 'W' in w[q]: o[q]['Wnom'] = o[q]['W']; o[q]['W'] = w[q]['W']
+override(U, 'results_wops_scaling.jsonl', kinds=('E', 'blk', 'ff')); override(F, 'results_wops_scaling.jsonl', tw_only=True)
 best = lambda o: min((o[k] for k in ('E', 'blk') if 'rho' in o.get(k, {})), key=lambda s: (its(s) * s['W'], s['rho']))
 fit = lambda x, y: np.polyfit(np.log(x), np.log(y), 1)[0]
 ex = {}
@@ -32,6 +41,7 @@ print('exponents:'); [print(' ', t, {q: round(v, 2) for q, v in e.items()}) for 
 # 24 promoted problems at n = 128^2
 B = {key(o): o for o in map(json.loads, open('results_ml_twin_m128.jsonl'))}
 T = {key(o): o for o in map(json.loads, open('results_ml_twin_on_m128_fauto.jsonl'))}
+override(B, 'results_wops_m128.jsonl', by_m=False, kinds=('E', 'blk', 'blkfull', 'ff')); override(T, 'results_wops_m128.jsonl', tw_only=True, by_m=False)
 ORD = ['RS', 'RSd', 'AIR', 'SA', 'UA', 'PW']
 def bestB(o):
     ks = [q for q in ('E', 'blk', 'blkfull', 'ff') if 'rho' in o.get(q, {})]; return o[min(ks, key=lambda q: (o[q]['rho'], o[q]['W']))]
