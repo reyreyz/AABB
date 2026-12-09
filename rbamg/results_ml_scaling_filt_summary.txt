@@ -1,0 +1,90 @@
+
+## RS aniso (Poisson)
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    6 0.041  11.0 1.92    0.1   |    5 0.031  12.3 2.18       |    6 0.074   7.1
+   4096 |    5 0.049  11.8 2.06    0.4   |    5 0.035  13.6 2.41       |    7 0.085   7.2
+  16384 |    6 0.057  12.3 2.14    2.0   |    5 0.039  14.4 2.56       |    7 0.095   7.3
+  65536 |    6 0.065  12.6 2.18   11.5   |    5 0.047  14.9 2.64       |    7 0.104   7.3
+  filtered   exponents: oc ~ n^ 0.03  W ~ n^ 0.03  work/unknown to 1e-8 ~ n^ 0.05  setup ~ n^1.14
+  unfiltered exponents: oc ~ n^ 0.05  W ~ n^ 0.05  work/unknown to 1e-8 ~ n^ 0.05  setup ~ n^1.06
+
+## PW aniso (Poisson)
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    7 0.077  10.0 1.79    0.1   |    7 0.077  10.2 1.84       |   35 0.643   6.6
+   4096 |    6 0.082  10.5 1.87    0.7   |    6 0.077  10.9 1.95       |   66 0.821   6.6
+  16384 |    7 0.114  10.7 1.90    4.1   |    7 0.103  11.3 2.01       |  137 0.913   6.7
+  65536 |    7 0.118  10.9 1.92   18.4   |    7 0.119  11.5 2.05       |  200 0.961   6.7
+  filtered   exponents: oc ~ n^ 0.02  W ~ n^ 0.02  work/unknown to 1e-8 ~ n^ 0.03  setup ~ n^1.18
+  unfiltered exponents: oc ~ n^ 0.03  W ~ n^ 0.03  work/unknown to 1e-8 ~ n^ 0.04  setup ~ n^1.12
+
+## RS aniso eps1e-04 th0.39
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |   13 0.297  15.8 2.74    0.1   |    6 0.043  21.9 4.12       |   35 0.660  10.5
+   4096 |   25 0.566  17.2 2.99    0.8   |    6 0.048  27.9 5.11       |   87 0.835  11.5
+  16384 |   55 0.761  18.1 3.16    3.1   |    6 0.061  30.6 5.64       |  200 0.924  11.9
+  65536 |  103 0.872  18.5 3.24   18.5   |    8 0.136  32.6 6.02       |  200 0.959  12.1
+  filtered   exponents: oc ~ n^ 0.04  W ~ n^ 0.04  work/unknown to 1e-8 ~ n^ 0.54  setup ~ n^1.14
+  unfiltered exponents: oc ~ n^ 0.09  W ~ n^ 0.09  work/unknown to 1e-8 ~ n^ 0.16  setup ~ n^1.29
+
+## RS convdiff recirc eps1e-04
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    4 0.011  11.9 2.19    0.2   |    3 0.001  14.3 2.72       |  108 0.866  11.0
+   4096 |    5 0.030  13.8 2.44    1.1   |    5 0.020  18.6 3.43       |  200 0.961  11.5
+  16384 |    6 0.070  14.6 2.52    5.9   |    5 0.031  21.9 3.99       |  200 0.973  11.7
+  65536 |   10 0.195  16.0 2.74   32.3   |    6 0.055  26.0 4.73       |  200 0.988  11.9
+  filtered   exponents: oc ~ n^ 0.05  W ~ n^ 0.07  work/unknown to 1e-8 ~ n^ 0.28  setup ~ n^1.24
+  unfiltered exponents: oc ~ n^ 0.13  W ~ n^ 0.14  work/unknown to 1e-8 ~ n^ 0.29  setup ~ n^1.29
+
+## AIR jump checker c1e+02
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 | None 1.380   8.4 2.50    0.1   |    4 0.015  11.1 3.56       | None 1.459   7.2
+   4096 | None 1.778   8.8 2.49    0.6   |    5 0.030  11.6 3.60       |  148 0.894   7.6
+  16384 | None 4.151   9.6 2.70    4.6   |    6 0.063  12.5 3.83       |  200 0.944   8.2
+  65536 | None 7.573  10.0 2.82   20.2   |    8 0.123  12.7 3.81       |  200 1.107   8.4
+  filtered   exponents: oc ~ n^ 0.03  W ~ n^ 0.04  work/unknown to 1e-8 ~ n^ 0.04  setup ~ n^1.23
+  unfiltered exponents: oc ~ n^ 0.02  W ~ n^ 0.03  work/unknown to 1e-8 ~ n^ 0.20  setup ~ n^1.31
+
+## RSd heatflux eps1e-03
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    6 0.055  12.1 2.11    0.2   |    6 0.054  17.7 3.26       |   23 0.504   8.6
+   4096 |    6 0.068  13.2 2.25    1.0   |    6 0.068  21.5 3.95       |   71 0.803   9.0
+  16384 |    6 0.082  13.6 2.32    9.1   |    6 0.083  23.2 4.24       |  182 0.930   9.1
+  65536 |    8 0.137  13.9 2.37   38.9   |    7 0.094  24.0 4.38       |  200 0.976   9.1
+  filtered   exponents: oc ~ n^ 0.03  W ~ n^ 0.03  work/unknown to 1e-8 ~ n^ 0.09  setup ~ n^1.27
+  unfiltered exponents: oc ~ n^ 0.07  W ~ n^ 0.07  work/unknown to 1e-8 ~ n^ 0.10  setup ~ n^1.45
+
+## SA aniso eps1e-02 th0.39
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |   10 0.177   6.9 1.22    0.2   |   10 0.189   7.1 1.26       |   33 0.635   6.2
+   4096 |   16 0.396   7.1 1.25    0.7   |   19 0.467   7.4 1.31       |   68 0.804   6.3
+  16384 |   18 0.446   7.2 1.26    7.6   |   32 0.637   7.5 1.32       |  130 0.890   6.3
+  65536 |   19 0.474   7.3 1.26   24.8   |   39 0.696   7.6 1.33       |  200 0.936   6.3
+  filtered   exponents: oc ~ n^ 0.01  W ~ n^ 0.01  work/unknown to 1e-8 ~ n^ 0.16  setup ~ n^1.27
+  unfiltered exponents: oc ~ n^ 0.01  W ~ n^ 0.02  work/unknown to 1e-8 ~ n^ 0.35  setup ~ n^1.38
+
+## AIR aniso eps1e-04 th0.39
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    6 0.066   9.1 2.83    0.2   |    6 0.042  12.8 4.22       |   11 0.203  10.1
+   4096 |    7 0.107   9.7 3.00    0.8   |    6 0.056  14.6 4.88       |   25 0.549  11.1
+  16384 |   11 0.246  10.0 3.10    5.0   |    8 0.132  16.0 5.35       |  124 0.891  11.8
+  65536 |   36 0.683  10.2 3.15   21.9   |   11 0.248  16.9 5.69       |  200 0.972  12.2
+  filtered   exponents: oc ~ n^ 0.03  W ~ n^ 0.03  work/unknown to 1e-8 ~ n^ 0.45  setup ~ n^1.21
+  unfiltered exponents: oc ~ n^ 0.07  W ~ n^ 0.07  work/unknown to 1e-8 ~ n^ 0.22  setup ~ n^1.42
+
+## UA jump lognormal c1e+02
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |   11 0.219   9.5 1.60    0.1   |   11 0.224   9.5 1.60       |   43 0.690   6.6
+   4096 |   11 0.262   9.8 1.65    0.4   |   11 0.262   9.8 1.65       |  146 0.896   6.8
+  16384 |   14 0.344   9.9 1.64    2.8   |   14 0.337   9.9 1.65       |  200 0.948   6.8
+  65536 |   12 0.310   9.9 1.65   11.4   |   13 0.319   9.9 1.65       |  200 0.963   6.8
+  filtered   exponents: oc ~ n^ 0.01  W ~ n^ 0.01  work/unknown to 1e-8 ~ n^ 0.05  setup ~ n^1.11
+  unfiltered exponents: oc ~ n^ 0.01  W ~ n^ 0.01  work/unknown to 1e-8 ~ n^ 0.06  setup ~ n^1.35
+
+## PW convdiff recirc eps1e+00
+      n | E' filtered: its rho W oc setup | E' unfiltered: its rho W oc    | ML-E_best: its rho W    
+   1024 |    6 0.051  13.8 2.26    0.3   |    6 0.058  17.5 3.02       |   46 0.717   7.1
+   4096 |    6 0.059  14.9 2.42    1.2   |    6 0.073  19.9 3.44       |   82 0.848   7.2
+  16384 |    6 0.083  15.6 2.54    7.7   |    6 0.089  21.5 3.72       |  148 0.911   7.2
+  65536 |    7 0.107  16.0 2.60   31.8   |    7 0.107  22.5 3.90       |  200 0.955   7.2
+  filtered   exponents: oc ~ n^ 0.03  W ~ n^ 0.04  work/unknown to 1e-8 ~ n^ 0.07  setup ~ n^1.16
+  unfiltered exponents: oc ~ n^ 0.06  W ~ n^ 0.06  work/unknown to 1e-8 ~ n^ 0.09  setup ~ n^1.36
