@@ -68,10 +68,10 @@ for a, cs in zip(ax, cases):
 [a.set_ylabel(r'two-grid $\rho$') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
 save(fig, 'twogrid_stats_meshdep')
 # statistics
-out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Tie band |Δρ| ≤ 2e-3.', '']
+out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Strict counting: we lose whenever the baseline ρ is smaller; tie = identical ρ.', '']
 for lab, rows in D.items():
     a = {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S', 'nnz')}
-    t = lambda p, q: '%d / %d / %d' % ((p < q - 2e-3).sum(), (abs(p - q) <= 2e-3).sum(), (p > q + 2e-3).sum())
+    t = lambda p, q: '%d / %d / %d' % ((p < q).sum(), (p == q).sum(), (p > q).sum())
     h = a['B'] >= 0.1; g = lambda p: np.exp(np.mean(np.log(np.maximum(p, fl))))
     out += ['## %s (%d pairs)' % (lab, len(rows)), '', '| | exact E′ | sparse E′ |', '|---|---|---|',
             '| vs E: better / tie / worse | %s | %s |' % (t(a['X'], a['E']), t(a['S'], a['E'])),

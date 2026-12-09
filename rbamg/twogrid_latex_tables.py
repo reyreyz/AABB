@@ -5,9 +5,9 @@ import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()): spec.loader.exec_module(sp)
 D, fl = sp.D, 1e-4
 T = []
-t = lambda p, q: '%d / %d / %d' % ((p < q - 2e-3).sum(), (abs(p - q) <= 2e-3).sum(), (p > q + 2e-3).sum())
+t = lambda p, q: '%d / %d / %d' % ((p < q).sum(), (p == q).sum(), (p > q).sum())
 g = lambda p: np.exp(np.mean(np.log(np.maximum(p, fl))))
-T.append(r"\begin{table}[t]\centering\small\caption{Two-grid convergence factors over all problem/method pairs. Better / tie / worse uses a tie band $|\Delta\rho|\le 2\cdot10^{-3}$. ``Hard'' pairs have reference $\rho\ge 0.1$.}\label{tab:summary}")
+T.append(r"\begin{table}[t]\centering\small\caption{Two-grid convergence factors over all problem/method pairs. Better / tie / worse is strict: worse whenever the reference $\rho$ is smaller; tie only for identical $\rho$. ``Hard'' pairs have reference $\rho\ge 0.1$.}\label{tab:summary}")
 T.append(r'\begin{tabular}{l rr rr}\toprule & \multicolumn{2}{c}{2D, $m=64$ (174 pairs)} & \multicolumn{2}{c}{3D, $m=16$ (66 pairs)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} & exact $E^\prime$ & sparse $E^\prime$ & exact $E^\prime$ & sparse $E^\prime$\\ \midrule')
 A = {lab: {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S', 'nnz')} for lab, rows in D.items()}
 L2, L3 = A['2D m=64'], A['3D m=16']
@@ -43,7 +43,7 @@ for lab, rows in D.items():
     w = [x for x in rows if x['WE']]; wr = [x for x in w if x['E'] >= 0.2]
     f = np.array([np.log(max(x['S'], 1e-6)) / x['WT'] / (np.log(x['E']) / x['WE']) for x in wr])
     re, rt = np.array([x['E'] ** (1 / x['WE']) for x in w]), np.array([max(x['S'], 1e-6) ** (1 / x['WT']) for x in w])
-    cells[lab] = ['%d / %d' % ((rt < re - 2e-3).sum(), (rt > re + 2e-3).sum()), '%.2f / %.2f' % (np.median([x['WE'] for x in w]), np.median([x['WT'] for x in w])),
+    cells[lab] = ['%d / %d' % ((rt < re).sum(), (rt > re).sum()), '%.2f / %.2f' % (np.median([x['WE'] for x in w]), np.median([x['WT'] for x in w])),
                   '%d of %d' % ((f > 1).sum(), len(f)), '%.1f$\\times$ / %.2f$\\times$' % (np.median(f), f.min())]
 for i, n in enumerate(['per-work rate better / worse (all pairs)', r'median $W$: $E$ / sparse $E^\prime$', r'$\rho(E)\ge0.2$: $E^\prime$ better per work', r'$\rho(E)\ge0.2$: speed-up median / min']):
     T.append(n + ' & ' + ' & '.join(cells[l][i] for l in D) + r'\\')

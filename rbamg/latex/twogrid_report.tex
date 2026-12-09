@@ -45,11 +45,19 @@ contrast up to $10^6$), convection--diffusion, transport, heat flux, space--time
 \input{twogrid_tables.tex}
 
 Tables~\ref{tab:summary}--\ref{tab:work} collect the statistics; Figures~\ref{fig:scE}--\ref{fig:mesh} show them.
-Against $E$, the sparse twin is worse on one of 174 pairs in 2D and none of 66 in 3D; the exact twin is never worse.
-Against the strongest baseline $\Ebest$ the sparse twin loses on 14 (2D) and 4 (3D) pairs, mostly
-where $\Ebest$ is already below $0.02$, and on grid-aligned anisotropy with SA/UA, where a sparse $P$
+Wins and losses are counted strictly: we lose whenever the baseline $\rho$ is smaller, however small the gap.
+Against $E$, the sparse twin is worse on 10 of 174 pairs in 2D and 1 of 66 in 3D; 7 of these 11 have $\rho(E')<10^{-10}$
+(both methods are exact to round-off) and only one has $\rho(E')\ge 10^{-2}$.
+Against $\Ebest$ the sparse twin loses on 30 (2D) and 10 (3D) pairs; 15 of these 40 have $\rho(E')\ge 10^{-2}$.
+The exact twin loses to $\Ebest$ on 23 (2D) and 3 (3D) pairs, all but one with $\rho(E')<10^{-2}$, so the losses with
+non-negligible $\rho$ come from sparsification. The largest are grid-aligned anisotropy with SA/UA, where a sparse $P$
 cannot carry the long-range weights along strong lines that SA's square aggregates require
 (exact twin $0.004$, sparse $0.32$, $\Ebest$ $0.12$).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/twogrid_winloss.pdf}
+\caption{Strict wins / ties / losses, overall and per method, and every loss against $\Ebest$ with the three rates.}\label{fig:winloss}
+\end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_scatter_E.pdf}

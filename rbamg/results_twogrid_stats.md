@@ -1,13 +1,13 @@
 # Two-grid E vs E′: statistics
 
-sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Tie band |Δρ| ≤ 2e-3.
+sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Strict counting: we lose whenever the baseline ρ is smaller; tie = identical ρ.
 
 ## 2D m=64 (174 pairs)
 
 | | exact E′ | sparse E′ |
 |---|---|---|
-| vs E: better / tie / worse | 140 / 34 / 0 | 139 / 34 / 1 |
-| vs E_best: better / tie / worse | 132 / 41 / 1 | 125 / 35 / 14 |
+| vs E: better / tie / worse | 160 / 2 / 12 | 162 / 2 / 10 |
+| vs E_best: better / tie / worse | 146 / 5 / 23 | 139 / 5 / 30 |
 | median ρ (E 0.335, E_best 0.142) | 0.004 | 0.035 |
 | hard pairs (E_best ≥ 0.1): n | 94 | 94 |
 | hard: halved (ρ′ ≤ E_best/2) | 91 | 78 |
@@ -19,19 +19,19 @@ work-normalised, ρ_E ≥ 0.2 (95 pairs): sparse E′ more digits per unit work 
 
 per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 
-- RS   23 / 5 / 1,  0.022 → 0.000
-- RSd  23 / 5 / 1,  0.022 → 0.000
-- AIR  15 / 13 / 1,  0.022 → 0.000
-- SA   19 / 3 / 7,  0.119 → 0.108
-- UA   22 / 4 / 3,  0.669 → 0.108
-- PW   23 / 5 / 1,  0.535 → 0.097
+- RS   26 / 1 / 2,  0.022 → 0.000
+- RSd  26 / 1 / 2,  0.022 → 0.000
+- AIR  19 / 2 / 8,  0.022 → 0.000
+- SA   20 / 0 / 9,  0.119 → 0.108
+- UA   24 / 0 / 5,  0.669 → 0.108
+- PW   24 / 1 / 4,  0.535 → 0.097
 
 ## 3D m=16 (66 pairs)
 
 | | exact E′ | sparse E′ |
 |---|---|---|
-| vs E: better / tie / worse | 64 / 2 / 0 | 64 / 2 / 0 |
-| vs E_best: better / tie / worse | 57 / 9 / 0 | 54 / 9 / 3 |
+| vs E: better / tie / worse | 65 / 0 / 1 | 65 / 0 / 1 |
+| vs E_best: better / tie / worse | 63 / 0 / 3 | 56 / 0 / 10 |
 | median ρ (E 0.433, E_best 0.192) | 0.009 | 0.037 |
 | hard pairs (E_best ≥ 0.1): n | 39 | 39 |
 | hard: halved (ρ′ ≤ E_best/2) | 35 | 31 |
@@ -43,9 +43,9 @@ work-normalised, ρ_E ≥ 0.2 (39 pairs): sparse E′ more digits per unit work 
 
 per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 
-- RS   10 / 1 / 0,  0.020 → 0.001
-- RSd  10 / 1 / 0,  0.020 → 0.001
-- AIR  6 / 3 / 2,  0.011 → 0.005
-- SA   8 / 2 / 1,  0.552 → 0.221
-- UA   10 / 1 / 0,  0.581 → 0.221
-- PW   10 / 1 / 0,  0.430 → 0.067
+- RS   10 / 0 / 1,  0.020 → 0.001
+- RSd  10 / 0 / 1,  0.020 → 0.001
+- AIR  7 / 0 / 4,  0.011 → 0.005
+- SA   9 / 0 / 2,  0.552 → 0.221
+- UA   10 / 0 / 1,  0.581 → 0.221
+- PW   10 / 0 / 1,  0.430 → 0.067
