@@ -1,0 +1,18 @@
+
+## 2D m=64, 58 SA pairs
+v4 vs v2 better/worse 6/16; median rho 0.103 -> 0.107; nnz 20.2 -> 20.3
+v2 vs E 50/1, vs E_best 42/9;  v4 vs E 50/1, vs E_best 42/9
+non-trivial (E_best>=0.1, rho<=E_best/2): v2 23, v4 25
+  F2 jump    checker c1e+06           E 1.000 Ebest 1.000 exact-twin 0.026 | v2 0.983 -> v4 0.258
+  F2 jump    checker c1e+06           E 1.000 Ebest 1.000 exact-twin 0.026 | v2 0.983 -> v4 0.258
+
+## 3D m=16, 22 SA pairs
+v4 vs v2 better/worse 2/10; median rho 0.416 -> 0.465; nnz 28.5 -> 28.5
+v2 vs E 22/0, vs E_best 19/1;  v4 vs E 22/0, vs E_best 18/1
+non-trivial (E_best>=0.1, rho<=E_best/2): v2 5, v4 5
+  F8 3D      jump3d 1e4               E 0.999 Ebest 0.999 exact-twin 0.033 | v2 0.862 -> v4 0.910
+  F8 3D      jump3d 1e4               E 0.996 Ebest 0.996 exact-twin 0.033 | v2 0.862 -> v4 0.910
+  F8 3D      aniso3d z 1e-2           E 0.806 Ebest 0.800 exact-twin 0.138 | v2 0.416 -> v4 0.478
+  F8 3D      aniso3d z 1e-2           E 0.762 Ebest 0.755 exact-twin 0.138 | v2 0.416 -> v4 0.478
+  F8 3D      aniso3d z 1e-4           E 0.854 Ebest 0.850 exact-twin 0.144 | v2 0.494 -> v4 0.560
+  F8 3D      aniso3d z 1e-4           E 0.833 Ebest 0.828 exact-twin 0.144 | v2 0.494 -> v4 0.560

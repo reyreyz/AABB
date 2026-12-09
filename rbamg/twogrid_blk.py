@@ -180,7 +180,7 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10):
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10, bc_mult=False):
     """Bc (n_c x r): after dropping, each non-core row gets the minimum-norm correction on its kept pattern that restores
     (X Bc)_i to its pre-drop value (multi-vector generalisation of the row-sum rescale; applied to P only).
     wdrop: compare entries in the energy scale |x_ij| sqrt(a_ii) (relative to its column max) instead of |x_ij|.
@@ -207,7 +207,9 @@ def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, 
             if rowsum: s0 = X.sum(axis=1)               # row sums before dropping (near-kernel 1_c -> P 1_c)
             if Bc is not None: T = X @ Bc                # targets (X Bc)_i before dropping
             X[small] = 0
-            if Bc is not None:                          # min-norm row fix on kept pattern J:  x_J += r C_J^+ ,  C_J = Bc[J]
+            if Bc is not None and bc_mult:              # multiplicative: x_i *= (T_i / (x_i . c)), single vector c = Bc[:, 0]
+                s1 = X @ Bc[:, 0]; ok = (~keep_rows) & (np.abs(s1) > 1e-14); X[ok] *= (T[ok, 0] / s1[ok])[:, None]
+            elif Bc is not None:                        # min-norm row fix on kept pattern J:  x_J += r C_J^+ ,  C_J = Bc[J]
                 for i in np.flatnonzero(~keep_rows):
                     J = np.flatnonzero(X[i]); r = T[i] - X[i, J] @ Bc[J]
                     if J.size: X[i, J] += r @ np.linalg.pinv(Bc[J], rcond=bc_rcond)
