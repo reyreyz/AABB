@@ -1,11 +1,14 @@
-\documentclass[border=4pt]{standalone}
-\usepackage{amsmath}
+\documentclass[border=6pt]{standalone}
+\usepackage{amsmath,booktabs}
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.17}
 \newlength{\figw}\setlength{\figw}{15cm}
 \begin{document}
-\begin{minipage}{\figw}\setlength{\linewidth}{\figw}
+\begin{minipage}{\figw}\setlength{\linewidth}{\figw}\centering
 \input{ml_twin_index_m64_pgf.tex}
+
+\vspace{10pt}
+{\footnotesize\input{ml_twin_index_m64_table.tex}}
 \end{minipage}
 \end{document}

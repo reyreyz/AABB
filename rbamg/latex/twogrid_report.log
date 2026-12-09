@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 21:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 21:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1044,8 +1044,8 @@ d,axis ticks,axis lines,axis tick labels,pre main,main,axis descriptions,axis f
 oreground'...
 Package pgfplots info on input line 49: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
-) [8]
-[9] (./twogrid_report.aux)
+)
+(./figures/ml_twin_index_m64_table.tex) [8] [9] (./twogrid_report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1054,10 +1054,10 @@ Package rerunfilecheck Info: File `twogrid_report.out' has not changed.
 (rerunfilecheck)             Checksum: 74C98CE8C240B82AE2BB8FB1E373D241;249.
  ) 
 Here is how much of TeX's memory you used:
- 33287 strings out of 476182
- 776705 string characters out of 5795595
+ 33293 strings out of 476182
+ 776930 string characters out of 5795595
  2004975 words of memory out of 5000000
- 54713 multiletter control sequences out of 15000+600000
+ 54716 multiletter control sequences out of 15000+600000
  642289 words of font info for 94 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  99i,20n,107p,5463b,2301s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1077,7 +1077,7 @@ pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/
 type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmsy9.pfb>
-Output written on twogrid_report.pdf (9 pages, 639489 bytes).
+Output written on twogrid_report.pdf (9 pages, 639674 bytes).
 PDF statistics:
  951 PDF objects out of 1000 (max. 8388607)
  317 compressed objects within 4 object streams
