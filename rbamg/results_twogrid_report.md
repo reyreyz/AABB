@@ -57,6 +57,7 @@ Mesh dependence (`results_twogrid_meshdep.jsonl`), m = 32 → 48 → 64: E degra
 heat flux RS 0.31→0.41→0.50 vs 0.014→0.022→0.025; aniso θ=.39 SA 0.82→0.87→0.89 vs 0.030→0.031→0.035;
 recirc ε=1e-4 PW 0.32→0.37→0.41 vs 0.015→0.028→0.016; checker 1e6 SA 1.00 vs 0.06–0.10.
 
+Hard-pair table (134 pairs with ρ_E ≥ 0.2 at 2D m=64 / 3D m=16, exact and sparse E′): `results_twogrid_hard_table.md`.
 Figure: `latex/figures/twogrid_scatter.{png,pdf}` — ρ(E′) vs ρ(E_best), all 240 pairs at 2D m=64 / 3D m=16.
 
 ## 5. Sparse transfers (`results_twogrid_sparse2_summary.txt`)
