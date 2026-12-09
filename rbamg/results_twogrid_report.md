@@ -12,6 +12,9 @@ E′ = E(P′, R′, M′) keeps E's coarse/complement split (C/F injection comp
 ## 2. Key identity (exact transfers)
 In the basis [P* Q], C* = diag(0, I) and a smoother x ← x − Q N QᵀA x is diag(I, S_Q): ρ(E′) = ρ(S_Q,post S_Q,pre), S_Q = I − N A_Q.
 So with exact transfers **only the smoother on A_Q matters**, which drove every fix below.
+Check (q-smoother ff|ff, ρ of the full n-dim two-grid vs ρ of S_Q⁴ computed on the n_q-dim Q-space alone):
+heat flux RS 0.0136 / 0.0136; aniso θ=.39 PW 0.0021 / 0.0021; rgg SA 0.5902 / 0.5902; recirc RS 0.0000 / 0.0000;
+heatflux3d PW 0.1363 / 0.1372; checker 1e6 UA 0.1806 / 0.1806.
 
 ## 3. Smoothers (each fixed per method / symmetry of A, never per problem)
 | symbol | sweep | meaning |
@@ -88,6 +91,11 @@ truncation (column- or row-wise, with/without row-sum, pattern-restricted energy
 Negative: the √diag-weighted complement does **not** help sparse transfers: its A_Q is poorly conditioned for the line-GS
 flow (q-only smoothing 0.6–1.0), so k = 1–2 steps stay far from P* (checker 0.999, rgg SA 0.66 even with dense-ish P);
 sparse rules therefore keep the root complement r0.
+
+### Sparse at 2D m=64 / 3D m=16 (fixed k, drop 0.05)
+vs E: better 137 / worse 2 (2D), 64 / 0 (3D); vs E_best: 120 / 19 (2D), 54 / 4 (3D); non-trivial 64 / 13; median nnz 11.7 vs 4.9.
+The fixed drop 0.05 is too aggressive for some problems at m=64: lognormal 1e6 PW 0.72 (E 0.61) → 0.18 with drop 0.01 (25 nnz);
+grid-aligned aniso SA 0.30 → 0.13 needs ~110 nnz/col (long-range weights along strong lines). No single drop rule fits all.
 
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
