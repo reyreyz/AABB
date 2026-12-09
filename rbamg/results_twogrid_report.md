@@ -98,6 +98,13 @@ vs E: better 137 / worse 2 (2D), 64 / 0 (3D); vs E_best: 120 / 19 (2D), 54 / 4 (
 The fixed drop 0.05 is too aggressive for some problems at m=64: lognormal 1e6 PW 0.72 (E 0.61) → 0.18 with drop 0.01 (25 nnz);
 grid-aligned aniso SA 0.30 → 0.13 needs ~110 nnz/col (long-range weights along strong lines). No single drop rule fits all.
 
+### Drop-tolerance sweep (`results_twogrid_sparse_drop_summary.txt`), 69 weak sparse cases (ρ′ ≥ 0.15), drop ∈ {0.05, 0.02, 0.01}
+17/69 cases at least halve ρ′ with a smaller drop. Gains concentrate in C/F, PW and AIR anisotropy at 20–30 nnz/col:
+RS aniso θ=.39 ε=1e-2 0.22 → 0.026 (28 nnz); RS θ=.79 ε=1e-4 0.156 → 0.015 (12); PW θ=.79 0.26 → 0.025 (30); PW ε=1e-4 θ=.39 0.27 → 0.06;
+AIR ε=1e-4 θ=.79 0.15 → 0.064; lognormal PW 0.72 → 0.18. SA/UA on rotated aniso, heat-flux, rgg, delaunay, layers and 3D are insensitive
+(coarse-space limited: the exact-transfer rate is reached already). Checker 1e6 SA 0.98 → 0.63 at 37 nnz — still open.
+3D SA aniso gets slightly worse with smaller drop (0.42 → 0.47): the row-sum rescale over more entries hurts there.
+
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
 * Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
