@@ -26,3 +26,31 @@ PW   convdiff recirc eps1e+00     | 0.858   89   7.2 | 0.847   82   7.2 (blk    
 PW   convdiff recirc eps1e-04     | 0.706   43  10.4 | 0.706   43  10.4 (E      ) | 0.044    7  19.2 oc 3.42 L7 | 0.30
 PW   convdiff const eps1e+00      | 0.852   89   7.1 | 0.845   85   7.1 (ff     ) | 0.075    6  19.9 oc 3.44 L5 | 0.20
 E' vs ML-E_best by rho: better 24, worse 0; work to 1e-8 ratio E'/best: median 0.21, E' cheaper on 23 / 24
+
+## m = 128 (n = 16384), 24 cases
+     case                         | ML-E: rho its W              | ML-E_best (which): rho its W       | ML-E': rho its W oc lev            | work-to-1e-8 E'/best
+RS   aniso eps1e-04 th0.79        | 0.651   33  11.8 | 0.548   24  11.8 (blk    ) | 0.267   11  19.3 oc 3.58 L7 | 0.75
+RS   aniso eps1e-04 th0.39        | 0.947  200  11.9 | 0.926  200  11.9 (blk    ) | 0.061    6  30.6 oc 5.64 L7 | 0.08
+RS   convdiff recirc eps1e-04     | 0.982  200  11.7 | 0.982  200  11.7 (E      ) | 0.031    5  21.9 oc 3.99 L8 | 0.05
+RS   heatflux eps1e-03            | 0.793   68   9.2 | 0.709   45   9.2 (blk    ) | 0.082    6  23.2 oc 4.23 L7 | 0.33
+RSd  aniso eps1e-04 th0.39        | 0.988  200   9.6 | 0.975  200   9.6 (blk    ) | 0.062    6  30.6 oc 5.64 L7 | 0.10
+RSd  aniso eps1e-04 th0.79        | 0.792   58  10.3 | 0.761   51  10.3 (blk    ) | 0.234   10  19.4 oc 3.60 L7 | 0.37
+RSd  convdiff recirc eps1e-04     | 0.980  200  11.7 | 0.980  200  11.7 (E      ) | 0.030    5  21.9 oc 3.99 L8 | 0.05
+RSd  heatflux eps1e-03            | 0.955  200   9.1 | 0.926  182   9.1 (blk    ) | 0.083    6  23.2 oc 4.24 L7 | 0.08
+AIR  aniso eps1e-04 th0.39        | 0.889  127  11.8 | 0.877  114  13.5 (blkfull) | 0.131    8  16.0 oc 5.35 L8 | 0.08
+AIR  jump layers c1e+02           | 0.824   77   8.3 | 0.805   73   8.3 (ff     ) | 0.063    7  12.3 oc 3.72 L7 | 0.14
+AIR  jump checker c1e+06          | 2.157 None   8.1 | 1.951 None   9.1 (blkfull) | 0.055    6  12.1 oc 3.65 L7 | 0.00
+AIR  jump checker c1e+02          | 0.944  200   8.2 | 0.887  121   9.2 (blkfull) | 0.063    6  12.5 oc 3.83 L7 | 0.07
+SA   aniso eps1e-02 th0.39        | 0.935  200   6.3 | 0.892  130   6.3 (blk    ) | 0.637   32   7.5 oc 1.32 L4 | 0.29
+SA   jump checker c1e+06          | 1.000  200   7.9 | 1.000  200   7.9 (blk    ) | 0.997  200   9.8 oc 1.64 L4 | 1.25
+SA   jump checker c1e+02          | 0.890  151   7.9 | 0.846   84   7.9 (blk    ) | 0.272   13   9.8 oc 1.64 L4 | 0.19
+SA   convdiff recirc eps1e-04     | 7246616906294082142208.000 None   7.9 | 3515569.438 None   7.9 (ff     ) | 0.290   14  13.8 oc 2.17 L4 | 0.00
+UA   jump lognormal c1e+02        | 0.961  200   6.8 | 0.952  200   6.8 (blk    ) | 0.337   14   9.9 oc 1.65 L4 | 0.10
+UA   jump checker c1e+02          | 0.990  200   6.8 | 0.986  200   6.8 (blk    ) | 0.272   13   9.8 oc 1.64 L4 | 0.09
+UA   convdiff const eps1e+00      | 0.941  200   6.8 | 0.906  141   6.8 (blk    ) | 0.294   12  12.2 oc 1.93 L4 | 0.15
+UA   transport jump               | 0.449   22   6.8 | 0.449   22   6.8 (E      ) | 0.000   13  12.8 oc 2.09 L4 | 1.12
+PW   aniso eps1e+00 th0.00        | 0.937  194   6.7 | 0.913  137   6.7 (blk    ) | 0.108    7  11.3 oc 2.01 L6 | 0.09
+PW   convdiff recirc eps1e-04     | 0.862   89  10.7 | 0.857  142  10.7 (blk    ) | 0.298   15  22.8 oc 4.04 L9 | 0.22
+PW   convdiff recirc eps1e+00     | 0.925  162   7.2 | 0.918  148   7.2 (blk    ) | 0.084    6  21.5 oc 3.72 L6 | 0.12
+PW   convdiff const eps1e+00      | 0.897  151   7.2 | 0.895  143   7.2 (blk    ) | 0.077    6  21.5 oc 3.72 L6 | 0.13
+E' vs ML-E_best by rho: better 24, worse 0; work to 1e-8 ratio E'/best: median 0.11, E' cheaper on 22 / 24
