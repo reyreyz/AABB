@@ -1,0 +1,92 @@
+"""Plots + statistics for E vs E' (exact and recommended sparse rule; AIR uses v7 in 2D, v2 in 3D).
+Writes latex/figures/twogrid_stats_{scatter,ratio,work,meshdep}.png and results_twogrid_stats.md"""
+import json, glob, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+COL = {'RS': '#257de0', 'RSd': '#00b894', 'AIR': '#f47230', 'SA': '#ee7fac', 'UA': '#f2a600', 'PW': '#008a17'}
+plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': .6})
+def L(pat, key): return {(r['fam'], r['prob'], r['method']): r for f in glob.glob(pat) for r in map(json.loads, open(f)) if key in r}
+def dataset(d2, d, dF, air):
+    F = L('results_twogrid_final_%s.jsonl' % dF, 'rhoE'); W = L('results_twogrid_work_rec_%s.jsonl' % d, 'WT')
+    S = {'RS': L('results_twogrid_sparse3_%s.jsonl' % d, 'rho_sp'), 'SA': L('results_twogrid_sparse5_%s.jsonl' % d, 'rho_sp'),
+         'AIR': L('results_twogrid_sparse%s_%s.jsonl' % (air, d if air == '7' else d2), 'rho_sp')}
+    S['RSd'] = S['RS']; S['UA'] = S['PW'] = S['SA']; rows = []
+    for k, f in F.items():
+        s = S[k[2]].get(k)
+        if s is None: continue
+        rows.append(dict(k=k, m=k[2], E=f['rhoE'], B=min(v for kk, v in f.items() if kk in ('rhoE', 'rhoE_ff', 'rhoE_blk', 'rhoE_blkfull')),
+                         X=f['rho_tw'], S=s['rho_sp'], nnz=s['nnzP'], WE=W.get(k, {}).get('WE'), WT=W.get(k, {}).get('WT')))
+    return rows
+D = {'2D m=64': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D m=16': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
+fl = 1e-4; cl = lambda x: np.maximum(np.asarray(x, float), fl)
+# 1. scatter E_best vs E' (sparse filled, exact hollow)
+fig, ax = plt.subplots(1, 2, figsize=(10, 4.6), constrained_layout=True)
+for a, (lab, rows) in zip(ax, D.items()):
+    for m, c in COL.items():
+        r = [x for x in rows if x['m'] == m]
+        a.scatter(cl([x['B'] for x in r]), cl([x['S'] for x in r]), s=22, color=c, label=m, edgecolor='white', linewidth=.6, zorder=3)
+        a.scatter(cl([x['B'] for x in r]), cl([x['X'] for x in r]), s=14, facecolor='none', edgecolor=c, linewidth=.8, alpha=.6, zorder=2)
+    t = np.logspace(-4, 0, 50); a.plot(t, t, color='#666', lw=1); a.plot(t, t / 2, color='#999', lw=.8, ls='--'); a.plot(t, t / 10, color='#bbb', lw=.8, ls=':')
+    a.text(0.5, 0.62, 'equal', color='#666', fontsize=8, rotation=38); a.text(0.6, 0.21, '÷2', color='#888', fontsize=8); a.text(0.6, 0.042, '÷10', color='#999', fontsize=8)
+    a.set(xscale='log', yscale='log', xlim=(fl, 1.05), ylim=(fl, 1.05), xlabel='ρ(E_best)  (best of E, point-GS ff, line-block GS)', ylabel="ρ(E′)", title='%s, %d pairs' % (lab, len(rows)))
+ax[0].legend(title='method (filled: sparse E′, hollow: exact E′)', fontsize=8, title_fontsize=8, loc='upper left', frameon=False)
+fig.savefig('latex/figures/twogrid_stats_scatter.png', dpi=200)
+# 2. distribution of improvement factor rho(E_best)/rho(E') for hard pairs (E_best >= 0.1)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True); bins = np.logspace(-1, 3, 25)
+for a, (lab, rows) in zip(ax, D.items()):
+    h = [x for x in rows if x['B'] >= 0.1]
+    a.hist([x['B'] / max(x['X'], fl) for x in h], bins=bins, color='#b6d5f8', edgecolor='white', label='exact E′')
+    a.hist([x['B'] / max(x['S'], fl) for x in h], bins=bins, color='#257de0', edgecolor='white', alpha=.9, label='sparse E′ (recommended rule)')
+    a.axvline(1, color='#666', lw=1); a.axvline(2, color='#999', lw=.8, ls='--')
+    a.set(xscale='log', xlabel='ρ(E_best) / ρ(E′)  (> 1: E′ better)', ylabel='pairs', title='%s, %d hard pairs (ρ(E_best) ≥ 0.1)' % (lab, len(h)))
+ax[0].legend(frameon=False, fontsize=8)
+fig.savefig('latex/figures/twogrid_stats_ratio.png', dpi=200)
+# 3. work-normalised: digits per unit work, E vs sparse E'
+fig, ax = plt.subplots(1, 2, figsize=(10, 4.4), constrained_layout=True)
+for a, (lab, rows) in zip(ax, D.items()):
+    for m, c in COL.items():
+        r = [x for x in rows if x['m'] == m and x['WE']]
+        a.scatter([-np.log10(max(x['E'], 1e-6)) / x['WE'] for x in r], [-np.log10(max(x['S'], 1e-6)) / x['WT'] for x in r], s=22, color=c, label=m, edgecolor='white', linewidth=.6)
+    t = np.linspace(0, 1.2, 10); a.plot(t, t, color='#666', lw=1)
+    a.set(xlim=(0, 1.0), ylim=(0, 1.0), xlabel='digits gained per unit work, E   (−log10 ρ / W; ρ floored at 1e-6)', ylabel="digits per unit work, sparse E′", title=lab)
+ax[0].legend(fontsize=8, frameon=False, loc='lower right')
+fig.savefig('latex/figures/twogrid_stats_work.png', dpi=200)
+# 4. mesh dependence
+M = [r for r in map(json.loads, open('results_twogrid_meshdep.jsonl')) if 'rhoE' in r]; MS = [r for r in map(json.loads, open('results_twogrid_meshdep_sparse.jsonl')) if 'rho_sp' in r]
+cases = sorted({(r['fam'], r['prob'], r['method']) for r in M})
+cases = [c for c in cases if max(r['rhoE'] for r in M if (r['fam'], r['prob'], r['method']) == c) >= 0.3][:12]   # hard cases only
+nc = 4; nr = -(-len(cases) // nc)
+fig, ax = plt.subplots(nr, nc, figsize=(12, 2.9 * nr), constrained_layout=True, sharey=True, sharex=True); ax = ax.ravel()
+for a in ax[len(cases):]: a.axis('off')
+for a, cs in zip(ax, cases):
+    g = sorted([r for r in M if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m']); gs = sorted([r for r in MS if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m'])
+    a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label='E')
+    if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label='E line-GS', ms=4)
+    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label='sparse E′ (v2 rule)')
+    a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label='exact E′')
+    a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1], cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
+[a.set_ylabel('two-grid ρ') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
+fig.savefig('latex/figures/twogrid_stats_meshdep.png', dpi=200)
+# statistics
+out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v7 in 2D / v2 in 3D). Tie band |Δρ| ≤ 2e-3.', '']
+for lab, rows in D.items():
+    a = {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S', 'nnz')}
+    t = lambda p, q: '%d / %d / %d' % ((p < q - 2e-3).sum(), (abs(p - q) <= 2e-3).sum(), (p > q + 2e-3).sum())
+    h = a['B'] >= 0.1; g = lambda p: np.exp(np.mean(np.log(np.maximum(p, fl))))
+    out += ['## %s (%d pairs)' % (lab, len(rows)), '', '| | exact E′ | sparse E′ |', '|---|---|---|',
+            '| vs E: better / tie / worse | %s | %s |' % (t(a['X'], a['E']), t(a['S'], a['E'])),
+            '| vs E_best: better / tie / worse | %s | %s |' % (t(a['X'], a['B']), t(a['S'], a['B'])),
+            '| median ρ (E %.3f, E_best %.3f) | %.3f | %.3f |' % (np.median(a['E']), np.median(a['B']), np.median(a['X']), np.median(a['S'])),
+            '| hard pairs (E_best ≥ 0.1): n | %d | %d |' % (h.sum(), h.sum()),
+            '| hard: halved (ρ′ ≤ E_best/2) | %d | %d |' % ((a['X'][h] <= a['B'][h] / 2).sum(), (a['S'][h] <= a['B'][h] / 2).sum()),
+            '| hard: ÷10 | %d | %d |' % ((a['X'][h] <= a['B'][h] / 10).sum(), (a['S'][h] <= a['B'][h] / 10).sum()),
+            '| hard: geometric-mean factor ρ(E_best)/ρ′ | %.1f | %.1f |' % (g(a['B'][h] / np.maximum(a['X'][h], fl)), g(a['B'][h] / np.maximum(a['S'][h], fl))),
+            '| median nnz/col P | — | %.1f |' % np.median(a['nnz']), '']
+    wr = [x for x in rows if x['WE'] and x['E'] >= 0.2]
+    if wr:
+        f = [np.log(max(x['S'], 1e-6)) / x['WT'] / (np.log(x['E']) / x['WE']) for x in wr]
+        out += ['work-normalised, ρ_E ≥ 0.2 (%d pairs): sparse E′ more digits per unit work on %d; speed-up median %.1f×, min %.2f×, max %.1f×' % (len(wr), sum(v > 1 for v in f), np.median(f), min(f), max(f)), '']
+    out += ['per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′', '']
+    for m in COL:
+        r = [x for x in rows if x['m'] == m]
+        if r: out.append('- %-4s %s,  %.3f → %.3f' % (m, t(np.array([x['S'] for x in r]), np.array([x['B'] for x in r])), np.median([x['B'] for x in r]), np.median([x['S'] for x in r])))
+    out.append('')
+open('results_twogrid_stats.md', 'w').write('\n'.join(out)); print('\n'.join(out))
