@@ -303,8 +303,13 @@ def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, loca
     len(tols) hierarchies and (len(tols)+1)*k cycles.  Returns (TwinML, info)."""
     A = csr(A); lv0 = twin_level(A, meth, np.ones(A.shape[0]), local); cand = []
     for tol in tuple(tols) + (0.0,):
-        T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode='path', lv0=lv0)
-        r = rho_estimate(T.cycle, A.shape[0], k); W = T.stats()['W']
+        try:
+            T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode='path', lv0=lv0)
+            r = rho_estimate(T.cycle, A.shape[0], k); W = T.stats()['W']
+        except (RuntimeError, ValueError, np.linalg.LinAlgError):    # e.g. filtered coarsest operator singular
+            if tol == 0.0: raise
+            if verbose: print('  auto: tol %g  failed' % tol)
+            continue
         wk = W * np.log(1e-8) / np.log(r) if r < 1 else np.inf; cand.append((wk, tol, r, T))
         if verbose: print('  auto: tol %g  rho_est %.3g  W %.1f  est work %.0f' % (tol, r, W, wk))
         if r <= rho_acc: break

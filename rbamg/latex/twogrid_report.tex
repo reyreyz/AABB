@@ -149,4 +149,34 @@ modes the coarse grid must correct: even $\tau=.001$ raises the cycle count (RS 
 8$\to$23 at $n=65\,536$) while lowering oc only from 3.8--6.0 to 3.1--3.9. For these, unfiltered $E'$ has the smallest solve work,
 at the price of growing fill. Setup time grows like $n^{1.1\text{--}1.3}$ with filtering ($n^{1.06\text{--}1.45}$ without); the
 pyamg baselines reach the 200-cycle cap on 9 of 10 problems at $n=65\,536$.
+
+\paragraph{Automatic fill control.} Since no single tolerance is safe, the filter is chosen per problem during setup:
+for $\tau=.005$, then $\tau=.001$, the filtered hierarchy is built and its V-cycle factor is estimated from 15 cycles on a random error,
+$\hat\rho=(\|e_{15}\|/\|e_5\|)^{1/10}$; the first hierarchy with $\hat\rho\le0.3$ is accepted. Otherwise the unfiltered hierarchy is built too
+and the candidate with the least estimated work $W\log10^{-8}/\log\hat\rho$ is kept (a candidate whose coarsest operator becomes singular
+is skipped). Level~0 is shared, so the extra setup is at most two coarse hierarchies and 45 cycles, independent of $n$.
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{$n=64^2$} & \multicolumn{3}{c}{$n=128^2$}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+variant of $E'$ & work better & med.\ work ratio & med.\ oc & work better & med.\ work ratio & med.\ oc\\ \midrule
+global flow (original) & 23/24 & 0.21 & 3.39 & 22/24 & 0.11 & 3.69\\
+local flow ($O(n)$ setup) & 23/24 & 0.21 & 3.39 & 22/24 & 0.11 & 3.69\\
+local, $\tau=.005$ & 20/23 & 0.25 & 2.42 & 20/24 & 0.18 & 2.51\\
+local, $\tau=.001$ & 20/24 & 0.24 & 2.66 & 20/24 & 0.15 & 2.86\\
+local, automatic & 23/24 & 0.18 & 2.43 & 23/24 & 0.09 & 2.52\\
+\midrule ML-$E_\mathrm{best}$ & & & 1.70 & & & 1.71\\ \bottomrule
+\end{tabular}
+\caption{The 24 promoted problems of Table~\ref{tab:mlindex} rerun with the $O(n)$ configuration. Work better: work to $10^{-8}$ below
+ML-$E_\mathrm{best}$ ($\rho$ is better on 24/24 for every variant without fixed filtering). Ratio: work of $E'$ over ML-$E_\mathrm{best}$.
+The only loss of the automatic variant is SA on the $10^6$ checkerboard, where nothing converges.}\label{tab:mlauto}
+\end{table}
+With automatic control the gains over the baselines are kept or improved (median work ratio 0.09 at $n=128^2$, vs 0.11 originally)
+while the median operator complexity drops from 3.69 to 2.52. Compared with the unfiltered $E'$, the automatic variant needs less work on
+most problems (median ratio 0.89) and never more at $n=128^2$; at $n=64^2$ it is up to $2\times$ more on six problems, where a filtered
+hierarchy with $\hat\rho\le0.3$ is accepted although the unfiltered one converges faster (the price of the lower fill).
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/ml_scaling_auto.pdf}
+\caption{Scaling with automatic fill control (solid) vs unfiltered (dashed). The selector switches to the unfiltered hierarchy where
+filtering would cost convergence (RS anisotropy, both AIR problems), so cycles stay flat; there, operator complexity still grows.}\label{fig:mlscaleauto}
+\end{figure}
 \end{document}
