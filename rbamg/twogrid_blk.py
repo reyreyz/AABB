@@ -180,33 +180,42 @@ def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
 
 
-def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False):
-    """as flow_PR but the dropping acts on the transfer itself: entries of P (R^T) below drop * column max are removed
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False, dropR=None, rowsumR=None, kR=None, rowwise=False, wdrop=False, Bc=None, bc_rcond=1e-10):
+    """Bc (n_c x r): after dropping, each non-core row gets the minimum-norm correction on its kept pattern that restores
+    (X Bc)_i to its pre-drop value (multi-vector generalisation of the row-sum rescale; applied to P only).
+    wdrop: compare entries in the energy scale |x_ij| sqrt(a_ii) (relative to its column max) instead of |x_ij|.
+    as flow_PR but the dropping acts on the transfer itself: entries of P (R^T) below drop * column max are removed
     on rows outside the support of Phi (so Phi P = I is kept); Y is then recovered from P = P0 - Q Y (least squares,
     exact since the kept P stays in P0 + range Q on the dropped rows only when they are Q-unit rows)."""
     from emap_q import block_parts
     A = csr(A); AQ = csr(Q.T @ A @ Q); Phi = TG.phi_of(Q, P0); core = np.unique(Phi.indices)
     keep_rows = np.zeros(A.shape[0], bool); keep_rows[core] = True
-    QtQ = spla.splu(sp.csc_matrix(Q.T @ Q))
+    QtQ = spla.splu(sp.csc_matrix(Q.T @ Q)); dsq = np.sqrt(np.abs(A.diagonal()))
     def solver(M):
         lab = strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(M[perm][:, perm], lab[perm])
         ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
         def N(Rr):
             Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - M @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
         return N
-    def run(M, B, X0, k=k, drop=drop, rowsum=rowsum):
+    def run(M, B, X0, k=k, drop=drop, rowsum=rowsum, Bc=None):
         N = solver(M); Y = np.zeros_like(B)
         for _ in range(k):
             Y = Y + N(B - M @ Y); X = X0 - Q @ Y
-            ref = np.abs(X).max(axis=1, keepdims=True) if rowwise else np.abs(X).max(axis=0, keepdims=True)   # row-wise = classical AMG truncation
-            small = (np.abs(X) < drop * ref) & ~keep_rows[:, None]
+            Xs = np.abs(X) * dsq[:, None] if wdrop else np.abs(X)        # energy scale: |x_ij| sqrt(a_ii)
+            ref = Xs.max(axis=1, keepdims=True) if rowwise else Xs.max(axis=0, keepdims=True)   # row-wise = classical AMG truncation
+            small = (Xs < drop * ref) & ~keep_rows[:, None]
             if rowsum: s0 = X.sum(axis=1)               # row sums before dropping (near-kernel 1_c -> P 1_c)
+            if Bc is not None: T = X @ Bc                # targets (X Bc)_i before dropping
             X[small] = 0
-            if rowsum:                                  # rescale kept weights on non-core rows to keep the row sum
+            if Bc is not None:                          # min-norm row fix on kept pattern J:  x_J += r C_J^+ ,  C_J = Bc[J]
+                for i in np.flatnonzero(~keep_rows):
+                    J = np.flatnonzero(X[i]); r = T[i] - X[i, J] @ Bc[J]
+                    if J.size: X[i, J] += r @ np.linalg.pinv(Bc[J], rcond=bc_rcond)
+            elif rowsum:                                  # rescale kept weights on non-core rows to keep the row sum
                 s1 = X.sum(axis=1); ok = (~keep_rows) & (np.abs(s1) > 1e-14); X[ok] *= (s0[ok] / s1[ok])[:, None]
             Y = QtQ.solve(Q.T @ (X0 - X))
         return X0 - Q @ Y
-    P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray())
+    P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray(), Bc=Bc)
     RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray(), k if kR is None else kR,
              drop if dropR is None else dropR, rowsum if rowsumR is None else rowsumR)
     return P, RT.T, (np.abs(P) > 1e-14).sum() / P.shape[1]
@@ -233,3 +242,13 @@ def flow_PR_pattern(A, Q, P0, R0, k_pat=2, k_more=10, theta=0.5, cap=128, drop=0
     P = refine(Pk.copy(), A)
     R = P.T if sym else refine(Rk.T.copy(), csr(A.T)).T
     return P, R, (np.abs(P) > 0).sum() / P.shape[1]
+
+
+def smoothed_candidates(A, Phi, r=6, sweeps=20, seed=0, ones=True):
+    """near-kernel candidates: r random vectors after `sweeps` symmetric GS sweeps on A x = 0; returns Bc = Phi B (n_c x r[+1])."""
+    from pyamg.relaxation.relaxation import gauss_seidel
+    A = csr(A); rng = np.random.default_rng(seed); B = rng.standard_normal((A.shape[0], r)); b = np.zeros(A.shape[0])
+    for j in range(r):
+        x = np.ascontiguousarray(B[:, j]); gauss_seidel(A, x, b, iterations=sweeps, sweep='symmetric'); B[:, j] = x / np.abs(x).max()
+    if ones: B = np.column_stack([np.ones(A.shape[0]), B])
+    return np.asarray(Phi @ B)
