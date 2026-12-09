@@ -117,13 +117,16 @@ def twin_projblk(A, Q, P0, R0, sweeps, theta=0.5, cap=128, Fonly=None):
     return TG.rho_power(step, A.shape[0])
 
 
-def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None):
+def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None, PR=None):
     """E' with limit transfers and a sequence of sweeps, each ('q', d): line-block GS on A_Q (stays in range Q), or
     ('p', d): projected line-block GS on A (Fonly: lines of A_FF on F points), M' = (I - P* Phi) M_B."""
     from emap_q import block_parts
-    A = csr(A); AQ = csr(Q.T @ A @ Q); luQ = spla.splu(sp.csc_matrix(AQ))
-    P = P0.toarray() - Q @ luQ.solve((Q.T @ (A @ P0)).toarray())
-    R = R0.toarray() - (luQ.solve((R0 @ (A @ Q)).toarray().T, trans='T')).T @ Q.T
+    A = csr(A); AQ = csr(Q.T @ A @ Q)
+    if PR is None:
+        luQ = spla.splu(sp.csc_matrix(AQ))
+        P = P0.toarray() - Q @ luQ.solve((Q.T @ (A @ P0)).toarray())
+        R = R0.toarray() - (luQ.solve((R0 @ (A @ Q)).toarray().T, trans='T')).T @ Q.T
+    else: P, R = PR                                    # e.g. k-step flows (sparse transfers); Phi P = I still holds
     Aci = np.linalg.inv(R @ (A @ P)); Phi = TG.phi_of(Q, P0)
     def lines(M):
         lab = strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(M[perm][:, perm], lab[perm])
@@ -146,3 +149,56 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
         for op in post: e = sw(e, op)
         return e
     return TG.rho_power(step, A.shape[0])
+
+
+def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
+    """k steps of the transfer flow toward P*, R*:  P_k = P0 - Q Y_k,  Y_{j+1} = Y_j + N_B (Q^T A P0 - A_Q Y_j), Y_0 = 0,
+    N_B = symmetric line-block GS on A_Q (forward then backward = 2 sweeps per step); R_k analogous with A^T.
+    After each step entries below drop * column max are removed (sparse transfers).  returns P_k, R_k, nnz/col of P_k."""
+    from emap_q import block_parts
+    A = csr(A); AQ = csr(Q.T @ A @ Q)
+    def solver(M):
+        lab = strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(M[perm][:, perm], lab[perm])
+        ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+        def N(Rr):                                     # symmetric block GS on M applied to block of residual columns
+            Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - M @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
+        return N
+    def run(M, B):
+        N = solver(M); Y = np.zeros_like(B)
+        for _ in range(k):
+            Y = Y + N(B - M @ Y)
+            Y[np.abs(Y) < drop * np.abs(Y).max(axis=0, keepdims=True)] = 0
+        return Y
+    Yp = run(AQ, (Q.T @ (A @ P0)).toarray()); Yr = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray())
+    P = P0.toarray() - Q @ Yp; R = (R0.T.toarray() - Q @ Yr).T
+    return P, R, (np.abs(P) > 0).sum() / P.shape[1]
+
+
+def flow_PR_pdrop(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-2, rowsum=False):
+    """as flow_PR but the dropping acts on the transfer itself: entries of P (R^T) below drop * column max are removed
+    on rows outside the support of Phi (so Phi P = I is kept); Y is then recovered from P = P0 - Q Y (least squares,
+    exact since the kept P stays in P0 + range Q on the dropped rows only when they are Q-unit rows)."""
+    from emap_q import block_parts
+    A = csr(A); AQ = csr(Q.T @ A @ Q); Phi = TG.phi_of(Q, P0); core = np.unique(Phi.indices)
+    keep_rows = np.zeros(A.shape[0], bool); keep_rows[core] = True
+    QtQ = spla.splu(sp.csc_matrix(Q.T @ Q))
+    def solver(M):
+        lab = strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(M[perm][:, perm], lab[perm])
+        ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
+        def N(Rr):
+            Z = np.empty_like(Rr); Z[perm] = ll.solve(Rr[perm]); Rr2 = Rr - M @ Z; W = np.empty_like(Rr); W[perm] = lu.solve(Rr2[perm]); return Z + W
+        return N
+    def run(M, B, X0):
+        N = solver(M); Y = np.zeros_like(B)
+        for _ in range(k):
+            Y = Y + N(B - M @ Y); X = X0 - Q @ Y
+            small = (np.abs(X) < drop * np.abs(X).max(axis=0, keepdims=True)) & ~keep_rows[:, None]
+            if rowsum: s0 = X.sum(axis=1)               # row sums before dropping (near-kernel 1_c -> P 1_c)
+            X[small] = 0
+            if rowsum:                                  # rescale kept weights on non-core rows to keep the row sum
+                s1 = X.sum(axis=1); ok = (~keep_rows) & (np.abs(s1) > 1e-14); X[ok] *= (s0[ok] / s1[ok])[:, None]
+            Y = QtQ.solve(Q.T @ (X0 - X))
+        return X0 - Q @ Y
+    P = run(AQ, (Q.T @ (A @ P0)).toarray(), P0.toarray())
+    RT = run(csr(AQ.T), (Q.T @ (A.T @ R0.T)).toarray(), R0.T.toarray())
+    return P, RT.T, (np.abs(P) > 1e-14).sum() / P.shape[1]
