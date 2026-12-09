@@ -51,6 +51,8 @@ Mesh dependence (`results_twogrid_meshdep.jsonl`), m = 32 → 48 → 64: E degra
 heat flux RS 0.31→0.41→0.50 vs 0.014→0.022→0.025; aniso θ=.39 SA 0.82→0.87→0.89 vs 0.030→0.031→0.035;
 recirc ε=1e-4 PW 0.32→0.37→0.41 vs 0.015→0.028→0.016; checker 1e6 SA 1.00 vs 0.06–0.10.
 
+Figure: `latex/figures/twogrid_scatter.{png,pdf}` — ρ(E′) vs ρ(E_best), all 240 pairs at 2D m=64 / 3D m=16.
+
 ## 5. Sparse transfers (`results_twogrid_sparse2_summary.txt`)
 P* is dense; the flow P_{j+1} = P_j − Q N_B Qᵀ A P_j (symmetric line-block GS on A_Q), started from E's own P_E for C/F
 (k=1) or from T for aggregation (k=2), entries < 5% of the column max dropped on non-core rows with **row-sum rescaling**
