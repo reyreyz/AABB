@@ -14,9 +14,9 @@ def timed_measure(cyc, A, it=80):
 
 if __name__ == '__main__':
     out, m, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); MC = 50
-    done = {(d['fam'], d['prob'], d['method']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
+    done = {(d['fam'], d['prob'], d['method'], d['m']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
     for fam, name, meth in CASES[part::nparts]:
-        if (fam, name, meth) in done: continue
+        if (fam, name, meth, m) in done: continue
         g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0], nnzA=A.nnz)
         try:
             t = time.time(); T = MT.TwinML(A, meth, max_coarse=MC, local=True); ts = time.time() - t

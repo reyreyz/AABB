@@ -1,0 +1,40 @@
+
+## RS aniso (Poisson)
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    5 0.031  12.3 2.18  4     0.1        |    7 0.079   7.1 1.31   0.00         |    6 0.074   7.1
+
+## PW aniso (Poisson)
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    7 0.077  10.2 1.84  4     0.1        |   47 0.724   6.6 1.27   0.00         |   35 0.643   6.6
+
+## RS aniso eps1e-04 th0.39
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    6 0.043  21.9 4.12  4     0.1        |   75 0.822  10.5 2.02   0.00         |   35 0.660  10.5
+
+## RS convdiff recirc eps1e-04
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    3 0.001  14.3 2.72  5     0.2        |  108 0.866  11.0 2.05   0.00         |  142 0.891  11.0
+
+## AIR jump checker c1e+02
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    4 0.015  11.1 3.56  5     0.1        | None 1.459   7.2 2.34   0.00         | None 1.556   7.2
+
+## RSd heatflux eps1e-03
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    6 0.054  17.7 3.26  4     0.2        |   38 0.671   8.6 1.64   0.00         |   23 0.504   8.6
+
+## SA aniso eps1e-02 th0.39
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |   10 0.189   7.1 1.26  3     0.2        |   75 0.821   6.2 1.12   0.00         |   33 0.635   6.2
+
+## AIR aniso eps1e-04 th0.39
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    6 0.042  12.8 4.22  5     0.2        |   11 0.203  10.1 3.36   0.02         |   11 0.230  10.1
+
+## UA jump lognormal c1e+02
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |   11 0.224   9.5 1.60  3     0.1        |   58 0.764   6.6 1.25   0.00         |   43 0.690   6.6
+
+## PW convdiff recirc eps1e+00
+       n | E': its rho W oc lev setup[s]            | ML-E: its rho W oc setup                 | ML-E_blk: its rho W           
+    1024 |    6 0.058  17.5 3.02  4     0.2        |   49 0.733   7.1 1.32   0.00         |   46 0.717   7.1
