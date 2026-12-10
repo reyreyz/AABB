@@ -179,8 +179,8 @@ def _filter_path(A, C, drop):
     return csr(B + sp.diags(dD))
 
 
-STRONG_ABS = False
-DROP_MIN = False
+STRONG_ABS = True          # bounded redistribution weights (fix: signed weights blew up on mixed-sign rows)
+DROP_MIN = True            # contrast-safe drop criterion (fix: geometric mean dropped large entries next to jumps)
 
 
 def filter_lump(A, tol, mode='abs'):
