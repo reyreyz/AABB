@@ -126,7 +126,10 @@ a negative $a_{ij}=-w$ is moved onto a kept common neighbour $k$ using
 so the couplings $(i,k)$ and $(k,j)$ grow by $w(1+t)$ and $w(1+1/t)$. The filtered operator satisfies
 $A_f\succeq A_c$ and $A_f\mathbf 1=A_c\mathbf 1$, hence $\|I-PA_f^{-1}P^TA\|_A\le1$: the coarse correction cannot overshoot.
 (Lumping into the diagonal alone made the anisotropic coarse operators indefinite and the V-cycle diverge.)
-On nonsymmetric levels the removed mass of row $i$ is distributed over its strong couplings, so row sums are kept.
+On nonsymmetric levels the removed mass of row $i$ is distributed over its strong couplings, so row sums are kept. (The numbers in this report were obtained with this geometric-mean criterion and with signed weights $a_{ik}/\sum a_{ik}$.
+Both were later corrected, to $\tau\min(m_i,m_j)$ and to weights $|a_{ik}|/\sum|a_{ik}|$: the geometric mean removes large couplings next to
+coefficient jumps, and signed weights are unbounded when strong couplings of both signs nearly cancel; see \texttt{sec\_rbamg.tex} and
+\texttt{results\_v2\_compare.txt}.)
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{figures/ml_scaling_filt.pdf}

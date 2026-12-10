@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 08:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 08:28
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -976,27 +976,14 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 80.
 
 [2]
-Overfull \hbox (15.61531pt too wide) in paragraph at lines 157--159
+Overfull \hbox (15.61531pt too wide) in paragraph at lines 161--163
  [][] 
  []
 
-Package pgfplots info on input line 197: Using 'lua backend=false' for axis: xm
+[3]
+Package pgfplots info on input line 201: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 197: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data/scal_rspois.dat}
-PGFPlots: reading {data/scal_pwpois.dat}
-PGFPlots: reading {data/scal_rsrecirc.dat}
-PGFPlots: reading {data/scal_rsaniso.dat}
-PGFPlots: reading {data/scal_rsdheat.dat}
-PGFPlots: reading {data/scal_airchk.dat}
-PGFPlots: reading {data/scal_airaniso.dat}
-PGFPlots: reading {data/scal_saaniso.dat}
-PGFPlots: reading {data/scal_ualogn.dat}
-PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 208: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 208: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 201: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1010,6 +997,8 @@ PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
 Package pgfplots info on input line 212: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
+Package pgfplots info on input line 212: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
 PGFPlots: reading {data/scal_rsrecirc.dat}
@@ -1022,7 +1011,19 @@ PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
 Package pgfplots info on input line 216: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 216: Using 'lua backend=false' for axis: ym
+PGFPlots: reading {data/scal_rspois.dat}
+PGFPlots: reading {data/scal_pwpois.dat}
+PGFPlots: reading {data/scal_rsrecirc.dat}
+PGFPlots: reading {data/scal_rsaniso.dat}
+PGFPlots: reading {data/scal_rsdheat.dat}
+PGFPlots: reading {data/scal_airchk.dat}
+PGFPlots: reading {data/scal_airaniso.dat}
+PGFPlots: reading {data/scal_saaniso.dat}
+PGFPlots: reading {data/scal_ualogn.dat}
+PGFPlots: reading {data/scal_pwrecirc.dat}
+Package pgfplots info on input line 220: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 220: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1034,19 +1035,18 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-[3]
-Package pgfplots info on input line 242: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 246: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 242: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 246: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
-Package pgfplots info on input line 247: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 251: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 247: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 251: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
  [4]
-Package pgfplots info on input line 271: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 275: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsrecirc.dat}
 
@@ -1054,32 +1054,32 @@ PGFPlots: reading {data/hist_rsrecirc.dat}
 Package pgfplots Warning: Some input argument (domain restriction) explicitly r
 elies on the log basis of y (which is e). Please verify that this is intended a
 nd set 'log basis y=10' otherwise. This warning will be shown only once per doc
-ument. on input line 272.
+ument. on input line 276.
 
  [warning /pgfplots/warning/log basis required]
 PGFPlots: reading {data/hist_rsrecirc.dat}
 PGFPlots: reading {data/hist_rsrecirc.dat}
-Package pgfplots info on input line 275: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data/hist_rsaniso.dat}
-PGFPlots: reading {data/hist_rsaniso.dat}
-PGFPlots: reading {data/hist_rsaniso.dat}
 Package pgfplots info on input line 279: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
-PGFPlots: reading {data/hist_airchk.dat}
-PGFPlots: reading {data/hist_airchk.dat}
-PGFPlots: reading {data/hist_airchk.dat}
+PGFPlots: reading {data/hist_rsaniso.dat}
+PGFPlots: reading {data/hist_rsaniso.dat}
+PGFPlots: reading {data/hist_rsaniso.dat}
 Package pgfplots info on input line 283: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
-PGFPlots: reading {data/hist_saaniso.dat}
-PGFPlots: reading {data/hist_saaniso.dat}
-PGFPlots: reading {data/hist_saaniso.dat}
+PGFPlots: reading {data/hist_airchk.dat}
+PGFPlots: reading {data/hist_airchk.dat}
+PGFPlots: reading {data/hist_airchk.dat}
 Package pgfplots info on input line 287: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data/hist_saaniso.dat}
+PGFPlots: reading {data/hist_saaniso.dat}
+PGFPlots: reading {data/hist_saaniso.dat}
+Package pgfplots info on input line 291: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
-Package pgfplots info on input line 291: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 295: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
@@ -1094,8 +1094,8 @@ Package rerunfilecheck Info: File `sec_rbamg_standalone.out' has not changed.
  ) 
 Here is how much of TeX's memory you used:
  33737 strings out of 476182
- 786949 string characters out of 5795595
- 2016975 words of memory out of 5000000
+ 786950 string characters out of 5795595
+ 2014975 words of memory out of 5000000
  55127 multiletter control sequences out of 15000+600000
  649879 words of font info for 94 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -1117,7 +1117,7 @@ nts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb
 ></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type
 1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/
 share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on sec_rbamg_standalone.pdf (5 pages, 441949 bytes).
+Output written on sec_rbamg_standalone.pdf (5 pages, 443071 bytes).
 PDF statistics:
  254 PDF objects out of 1000 (max. 8388607)
  188 compressed objects within 2 object streams

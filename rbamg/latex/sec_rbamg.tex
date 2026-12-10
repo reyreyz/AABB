@@ -106,7 +106,9 @@ so that the local result agrees with the global one to within the truncation. Fo
 is $O(n)$.
 
 What remains is the Galerkin product. On coarse levels $R_\ell A_\ell P_\ell$ fills in from level to level, and the operator complexity grows
-with $n$. After each product, off-diagonal entries with $|a_{ij}|<\tau\sqrt{m_im_j}$, $m_i=\max_{k\ne i}|a_{ik}|$, are removed. Lumping the removed
+with $n$. After each product, off-diagonal entries with $|a_{ij}|<\tau\min(m_i,m_j)$, $m_i=\max_{k\ne i}|a_{ik}|$, are removed: an entry must be small in both
+of its rows (a geometric-mean threshold $\tau\sqrt{m_im_j}$ would remove, next to a coefficient jump of contrast $c$, couplings as large as
+$\tau\sqrt c\,m_i$, the largest of the row for $c=10^6$). Lumping the removed
 entries into the diagonal destroys definiteness: a coupling $a_{ij}=-w<0$ contributes $w(e_i-e_j)(e_i-e_j)^{\top}\succeq0$ to $A$, and removing it
 from $A$ lowers the energy. On symmetric levels the coupling is instead moved onto a path through a retained common neighbour $k$. With
 $u=e_i-e_k$, $v=e_k-e_j$ and any $t>0$,
@@ -116,14 +118,16 @@ $u=e_i-e_k$, $v=e_k-e_j$ and any $t>0$,
 so increasing the couplings $(i,k)$ and $(k,j)$ by $w(1+t)$ and $w(1+t^{-1})$, $t=|a_{ik}|/|a_{kj}|$, gives an operator $A_f\succeq A_c$ with
 $A_f\mathbf 1=A_c\mathbf 1$. A positive entry $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$, which again only increases $A$. Hence
 $\|I-PA_f^{-1}P^{\top}A\|_A\le1$: the filtered coarse correction cannot amplify the error. On nonsymmetric levels the removed mass of row $i$
-is distributed over its strong couplings, keeping the row sums.
+is distributed over its strong couplings ($|a_{ik}|\ge m_i/4$) in proportion to $|a_{ik}|$, keeping the row sums; weights $a_{ik}/\sum a_{ik}$
+are unbounded when strong couplings of both signs nearly cancel.
 
 No single $\tau$ suits all problems: on strongly anisotropic and AIR problems the removed couplings carry precisely the modes the coarse
 grid has to correct. $\tau$ is therefore chosen during setup. For $\tau=0.005$ and then $\tau=0.001$ the coarse hierarchy is built and its
 convergence factor is estimated from fifteen cycles on a random error, $\hat\rho=(\|e_{15}\|/\|e_5\|)^{1/10}$. The first hierarchy with
 $\hat\rho\le0.3$ is accepted. Otherwise the unfiltered hierarchy is built as well, and the candidate with the least estimated work
 $W\ln10^{-8}/\ln\hat\rho$ is kept. The finest level is shared by all candidates, so the additional cost is at most two coarse hierarchies and
-45 cycles, independently of $n$.
+45 cycles. The rule stops at the first acceptable hierarchy and can miss a less filtered one that needs fewer cycles (AIR layers at
+$n=128^2$: 11 cycles at $\tau=0.005$ against 7 at $\tau=0.001$).
 
 \subsection{Multilevel extension}\label{sec:rb:ml}
 The construction is applied recursively. On level $\ell$, with $A_0=A$ and $B_0=\mathbf 1$, the two-level setup of $E$ is run on $A_\ell$
@@ -225,13 +229,13 @@ $\mathrm{nnz}(A)$, so a flat (b) means total solve work proportional to $n$.}\la
 \end{figure}
 
 \paragraph{Convergence factor.} The 24 problem--method pairs with the largest two-level gain (four per method) were compared at $n=128^2$
-(Fig.~\ref{fig:rb:rates}a). The twin has the smaller factor in all 24 cases. The median factor falls from $0.91$ for ML-$E_{\rm best}$ to $0.15$, so the
+(Fig.~\ref{fig:rb:rates}a). The twin has the smaller factor in all 24 cases. The median factor falls from $0.91$ for ML-$E_{\rm best}$ to $0.18$, so the
 number of digits gained per cycle, $-\log_{10}\rho$, rises by a median factor of about 20. ML-$E_{\rm best}$ fails to converge within 200 cycles on 9
 problems, the twin on one, SA on the $10^6$ checkerboard, where no method converges.
 
 \paragraph{Work.} In work units the gain is smaller, because a twin cycle is more expensive: line smoothing on two operators and denser transfers,
-median $W=12.3$ against $8.2$ WU for ML-$E$ at $n=128^2$. The twin needs less work for $10^{-8}$ on 23 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median
-ratio of $0.10$ and a geometric mean of $0.14$. Where the baseline does not converge, its work is counted at 200 cycles and the ratio is an upper bound.
+median $W=12.4$ against $8.2$ WU for ML-$E$ at $n=128^2$. The twin needs less work for $10^{-8}$ on 23 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median
+ratio of $0.09$ and a geometric mean of $0.13$. Where the baseline does not converge, its work is counted at 200 cycles and the ratio is an upper bound.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -258,7 +262,7 @@ Points below the dashed line favour the twin. Colour: C/F (blue), AIR (orange), 
 
 \paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error $\|x^\ast-x_k\|_2/\|x^\ast\|_2$ (random $x^\ast$, $b=Ax^\ast$, $x_0=0$) as a function of
 the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the convergence factors per WU. The twin reaches
-$10^{-10}$ after 150--280 WU on all six problems. After 1000 WU the \textsc{pyamg} hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on
+$10^{-10}$ after 140--280 WU on all six problems. After 1000 WU the \textsc{pyamg} hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on
 the AIR checkerboard every \textsc{pyamg} variant diverges (there the two baseline curves coincide). The most expensive twin cycle, 28 WU on RS anisotropy,
 comes from the unfiltered coarse operators chosen there by the selector; even so, $10^{-8}$ is reached after 225 WU, where ML-$E_{\rm best}$ stands at
 $7\cdot10^{-4}$ after 1000 WU.
