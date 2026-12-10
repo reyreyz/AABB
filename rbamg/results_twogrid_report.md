@@ -1,8 +1,8 @@
 # Two-grid E vs E′ — overnight report
 
 E is a literature AMG method (pyamg two-level hierarchy, exact coarse solve): RS, RS-direct, AIR, SA, UA, PW.
-E′ = E(P̃, R̃, M) is its relaxation-based twin. It keeps E's coarse/fine split ℂⁿ = 𝒞 ⊕ 𝒡 and replaces the transfers and the smoother.
-The split is the 𝒞/𝒡 injection complement, or the root complement r0 for aggregation.
+E′ = E(P̃, R̃, M) is its relaxation-based twin. It keeps E's coarse/fine split ℂⁿ = 𝒞 ⊕ ℱ and replaces the transfers and the smoother.
+The split is the 𝒞/ℱ injection complement, or the root complement r0 for aggregation.
 
 ## 0. Notation (as in *Relaxation-Based Construction of Algebraic Multigrid Methods*)
 | symbol | meaning |
@@ -26,7 +26,7 @@ The split is the 𝒞/𝒡 injection complement, or the root complement r0 for a
 How this maps to the code:
 * The transfers use Â = A, i.e. M = I in Π_Â. For a block upper-triangular M (GS-type), (Q̄ÂQ)⁻¹Q̄Â = (Q̄AQ)⁻¹Q̄A, so this is no restriction.
 * Q̄ means the test operator used with Q, which is Qᵀ in the code.
-  - For the 𝒞/𝒡 injection, Qᵀ = Q₀^† is the exact dual.
+  - For the 𝒞/ℱ injection, Qᵀ = Q₀^† is the exact dual.
   - For the aggregation root complement, Qᵀ is not the dual of [P Q]. Every "Q̄" formula below is then meant with Qᵀ.
 * Level index in §7: superscript [l], so A^{[0]} = A and A^{[l+1]} = A_σ^{[l]}. (ℓ is the relaxation-step index, as in the paper.)
 * The coarse-filter tolerance is τ, as in the paper's numerics. The number of flow steps is N_τ, so flow time runs τ = 0 … N_τ.
@@ -34,13 +34,13 @@ How this maps to the code:
 
 ## 1. Objects
 * Q: complement basis.
-  - 𝒞/𝒡: Q = Q₀, the 𝒡-injection.
+  - 𝒞/ℱ: Q = Q₀, the ℱ-injection.
   - Aggregation r0: unit vectors at non-root points, plus root differences.
-  - Q̄AQ (= A_ff for 𝒞/𝒡).
+  - Q̄AQ (= A_ff for 𝒞/ℱ).
 * Effective (k → ∞) transfers: P̃ = Π_A P₀ = (I − Q(Q̄AQ)⁻¹Q̄A)P₀ and R̃ = R₀(I − AQ(Q̄AQ)⁻¹Q̄).
   - They satisfy Q̄AP̃ = 0 (the invariant-subspace condition) and R̃AQ = 0 (condition RAQ).
-  - For 𝒞/𝒡, P̃ = [I; W_ideal] with W_ideal = −A_ff⁻¹A_fc, and R̃ is the ideal restriction [I  −A_cf A_ff⁻¹].
-* P̄: local coarse functional with P̄Q = 0 and P̄P₀ = I (𝒞/𝒡: P₀^†, injection).
+  - For 𝒞/ℱ, P̃ = [I; W_ideal] with W_ideal = −A_ff⁻¹A_fc, and R̃ is the ideal restriction [I  −A_cf A_ff⁻¹].
+* P̄: local coarse functional with P̄Q = 0 and P̄P₀ = I (𝒞/ℱ: P₀^†, injection).
   - It stays valid for every P = P₀ + QY, hence it is stationary under the flow.
 * Coarse correction I − P(RAP)⁻¹RA, with A_σ = RAP.
 
@@ -110,7 +110,7 @@ Hard-pair table (134 pairs with ρ_E ≥ 0.2 at 2D m=64 / 3D m=16, exact and spa
 Figure: `latex/figures/twogrid_scatter.{png,pdf}` — ρ(E′) vs ρ(E_best), all 240 pairs at 2D m=64 / 3D m=16.
 
 ## 5. Sparse transfers (`results_twogrid_sparse2_summary.txt`)
-P̃ is dense; the flow P_{τ+1} = P_τ − Q N_B Q̄ A P_τ (paper flow with k = 1, M = Q N_B Q̄; N_B symmetric line-block GS on Q̄AQ), started from E's own P_E for 𝒞/𝒡
+P̃ is dense; the flow P_{τ+1} = P_τ − Q N_B Q̄ A P_τ (paper flow with k = 1, M = Q N_B Q̄; N_B symmetric line-block GS on Q̄AQ), started from E's own P_E for 𝒞/ℱ
 (N_τ = 1) or from the tentative P_tent for aggregation (N_τ = 2), entries < 5% of the column max dropped on non-core rows with **row-sum rescaling**
 (keeps P̄P = I and the near-kernel), R = Pᵀ for symmetric A (AIR keeps its own R_E: dropping R destroys R̃AQ ≈ 0).
 Projected sweeps are unstable once P_τ ≠ P̃ (𝒬 = I − P_τP̄ is an oblique, non-A-stable projector): sparse rules use only a and q
@@ -148,7 +148,7 @@ The fixed drop 0.05 is too aggressive for some problems at m=64: lognormal 1e6 P
 grid-aligned aniso SA 0.30 → 0.13 needs ~110 nnz/col (long-range weights along strong lines). No single drop rule fits all.
 
 ### Drop-tolerance sweep (`results_twogrid_sparse_drop_summary.txt`), 69 weak sparse cases (ρ′ ≥ 0.15), drop ∈ {0.05, 0.02, 0.01}
-17/69 cases at least halve ρ′ with a smaller drop. Gains concentrate in 𝒞/𝒡, PW and AIR anisotropy at 20–30 nnz/col:
+17/69 cases at least halve ρ′ with a smaller drop. Gains concentrate in 𝒞/ℱ, PW and AIR anisotropy at 20–30 nnz/col:
 RS aniso θ=.39 ε=1e-2 0.22 → 0.026 (28 nnz); RS θ=.79 ε=1e-4 0.156 → 0.015 (12); PW θ=.79 0.26 → 0.025 (30); PW ε=1e-4 θ=.39 0.27 → 0.06;
 AIR ε=1e-4 θ=.79 0.15 → 0.064; lognormal PW 0.72 → 0.18. SA/UA on rotated aniso, heat-flux, rgg, delaunay, layers and 3D are insensitive
 (coarse-space limited: the exact-transfer rate is reached already). Checker 1e6 SA 0.98 → 0.63 at 37 nnz — still open.
@@ -165,7 +165,7 @@ The losses that remain vs E_best are mostly AIR (E_blk with F-line blocks is ver
 Diagnosis (checker 1e6 SA, m=64): under A v = λ D v there are 18 island-constant modes at λ ≈ 10^-7.5. The exact flow captures them
 (A-norm defect 0.31), drop 0.05 + row-sum does not (0.73). Cause: the row-sum rescale preserves P 1_c, but SA's tentative is normalised,
 so the coarse representative of the near-kernel b = 1 is P̄1 = sqrt|agg| ≠ 1_c (P₀ P̄1 = 1 exactly). Rule v5: after each drop, rescale
-non-core rows multiplicatively so (P P̄1)_i keeps its pre-drop value (for 𝒞/𝒡 and PW P̄1 = 1_c, i.e. the old row sum), and use N_τ = 4 flow steps
+non-core rows multiplicatively so (P P̄1)_i keeps its pre-drop value (for 𝒞/ℱ and PW P̄1 = 1_c, i.e. the old row sum), and use N_τ = 4 flow steps
 (3D SA cases were flow-step limited: N_τ = 2 without any drop gives only 0.50 / 0.78). An additive min-norm version and multi-vector versions
 (smoothed random candidates) were worse or unstable.
 2D m=64, 87 pairs: vs v2 better 28 / worse 25 (losses all < 0.03 in ρ), vs E 75/1, non-trivial wins 42 → 47; same nnz (19.5).
@@ -175,7 +175,7 @@ layers 1e6 SA 0.210 → 0.109; jump3d 1e4 SA/UA 0.862 → 0.236 (0.996); aniso3d
 Remaining gap to the exact twin is a sparsity limit: grid-aligned aniso SA (exact 0.004, sparse 0.32) needs long-range weights along lines
 that SA's square aggregates do not supply.
 
-### RS/RSd with N_τ = 4 (v6, `results_twogrid_sparse6_summary.txt`): no gain — 𝒞/𝒡 is drop-limited, not flow-limited
+### RS/RSd with N_τ = 4 (v6, `results_twogrid_sparse6_summary.txt`): no gain — 𝒞/ℱ is drop-limited, not flow-limited
 v6 (N_τ = 4, drop 0.05) vs v3 (N_τ = 2, drop 0.02): better 6 / worse 14 (2D), 1 / 7 (3D). v3 stays.
 
 ### Recommended fixed sparse rule (`results_twogrid_sparse_rec.md`)
