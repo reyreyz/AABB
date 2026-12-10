@@ -15,21 +15,38 @@
 
 \section{Setting}
 Each baseline is a \textsc{pyamg} two-level method with an exact coarse solve: Ruge--St\"uben RS, RS with distance-two interpolation RSd,
-AIR, smoothed aggregation SA, unsmoothed aggregation UA and pairwise aggregation PW. It supplies a tentative transfer pair $(P_0,R_0)$ and
-a complement basis $Q$ with $\bar PQ=0$ and $\bar PP_0=I$. For $\mathcal C/\mathcal F$ splittings $Q=Q_0$ injects the $\mathcal F$ points;
-for aggregation $Q$ consists of unit vectors at non-root points plus root differences. In the formulas $\bar Q=Q^{\top}$, which for $Q_0$ is
-the dual block $Q_0^\dagger$. The ideal transfers are, with $\widehat A=A$,
-\[
-  \widetilde P=\Pi_{\widehat A}P_0=\bigl(I-Q(\bar QAQ)^{-1}\bar QA\bigr)P_0,\qquad
-  R=R_0\bigl(I-AQ(\bar QAQ)^{-1}\bar Q\bigr),
-\]
-so that $RAQ=0$ (condition RAQ) and $\bar QA\widetilde P=0$. The flowed method uses these transfers together with compatible relaxation on
-the complement, $\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}\bar Q\,\vv{r}^{(\ell)}$, so that $T=I-QM_{\mathit{ff}}\bar QA$. With ideal transfers
-its two-level propagator is the semi-Markovian $E_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$, and its convergence factor is the spectral radius of
-the CR operators $\bar QTQ$ of pre- and post-relaxation (verified to four digits, e.g.\ $0.0136/0.0136$).
+AIR, smoothed aggregation SA, unsmoothed aggregation UA and pairwise aggregation PW. It supplies its coarse functional $\bar P$, a start
+$(P_0,R_0)$ with $\bar PP_0=I$, and a complement basis $Q$ with $\bar PQ=0$. For $\mathcal C/\mathcal F$ splittings $Q=Q_0$ injects the
+$\mathcal F$ points; for aggregation $Q$ consists of unit vectors at the non-root points of each aggregate (for symmetric problems the aggregate
+functional is weighted by $\sqrt{\text{diagonal}}$).
 
-\paragraph{Approximate ideal transfers.} $\widetilde P$ is approximated by a few steps of the flow $P_{\tau+1}=P_\tau-QM_{\mathit{ff}}\bar QAP_\tau$,
-with $M_{\mathit{ff}}$ symmetric line-block Gauss--Seidel on $\bar QAQ$. This is the flow equation with $k=1$ and $M=QM_{\mathit{ff}}\bar Q$.
+\paragraph{The flowed method is a Markovian twin.} The paper's analysis uses a fixed basis $[P\ \ Q]$ in which $P$ consists of the coarse-point
+unit vectors (for aggregation, $P_0$ on its root rows). Then $\bar PP=I$ and the dual block of $Q$ is $\bar Q=Q^{\top}$. Let $T=I-\widehat A$,
+$\widehat A=MA$, be the baseline's relaxation. The baseline is the Markovian cycle: it keeps its own $P$ and $R$ and drops the memory terms and the
+noise of the non-Markovian expansion. The non-Markovian scheme keeps them, and it coincides with a Markovian cycle, its twin: $k$ projected sweeps
+$\vv{x}\leftarrow\vv{x}+Q\bar QM\vv{r}$, then the coarse correction with $P'=P-Q\sum_{\ell<k}(\bar QTQ)^{\ell}\bar Q\widehat AP$. For Gauss--Seidel
+ordered $\mathcal F$ first, $Q^{\top}M=M_{\mathit{ff}}Q^{\top}$ with $M_{\mathit{ff}}$ Gauss--Seidel on $Q^{\top}AQ$, so the twin sweep is the
+complement sweep
+\[
+\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)},\qquad \bar QTQ=Q^{\top}TQ=I-M_{\mathit{ff}}Q^{\top}AQ,
+\]
+the $\mathcal F$-block of the baseline's relaxation; for Jacobi it is the paper's F-relaxation. As $k\to\infty$, $M_{\mathit{ff}}$ cancels and $P'$
+tends to $\widetilde P$; written with $A$, the noise vanishes iff $RAQ=0$. These limits are the ideal transfers
+\[
+  \widetilde P=\bigl(I-Q(Q^{\top}AQ)^{-1}Q^{\top}A\bigr)P_0,\qquad
+  R=R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),
+\]
+with $Q^{\top}A\widetilde P=0$ and $RAQ=0$ ($P_0$ may replace $P$ since the projector vanishes on the range of $Q$). With the complement sweep,
+$T\widetilde P=\widetilde P$ and $TQ=Q(I-M_{\mathit{ff}}Q^{\top}AQ)$, so the two-level propagator is the semi-Markovian
+$E_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$ and its convergence factor is the spectral radius of the CR operators $\bar QTQ$ of pre- and post-relaxation
+(verified to four digits, e.g.\ $0.0136/0.0136$). The twin depends on the baseline's relaxation only through $M_{\mathit{ff}}$: point Jacobi (the
+paper's F-relaxation), point Gauss--Seidel, or line-block Gauss--Seidel on $Q^{\top}AQ$. \textsc{pyamg} sweeps in natural order, whose twin differs;
+ours is the twin of Gauss--Seidel ordered $\mathcal F$ first. The sweeps on $A$ added in the final rule are not part of the twin; they correct for
+the truncation below, which breaks $Q^{\top}AP=0$.
+
+\paragraph{Approximate ideal transfers.} $\widetilde P$ is approximated by a few steps of the flow $P_{\tau+1}=P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau$,
+with $M_{\mathit{ff}}$ symmetric line-block Gauss--Seidel on $Q^{\top}AQ$. This is the flow equation with $k=1$ and the twin sweep,
+$\widehat A=QM_{\mathit{ff}}Q^{\top}A$.
 After each step, entries below a fraction of the column maximum are dropped on non-root rows, and each row is rescaled so that $P_\tau$ applied to
 $\bar P$ of the constant vector keeps its pre-drop value. That vector is the coarse representative of the near-kernel constant; for SA it is
 $\sqrt{\text{aggregate size}}$, not the coarse constant vector. The rule is fixed per method, never per problem:

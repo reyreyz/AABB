@@ -14,10 +14,12 @@ The complement Q is one of:
 * Only symbols from the paper are used. Every other quantity is named in words.
 * "Convergence factor" is the spectral radius of the two-grid error propagator E_TG, computed by power iteration.
 * Problem sizes are given as n = 64² and the like.
-* In the code, Q̄ is Qᵀ.
-  - For the injection Q₀ this is the dual block Q₀^†.
-  - For the aggregation root complement, Qᵀ is not the dual of [P Q]. The formulas below are then meant with Qᵀ.
-* The transfers are written with Â = A. This is the paper's Â = MA construction for any M, with the dual Q̄ = (QᵀM⁻¹Q)⁻¹QᵀM⁻¹ and R = R̂M⁻¹, so RÂ = R̂A (same transfers and coarse correction to 1e-13, `ahat_orth_check.py`). With Q̄ = Qᵀ instead, Â = MA (line-block Gauss–Seidel) makes P̃ A-orthogonal to MᵀQ rather than Q: unchanged factors on two 𝒞/ℱ trials (only RÂQ = 0 matters there), worse on SA anisotropy (0.070 → 0.084–0.093, coarse correction A-norm 1.17–1.20) (`ahat_trials.py`).
+* The analysis uses the paper's fixed basis [P Q], with P the coarse-point unit vectors (𝒞/ℱ: injection; aggregation: P₀ on its root rows). Then P̄P = I and the dual block of Q is exactly Q̄ = Qᵀ, as in the code (`twin_basis_check.py`).
+* The flowed method is the Markovian twin of the paper's non-Markovian scheme for the baseline's relaxation T = I − MA:
+  - The twin takes k projected sweeps x ← x + QQ̄M r, then the coarse correction with P′ = P − QΣ_{ℓ<k}(Q̄TQ)^ℓ Q̄ÂP (CLAIMS.md, Claim 1).
+  - For Gauss–Seidel ordered ℱ first, QᵀM = M_ff Qᵀ with M_ff Gauss–Seidel on QᵀAQ, so the twin sweep is the complement sweep x ← x + QM_ffQᵀ r, the ℱ-block of the baseline's relaxation (exact to 0 in `twin_basis_check.py`; natural order, as in pyamg, differs by 0.06–0.29).
+  - As k → ∞, M_ff cancels and P′ → P̃ (to 6e-16). Written with A (RÂ = R̂A), the noise vanishes iff RAQ = 0.
+* Earlier versions of these notes used the basis [P̃ Q] and an M⁻¹-weighted dual; that detour is not needed with the fixed basis.
 
 ## 1. Objects
 * **Ideal transfers.** P̃ = Π_Â P₀ = (I − Q(Q̄AQ)⁻¹Q̄A)P₀ and R₀(I − AQ(Q̄AQ)⁻¹Q̄). These are the k → ∞ limit of one flow step, and the effective transfers of the complete scheme.
@@ -28,9 +30,9 @@ The complement Q is one of:
 * **Coarse operator and correction.** A_σ = RAP; coarse correction I − P(RAP)⁻¹RA.
 
 ## 2. Key identity (ideal transfers)
-**Setup.** Compatible relaxation on the complement: x^{(ℓ+1)} = x^{(ℓ)} + Q M_ff Q̄ r^{(ℓ)}.
-* So M = Q M_ff Q̄ and T = I − Q M_ff Q̄ A.
-* This generalises the paper's F-relaxation Â = Q₀ D_ff⁻¹ Q₀ᵀ A, with D_ff⁻¹ replaced by line-block Gauss–Seidel on A_ff.
+**Setup.** The twin sweep (complement sweep): x^{(ℓ+1)} = x^{(ℓ)} + Q M_ff Q̄ r^{(ℓ)}.
+* So the projected relaxation is Q M_ff Q̄ and T = I − Q M_ff Q̄ A.
+* For Jacobi this is the paper's F-relaxation Â = Q₀ D_ff⁻¹ Q₀ᵀ A; for Gauss–Seidel (ℱ first) and line-block Gauss–Seidel it is the twin of that relaxation.
 
 **Derivation.**
 * The CR operator is Q̄TQ = I − M_ff Q̄AQ.
@@ -290,13 +292,13 @@ Same 240 pairs, two-level, ideal transfers, two sweeps before and two after, one
 | rung | 2D n=64² (95 hard) | 3D n=16³ (39 hard) |
 |---|---|---|
 | pyamg as shipped | 0.681 / 27 | 0.726 / 35 |
-| ideal transfers + point Jacobi on QᵀAQ (paper's F-relaxation) | 0.483 / 22 (16 of 174 not converged) | 0.647 / 36 (11 of 66) |
-| + point Gauss–Seidel | 0.190 / 10 | 0.311 / 12 |
-| + line-block Gauss–Seidel | 0.074 / 6 | 0.144 / 8 |
+| ideal transfers + twin of Jacobi (paper's F-relaxation) | 0.483 / 22 (16 of 174 not converged) | 0.647 / 36 (11 of 66) |
+| + twin of Gauss–Seidel (ℱ first) | 0.190 / 10 | 0.311 / 12 |
+| + twin of line-block Gauss–Seidel | 0.074 / 6 | 0.144 / 8 |
 | final rule (weighted complement, sweeps on A) | 0.024 / 5 | 0.047 / 6 |
 | truncated transfers, final rule | 0.102 / 7 | 0.174 / 8 |
 
-* Why complement relaxation: the interpolation memory vanishes iff 𝒬ÂP = 0. For Â = QM_ffQᵀA this is QᵀAP = 0, i.e. the ideal P̃; for Gauss–Seidel on all of A it fails (RS heat flux 32²: 2.5e-16 vs 0.42). Then E_TG P̃ = 0 and E_TG Q = Q(I − M_ffQᵀAQ)^k (checked to 1e-16), so only M_ff remains to choose.
+* Why complement sweeps: they are the Markovian twin of the non-Markovian scheme with the baseline's relaxation (Jacobi → F-relaxation, Gauss–Seidel ordered ℱ first → point GS on QᵀAQ). With the ideal transfers, E_TG P̃ = 0 and E_TG Q = Q(I − M_ffQᵀAQ)^k (checked to 1e-16), so only M_ff remains to choose. An unprojected sweep on all of A keeps memory with P̃ (RS heat flux 32²: ‖𝒬ÂP̃‖ = 0.42 against 2.5e-16).
 
 ### Final rule, measured (`twogrid_cycles_run.py` → `results_twogrid_cycles_*.jsonl`, `results_twogrid_stats.md`)
 One run recomputes every factor and measures every cycle count (random exact solution, zero initial guess, residual reduced by 1e-8, cap 1000). It uses the fixed lognormal field and counts AIR work with the flowed R (`twogrid_work_air9_run.py`). The two-grid report and the paper section are generated from it.
