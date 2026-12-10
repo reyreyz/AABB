@@ -3,10 +3,11 @@
 \usepackage[paperwidth=8.5in,paperheight=11in,textwidth=5.125in,textheight=8.25in,centering]{geometry}
 \usepackage{amsmath,amssymb,booktabs,caption,lmodern,xcolor}
 \usepackage[T1]{fontenc}
-\usepackage{tikz}
+\usepackage{tikz}\usetikzlibrary{arrows.meta}
 \usepackage{pgfplots}\usepgfplotslibrary{groupplots}\pgfplotsset{compat=1.17}
 \usepackage[hidelinks]{hyperref}
 \captionsetup{font=small,labelfont=bf}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.6}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{totalnumber}{4}
 \begin{document}
 \input{sec_rbamg_short.tex}
 \end{document}
