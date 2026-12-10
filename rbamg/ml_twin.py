@@ -340,6 +340,7 @@ def rho_estimate(cyc, n, k=15, skip=5, seed=3):
     for i in range(k):
         e = cyc(e, z); nrm.append(np.linalg.norm(e))
         if not np.isfinite(nrm[-1]) or nrm[-1] > 1e8 * nrm[0]: return np.inf
+        if nrm[-1] == 0.0: return 0.0                 # exact cycle (error annihilated); 0/0 would give nan and be rejected
     return (nrm[-1] / nrm[skip - 1]) ** (1.0 / (k - skip))
 
 

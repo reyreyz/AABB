@@ -69,7 +69,8 @@ E'=S'_{\rm post}\,\bigl(I-P^\ast(R^\ast AP^\ast)^{-1}R^\ast A\bigr)\,S'_{\rm pre
 \end{equation}
 where the smoother alternates relaxation on $A$ with relaxation on the complement, $x\mapsto x+QN(Q^{\top}(b-Ax))$, and $N$ is a
 line-block Gauss--Seidel sweep on $A_Q$. Lines are chains of mutually strong connections ($|a_{ij}|\ge\frac12\max_{k\ne i}|a_{ik}|$, at most two
-per point), so a sweep is a sequence of tridiagonal solves. For SPD $A$ the cycle is V$(2,2)$ with sweeps $(A\!\rightarrow,\,Q\!\rightarrow\,|\,
+per point), so a sweep is a sequence of small banded solves (a chain block also contains the couplings between its non-consecutive
+points). For SPD $A$ the cycle is V$(2,2)$ with sweeps $(A\!\rightarrow,\,Q\!\rightarrow\,|\,
 Q\!\leftarrow,\,A\!\leftarrow)$; for nonsymmetric $A$ it is $(A\!\rightarrow,\,Q\!\leftarrow\,|\,Q\!\rightarrow,\,A\!\leftarrow)$; for AIR only
 post-relaxation is used, $(Q\!\rightarrow,Q\!\rightarrow,C\!\rightarrow)$. With exact transfers \eqref{eq:rb:limit} the coarse correction removes
 exactly the coarse component; if only the complement sweeps $S_Q$ are used, $\rho(E')=\rho(S_{Q,\rm post}S_{Q,\rm pre})$, i.e.\ the twin converges at
@@ -159,11 +160,16 @@ and the coarse operators are those of the twin.}\label{fig:rb:scheme}
 
 Costs are measured in work units (WU), one WU being $\mathrm{nnz}(A_0)$ multiply--adds. A V-cycle costs
 \begin{equation}\label{eq:rb:W}
-W=\frac{1}{\mathrm{nnz}(A_0)}\Bigl[\sum_{\ell<L}\bigl((s_\ell+1)\,\mathrm{nnz}(A_\ell)+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(R_\ell)\bigr)+\mathrm{nnz}(A_L)\Bigr]
+W=\frac{1}{\mathrm{nnz}(A_0)}\Bigl[\sum_{\ell<L}\Bigl(\mathrm{nnz}(A_\ell)+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(R_\ell)+\sum_{\rm sweeps}c_{\rm sweep}\Bigr)+\mathrm{nnz}(A_L)\Bigr]
 \end{equation}
-WU, with $s_\ell=4$ sweeps per level (for AIR, $s_\ell=(2n_F+n_C)/n_\ell$), one residual and the two transfers. The baselines are counted in the same
-way: ML-$E$ is the full \textsc{pyamg} hierarchy of $E$ with its default smoothers; ML-$E_{\rm best}$ is, per problem, the best of ML-$E$ and of the
-same hierarchy with line-block Gauss--Seidel ($A$ or F-lines; for AIR also full lines) or with two forward point Gauss--Seidel sweeps. The setup is not
+WU: one residual, the two transfers and the smoothing sweeps. A sweep is counted as an in-place block Gauss--Seidel step,
+$x_I\leftarrow D_{II}^{-1}\bigl(b_I-\sum_{J\ne I}M_{IJ}x_J\bigr)$ over the blocks $I$ of the swept matrix $M$: $c=\mathrm{nnz}(M)-\mathrm{nnz}(D)+
+\mathrm{nnz}(L_D)+\mathrm{nnz}(U_D)-n_M$, with $L_DU_D$ a fill-reducing factorisation of the block diagonal $D$, which is $\approx\mathrm{nnz}(M)$ for
+chains. For a complement sweep with $Q$ a (scaled) selection of rows, $M=A_Q$ and the couplings of the swept rows to the others are added; for AIR
+the C-sweep is counted the same way on $A_{CC}$. Point Gauss--Seidel and Jacobi sweeps cost the nnz of the swept rows. The baselines are counted in
+the same way: ML-$E$ is the full \textsc{pyamg} hierarchy of $E$ with its default smoothers; ML-$E_{\rm best}$ is, per problem, the best of ML-$E$ and
+of the same hierarchy with line-block Gauss--Seidel ($A$ or F-lines; for AIR also full lines) or with two forward point Gauss--Seidel sweeps. The
+count differs from the cruder one sweep $=\mathrm{nnz}(A_\ell)$ by $-14\%$ to $+4\%$ for the twin. The setup is not
 counted in WU and is reported separately as time.
 
 \subsection{Numerical results}\label{sec:rb:num}
@@ -250,9 +256,10 @@ Points below the dashed line favour the twin. Colour: C/F (blue), AIR (orange), 
 
 \paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error $\|x^\ast-x_k\|_2/\|x^\ast\|_2$ (random $x^\ast$, $b=Ax^\ast$, $x_0=0$) as a function of
 the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the convergence factors per WU. The twin reaches
-$10^{-10}$ after 150--330 WU on all six problems. After 1000 WU the \textsc{pyamg} hierarchies stand between $10^{-2}$ and $10^{-7}$, and on the AIR
-checkerboard both diverge. The most expensive twin cycle, 33 WU on RS anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even so,
-$10^{-8}$ is reached after 260 WU, where ML-$E_{\rm best}$ stands at $8\cdot10^{-4}$ after 1000 WU.
+$10^{-10}$ after 150--280 WU on all six problems. After 1000 WU the \textsc{pyamg} hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on
+the AIR checkerboard every \textsc{pyamg} variant diverges (there the two baseline curves coincide). The most expensive twin cycle, 28 WU on RS anisotropy,
+comes from the unfiltered coarse operators chosen there by the selector; even so, $10^{-8}$ is reached after 225 WU, where ML-$E_{\rm best}$ stands at
+$7\cdot10^{-4}$ after 1000 WU.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -287,5 +294,5 @@ $10^{-8}$ is reached after 260 WU, where ML-$E_{\rm best}$ stands at $8\cdot10^{
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbhist}
 \caption{Relative error against accumulated work, $n=256^2$. One WU is $\mathrm{nnz}(A)$ multiply--adds; the setup is not included. ML-$E_{\rm best}$ is
-the \textsc{pyamg} variant (default, line-block or forward Gauss--Seidel smoothing) with the least work for this problem.}\label{fig:rb:hist}
+the \textsc{pyamg} variant (default, line-block or forward Gauss--Seidel smoothing, ML-$E$ included) with the least work to $10^{-8}$ or, if none reaches it, the smallest error after 1000 WU.}\label{fig:rb:hist}
 \end{figure}

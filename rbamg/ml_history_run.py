@@ -24,12 +24,11 @@ if __name__ == '__main__':
             if kind == 'blkfull': MT.set_blk(ml, meth, full=True)
             if kind == 'ff': MT.set_ff(ml, meth)
             H[kind] = hist(MT.pyamg_cycle(ml), A, MT.ml_work(ml, meth, kind)['W'], xs)
-        def score(h):                                 # work to 1e-8 (or extrapolated from the last decade of the history)
-            w, e = h; i = np.flatnonzero(e <= 1e-8)
-            if len(i): return w[i[0]]
-            if not np.isfinite(e[-1]) or e[-1] >= 1: return np.inf
-            k = len(e) - 1; j = max(1, k - 20); rate = (e[k] / e[j]) ** (1 / (k - j)) if e[j] > 0 else 1
-            return np.inf if rate >= 1 else w[-1] + np.log(1e-8 / e[-1]) / np.log(rate) * (w[1] - w[0])
+        def score(h):          # (work to 1e-8 if reached, else inf; then the error reached at 1000 WU, the plotted range)
+            w, e = h; i = np.flatnonzero(e <= 1e-8); fin = np.isfinite(e)
+            if not fin.all() or e[fin][-1] >= 1e6: return (np.inf, np.inf)
+            e1000 = np.exp(np.interp(1000.0, w, np.log(np.maximum(e, 1e-300)))) if w[-1] >= 1000 else (e[-1] if e[-1] <= 1e-8 else np.inf)
+            return (w[i[0]] if len(i) else np.inf, e1000)
         bk = min(kinds, key=lambda k: score(H[k]))   # ML-E itself is a candidate
         out['E'] = H['E']; out['best'] = H[bk]
         L = max(len(v[0]) for v in out.values()); cols = []
