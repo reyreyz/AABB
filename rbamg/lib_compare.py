@@ -7,9 +7,10 @@ CAP = 200; key = lambda o: (o['fam'], o['prob'], o['method'])
 def load(f): return {key(o): o for o in map(json.loads, open(f))} if os.path.exists(f) else {}
 conv = lambda s: bool(s.get('its')) and s['its'] < CAP
 its = lambda s: s['its'] if conv(s) else CAP
-wk = lambda s: s['W'] * its(s)
+Wd = lambda s: s.get('Wnom', s['W'])                 # nominal count throughout (newer records store the efficient one as W)
+wk = lambda s: Wd(s) * its(s)
 V = lambda o: [o[q] for q in ('E', 'blk', 'blkfull', 'ff') if 'rho' in o.get(q, {})]
-bR = lambda o: min(V(o), key=lambda s: (s['rho'], s['W'])); bW = lambda o: min(V(o), key=lambda s: (wk(s), s['rho']))
+bR = lambda o: min(V(o), key=lambda s: (s['rho'], Wd(s))); bW = lambda o: min(V(o), key=lambda s: (wk(s), s['rho']))
 fmt = lambda s: '%.3f %4s' % (min(s['rho'], 9.999), s['its'] if conv(s) else ('div' if s['rho'] >= 1 else '>200'))
 tot = {}
 for m in (64, 128):

@@ -179,6 +179,10 @@ def _filter_path(A, C, drop):
     return csr(B + sp.diags(dD))
 
 
+STRONG_ABS = False
+DROP_MIN = False
+
+
 def filter_lump(A, tol, mode='abs'):
     """drop off-diagonal a_ij with |a_ij| < tol * sqrt(m_i m_j), m_i = max_k!=i |a_ik| (symmetric criterion).
     mode 'sum': add a_ij to a_ii (row sums kept; can lower the energy -> coarse correction may overshoot).
@@ -186,14 +190,16 @@ def filter_lump(A, tol, mode='abs'):
                 >= the Galerkin one in the Loewner order for symmetric A: the coarse correction cannot overshoot)."""
     A = csr(A, copy=True); A.sum_duplicates(); A.sort_indices(); C = sp.coo_matrix(A, copy=True); off = C.row != C.col; a = np.abs(C.data) * off
     mx = np.zeros(A.shape[0]); np.maximum.at(mx, C.row, a)
-    drop = off & (a < tol * np.sqrt(mx[C.row] * mx[C.col]))
+    ref = np.minimum(mx[C.row], mx[C.col]) if DROP_MIN else np.sqrt(mx[C.row] * mx[C.col])
+    drop = off & (a < tol * ref)                     # DROP_MIN: small in BOTH rows (the geometric mean drops, next to a
     if mode == 'path' and is_sym(A):                 # SPD- and constant-preserving rerouting (edge-Laplacian view):
         return _filter_path(A, C, drop)
     if mode in ('strong', 'path'):                             # distribute the dropped mass of row i over its kept strong couplings,
         n = A.shape[0]; dsum = np.bincount(C.row[drop], C.data[drop], n)          # proportionally to a_ik (row sums kept,
         st = off & ~drop & (a >= 0.25 * mx[C.row])                                  # diagonal untouched); then symmetrise
-        ssum = np.bincount(C.row[st], C.data[st], n); val = C.data.copy()           # if A was symmetric
-        ok = st & (np.abs(ssum[C.row]) > 1e-300); val[ok] += dsum[C.row[ok]] * C.data[ok] / ssum[C.row[ok]]
+        wv = np.abs(C.data) if STRONG_ABS else C.data                                # STRONG_ABS: weights |a_ik| / sum|a_ik| <= 1
+        ssum = np.bincount(C.row[st], wv[st], n); val = C.data.copy()               # (signed weights blow up when strong couplings
+        ok = st & (np.abs(ssum[C.row]) > 1e-300); val[ok] += dsum[C.row[ok]] * wv[ok] / ssum[C.row[ok]]   # of mixed sign nearly cancel)
         nos = np.abs(ssum) <= 1e-300; keep = ~drop
         B = csr((val[keep], (C.row[keep], C.col[keep])), shape=A.shape) + sp.diags(np.where(nos, dsum, 0))
         if is_sym(A): B = (B + B.T) / 2

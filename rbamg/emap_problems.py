@@ -29,12 +29,21 @@ def jump(m, contrast=1e4, layout='checker', seed=0):
     X, Y = np.meshgrid((np.arange(m) + .5) / m, (np.arange(m) + .5) / m, indexing='ij')
     if layout == 'checker': k = np.where((np.floor(8 * X) + np.floor(8 * Y)) % 2 == 0, 1.0, contrast)
     elif layout == 'layers': k = np.where(np.floor(10 * Y) % 2 == 0, 1.0, contrast)
-    else:
-        rng = np.random.default_rng(seed); g = rng.standard_normal((m, m))
-        from scipy.ndimage import gaussian_filter
-        g = gaussian_filter(g, sigma=max(m / 16, 1), mode='wrap'); g = (g - g.mean()) / g.std()
-        k = np.exp(g * np.log(contrast) / 4)                  # ~ contrast over +-2 sigma
+    else: k = lognormal_field(m, contrast, seed)
     return _fv5(m, k)
+
+
+_LNF = {}
+def lognormal_field(m, contrast, seed=0, ref=1024):
+    """one fixed field for all m: a standardised Gaussian field g on a ref x ref grid (correlation length 1/16, periodic),
+    sampled at the cell centres of the m x m grid; kappa = exp(g ln(contrast) / 4), i.e. contrast over +-2 sigma.
+    (Before: a new realisation was drawn on each m x m grid, so the problem -- and its realised contrast -- changed with m.)"""
+    if seed not in _LNF:
+        from scipy.ndimage import gaussian_filter
+        g = gaussian_filter(np.random.default_rng(seed).standard_normal((ref, ref)), sigma=ref / 16, mode='wrap')
+        _LNF[seed] = (g - g.mean()) / g.std()
+    g = _LNF[seed]; i = np.minimum(((np.arange(m) + .5) / m * ref).astype(int), ref - 1)
+    return np.exp(g[np.ix_(i, i)] * np.log(contrast) / 4)
 
 
 def convdiff(m, eps=1e-2, wind='recirc'):

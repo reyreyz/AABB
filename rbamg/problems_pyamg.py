@@ -13,9 +13,7 @@ csr = sp.csr_matrix
 def _kfield(m, contrast, layout, seed=0):
     if layout == 'checker': return lambda x, y: 1.0 if (np.floor(8 * x) + np.floor(8 * y)) % 2 == 0 else float(contrast)
     if layout == 'layers': return lambda x, y: 1.0 if np.floor(10 * y) % 2 == 0 else float(contrast)
-    rng = np.random.default_rng(seed); gg = rng.standard_normal((m, m))           # same field as emap_problems.jump
-    from scipy.ndimage import gaussian_filter
-    gg = gaussian_filter(gg, sigma=max(m / 16, 1), mode='wrap'); gg = (gg - gg.mean()) / gg.std(); k = np.exp(gg * np.log(contrast) / 4)
+    import emap_problems as PP; k = PP.lognormal_field(m, contrast, seed)          # same field as emap_problems.jump
     return lambda x, y: float(k[min(int(x * m), m - 1), min(int(y * m), m - 1)])
 
 
