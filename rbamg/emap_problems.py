@@ -55,7 +55,7 @@ def convdiff(m, eps=1e-2, wind='recirc'):
 
 
 def transport(m, kind='curved'):
-    """F4 pure upwind transport (eps = 0) from the twin study: 'curved', 'stagnation', 'jump'"""
+    """F4 upwind transport, -1e-6 Lap u + b.grad u (twin_nontriv.PROBS): 'curved', 'stagnation', 'jump'"""
     import twin_nontriv as T
     return csr(T.PROBS[kind](m))
 

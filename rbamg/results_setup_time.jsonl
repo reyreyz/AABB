@@ -10,3 +10,31 @@
 {"fam": "F3 convdiff", "prob": "recirc eps1e+00", "method": "PW", "m": 32, "setup": 0.23096561431884766, "tol": 0.005, "oc": 2.2594150641025643}
 {"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "RS", "m": 64, "setup": 0.3818042278289795, "tol": 0.005, "oc": 2.0577562326869807}
 {"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "PW", "m": 64, "setup": 0.5838885307312012, "tol": 0.005, "oc": 1.869196675900277}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "m": 64, "setup": 0.8180711269378662, "tol": 0.005, "oc": 2.442098496835443}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "m": 64, "setup": 1.0300357341766357, "tol": 0.001, "oc": 3.596897506925208}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "m": 64, "setup": 0.9723443984985352, "tol": 0.005, "oc": 2.2526592797783933}
+{"fam": "F2 jump", "prob": "checker c1e+02", "method": "AIR", "m": 64, "setup": 0.8499643802642822, "tol": 0.001, "oc": 2.7777393196202533}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "m": 64, "setup": 0.6719353199005127, "tol": 0.005, "oc": 2.997146814404432}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "method": "SA", "m": 64, "setup": 0.8233036994934082, "tol": 0.005, "oc": 1.249972299168975}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "method": "UA", "m": 64, "setup": 0.41338181495666504, "tol": 0.005, "oc": 1.6507614715189873}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "method": "PW", "m": 64, "setup": 0.9955887794494629, "tol": 0.005, "oc": 2.4212321993670884}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "RS", "m": 128, "setup": 1.9814629554748535, "tol": 0.005, "oc": 2.1355568652175103}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "PW", "m": 128, "setup": 2.8130548000335693, "tol": 0.005, "oc": 1.9038609139003866}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "m": 128, "setup": 3.871823787689209, "tol": 0.005, "oc": 2.521865172955975}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "m": 128, "setup": 8.159572124481201, "tol": 0.0, "oc": 5.643143005948302}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "m": 128, "setup": 5.157969236373901, "tol": 0.005, "oc": 2.324360626079329}
+{"fam": "F2 jump", "prob": "checker c1e+02", "method": "AIR", "m": 128, "setup": 5.201111793518066, "tol": 0.0, "oc": 3.8296727594339623}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "m": 128, "setup": 2.9767496585845947, "tol": 0.005, "oc": 3.0965228475096627}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "method": "SA", "m": 128, "setup": 3.980318784713745, "tol": 0.005, "oc": 1.2555371289164223}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "method": "UA", "m": 128, "setup": 2.4983201026916504, "tol": 0.0, "oc": 1.6490516902515724}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "method": "PW", "m": 128, "setup": 4.031076669692993, "tol": 0.005, "oc": 2.535672169811321}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "RS", "m": 256, "setup": 7.488874435424805, "tol": 0.005, "oc": 2.1781404876984642}
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "PW", "m": 256, "setup": 10.732910394668579, "tol": 0.005, "oc": 1.9248801886985392}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "m": 256, "setup": 16.269603490829468, "tol": 0.005, "oc": 2.7354893221003134}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "m": 256, "setup": 38.757532596588135, "tol": 0.0, "oc": 6.016190716413637}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "m": 256, "setup": 20.895461559295654, "tol": 0.005, "oc": 2.3671867011159664}
+{"fam": "F2 jump", "prob": "checker c1e+02", "method": "AIR", "m": 256, "setup": 21.924910068511963, "tol": 0.0, "oc": 3.8128245003918497}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "m": 256, "setup": 38.81341099739075, "tol": 0.0, "oc": 5.689806324945974}
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "method": "SA", "m": 256, "setup": 19.914289474487305, "tol": 0.005, "oc": 1.263685416084369}
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "method": "UA", "m": 256, "setup": 7.611616373062134, "tol": 0.005, "oc": 1.649824279976489}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "method": "PW", "m": 256, "setup": 18.856558322906494, "tol": 0.005, "oc": 2.6011553438479624}

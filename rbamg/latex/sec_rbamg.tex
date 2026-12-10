@@ -33,7 +33,8 @@ heat flux & $-\nabla\!\cdot\!(K\nabla u)$, $K=\varepsilon I+(1-\varepsilon)\math
 \end{tabular}
 \caption{Problem families. Parameters: anisotropy $\varepsilon\in\{1,10^{-2},10^{-4}\}$, angle $\theta\in\{0,\pi/8,\pi/4\}$ (written $\theta=0.39$,
 $0.79$); contrast $c=\max\kappa/\min\kappa\in\{10^2,10^6\}$ (checkerboard of $8\times8$ blocks, ten horizontal layers, or a lognormal field
-with correlation length $1/16$); recirculating wind $\mathbf b=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$ or constant $\mathbf b=(\cos30^\circ,\sin30^\circ)$.}
+with correlation length $1/16$, $\kappa=\exp(g\ln c/4)$ with $g$ standardised, so that $c$ is the ratio over $\pm2\sigma$; the realised
+$\max\kappa/\min\kappa$ for $c=10^2$ is $480$, $1050$, $1340$ at $m=64,128,256$, a new realisation being drawn for each $m$); recirculating wind $\mathbf b=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$ or constant $\mathbf b=(\cos30^\circ,\sin30^\circ)$.}
 \label{tab:rb:problems}
 \end{table}
 
@@ -91,7 +92,7 @@ $P^{\top}$ for symmetric $A$ and the same flow applied to $A^{\top}$ otherwise. 
 \begin{tabular}{@{}lllll@{}}\toprule
 method & start $P_0$ & steps $k$ & drop $\delta$ & restriction\\\midrule
 RS, RSd & $P_E$ & 2 & 0.02 & $P^{\top}$; nonsymmetric: flow on $A^{\top}$, $k=2$, $\delta=0.01$\\
-SA, UA, PW & $T$ & 4 & 0.05 & as above\\
+SA, UA, PW & $T$ & 4 & 0.05 & $P^{\top}$; nonsymmetric: flow on $A^{\top}$, $k=4$, $\delta=0.01$\\
 AIR & $P_E$ & 1 & 0.05 & flow of $R_E^{\top}$, $k=1$, $\delta=0.01$; each row keeps at least $\mathrm{nnz}$ of the row of $R_E$\\\bottomrule
 \end{tabular}
 \caption{Truncation rule. The rule depends on the method only; it is not adapted to the problem.}\label{tab:rb:rule}
@@ -184,8 +185,9 @@ problems and grows slowly for the others: from \fit{rsrecirc}{cyc0} to \fit{rsre
 $\beta\le0.09$ on seven problems and $\beta=\fit{saaniso}{wu}$, \fit{rsrecirc}{wu}, \fit{airaniso}{wu} on SA anisotropy, RS recirculation and AIR
 anisotropy. Where the filter is accepted, the operator complexity is bounded (exponent $\le0.05$). On the two strongly anisotropic problems and
 on checkerboard AIR the selector chooses the unfiltered hierarchy at the larger $n$, keeping the cycle count but letting the fill grow (exponent
-\fit{rsaniso}{oc}, \fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown grows like $n^{0.1\text{--}0.4}$; the operation count of the
-local flow is $O(n)$, and the excess is due to radius doubling near boundary layers and to the filtering candidates.
+\fit{rsaniso}{oc}, \fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like $n^{0.04\text{--}0.11}$ on seven
+problems, i.e.\ the setup is linear up to logarithmic factors; on RS and AIR anisotropy, where the fill grows, and on SA anisotropy it grows like
+$n^{0.2\text{--}0.34}$.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}

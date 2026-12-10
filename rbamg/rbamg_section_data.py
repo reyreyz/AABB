@@ -21,6 +21,15 @@ def override(D, wfile, tw_only=False, by_m=True, kinds=('tw', 'E', 'blk', 'blkfu
         for q in (('tw',) if tw_only else kinds):
             if q in o and q in w and 'W' in w[q]: o[q]['Wnom'] = o[q]['W']; o[q]['W'] = w[q]['W']
 override(U, 'results_wops_scaling.jsonl', kinds=('E', 'blk', 'ff')); override(F, 'results_wops_scaling.jsonl', tw_only=True)
+# setup times: re-timed after the O(n) fixes, sequentially (results_setup_time.jsonl); the stored ones came from the O(n * nc)
+# strong_labels loop and from runs sharing the CPU.  The selector's tolerance must match the stored run.
+import os
+if os.path.exists('results_setup_time.jsonl'):
+    for w in map(json.loads, open('results_setup_time.jsonl')):
+        o = F.get((key(w), w['m']))
+        if o is None: continue
+        assert w['tol'] == o['tw']['auto']['tol'] and abs(w['oc'] - o['tw']['oc']) < 1e-9, (key(w), w['m'], w['tol'], o['tw']['auto']['tol'])
+        o['tw']['setup_old'] = o['tw']['setup']; o['tw']['setup'] = w['setup']
 best = lambda o: min((o[k] for k in ('E', 'blk') if 'rho' in o.get(k, {})), key=lambda s: (its(s) * s['W'], s['rho']))
 fit = lambda x, y: np.polyfit(np.log(x), np.log(y), 1)[0]
 ex = {}
