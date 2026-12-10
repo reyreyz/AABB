@@ -284,6 +284,20 @@ Plain only is better 11 / worse 55 (2D) and 2 / 23 (3D); median factor 0.104 →
 
 **Rule:** AIR uses v9 in 2D and 3D.
 
+### Derivation ladder (`twogrid_ladder_run.py`, `twogrid_ladder_summary.py` → `latex/data/ladder_table.tex`)
+Same 240 pairs, two-level, ideal transfers, two sweeps before and two after, one change per rung. Medians over the hard pairs (pyamg factor ≥ 0.2), factor / measured cycles to 1e-8:
+
+| rung | 2D n=64² (95 hard) | 3D n=16³ (39 hard) |
+|---|---|---|
+| pyamg as shipped | 0.681 / 27 | 0.726 / 35 |
+| ideal transfers + point Jacobi on QᵀAQ (paper's F-relaxation) | 0.483 / 22 (16 of 174 not converged) | 0.647 / 36 (11 of 66) |
+| + point Gauss–Seidel | 0.190 / 10 | 0.311 / 12 |
+| + line-block Gauss–Seidel | 0.074 / 6 | 0.144 / 8 |
+| final rule (weighted complement, sweeps on A) | 0.024 / 5 | 0.047 / 6 |
+| truncated transfers, final rule | 0.102 / 7 | 0.174 / 8 |
+
+* Why complement relaxation: the interpolation memory vanishes iff 𝒬ÂP = 0. For Â = QM_ffQᵀA this is QᵀAP = 0, i.e. the ideal P̃; for Gauss–Seidel on all of A it fails (RS heat flux 32²: 2.5e-16 vs 0.42). Then E_TG P̃ = 0 and E_TG Q = Q(I − M_ffQᵀAQ)^k (checked to 1e-16), so only M_ff remains to choose.
+
 ### Final rule, measured (`twogrid_cycles_run.py` → `results_twogrid_cycles_*.jsonl`, `results_twogrid_stats.md`)
 One run recomputes every factor and measures every cycle count (random exact solution, zero initial guess, residual reduced by 1e-8, cap 1000). It uses the fixed lognormal field and counts AIR work with the flowed R (`twogrid_work_air9_run.py`). The two-grid report and the paper section are generated from it.
 

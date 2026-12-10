@@ -66,19 +66,47 @@ the non-root points of each aggregate.
 $P_0$ is the tentative prolongation.
 \end{itemize}
 
-\paragraph{Construction in terms of $\widehat A$.} Let $\widehat A=MA$, where $M$ is the relaxation on $A$ (line-block Gauss--Seidel below),
-$T=I-\widehat A$, and let $\bar Q$ be a dual block with $\bar QQ=I$. The \emph{ideal transfers} are those of the complete scheme,
+\paragraph{Derivation from the baseline.} The flowed method follows from the paper's analysis of the two-level cycle in four steps. Throughout,
+the coarse space of the baseline is kept: $\bar P$, $Q$ and $P_0$ are fixed, and only $P\in P_0+\operatorname{range}(Q)$ and $R$ change, so
+$\bar PP=I$ and $\mathcal Q=I-P\bar P$ projects onto the range of $Q$ along the range of $P$.
+
+\emph{Step 1: what the baseline neglects.} For a relaxation with $\widehat A=MA$ and $T=I-\widehat A$, let $\bar Q$ be the dual block of the basis
+$[P\ \ Q]$, so that $Q\bar Q=\mathcal Q$ and $\vv{e}=P\vv{e}_{\sigma}+Q\vv{e}_{\phi}$. After $k$ relaxation steps the error has the exact
+non-Markovian expansion
+\[
+\vv{e}^{(k)}=P^{(0)}\vv{e}^{(k)}_{\sigma}+P^{(1)}\vv{e}^{(k-1)}_{\sigma}+\dots+P^{(k)}\vv{e}^{(0)}_{\sigma}+Q(\bar QTQ)^{k}\vv{e}^{(0)}_{\phi},
+\qquad P^{(0)}=P,\quad P^{(\ell+1)}=(\bar QTQ)^{\ell-1}\bar Q\widehat AP\ (\ell>0),
+\]
+and the coarse components satisfy $\sum_{\ell=0}^{k}A_\sigma^{(\ell)}\vv{e}^{(k-\ell)}_{\sigma}=\widehat{\vv{r}}^{(k)}_{\sigma}+\vv{\eta}^{(k)}$ with
+$A_\sigma^{(\ell)}=R\widehat AP^{(\ell)}$ and the noise $\vv{\eta}^{(k)}=-R\widehat AQ(\bar QTQ)^k\vv{e}^{(0)}_{\phi}$. The baseline is the Markovian
+cycle: it keeps only $\ell=0$, interpolating with $P$ and solving $R\widehat AP\,\vv{e}_{\sigma}=\widehat{\vv{r}}_{\sigma}$. The interpolation memory it
+drops vanishes if and only if $\bar Q\widehat AP=0$, i.e.\ $\mathcal Q\widehat AP=0$: the range of $P$ is invariant under $\widehat A$. The coarse memory
+and the noise vanish if $R\widehat AQ=0$. The \textsc{pyamg} transfers satisfy neither condition; classical interpolation approximates
+$Q_0^{\top}AP=0$, and AIR's restriction approximates $RAQ_0=0$.
+
+\emph{Step 2: a relaxation for which the memory can be removed.} For a relaxation that acts on all of $A$, such as Gauss--Seidel, an
+$\widehat A$-invariant range of $P$ is an invariant subspace of $\widehat A$, which is dense and not local. If the relaxation acts on the complement
+only, $\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)}$ with $M_{\mathit{ff}}$ a relaxation for $Q^{\top}AQ$, then
+$\widehat A=QM_{\mathit{ff}}Q^{\top}A$; for $Q=Q_0$ and $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$ this is the paper's F-relaxation. Now
+$\widehat AP=QM_{\mathit{ff}}Q^{\top}AP$, and for invertible $M_{\mathit{ff}}$ the invariance $\mathcal Q\widehat AP=0$ holds if and only if
+$Q^{\top}AP=0$. This condition is local in each column and has exactly one solution in $P_0+\operatorname{range}(Q)$. Together with the restriction
+condition these are the \emph{ideal transfers} of the complete scheme. The coarse equation itself has to be formed with a relaxation $M$ on all of $A$,
+because for the complement relaxation the range of $\widehat A$ lies in the range of $Q$: condition~(RAQ) then forces $RQ=0$, hence
+$R\widehat A=0$, and the coarse equation would be empty. In terms of
+this $\widehat A=MA$ and a dual block $\bar Q$ with $\bar QQ=I$, the ideal transfers are
 \begin{equation}\label{eq:rb:limit}
 \widetilde P=\Pi_{\widehat A}P_0,\quad \Pi_{\widehat A}=I-Q(\bar Q\widehat AQ)^{-1}\bar Q\widehat A,\qquad
 R=R_0\bigl(I-\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q\bigr),
 \end{equation}
-with a start restriction $R_0$. They satisfy $\bar Q\widehat A\widetilde P=0$ and condition~(RAQ), $R\widehat AQ=0$. Since $\Pi_{\widehat A}Q=0$,
-$\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. The coarse operator is $A_\sigma=R\widehat A\widetilde P$, and the two-level propagator is
+with a start restriction $R_0$. They satisfy $\bar Q\widehat A\widetilde P=0$ and condition~(RAQ), $R\widehat AQ=0$, and $\widetilde P$ is the fixed
+point of the flow equation. Since $\Pi_{\widehat A}Q=0$, $\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. The coarse operator is
+$A_\sigma=R\widehat A\widetilde P$, and the two-level propagator is
 \begin{equation}\label{eq:rb:Ep}
 E_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(R\widehat A\widetilde P)^{-1}R\widehat A\bigr)\,T,
 \end{equation}
-where $T$ stands for the error propagator of the respective relaxation. Because $R\widehat AQ=0$, the coarse correction is the identity on the range
-of $Q$.
+where $T$ stands for the error propagator of the relaxation used in the cycle. Because $R\widehat AQ=0$, the coarse correction is the identity on the
+range of $Q$ and zero on the range of $\widetilde P$. The next paragraph shows that $M$ drops out and $\bar Q\widehat A\widetilde P=0$ becomes the
+invariance condition $Q^{\top}A\widetilde P=0$.
 
 \paragraph{Simplification to $A$.} Choose the $M^{-1}$-weighted dual and write the restrictions through $\widehat R=RM$:
 \begin{equation}\label{eq:rb:dual}
@@ -109,21 +137,49 @@ $\widetilde P$ changed by $26$--$66\%$. The convergence factor was unchanged on 
 and only $R\widehat AQ=0$ matters. It became worse on SA anisotropy ($0.070\to0.084$ and $0.093$), where the $A$-norm of the coarse correction rose
 from $1$ to $1.17$--$1.20$. Damped Jacobi changed nothing on these problems.
 
-\paragraph{Relaxation.} The relaxation alternates sweeps on $A$ with compatible relaxation on the complement,
-$\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)}$, where $M_{\mathit{ff}}$ is a line-block Gauss--Seidel sweep on
-$Q^{\top}AQ$. This generalises F-relaxation, $\widehat A=Q_0D_{\mathit{ff}}^{-1}Q_0^{\top}A$, with $D_{\mathit{ff}}^{-1}$ replaced by line-block
-Gauss--Seidel. On the range of $Q$ it acts by the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$. Lines are chains of mutually strong connections
-(a coupling is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of
-small banded solves; a chain block also contains the couplings between its non-consecutive points. The sweep orders are:
+\emph{Step 3: only compatible relaxation is left.} With the complement relaxation of step~2, $T=I-QM_{\mathit{ff}}Q^{\top}A$, and the
+transfers~\eqref{eq:rb:limitA},
+\[
+T\widetilde P=\widetilde P-QM_{\mathit{ff}}Q^{\top}A\widetilde P=\widetilde P,\qquad TQ=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr),
+\]
+so in the basis $[\widetilde P\ \ Q]$ both the relaxation and the coarse correction are block diagonal, and $k$ sweeps give
+\[
+E_{\mathrm{TG}}\widetilde P=0,\qquad E_{\mathrm{TG}}Q=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr)^{k}.
+\]
+This is the semi-Markovian propagator, here reached with the Markovian cycle because no memory term is dropped. The convergence factor is the
+spectral radius of the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$ to the power $k$, and it no longer depends on the transfers.
+
+\emph{Step 4: choosing the compatible relaxation.} The design problem is reduced to choosing $M_{\mathit{ff}}$, a relaxation for the
+$n_f\times n_f$ matrix $Q^{\top}AQ$. The paper's F-relaxation, $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$, is the starting point, not the result.
+Table~\ref{tab:rb:ladder} follows the steps on all 240 problem--method pairs, with two sweeps before and two
+after the coarse correction on every rung. The ideal transfers with point Jacobi improve the median factor only modestly, and 16 (2D) and 11 (3D)
+pairs do not converge within 1000 cycles. Gauss--Seidel and then line-block Gauss--Seidel, where the blocks follow the strong couplings of $Q^{\top}AQ$ that point sweeps cannot
+resolve (anisotropy, convection), give most of the gain, exactly as the identity predicts. Lines are chains of mutually strong connections (a
+coupling is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of small
+banded solves; a chain block also contains the couplings between its non-consecutive points.
+
+\begin{table}[H]\centering\small
+\input{data/ladder_table.tex}
+\caption{From the baseline to the flowed method, one change per row, two-level with an exact coarse solve. ``All'': every problem--method pair (174
+in 2D, 66 in 3D); ``hard'': pyamg factor $\ge0.2$ (95 and 39 pairs). Cycles: measured median number to reduce the residual by $10^{-8}$ from a zero
+initial guess (random exact solution). Rows 2--4 use the complement of the baseline with complement sweeps only, so their factor is the CR factor.
+The final rule adds the $\sqrt{\text{diagonal}}$-weighted complement for symmetric aggregation and sweeps on $A$; the last row uses the
+truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
+\end{table}
+
+\paragraph{Relaxation as used.} Two changes complete the method. For symmetric aggregation problems the functional of each aggregate is weighted
+by $\sqrt{\text{diagonal}}$; with ideal transfers this gives a smaller factor than the root complement on 30 of 45 such pairs in 2D and 20 of 27
+in 3D, but it is worse on nonsymmetric convection, which keeps the root complement. And the transfers are truncated (\S\ref{sec:rb:sparse}): then
+$Q^{\top}AP\neq0$, the relaxation no longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. Sweeps on
+$A$ itself are therefore added. Sweeps projected with $\mathcal Q=I-P\bar P$ are not used with truncated transfers, because this oblique projector is not
+$A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: for the aggregation methods in 2D, replacing the complement sweeps by sweeps
+on $A$ is worse on 55 and better on 11 of 87 pairs (median factor $0.104\to0.160$). The sweep orders are:
 \begin{itemize}
 \item SPD $A$: before the coarse correction, a forward sweep on $A$ and a forward complement sweep; after it, a backward complement sweep and a
 backward sweep on $A$;
 \item nonsymmetric $A$: before, a forward sweep on $A$ and a backward complement sweep; after, a forward complement sweep and a backward sweep on $A$;
 \item AIR: post-relaxation only, two forward complement sweeps and one forward C-relaxation.
 \end{itemize}
-With the ideal transfers the coarse correction removes exactly the coarse component. If only complement sweeps are used, the error stays in the range
-of $Q$, where the coarse correction is the identity. The propagator is then the semi-Markovian one, and the flowed method converges at the
-compatible-relaxation rate of its own complement. The additional sweeps on $A$ treat the error left by truncating the transfers.
 
 \subsection{Truncation, sparsification and the $\mathcal O(n)$ setup}\label{sec:rb:sparse}
 The ideal transfers~\eqref{eq:rb:limitA} are dense. They are replaced by a few steps of the flow equation with $k=1$. In terms of
@@ -190,8 +246,7 @@ first acceptable hierarchy and can miss a less filtered one that needs fewer cyc
 \subsubsection{Two-level method}\label{sec:rb:tg}
 Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve: the baseline is the
 \textsc{pyamg} hierarchy with two levels, and the flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
-Table~\ref{tab:rb:rule} and the relaxation of~\eqref{eq:rb:Ep}. With the ideal transfers~\eqref{eq:rb:limitA} the coarse correction removes the
-coarse component exactly. If only complement sweeps are used, $E_{\mathrm{TG}}$ is the semi-Markovian $Q(Q^{\top}TQ)^k Q^{\top}$, and the
+Table~\ref{tab:rb:rule} and the relaxation of~\eqref{eq:rb:Ep}. By step~3 of the derivation, with the ideal transfers and complement sweeps the
 convergence factor is that of compatible relaxation on $Q^{\top}AQ$. It is independent of $n$ whenever the line-block sweeps resolve the strong
 couplings of the complement. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its relaxation
 leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the baseline factor tends

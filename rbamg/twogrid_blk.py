@@ -133,6 +133,7 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
         lab = strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); _, LB, UB = block_parts(M[perm][:, perm], lab[perm])
         return perm, spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'), spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
     pq, lq, uq = lines(AQ)
+    dQ = AQ.diagonal()
     idx = np.arange(A.shape[0]) if Fonly is None else Fonly; pa, la, ua = lines(A[idx][:, idx])
     if Conly is not None: pc, lc, uc = lines(A[Conly][:, Conly])
     pA, lA, uA = (pa, la, ua) if Fonly is None else lines(A)
@@ -146,6 +147,8 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
         if kind == 'c':                                # projected C-point line GS: y on C, e <- e - (y - P* Phi y)
             r = (A @ e)[Conly][pc]; ys = np.empty(len(Conly)); ys[pc] = (lc if d == 'f' else uc).solve(r)
             y = np.zeros_like(e); y[Conly] = ys; return e - (y - P @ (Phi @ y))
+        if kind == 'j':                                # point Jacobi on A_Q (the paper's F-relaxation for Q = Q0), weight 1
+            return e - Q @ ((Q.T @ (A @ e)) / dQ)
         if kind == 'q':
             r = (Q.T @ (A @ e))[pq]; y = np.empty(Q.shape[1]); y[pq] = (lq if d == 'f' else uq).solve(r); return e - Q @ y
         r = (A @ e)[idx][pa]; ys = np.empty(len(idx)); ys[pa] = (la if d == 'f' else ua).solve(r)
