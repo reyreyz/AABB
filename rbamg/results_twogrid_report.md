@@ -176,7 +176,7 @@ flow already provides (P* is the A-orthogonal choice; their mock cycle / HCR cor
 
 ## 6. Caveats
 * Two-grid only, exact coarse solve; ρ by power iteration (300 its).
-* Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above; multilevel recursion not yet tested).
+* Sparse E′ transfers are ~2.3× wider than E's (cost included in the work-normalised rates above). The multilevel recursion is in §7.
 * The smoother rules were chosen after seeing results on this problem set (fixed per method/symmetry, but not blind).
 
 ## Mock-cycle sparsity budget (complete, 240 pairs)
@@ -196,3 +196,90 @@ Rule: rho_CR = rate of complement sweeps on A_Q (the mock cycle). Target = max(2
 | corr(log rho_CR, log exact twin) | 0.82 | 0.86 |
 
 Takeaways: the budget never hurts and flags exactly the pairs where sparsity was the bottleneck. The big 2D wins are PW and RS anisotropic, e.g. 0.378 -> 0.025. The win/loss counts against E and E_best do not change, and the 14 E_best losses remain. SA/UA aligned aniso improves 0.32 -> 0.20 but stays behind E_best (0.12). In 3D the rate improves but doubling the nnz roughly cancels it per work. rho_CR is a cheap, reliable predictor of the exact-limit rate.
+
+
+## 7. Multilevel E′ (`ml_twin.py`, paper section `latex/sec_rbamg.tex`) — status after the code audit (2026-12-10)
+
+### Configuration (fixed, not tuned per problem)
+* Per level: the two-level setup of E on A_ℓ, then the transfers of §5 (fixed rule per method), local O(n) flow (column clusters of ≈48,
+  BFS subdomains, radius doubled until the ring values are < 0.1·drop·colmax), A_{ℓ+1} = R_ℓ A_ℓ P_ℓ, then the coarse filter.
+* Coarse filter: drop a_ij if |a_ij| < τ·min(m_i, m_j), m_i = max_{k≠i}|a_ik|. Symmetric levels: path rerouting through a common
+  neighbour (A_f ⪰ A_c, row sums kept). Nonsymmetric levels: row i's dropped mass goes to its strong couplings (|a_ik| ≥ m_i/4) in
+  proportion to |a_ik|.
+* `twin_auto`: τ = .005 → .001 → 0; ρ̂ from 15 cycles, (‖e15‖/‖e5‖)^{1/10}; accept the first with ρ̂ ≤ 0.3, else the least estimated
+  work W·ln1e-8/ln ρ̂. Level 0 is shared between candidates.
+* Work W per V-cycle (WU = nnz(A_0) multiply-adds): residual + transfers + sweeps, each sweep counted as an in-place block-GS step,
+  c = nnz(M) − nnz(D) + nnz(L_D) + nnz(U_D) − n_M (`ml_twin.sweep_cost`). The old count (1·nnz(A_ℓ) per sweep) is kept as `Wnom`,
+  and what the Python code actually executes as `Wexec` (see the audit, item A1).
+
+### Current results (own problems, `results_ml_twin_m128.jsonl`, `results_ml_twin_on_m128_fauto.jsonl`, `results_wops_m128.jsonl`)
+| n = 128², 24 E→E′ pairs | value |
+|---|---|
+| ρ better than ML-E_best | 24/24; median 0.91 → 0.18 (≈ 20× more digits per cycle) |
+| ML-E_best / twin not converged in 200 cycles | 9 / 1 (SA checker 1e6, where nothing converges) |
+| WU to 1e-8 better | 23/24; median ratio 0.09, geometric mean 0.13 |
+| median W per cycle | twin 12.4, ML-E 8.2 |
+| with effective factors (1e-8)^{1/its} instead of ρ | 23/24 better, ≈ 20× digits per cycle (robust to non-normal transients) |
+
+Scaling, n = 32² … 256² (`results_ml_scaling*.jsonl`, `results_wops_scaling.jsonl`, `results_setup_time.jsonl`):
+| problem | cycles | WU exp. | oc exp. | setup-time exp. |
+|---|---|---|---|---|
+| RS Poisson / PW Poisson | 6→6 / 7→7 | 0.04 / 0.03 | 0.03 / 0.02 | 1.03 / 1.07 |
+| RS recirc ε=1e-4 | 4→9 | 0.25 | 0.05 | 1.12 |
+| RS aniso 1e-4, θ=.39 (unfiltered at large n) | 13→8 | 0.05 | 0.20 | 1.36 |
+| RSd heat flux | 6→8 | 0.09 | 0.02 | 1.12 |
+| AIR checker 1e2 (unfiltered at large n) | 9→8 | 0.01 | 0.08 | 1.14 |
+| AIR aniso (unfiltered at 256²) | 6→11 | 0.29 | 0.15 | 1.31 |
+| SA aniso 1e-2 | 10→19 | 0.16 | 0.01 | 1.22 |
+| UA lognormal | 12→12 | 0.02 | 0.01 | 1.12 |
+| PW recirc ε=1 | 6→7 | 0.07 | 0.03 | 1.08 |
+
+History (n = 256², `latex/data/hist_*.dat`): the twin reaches 1e-10 within 140–280 WU on all six problems. After 1000 WU the pyamg
+hierarchies stand between 3e-3 and 6e-7; on AIR checker every pyamg variant diverges.
+
+### Own vs pyamg-library assembly (`problems_pyamg.py`, `lib_compare.py` → `results_lib_compare.txt`)
+P1 FE (`gallery.fem.gradgradform`) for the jump problems, `stencil_grid` for constant convection–diffusion (identical matrix),
+`advection_2d` for transport (constant wind: **not** the same problem, the sign(y) jump is gone).
+| | n = 64² own / lib | n = 128² own / lib |
+|---|---|---|
+| ρ better (of 10) | 10 / 7 | 10 / 8 |
+| WU better (of 10) | 10 / 7 | 9 / 8 |
+| median WU ratio | 0.19 / 0.37 | 0.15 / 0.23 |
+
+The 5-point FV checkerboard leaves high-coefficient blocks that touch only at corners uncoupled (islands with a near-kernel each), which
+makes the pyamg baselines look bad. With P1 FE, AIR is good (≈10 cycles), and the twin's advantage on AIR roughly disappears (ratio
+0.8–1.0). The scaling of the two library problems is flat (WU exponent 0.01–0.04).
+
+### Code audit: bugs found and fixed
+| # | bug | effect | fix / status |
+|---|---|---|---|
+| A1 | Twin work "undercounted ×1.3–1.65" — **retracted.** That factor measured our Python execution: `splu` of the block-lower matrix L_B fills, L_IJ = A_IJ U_JJ⁻¹ (dense upper triangle per tridiagonal block, ×8 on rotated aniso) | the algorithm's in-place cost is −14 … +4 % of the nominal count; the published WU stand | `sweep_cost` model; `Wexec` kept to show the implementation overhead |
+| A2 | `strong_labels`: `np.flatnonzero(lab == c)` per component → O(n·nc) = O(n²) | setup exponent 1.1–1.4 was this, not "radius doubling" as the text claimed | argsort grouping, identical labels; setup at 512² 81 s → 39 s |
+| A3 | `flow_local`: scipy minor-axis fancy indexing (`M[Sq][:, Sq]`, …) allocates O(n) per cluster → O(n²) | superlinear setup | `_sub` extractor with a reusable lookup, identical P/R (≤3e-15) |
+| A4 | Coarse filter drop rule τ√(m_i m_j) | next to a contrast-c jump it drops entries up to τ√c·m_i (measured: 9% of the row at c=1e2, the row's largest coupling at c=1e6) | τ·min(m_i, m_j) |
+| A5 | Nonsymmetric lumping weights a_ik/Σa_ik | unbounded for mixed-sign strong couplings: up to 4.8 on AIR aniso, also heat flux; filtered AIR aniso at 256² needed 36 cycles | weights |a_ik|/Σ|a_ik| (bit-identical where signs agree): 36 → 18 cycles |
+| A6 | Lognormal field redrawn on every m×m grid | the scaling problem changed with n; realised contrast 482 → 1340 | one 1024² reference field sampled at cell centres, max/min ≈ 530 for all m; results essentially unchanged |
+| A7 | History figure: "ML-E_best" excluded ML-E; the first fix extrapolated late rates and misranked | RS recirc showed a "best" worse than ML-E | work to 1e-8, else error at 1000 WU; ML-E included |
+| A8 | `ml_work`: AIR blk/ff charged for C sweeps they don't do | baselines overcounted ≈12% | fixed |
+| A9 | `twin_auto` returned the min-work candidate even after an accept (docstring: first accepted) | never triggered | fixed |
+| A10 | `measure()` returned its = maxit when unconverged | indistinguishable from converging at 200 | returns None |
+| A11 | `rho_estimate` returned NaN for an exact cycle (0/0) | the selector would reject a perfect candidate | returns 0 |
+| A12 | Section text | "unit square" (transport is on [−1,1]²), "seven families" (five), aggregation restriction k=2 (code: 4), lognormal contrast, scaling panel "per unknown" (it is WU), setup explanation, filter description | corrected |
+
+Effect of A4 + A5 on the auto twin (v1 kept as `*_v1.jsonl`, per-case table in `results_v2_compare.txt`): median work change 1.00 at
+both sizes; gains up to ×0.14 (own SA checker 1e6 at 64²: no convergence → 27 cycles; PW recirc 1e-4 at 128²: ×0.55 at bounded fill),
+losses up to ×1.95 (library AIR checker / layers at 64², own AIR layers at 128² ×1.54). The losses come from the selector, see below.
+
+### Open (not fixed)
+* **Selector.** "First ρ̂ ≤ 0.3" stops at an acceptable but slower filtered hierarchy (AIR layers 128²: 11 cycles at τ=.005, 7 at .001
+  never tried). Evaluating all candidates would fix it at ≈3× the selector cost.
+* **AIR checker c=1e6 is fragile.** Local vs global flow differ by ≈2e-4 in level-1 P; that alone moves the level-1 two-grid ρ from
+  0.04 to 0.65 (V-cycle 0.05 vs 0.65). A tighter ring tolerance does not fix it (τ_ring = 1e-3 → 0.50): a forward block-GS sweep
+  propagates along the ordering, so truncating the subdomain perturbs interior values regardless of the ring test.
+* **AIR checker with filtering.** Both row-sum-preserving lumpings diverge at τ = .005 (diagonal |a| lumping: ρ 0.94); no reported
+  number depends on it (the selector falls back to τ = 0).
+* **Row rescale in the flow** multiplies coarse AIR rows by up to 4×; its guard is an absolute 1e-14.
+* **Implementation:** the line sweeps execute ≈1.5–8× the multiply-adds of an in-place block GS (wall-clock only; iterates unchanged).
+* **Near-duplicate pairs.** RS/RSd and SA/UA (same problem) give practically the same twin; the baselines differ, so each is a separate
+  E→E′ comparison, but 24/24 overstates the number of distinct twins.
+* Scaling ML-E_best uses E and blk only (no ff), unlike the 24-case comparison.
