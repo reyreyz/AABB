@@ -106,7 +106,8 @@ the twin sweeps only, so their factor is the CR factor.}\label{tab:rb:ladder}
 
 \paragraph{Relaxation as used.} For symmetric aggregation the functional of each aggregate is weighted by $\sqrt{\text{diagonal}}$ (smaller factor on
 30 of 45 pairs in 2D, 20 of 27 in 3D). The transfers are truncated, so $Q^{\top}AP\neq0$ and part of the error leaves the range of $Q$; line-block
-sweeps on $A$ are therefore added; they are not part of the twin (sweeps on $A$ alone are worse on 55 and better on 11 of 87 aggregation pairs). SPD: forward sweep on $A$ and forward complement
+sweeps on $A$ are therefore added; they are not part of the twin (sweeps on $A$ alone are worse on 55 and better on 11 of 87 aggregation pairs). With ideal transfers the final rule helps aggregation
+but not $\mathcal C/\mathcal F$ (2D hard medians $0.116\to0.024$, RS/RSd $0.004\to0.013$, AIR $0.000\to0.020$). SPD: forward sweep on $A$ and forward complement
 sweep before, backward complement and backward $A$ sweep after; nonsymmetric: the complement sweeps reversed; AIR: post-relaxation only, two complement
 sweeps and one C-relaxation.
 
@@ -130,10 +131,12 @@ Gauss--Seidel step over the swept matrix; the baselines are counted the same way
 
 \paragraph{Two-level method.} With an exact coarse solve, the flowed method (truncated transfers) has a smaller factor than pyamg on 163 of 174 pairs
 in 2D ($n=64^2$) and 65 of 66 in 3D ($n=16^3$); its median factor is $0.035$, against $0.335$ for pyamg and $0.144$ for pyamg-best, the best of the
-\textsc{pyamg} relaxation variants. By~\eqref{eq:rb:Ep} its factor is a CR factor, independent of $n$ when the line blocks resolve the strong
-couplings, whereas the baseline factor tends to 1 wherever its interpolation does not fit the smooth error of its relaxation. Figure~\ref{fig:rb:tg}
+\textsc{pyamg} relaxation variants. \eqref{eq:rb:Ep} covers ideal transfers with twin sweeps only (an $n$-independent CR factor when the line blocks resolve the
+strong couplings), not this truncated method. Of its 11 losses to pyamg-best above $10^{-2}$ in 2D, seven come from truncation alone; with ideal
+transfers SA convection--diffusion still loses ($0.060$ vs $0.045$) and aligned anisotropy at $\varepsilon=10^{-4}$ ties. Figure~\ref{fig:rb:tg}
 shows five hard pairs for $n=32^2$ to $128^2$. pyamg's measured cycle counts grow from 12 to 27 (RS heat flux), 8 to 34 (AIR anisotropy), 75 to 191
-(PW anisotropy) and 71 to 583 (RS recirculation); SA on the checkerboard never reaches $10^{-8}$. The flowed method needs 3 to 9 cycles at every size.
+(PW anisotropy) and 71 to 583 (RS recirculation); SA on the checkerboard never reaches $10^{-8}$. The flowed factors also grow ($5.1\cdot10^{-4}\to4.8\cdot10^{-3}$ on RS
+recirculation), but stay far below, and the flowed method needs 3 to 9 cycles at every size.
 A flowed cycle costs 4.7--7.7 work units against 4.1--6.3, both flat in $n$, so the flowed work stays at 20--49 units while pyamg's grows from
 33--434 to 141--3586; at $128^2$ pyamg needs 3.4, 5.9, 23 and 176 times more work on the four pairs it solves. Over all pairs with a pyamg factor $\ge0.2$, the flowed method needs less measured
 work on 92 of 95 (2D) and 38 of 39 (3D), by a median factor of 3.4 and 2.8.
@@ -172,8 +175,7 @@ to $10^{-8}$; runs that do not reach it in 1000 cycles are drawn at 1000. (c) Me
 \paragraph{Multilevel method.} The construction is applied recursively from $A$ and the constant vector (Fig.~\ref{fig:rb:scheme}): on each level
 the baseline's two-level setup gives $\bar P$, $Q$, $P_0$, the flow gives $P$, $R$, the next operator is the filtered $RAP$ and the next near-kernel
 vector is $\bar P$ applied to the current one, down to 50 unknowns (sparse LU). The V-cycle applies on each level the relaxation above with that
-level's operator and complement. Multilevel pyamg-best is the best of the \textsc{pyamg} hierarchy with its default,
-line-block or point Gauss--Seidel relaxation.
+level's operator and complement.
 
 \begin{figure}[htb]\centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,
@@ -200,17 +202,18 @@ line-block or point Gauss--Seidel relaxation.
 
 \paragraph{Linear complexity.} Ten problems, two Poisson problems and eight of the hardest pairs, were solved for $n=32^2,\dots,256^2$
 (Fig.~\ref{fig:rb:scaling}). The cycle count is essentially constant on six (Poisson, heat flux, lognormal, AIR checkerboard, recirculation at
-$\varepsilon=1$) and grows slowly on others (\fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} for RS recirculation, \fit{saaniso}{cyc0} to
-\fit{saaniso}{cyc1} for SA anisotropy). A power of $n$ fitted to the work to $10^{-8}$ has exponent $\le0.09$ on seven problems and
+$\varepsilon=1$), grows slowly on three (\fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} for RS recirculation, \fit{saaniso}{cyc0} to
+\fit{saaniso}{cyc1} for SA anisotropy, \fit{airaniso}{cyc0} to \fit{airaniso}{cyc1} for AIR anisotropy) and falls on RS anisotropy
+(\fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1}). A power of $n$ fitted to the work to $10^{-8}$ has exponent $\le0.09$ on seven problems and
 \fit{saaniso}{wu}, \fit{rsrecirc}{wu}, \fit{airaniso}{wu} on SA anisotropy, RS recirculation and AIR anisotropy. Where the filter is accepted the
 operator complexity is bounded (exponent $\le0.05$); on the two strongly anisotropic problems and on AIR checkerboard the selector chooses the
 unfiltered hierarchy at larger $n$, which keeps the cycle count but lets the fill grow (exponents \fit{rsaniso}{oc}, \fit{airaniso}{oc},
-\fit{airchk}{oc}). The setup time per unknown grows like $n^{0.03\text{--}0.12}$ on seven problems and like $n^{0.22\text{--}0.36}$ on RS, AIR and SA
+\fit{airchk}{oc}). The setup time per unknown grows like $n^{0.03\text{--}0.14}$ on seven problems and like $n^{0.22\text{--}0.36}$ on RS, AIR and SA
 anisotropy.
 
 \begin{figure}[htb]\centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.0cm,vertical sep=.6cm,x descriptions at=edge bottom},rbstyle,width=6.6cm,height=3.4cm,xmode=log,xlabel={$n$},
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.0cm,vertical sep=.6cm,x descriptions at=edge bottom},rbstyle,width=6.6cm,height=3.05cm,xmode=log,xlabel={$n$},
   xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$},xlabel style={yshift=3pt}]
 \nextgroupplot[ymode=log,title={(a) cycles to $10^{-8}$},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
   legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=4pt}}]
@@ -245,13 +248,12 @@ the nonzeros of $A$.}\label{fig:rb:scaling}
 
 \paragraph{Factor and work.} On the 24 pairs with the largest two-level gain (four per method, $n=128^2$; Fig.~\ref{fig:rb:rates}), the flowed
 V-cycle has the smaller factor in all 24, median $0.18$ against $0.91$ for multilevel pyamg-best, which fails to converge in 200 cycles on 9 of them
-(the flowed method on one, SA on the $10^6$ checkerboard, where no method converges). A flowed V-cycle costs a median $12.4$ work units against
-$8.2$, and the flowed method needs less work to $10^{-8}$ on 23 of 24 pairs, median ratio $0.09$ (geometric mean $0.13$; an upper bound where the
-baseline is counted at 200 cycles).
+(the flowed method on one, SA on the $10^6$ checkerboard). A flowed V-cycle costs a median $12.4$ work units against $8.2$, and the flowed
+method needs less work to $10^{-8}$ on 23 of 24 pairs, median ratio $0.09$.
 
 \begin{figure}[htb]\centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.25cm},rbstyle,width=6.3cm,height=4.3cm,label style={font=\tiny}]
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.25cm},rbstyle,width=6.3cm,height=3.4cm,label style={font=\tiny}]
 \nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={multilevel pyamg-best},ylabel={multilevel flowed},
   title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
   legend columns=3,legend style={at={(0.97,0.03)},anchor=south east},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
@@ -270,13 +272,13 @@ baseline is counted at 200 cycles).
 converge in 200 cycles are counted at 200 (right-hand column). Points below the dashed line favour the flowed method; dotted: ten times less work.}\label{fig:rb:rates}
 \end{figure}
 
-\paragraph{Error against work.} At $n=256^2$ (Fig.~\ref{fig:rb:hist}), the flowed method reaches $10^{-10}$ after 140--280 work units on all six problems; after 1000 work units the \textsc{pyamg}
+\paragraph{Error against work.} At $n=256^2$ (Fig.~\ref{fig:rb:hist}), the flowed method reaches $10^{-10}$ after 136--281 work units on all six problems; after 1000 work units the \textsc{pyamg}
 hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on the AIR checkerboard every \textsc{pyamg} variant diverges.
 
 \begin{figure}[htb]\centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.35cm,vertical sep=.8cm,y descriptions at=edge left,x descriptions at=edge bottom},rbstyle,width=4.85cm,height=2.8cm,
-  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,500,1000},xticklabels={,500,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={relative error},ytick={1e-10,1e-6,1e-2},
+\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.35cm,vertical sep=.7cm,y descriptions at=edge left,x descriptions at=edge bottom},rbstyle,width=4.85cm,height=2.25cm,
+  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,500,1000},xticklabels={,500,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={rel.\ error},ytick={1e-10,1e-6,1e-2},
   xlabel style={yshift=3pt},every axis plot/.append style={mark=none,line width=1.0pt}]
 \nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel flowed}
@@ -305,6 +307,6 @@ hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on the AIR ch
 \end{groupplot}
 \end{tikzpicture}\\[1pt]
 \pgfplotslegendfromname{rbhist}
-\caption{Relative error against accumulated work, $n=256^2$, setup not included. pyamg-best: the \textsc{pyamg} variant with the least work to
-$10^{-8}$ or, if none reaches it, the smallest error after 1000 work units.}\label{fig:rb:hist}
+\caption{Relative error against accumulated work, $n=256^2$, setup not included. pyamg-best: the \textsc{pyamg}
+relaxation variant with least work to $10^{-8}$, else smallest error at 1000.}\label{fig:rb:hist}
 \end{figure}
