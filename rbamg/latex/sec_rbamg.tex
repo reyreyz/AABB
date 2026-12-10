@@ -49,8 +49,9 @@ AIR), the coarse operator $A_\sigma=RAP$ and a pre- and a post-relaxation. The t
 \begin{equation}\label{eq:rb:E}
 \vv{e}_{\mathrm{TG}}=T\,\bigl(I-PA_\sigma^{-1}RA\bigr)\,T,
 \end{equation}
-where $T$ stands for the error propagator of the respective relaxation. The convergence factor is the spectral radius of
-$\vv{e}_{\mathrm{TG}}$. The $\mathcal C/\mathcal F$ methods (RS, RSd, AIR) select a set $\mathcal C$ of $n_c$ coarse points. The
+where $T$ stands for the error propagator of the respective relaxation. In the paper's form, with $\widehat A=MA$, the coarse correction is
+$I-P(R\widehat AP)^{-1}R\widehat A$; with $R=\widehat{\vv{r}}M^{-1}$ it is $I-P(\widehat{\vv{r}}AP)^{-1}\widehat{\vv{r}}A$, and the baseline's
+restriction plays the role of $\widehat{\vv{r}}$. The convergence factor is the spectral radius of $\vv{e}_{\mathrm{TG}}$. The $\mathcal C/\mathcal F$ methods (RS, RSd, AIR) select a set $\mathcal C$ of $n_c$ coarse points. The
 aggregation methods (SA, UA, PW) partition the points into $n_c$ aggregates and build from the constant vector the tentative prolongation
 $P_0$, which is constant on each aggregate and normalised; SA smooths $P_0$ once with damped Jacobi, UA and PW use $P_0$ itself.
 
@@ -60,49 +61,86 @@ The flowed method keeps everything of the baseline that defines the coarse space
 \item $\bar P\in\mathbb R^{n_c\times n}$ is the coarse functional of the baseline: injection at the $\mathcal C$ points for the
 $\mathcal C/\mathcal F$ methods and, for aggregation, the constant-weighted value at a root point of each aggregate.
 \item $Q\in\mathbb R^{n\times n_f}$ is a sparse basis with $\bar PQ=0$: unit vectors at the $\mathcal F$ points ($Q=Q_0$), or unit vectors at
-the non-root points of each aggregate. In the formulas below $\bar Q=Q^{\top}$; for $Q_0$ this is the dual block $Q_0^\dagger$.
-\item The start $P_0$, with $\bar PP_0=I$, comes from the baseline: for the $\mathcal C/\mathcal F$ methods $P_0$ and $R_0$ are its $P$ and $R$;
-for aggregation $P_0$ is the tentative prolongation and $R_0=P_0^{\top}$.
+the non-root points of each aggregate.
+\item The start $P_0$, with $\bar PP_0=I$, comes from the baseline: for the $\mathcal C/\mathcal F$ methods $P_0$ is its $P$; for aggregation
+$P_0$ is the tentative prolongation.
 \end{itemize}
-The \emph{ideal transfers} are, with $\widehat A=A$,
+
+\paragraph{Construction in terms of $\widehat A$.} Let $\widehat A=MA$, where $M$ is the relaxation on $A$ (line-block Gauss--Seidel below),
+$T=I-\widehat A$, and let $\bar Q$ be a dual block with $\bar QQ=I$. The \emph{ideal transfers} are those of the complete scheme,
 \begin{equation}\label{eq:rb:limit}
-\widetilde P=\Pi_{\widehat A}P_0=\bigl(I-Q(\bar QAQ)^{-1}\bar QA\bigr)P_0,\qquad R=R_0\bigl(I-AQ(\bar QAQ)^{-1}\bar Q\bigr).
+\widetilde P=\Pi_{\widehat A}P_0,\quad \Pi_{\widehat A}=I-Q(\bar Q\widehat AQ)^{-1}\bar Q\widehat A,\qquad
+R=R_0\bigl(I-\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q\bigr),
 \end{equation}
-They satisfy $\bar QA\widetilde P=0$ and condition~(RAQ), $RAQ=0$: the coarse space is $A$-orthogonal to the complement. Since
-$\Pi_{\widehat A}Q=0$, $\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. For the $\mathcal C/\mathcal F$ methods
-$\widetilde P=[I;\,W_{\text{ideal}}]$ with $W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $R$ is the ideal restriction. For SPD $A$
-each column $p^i$ of $\widetilde P$ has minimal energy $\|p^i\|_{\widehat A}$ among all prolongations with the same coarse values. The flowed
-two-level propagator is
+with a start restriction $R_0$. They satisfy $\bar Q\widehat A\widetilde P=0$ and condition~(RAQ), $R\widehat AQ=0$. Since $\Pi_{\widehat A}Q=0$,
+$\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. The coarse operator is $A_\sigma=R\widehat A\widetilde P$, and the two-level propagator is
 \begin{equation}\label{eq:rb:Ep}
-\vv{e}_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(RA\widetilde P)^{-1}RA\bigr)\,T.
+\vv{e}_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(R\widehat A\widetilde P)^{-1}R\widehat A\bigr)\,T,
 \end{equation}
-The relaxation alternates sweeps on $A$ with compatible relaxation on the complement,
-$\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}\bar Q\,\vv{r}^{(\ell)}$, where $M_{\mathit{ff}}$ is a line-block Gauss--Seidel sweep on
-$\bar QAQ$. This generalises F-relaxation, $\widehat A=Q_0D_{\mathit{ff}}^{-1}Q_0^{\top}A$, with $D_{\mathit{ff}}^{-1}$ replaced by line-block
-Gauss--Seidel. Lines are chains of mutually strong connections (a coupling is strong if it is at least half of the largest off-diagonal magnitude
-of its row; at most two per point), so a sweep is a sequence of small banded solves; a chain block also contains the couplings between its
-non-consecutive points. The sweep orders are:
+where $T$ stands for the error propagator of the respective relaxation. Because $R\widehat AQ=0$, the coarse correction is the identity on the range
+of $Q$.
+
+\paragraph{Simplification to $A$.} Choose the $M^{-1}$-weighted dual and write the restrictions through $\widehat{\vv{r}}=RM$:
+\begin{equation}\label{eq:rb:dual}
+\bar Q=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}M^{-1},\qquad R=\widehat{\vv{r}}M^{-1},\quad R_0=\widehat{\vv{r}}_0M^{-1},
+\end{equation}
+so that $\bar QQ=I$ and $R\widehat A=\widehat{\vv{r}}A$. Then
+\[
+\bar Q\widehat A=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}A,\qquad \bar Q\widehat AQ=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}AQ,\qquad
+\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q=MAQ(Q^{\top}AQ)^{-1}Q^{\top}M^{-1},
+\]
+and \eqref{eq:rb:limit}--\eqref{eq:rb:Ep} become
+\begin{equation}\label{eq:rb:limitA}
+\widetilde P=\bigl(I-Q(Q^{\top}AQ)^{-1}Q^{\top}A\bigr)P_0,\qquad
+\widehat{\vv{r}}=\widehat{\vv{r}}_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),\qquad
+\vv{e}_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(\widehat{\vv{r}}A\widetilde P)^{-1}\widehat{\vv{r}}A\bigr)\,T,
+\end{equation}
+with $A_\sigma=\widehat{\vv{r}}A\widetilde P$, $Q^{\top}A\widetilde P=0$ and $\widehat{\vv{r}}AQ=0$. $M$ has dropped out: the $\widehat A$-orthogonality
+$\bar Q\widehat A\widetilde P=0$ is the $A$-orthogonality of $\widetilde P$ to the complement. The start restriction $\widehat{\vv{r}}_0$ is the
+baseline's $R$ for the $\mathcal C/\mathcal F$ methods and $P_0^{\top}$ for aggregation. For the $\mathcal C/\mathcal F$ methods
+$\widetilde P=[I;\,W_{\text{ideal}}]$ with $W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat{\vv{r}}=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$
+is the standard ideal restriction. For SPD $A$ and $\widehat{\vv{r}}_0=P_0^{\top}$, $\widehat{\vv{r}}=\widetilde P^{\top}$, and each column $p^i$ of
+$\widetilde P$ has minimal energy $\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat{\vv{r}}$, the
+restriction applied to residuals of $A$, so that $A_\sigma=RAP$.
+
+With the plain dual $\bar Q=Q^{\top}$ instead, \eqref{eq:rb:limit} does depend on $M$: $\bar Q\widehat A\widetilde P=0$ then makes $\widetilde P$
+$A$-orthogonal to the range of $M^{\top}Q$ rather than of $Q$. In three trials at $n=32^2$ with $M$ forward or symmetric line-block Gauss--Seidel,
+$\widetilde P$ changed by $26$--$66\%$. The convergence factor was unchanged on RS heat flux and RS recirculation, where only complement sweeps act
+and only $R\widehat AQ=0$ matters. It became worse on SA anisotropy ($0.070\to0.084$ and $0.093$), where the $A$-norm of the coarse correction rose
+from $1$ to $1.17$--$1.20$. Damped Jacobi changed nothing on these problems.
+
+\paragraph{Relaxation.} The relaxation alternates sweeps on $A$ with compatible relaxation on the complement,
+$\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)}$, where $M_{\mathit{ff}}$ is a line-block Gauss--Seidel sweep on
+$Q^{\top}AQ$. This generalises F-relaxation, $\widehat A=Q_0D_{\mathit{ff}}^{-1}Q_0^{\top}A$, with $D_{\mathit{ff}}^{-1}$ replaced by line-block
+Gauss--Seidel. On the range of $Q$ it acts by the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$. Lines are chains of mutually strong connections
+(a coupling is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of
+small banded solves; a chain block also contains the couplings between its non-consecutive points. The sweep orders are:
 \begin{itemize}
 \item SPD $A$: before the coarse correction, a forward sweep on $A$ and a forward complement sweep; after it, a backward complement sweep and a
 backward sweep on $A$;
 \item nonsymmetric $A$: before, a forward sweep on $A$ and a backward complement sweep; after, a forward complement sweep and a backward sweep on $A$;
 \item AIR: post-relaxation only, two forward complement sweeps and one forward C-relaxation.
 \end{itemize}
-With the ideal transfers~\eqref{eq:rb:limit} the coarse correction removes exactly the coarse component. If only complement sweeps are used,
-$\vv{e}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$ is the semi-Markovian propagator, and the flowed method converges at the compatible-relaxation
-rate of its own complement. The additional sweeps on $A$ treat the error left by truncating the transfers.
+With the ideal transfers the coarse correction removes exactly the coarse component. If only complement sweeps are used, the error stays in the range
+of $Q$, where the coarse correction is the identity. The propagator is then the semi-Markovian one, and the flowed method converges at the
+compatible-relaxation rate of its own complement. The additional sweeps on $A$ treat the error left by truncating the transfers.
 
 \subsection{Truncation, sparsification and the $\mathcal O(n)$ setup}\label{sec:rb:sparse}
-The ideal transfers~\eqref{eq:rb:limit} are dense. They are replaced by a few steps of the flow
+The ideal transfers~\eqref{eq:rb:limitA} are dense. They are replaced by a few steps of the flow equation with $k=1$. In terms of
+$\widehat A$, with the stationary dual $P_\tau^\dagger=\bar P$ and $\mathcal Q_\tau=I-P_\tau\bar P$, so that $\mathcal Q_\tau P_\tau=0$,
+\[
+P_{\tau+1}=\sum_{\ell=0}^{1}(\mathcal Q_\tau T)^\ell P_\tau=P_\tau+\mathcal Q_\tau(I-\widehat A)P_\tau=P_\tau-\mathcal Q_\tau\widehat AP_\tau.
+\]
+The relaxation used in the flow is compatible relaxation, $\widehat A=QM_{\mathit{ff}}Q^{\top}A$ with $M_{\mathit{ff}}$ a symmetric line-block
+Gauss--Seidel sweep on $Q^{\top}AQ$. Since $\mathcal Q_\tau Q=Q$, this simplifies to
 \begin{equation}\label{eq:rb:flow}
-P_{\tau+1}=P_\tau-QM_{\mathit{ff}}\bar QAP_\tau,
+P_{\tau+1}=P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau,
 \end{equation}
-started from $P_0$, with $M_{\mathit{ff}}$ a symmetric line-block Gauss--Seidel sweep on $\bar QAQ$. This is the flow equation with $k=1$ and
-$M=QM_{\mathit{ff}}\bar Q$, because $\mathcal Q_\tau Q=Q$; its fixed point is $\widetilde P$.
+started from $P_0$. Its fixed points satisfy $Q^{\top}AP=0$, so the fixed point is $\widetilde P$ of~\eqref{eq:rb:limitA}.
 After each step every column $p^i_\tau$ is truncated: outside the root rows, entries smaller than the drop tolerance times the column's largest
 magnitude are set to zero. Each row is then rescaled so that $P_\tau$ applied to $\bar P$ of the constant vector keeps its value before truncation.
-This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and the same flow applied to
-$A^{\top}$ otherwise. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}).
+This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and, otherwise, its transpose is obtained by the same flow applied to
+$A^{\top}$, whose fixed point is $\widehat{\vv{r}}^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}).
 
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}llllp{6.4cm}@{}}\toprule
@@ -167,7 +205,7 @@ of~\eqref{eq:rb:Ep} with that level's operator and complement (Fig.~\ref{fig:rb:
   \foreach \u/\v in {a0/a1,a1/a2} {\draw[ar] (\u.south) -- (\v.north);}
   \draw[ar] (a2.south) -- (dots.north); \draw[ar] (dots.south) -- (aL.north);
   \node[align=left,anchor=west] at (2.4,-.67) {baseline setup $\to$ $\bar P$, $Q$, $P_0$;\ \ flow \eqref{eq:rb:flow} $\to P$, $R$;\\ next level: filtered $RAP$};
-  \node[align=left,anchor=west] at (2.4,-2.02) {relaxation on each level: line-block GS\\ on the level's $A$ and on $\bar QAQ$};
+  \node[align=left,anchor=west] at (2.4,-2.02) {relaxation on each level: line-block GS\\ on the level's $A$ and on $Q^{\top}AQ$};
   \node[align=left,anchor=west,text=black!70] at (2.4,-3.37) {$\tau\in\{0.005,\,0.001,\,0\}$ chosen once by the estimated factor (\S\ref{sec:rb:sparse})};
   \begin{scope}[shift={(11.9,-.2)},x=.55cm,y=.55cm]
     \foreach \i/\y in {0/0,1/-2,2/-4,3/-6} {\fill[cBlue] (\i,\y) circle (2.4pt); \fill[cBlue] (8-\i,\y) circle (2.4pt);}
@@ -184,7 +222,7 @@ Costs are measured in work units; one work unit is as many multiply--adds as the
 but the coarsest, the nonzeros of the level's operator (one residual), of $P$ and of $R$, plus the cost of every sweep; the coarsest level adds the
 nonzeros of its operator. A sweep is counted as an in-place block Gauss--Seidel step over the blocks of the swept matrix: its nonzeros, minus those of
 its block diagonal, plus those of a fill-reducing LU factorisation of the block diagonal, minus the number of swept rows. For chains this is about the
-nonzeros of the swept matrix. For a complement sweep the swept matrix is $\bar QAQ$, with the couplings of the swept rows to the other rows added; for
+nonzeros of the swept matrix. For a complement sweep the swept matrix is $Q^{\top}AQ$, with the couplings of the swept rows to the other rows added; for
 AIR the C-relaxation is counted the same way on $A_{\mathit{cc}}$. Point Gauss--Seidel and Jacobi sweeps cost the nonzeros of the swept rows.
 
 The baselines are counted in the same way. Multilevel pyamg is the full \textsc{pyamg} hierarchy with its default relaxation. Multilevel
