@@ -258,12 +258,17 @@ Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The pya
 measured cycle counts grow from 12 to 27 on RS heat flux, from 8 to 34 on AIR anisotropy, from 75 to 191 on PW anisotropy and from 71 to 583 on
 RS recirculation; on the checkerboard SA does not reach $10^{-8}$ within 1000 cycles at any size. At $n=128^2$ the flowed factors are smaller by
 factors of 5 to 200, and the flowed method needs 4 to 190 times fewer cycles. They change little with $n$: the flowed method needs between 3 and 9 cycles, the count changes by at most one on four pairs
-over the whole range, and on the checkerboard it falls from 9 to 7.
+over the whole range, and on the checkerboard it falls from 9 to 7. A flowed cycle costs more, 4.7--7.7 work units against 4.1--6.3 for pyamg, because its transfers and
+coarse operator are denser; both costs are nearly constant in $n$. The work to $10^{-8}$ therefore follows the cycle counts: for the flowed method it
+stays at 20, 46, 24, 49 and 45 work units at $n=128^2$ (within 25\% of its value at $32^2$), while for pyamg it grows from 33--434 to 141--3586.
+At $n=128^2$ the flowed method needs 3.4 (RS heat flux), 5.9 (AIR anisotropy), 23 (PW anisotropy) and 176 (RS recirculation) times less work,
+and the ratio grows with $n$; it is 1.4--23 at $n=32^2$. Over all 240 pairs, among those with a pyamg factor $\ge0.2$ the flowed method needs less
+measured work on 92 of 95 (2D) and 38 of 39 (3D), by a median factor of 3.4 and 2.8.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},rbstyle,xmode=log,xlabel={$n$},
-  xtick={1024,2304,4096,9216,16384},xticklabels={$32^2$,$48^2$,$64^2$,$96^2$,$128^2$},xmin=900,xmax=19000]
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.8cm},rbstyle,width=5.0cm,height=4.6cm,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384},xticklabels={$32^2$,$64^2$,$128^2$},xmin=900,xmax=19000]
 \nextgroupplot[ymode=log,ymin=1e-4,ymax=1.5,ylabel={two-level convergence factor},title={(a) convergence factor},ytick={1e-4,1e-3,1e-2,1e-1,1},
   legend to name=rbtg,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
   \addplot[cBlue,mark=square*] table[x=n,y=rhoF]{data/tg_rsrecirc.dat}; \addlegendentry{RS, recirc.\ $\varepsilon=10^{-4}$}
@@ -279,12 +284,19 @@ over the whole range, and on the checkerboard it falls from 9 to 7.
     {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=cycF]{data/tg_\t.dat};}\tmp}
   \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
     {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=cycB]{data/tg_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ymin=10,ymax=10000,ylabel={work units to $10^{-8}$},title={(c) work},ytick={10,100,1000,10000}]
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square*,rsheat/cAqua/diamond*,airaniso/cOrange/triangle*,sachk/cMagenta/pentagon*,pwaniso/cGreen/*}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wuF]{data/tg_\t.dat};}\tmp}
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
+    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=wuB]{data/tg_\t.dat};}\tmp}
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbtg}
 \caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against pyamg as shipped (dashed). (a) Asymptotic
 convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
-solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000.}\label{fig:rb:tg}
+solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000. (c) Work to $10^{-8}$: the measured cycles times the work per
+cycle in work units (sweeps, each counted as one, plus one residual plus the nonzeros of $P$, $R$ and $A_\sigma$ relative to those of $A$); the
+non-convergent SA runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 \end{figure}
 
 \subsubsection{Recursion}
