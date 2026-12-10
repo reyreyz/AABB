@@ -2,7 +2,7 @@
 
 sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Strict counting: we lose whenever the baseline ρ is smaller; tie = identical ρ.
 
-## 2D m=64 (174 pairs)
+## 2D, n=64² (174 pairs)
 
 | | exact E′ | sparse E′ |
 |---|---|---|
@@ -26,7 +26,7 @@ per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 - UA   24 / 0 / 5,  0.669 → 0.108
 - PW   24 / 1 / 4,  0.535 → 0.097
 
-## 3D m=16 (66 pairs)
+## 3D, n=16³ (66 pairs)
 
 | | exact E′ | sparse E′ |
 |---|---|---|

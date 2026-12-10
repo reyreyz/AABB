@@ -8,7 +8,7 @@ CAP = 200; key = lambda o: (o['fam'], o['prob'], o['method'])
 U = {(key(o), o['m']): o for o in map(json.loads, open('results_ml_scaling.jsonl'))}
 F = {(key(o), o['m']): o for o in map(json.loads, open(sys.argv[1] if len(sys.argv) > 1 else 'results_ml_scaling_auto.jsonl'))}
 keys = []; [keys.append(k) for (k, m) in U if k not in keys]
-lab = lambda k: '%s %s %s' % (k[2], k[0].split(' ', 1)[1], k[1].replace('eps1e+00 th0.00', '(Poisson)'))
+lab = lambda k: '%s %s %s' % (k[2], k[0].split(' ', 1)[1], k[1].replace('eps1e+00 th0.00', '(Poisson)').replace('eps', 'ε=').replace(' th', ', angle ').replace('c1e', 'contrast 1e'))
 its = lambda s: s['its'] if s.get('its') and s['its'] < CAP else CAP
 fit = lambda n, y: np.polyfit(np.log(n), np.log(y), 1)[0] if len(n) > 1 else np.nan
 best = lambda o: min((o[k] for k in ('E', 'blk') if 'rho' in o.get(k, {})), key=lambda s: (its(s) * s['W'], s['rho']))

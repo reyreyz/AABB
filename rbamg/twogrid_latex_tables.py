@@ -10,7 +10,7 @@ g = lambda p: np.exp(np.mean(np.log(np.maximum(p, fl))))
 T.append(r"\begin{table}[t]\centering\small\caption{Two-grid convergence factors over all problem/method pairs. Better / tie / worse is strict: worse whenever the reference factor is smaller; tie only for identical factors. ``Hard'' pairs have a reference factor $\ge 0.1$. Ideal: transfers $\widetilde{P}$ and the ideal restriction; approx.\ ideal: the sparse flowed transfers.}\label{tab:summary}")
 T.append(r'\begin{tabular}{l rr rr}\toprule & \multicolumn{2}{c}{2D, $n=64^2$ (174 pairs)} & \multicolumn{2}{c}{3D, $n=16^3$ (66 pairs)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} & ideal & approx.\ ideal & ideal & approx.\ ideal\\ \midrule')
 A = {lab: {k: np.array([x[k] for x in rows]) for k in ('E', 'B', 'X', 'S', 'nnz')} for lab, rows in D.items()}
-L2, L3 = A['2D m=64'], A['3D m=16']
+L2, L3 = A['2D, n=64²'], A['3D, n=16³']
 def row(name, f): T.append(name + ' & ' + ' & '.join(f(a, k) for a in (L2, L3) for k in ('X', 'S')) + r'\\')
 for ref, rn in (('E', 'pyamg'), ('B', 'pyamg-best')):
     T.append(r'\multicolumn{5}{l}{\emph{reference %s}}\\' % rn)
@@ -55,7 +55,7 @@ hdr = r'\toprule set & family & problem & method & pyamg & pyamg-best & approx.\
 T.append(hdr + r'\endfirsthead'); T.append(hdr + r'\endhead'); T.append(r'\bottomrule\endfoot')
 for lab, rows in D.items():
     for x in sorted([x for x in rows if x['E'] >= 0.3], key=lambda x: x['E'] / max(x['S'], fl), reverse=True):
-        T.append('%s & %s & %s & %s & %.3f & %.3f & %.3f (%.0f) & %.3f\\\\' % (lab.split()[0], x['k'][0].split(' ', 1)[1].replace('_', ' '), x['k'][1].replace('_', ' ').replace('eps', r'$\varepsilon$=').replace(' th', ', angle ').replace(' c1e', ' contrast 1e'), x['m'], x['E'], x['B'], x['S'], x['nnz'], x['X']))
+        T.append('%s & %s & %s & %s & %.3f & %.3f & %.3f (%.0f) & %.3f\\\\' % (lab[:2], x['k'][0].split(' ', 1)[1].replace('_', ' '), x['k'][1].replace('_', ' ').replace('eps', r'$\varepsilon$=').replace(' th', ', angle ').replace(' c1e', ' contrast 1e'), x['m'], x['E'], x['B'], x['S'], x['nnz'], x['X']))
     T.append(r'\midrule')
 T[-1] = r'\end{longtable}}'
 open('latex/twogrid_tables.tex', 'w').write('\n'.join(T[:icase]) + '\n'); open('latex/twogrid_cases.tex', 'w').write('\n'.join(T[icase:]) + '\n'); print(len(T), 'lines')

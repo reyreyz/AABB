@@ -15,7 +15,7 @@ def dataset(d2, d, dF, air):
         rows.append(dict(k=k, m=k[2], E=f['rhoE'], B=min(v for kk, v in f.items() if kk in ('rhoE', 'rhoE_ff', 'rhoE_blk', 'rhoE_blkfull')),
                          X=f['rho_tw'], S=s['rho_sp'], nnz=s['nnzP'], WE=W.get(k, {}).get('WE'), WT=W.get(k, {}).get('WT')))
     return rows
-D = {'2D m=64': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D m=16': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
+D = {'2D, n=64²': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D, n=16³': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
 fl = 1e-4; cl = lambda x: np.maximum(np.asarray(x, float), fl)
 REF = {'E': ('factor, pyamg (as shipped)', 'E'), 'B': ('factor, pyamg-best (best of as shipped, forward–forward GS, line GS)', 'E_best')}
 def save(fig, name): fig.savefig('latex/figures/%s.png' % name, dpi=200); fig.savefig('latex/figures/%s.pdf' % name)
@@ -64,7 +64,7 @@ for a, cs in zip(ax, cases):
     if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label='pyamg, line GS', ms=4)
     a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label='approximate ideal')
     a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label='ideal')
-    a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1], cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
+    a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1].replace('eps', 'ε=').replace(' th', ', angle ').replace('c1e', 'contrast 1e'), cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
 [a.set_ylabel('two-grid factor') for a in ax[::nc]]; [a.set_xlabel('√n') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
 save(fig, 'twogrid_stats_meshdep')
 # statistics

@@ -5,181 +5,217 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{pgfplots}\usepgfplotslibrary{groupplots}\pgfplotsset{compat=1.17}
 \captionsetup{font=small,labelfont=bf}
-\newcommand{\Ebest}{E_{\mathrm{best}}}
-\title{Two-grid AMG: methods $E$ versus twins $E'$}
+\providecommand{\vv}[1]{\boldsymbol{#1}}
+% Notation: only symbols that appear in the main paper; every other quantity is named in words.
+\title{Two-grid AMG: pyamg methods versus their flowed counterparts}
 \author{}
 \date{\today}
 \begin{document}
 \maketitle
 
 \section{Setting}
-Each literature method $E$ (pyamg two-level: Ruge--St\"uben RS, RS with distance-two interpolation RSd,
-AIR, smoothed aggregation SA, unsmoothed aggregation UA, pairwise PW; exact coarse solve) supplies
-a tentative transfer pair $(P_0,R_0)$ and a complement basis $Q$ with $\Phi Q = 0$, $\Phi P_0 = I$
-(C/F: $Q$ injects F-points; aggregation: unit vectors at non-root points plus root differences).
-With $A_Q = Q^{\top}AQ$ the limit transfers are
+Each baseline is a \textsc{pyamg} two-level method with an exact coarse solve: Ruge--St\"uben RS, RS with distance-two interpolation RSd,
+AIR, smoothed aggregation SA, unsmoothed aggregation UA and pairwise aggregation PW. It supplies a tentative transfer pair $(P_0,R_0)$ and
+a complement basis $Q$ with $\bar PQ=0$ and $\bar PP_0=I$. For $\mathcal C/\mathcal F$ splittings $Q=Q_0$ injects the $\mathcal F$ points;
+for aggregation $Q$ consists of unit vectors at non-root points plus root differences. In the formulas $\bar Q=Q^{\top}$, which for $Q_0$ is
+the dual block $Q_0^\dagger$. The ideal transfers are, with $\widehat A=A$,
 \[
-  P^\ast = \bigl(I - Q A_Q^{-1} Q^{\top} A\bigr) P_0, \qquad
-  R^\ast = R_0 \bigl(I - A Q A_Q^{-1} Q^{\top}\bigr),
+  \widetilde P=\Pi_{\widehat A}P_0=\bigl(I-Q(\bar QAQ)^{-1}\bar QA\bigr)P_0,\qquad
+  R=R_0\bigl(I-AQ(\bar QAQ)^{-1}\bar Q\bigr),
 \]
-so $R^\ast A Q = 0$ and $Q^{\top} A P^\ast = 0$. The twin $E' = E(P',R',M')$ uses these transfers and a
-smoother acting on the complement. For exact transfers $\rho(E') = \rho(S_{Q,\mathrm{post}} S_{Q,\mathrm{pre}})$,
-i.e.\ the compatible-relaxation rate of the complement (verified to four digits, e.g.\ $0.0136/0.0136$).
+so that $RAQ=0$ (condition RAQ) and $\bar QA\widetilde P=0$. The flowed method uses these transfers together with compatible relaxation on
+the complement, $\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}\bar Q\,\vv{r}^{(\ell)}$, so that $T=I-QM_{\mathit{ff}}\bar QA$. With ideal transfers
+its two-level propagator is the semi-Markovian $\vv{e}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$, and its convergence factor is the spectral radius of
+the CR operators $\bar QTQ$ of pre- and post-relaxation (verified to four digits, e.g.\ $0.0136/0.0136$).
 
-\paragraph{Sparse $E'$.} $P^\ast$ is approximated by $k$ steps of the flow
-$P_{j+1} = P_j - Q N_B Q^{\top} A P_j$ ($N_B$: symmetric line-block Gauss--Seidel on $A_Q$), dropping
-entries below a fraction of the column maximum on non-root rows after each step and rescaling each row
-so that $(P\,\Phi\mathbf 1)_i$ keeps its pre-drop value (the coarse representative of the near-kernel
-constant; for SA $\Phi\mathbf 1 = \sqrt{|\mathrm{agg}|}\neq\mathbf 1_c$). Fixed rule per method, never per problem:
-RS/RSd: $k=2$, drop $0.02$ from $E$'s $P_E$; SA/UA/PW: $k=4$, drop $0.05$ from the tentative $T$;
-AIR: $k=1$, drop $0.05$, and a flowed sparse $R$ (one step, no rescale) keeping in each row the entries above $0.01$ of the
-column maximum together with the $\mathrm{nnz}$ of the corresponding row of $R_E$ largest ones (so $R$ is never sparser than $R_E$).
-$R = P^{\top}$ for symmetric $A$.
+\paragraph{Approximate ideal transfers.} $\widetilde P$ is approximated by a few steps of the flow $P_{\tau+1}=P_\tau-QM_{\mathit{ff}}\bar QAP_\tau$,
+with $M_{\mathit{ff}}$ symmetric line-block Gauss--Seidel on $\bar QAQ$. This is the flow equation with $k=1$ and $M=QM_{\mathit{ff}}\bar Q$.
+After each step, entries below a fraction of the column maximum are dropped on non-root rows, and each row is rescaled so that $P_\tau$ applied to
+$\bar P$ of the constant vector keeps its pre-drop value. That vector is the coarse representative of the near-kernel constant; for SA it is
+$\sqrt{\text{aggregate size}}$, not the coarse constant vector. The rule is fixed per method, never per problem:
+\begin{itemize}
+\item RS/RSd: two flow steps from the baseline $P$, drop $0.02$;
+\item SA/UA/PW: four flow steps from the tentative prolongation, drop $0.05$;
+\item AIR: one flow step, drop $0.05$, and a flowed sparse $R$ (one step, no rescale). Each row of $R$ keeps the entries above $0.01$ of the
+column maximum together with as many of its largest entries as the baseline's row has, so $R$ is never sparser than the baseline's.
+\end{itemize}
+$R=P^{\top}$ for symmetric $A$.
 
-\paragraph{Baselines.} $E$ is the method as shipped; $\Ebest$ is the best of $E$, $E$ with point
-Gauss--Seidel ``ff'' sweeps, and $E$ with line-block Gauss--Seidel (F-lines and full lines for AIR).
-Problems: anisotropic diffusion (aligned and rotated), jump coefficients (checkerboard, layers, lognormal,
-contrast up to $10^6$), convection--diffusion, transport, heat flux, space--time, graph Laplacians,
-3D anisotropy, jumps, rotated anisotropy and helical/recirculating flow.
+\paragraph{Baselines.} ``pyamg'' is the method as shipped. ``pyamg-best'' is the best of pyamg, pyamg with two forward point Gauss--Seidel
+sweeps, and pyamg with line-block Gauss--Seidel ($\mathcal F$-lines, and full lines for AIR). The problems are:
+\begin{itemize}
+\item anisotropic diffusion (aligned and rotated);
+\item jump coefficients (checkerboard, layers, lognormal; contrast up to $10^6$);
+\item convection--diffusion, transport, heat flux, space--time, graph Laplacians;
+\item in 3D: anisotropy, jumps, rotated anisotropy, and helical/recirculating flow.
+\end{itemize}
 
 \section{Summary}
 \input{twogrid_tables.tex}
 
 Tables~\ref{tab:summary}--\ref{tab:work} collect the statistics; Figures~\ref{fig:scE}--\ref{fig:mesh} show them.
-Wins and losses are counted strictly: we lose whenever the baseline $\rho$ is smaller, however small the gap.
-Against $E$, the sparse twin is worse on 10 of 174 pairs in 2D and 1 of 66 in 3D; 7 of these 11 have $\rho(E')<10^{-10}$
-(both methods are exact to round-off) and only one has $\rho(E')\ge 10^{-2}$.
-Against $\Ebest$ the sparse twin loses on 30 (2D) and 10 (3D) pairs; 15 of these 40 have $\rho(E')\ge 10^{-2}$.
-The exact twin loses to $\Ebest$ on 23 (2D) and 3 (3D) pairs, all but one with $\rho(E')<10^{-2}$, so the losses with
-non-negligible $\rho$ come from sparsification. Measured in iterations to reach $10^{-8}$, the sparse twin needs more iterations than $\Ebest$ on 19 (2D) and 7 (3D) pairs, 21 of them by one or two iterations, and fewer on 131 and 55 pairs (median saving 10 and 9 iterations). The largest losses are grid-aligned anisotropy with SA/UA, where a sparse $P$
-cannot carry the long-range weights along strong lines that SA's square aggregates require
-(exact twin $0.004$, sparse $0.32$, $\Ebest$ $0.12$).
+Wins and losses are counted strictly: we lose whenever the baseline factor is smaller, however small the gap.
+\begin{itemize}
+\item \emph{Against pyamg,} the approximate ideal transfers are worse on 10 of 174 pairs in 2D and 1 of 66 in 3D. Of these 11, 7 have a flowed
+factor $<10^{-10}$ (both methods are exact to round-off), and only one has a flowed factor $\ge10^{-2}$.
+\item \emph{Against pyamg-best,} the approximate ideal transfers lose on 30 (2D) and 10 (3D) pairs; 15 of these 40 have a flowed factor
+$\ge10^{-2}$. The ideal transfers lose on 23 (2D) and 3 (3D) pairs, all but one with a factor $<10^{-2}$. So the losses with a non-negligible factor
+come from sparsification.
+\item \emph{In iterations to reach $10^{-8}$,} the approximate ideal transfers need more iterations than pyamg-best on 19 (2D) and 7 (3D) pairs,
+21 of them by one or two iterations. They need fewer on 131 and 55 pairs (median saving 10 and 9 iterations).
+\item \emph{The largest losses} are grid-aligned anisotropy with SA/UA, where a sparse $P$ cannot carry the long-range weights along strong lines
+that SA's square aggregates require (ideal $0.004$, approximate ideal $0.32$, pyamg-best $0.12$).
+\end{itemize}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_winloss.pdf}
-\caption{Strict wins / ties / losses (top two rows). Bottom rows: size of every win and loss against $\Ebest$, as the gap in $\rho$ (sorted) and as iterations saved to reach $10^{-8}$. Most strict losses are a gap below $10^{-3}$ or at most 2 iterations.}\label{fig:winloss}
+\caption{Strict wins / ties / losses (top two rows). Bottom rows: the size of every win and loss against pyamg-best, as the factor difference
+(sorted) and as iterations saved to reach $10^{-8}$. Most strict losses are a difference below $10^{-3}$ or at most 2 iterations.}\label{fig:winloss}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_losses.pdf}
-\caption{Every strict loss against $\Ebest$, with $\rho$ of $\Ebest$, sparse $E'$ and exact $E'$ (log scale).}\label{fig:losses}
+\caption{Every strict loss against pyamg-best, with the factors of pyamg-best, approximate ideal and ideal transfers (log scale).}\label{fig:losses}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_scatter_E.pdf}
-\caption{$\rho(E')$ against $\rho(E)$. Filled: sparse $E'$; hollow: exact $E'$. Lines: equal, $\div2$, $\div10$; values below $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:scE}
+\caption{Flowed factor against the pyamg factor. Filled: approximate ideal; hollow: ideal. Lines: equal, $\div2$, $\div10$; values below
+$10^{-4}$ are drawn at $10^{-4}$.}\label{fig:scE}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_scatter_E_best.pdf}
-\caption{$\rho(E')$ against $\rho(\Ebest)$.}\label{fig:scB}
+\caption{Flowed factor against the pyamg-best factor.}\label{fig:scB}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_ratio_E.pdf}\\[2mm]
 \includegraphics[width=\textwidth]{figures/twogrid_stats_ratio_E_best.pdf}
-\caption{Improvement factor on hard pairs: top against $E$, bottom against $\Ebest$.}\label{fig:ratio}
+\caption{Improvement factor on hard pairs: top against pyamg, bottom against pyamg-best.}\label{fig:ratio}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_work.pdf}
-\caption{Digits gained per unit work, $-\log_{10}\rho/W$, for $E$ and sparse $E'$ ($\rho$ floored at $10^{-6}$; the cluster near $0.87$ is $\rho'\approx0$).}\label{fig:work}
+\caption{Digits gained per unit work (digits per cycle divided by the work per cycle) for pyamg and the approximate ideal transfers. Factors are
+floored at $10^{-6}$; the cluster near $0.87$ consists of flowed factors $\approx0$.}\label{fig:work}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_meshdep.pdf}
-\caption{Mesh dependence, $m=32,48,64$, hard cases ($\rho(E)\ge0.3$ at some $m$), with the recommended sparse rule.}\label{fig:mesh}
+\caption{Mesh dependence, $n=32^2,48^2,64^2$, hard cases (pyamg factor $\ge0.3$ at some $n$), with the recommended sparse rule.}\label{fig:mesh}
 \end{figure}
 
 \clearpage
 \input{twogrid_cases.tex}
 
 \section{Multilevel}
-The most promising pairs (four per method, largest two-grid gain over $\Ebest$) are promoted to V-cycles.
-Multilevel $E'$ is built recursively: on each level the method's own two-level setup is run on the current operator,
-the sparse transfers are flowed with the same fixed rule as above, and $A_{\ell+1}=R_\ell A_\ell P_\ell$, down to at most
-50 unknowns (sparse LU). Multilevel $E$ is the full pyamg hierarchy as shipped, with the same coarsest size.
-Work is counted in units of $\mathrm{nnz}(A)$ per V-cycle (smoothing sweeps, residual, transfers), times the number
-of cycles to reduce the residual by $10^{-8}$; setup is not included.
+The most promising pairs (four per method, largest two-grid gain over pyamg-best) are promoted to V-cycles. The multilevel flowed method is
+built recursively:
+\begin{itemize}
+\item on each level the method's own two-level setup is run on the current operator;
+\item the sparse transfers are flowed with the same fixed rule as above;
+\item the next level's operator is $A_\sigma=RAP$;
+\item this continues down to at most 50 unknowns (sparse LU).
+\end{itemize}
+Multilevel pyamg is the full \textsc{pyamg} hierarchy as shipped, with the same coarsest size. Work is counted per V-cycle in multiples of the
+nonzeros of $A$ (smoothing sweeps, residual, transfers), times the number of cycles to reduce the residual by $10^{-8}$; the setup is not
+included.
 \begin{figure}[H]\centering
 \input{figures/ml_twin_index_m64_pgf.tex}
-\caption{2D, $n=4096$: multilevel $E$ (pyamg as shipped) and multilevel $E'$ per problem (Table~\ref{tab:mlindex}).
-Top: asymptotic V-cycle factor ($\rho\ge1$ drawn at 1). Bottom: work to $10^{-8}$; triangles mark runs not converged in 200 cycles
-(work is then a lower bound). $E'$ needs less work on 23 of 24 problems (median ratio 0.18); the exception is SA on the
+\caption{2D, $n=64^2$: multilevel pyamg (as shipped) and the multilevel flowed method per problem (Table~\ref{tab:mlindex}).
+Top: asymptotic V-cycle factor (factors $\ge1$ drawn at 1). Bottom: work to $10^{-8}$; triangles mark runs not converged in 200 cycles
+(the work is then a lower bound). The flowed method needs less work on 23 of 24 problems (median ratio 0.18); the exception is SA on the
 $10^6$ checkerboard, where neither converges.}\label{fig:mlindex}
 \end{figure}
 \begin{table}[H]\centering\footnotesize\input{figures/ml_twin_index_m64_table.tex}\caption{Problem index of Figure~\ref{fig:mlindex}.}\label{tab:mlindex}\end{table}
 
 \subsection{Scaling and fill control}
-Ten problems are run at $n=32^2,\dots,256^2$ with the $O(n)$ setup (local subdomain flow, clusters of $\approx48$ columns,
-BFS subdomains grown until the ring values fall below $0.1\cdot\mathrm{drop}\cdot$column max).
-Without control, the coarse operators fill in level by level (RS recirculation at $n=65\,536$: 5, 11, 20, 38, 67, 125, 177
-nonzeros per row), so operator complexity grows with $n$ (up to $\mathrm{oc}\approx n^{0.13}$).
+Ten problems are run at $n=32^2,\dots,256^2$ with the $\mathcal O(n)$ setup: local subdomain flow, clusters of $\approx48$ columns, and
+breadth-first subdomains grown until the ring values fall below $0.1\times$ drop tolerance $\times$ column maximum.
+Without control, the coarse operators fill in level by level (RS recirculation at $n=256^2$: 5, 11, 20, 38, 67, 125, 177
+nonzeros per row), so the operator complexity grows with $n$ (up to about $n^{0.13}$).
 
-\paragraph{Coarse filtering.} After each Galerkin product, off-diagonal entries with $|a_{ij}|<\tau\sqrt{m_im_j}$,
-$m_i=\max_{k\ne i}|a_{ik}|$, are removed. On symmetric levels the removed mass is rerouted so that stability is kept:
-a positive $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$, i.e.\ $A\mapsto A+a_{ij}(e_i-e_j)(e_i-e_j)^T$;
-a negative $a_{ij}=-w$ is moved onto a kept common neighbour $k$ using
+\paragraph{Coarse filtering.} After each Galerkin product, an off-diagonal entry $a_{ij}$ is removed when $|a_{ij}|$ is below $\tau$ times the
+geometric mean of the largest off-diagonal magnitudes of rows $i$ and $j$. On symmetric levels the removed mass is rerouted so that stability is
+kept:
+\begin{itemize}
+\item A positive $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$. This adds $a_{ij}$ times the rank-one matrix of the difference of the $i$-th and $j$-th
+unit vectors.
+\item A negative $a_{ij}$ is moved onto a kept common neighbour $\ell$. With $\vv{x}$ and $\vv{y}$ the difference vectors of the edges $(i,\ell)$ and
+$(\ell,j)$,
 \[
-(u+v)(u+v)^T\preceq(1+t)\,uu^T+(1+1/t)\,vv^T,\qquad u=e_i-e_k,\; v=e_k-e_j,\; t=c_{ik}/c_{kj},
+(\vv{x}+\vv{y})(\vv{x}+\vv{y})^{\top}\preceq\Bigl(1+\frac{|a_{i\ell}|}{|a_{\ell j}|}\Bigr)\vv{x}\vv{x}^{\top}+\Bigl(1+\frac{|a_{\ell j}|}{|a_{i\ell}|}\Bigr)\vv{y}\vv{y}^{\top},
 \]
-so the couplings $(i,k)$ and $(k,j)$ grow by $w(1+t)$ and $w(1+1/t)$. The filtered operator satisfies
-$A_f\succeq A_c$ and $A_f\mathbf 1=A_c\mathbf 1$, hence $\|I-PA_f^{-1}P^TA\|_A\le1$: the coarse correction cannot overshoot.
-(Lumping into the diagonal alone made the anisotropic coarse operators indefinite and the V-cycle diverge.)
-On nonsymmetric levels the removed mass of row $i$ is distributed over its strong couplings, so row sums are kept. (The numbers in this report were obtained with this geometric-mean criterion and with signed weights $a_{ik}/\sum a_{ik}$.
-Both were later corrected, to $\tau\min(m_i,m_j)$ and to weights $|a_{ik}|/\sum|a_{ik}|$: the geometric mean removes large couplings next to
-coefficient jumps, and signed weights are unbounded when strong couplings of both signs nearly cancel; see \texttt{sec\_rbamg.tex} and
-\texttt{results\_v2\_compare.txt}.)
+so the couplings $(i,\ell)$ and $(\ell,j)$ grow by $|a_{ij}|$ times these two factors.
+\end{itemize}
+The filtered operator is $\succeq$ the unfiltered $A_\sigma$ and has the same action on the constant vector. Hence the filtered coarse correction is a
+contraction in the $A$-norm: it cannot overshoot. (Lumping into the diagonal alone made the anisotropic coarse operators indefinite, and the
+V-cycle diverged.) On nonsymmetric levels the removed mass of row $i$ is distributed over its strong couplings, so row sums are kept.
+
+\emph{Later correction.} The numbers in this report were obtained with this geometric-mean criterion and with weights proportional to the signed
+entries. Both were later corrected: entries are now compared with the smaller of the two rows' largest off-diagonal magnitudes, and the weights are
+proportional to the magnitudes. The geometric mean removes large couplings next to coefficient jumps, and signed weights are unbounded when strong
+couplings of both signs nearly cancel; see \texttt{sec\_rbamg.tex} and \texttt{results\_v2\_compare.txt}. The lognormal problem in
+Figure~\ref{fig:mlindex}, Table~\ref{tab:mlscale} and Figure~\ref{fig:mlscalef} uses the later fixed lognormal field (one reference field for all $n$).
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{figures/ml_scaling_filt.pdf}
-\caption{Multilevel $E'$ vs $n$: with coarse filtering $\tau=.005$ (solid) and without (dashed). Operator complexity and work per
-cycle stop growing ($\mathrm{oc}\sim n^{0.01\text{--}0.05}$ for every problem). Cycles stay flat except for the strongly anisotropic
-RS and the two AIR problems, which the filter harms (AIR checker diverges).}\label{fig:mlscalef}
+\caption{Multilevel flowed method against $n$: with coarse filtering $\tau=.005$ (solid) and without (dashed). Operator complexity and work per
+cycle stop growing (operator complexity $\sim n^{0.01\text{--}0.05}$ for every problem). Cycles stay flat, except for the strongly anisotropic
+RS problem and the two AIR problems, which the filter harms (AIR checker diverges).}\label{fig:mlscalef}
 \end{figure}
 
 \begin{table}[H]\centering\scriptsize\input{figures/ml_scaling_table.tex}
-\caption{Cycles to $10^{-8}$ vs $n$ for multilevel $E'$ without filtering, with $\tau=.005$ and (for the three problems it harms)
-$\tau=.001$, and for the best pyamg V-cycle (ML-$E$ as shipped or with line-block smoothing).
-oc: operator complexity at $n=256^2$. Work exp.: fitted exponent of (work per cycle $\times$ cycles) in $n$; $0$ is $O(n)$ solve work.}
+\caption{Cycles to $10^{-8}$ against $n$ for the multilevel flowed method without filtering, with $\tau=.005$ and (for the three problems it
+harms) $\tau=.001$, and for the best pyamg V-cycle (multilevel pyamg as shipped or with line-block relaxation). oc: operator complexity at
+$n=256^2$. Work exp.: fitted exponent in $n$ of the work per cycle times the cycles; $0$ means $\mathcal O(n)$ solve work.}
 \label{tab:mlscale}
 \end{table}
 
-\paragraph{Outcome.} With $\tau=.005$, fill is bounded on all ten problems and total solve work at $n=65\,536$ drops on
-heat flux (111 vs 168 $\mathrm{nnz}(A)$), PW recirculation (112 vs 157), SA anisotropy (138 vs 297) and UA (119 vs 129);
-it is unchanged on Poisson and RS recirculation. On strongly anisotropic RS and both AIR problems the dropped couplings carry
-modes the coarse grid must correct: even $\tau=.001$ raises the cycle count (RS aniso 8$\to$32, AIR aniso 11$\to$19, AIR checker
-8$\to$23 at $n=65\,536$) while lowering oc only from 3.8--6.0 to 3.1--3.9. For these, unfiltered $E'$ has the smallest solve work,
-at the price of growing fill. Setup time grows like $n^{1.1\text{--}1.3}$ with filtering ($n^{1.06\text{--}1.45}$ without); the
-pyamg baselines reach the 200-cycle cap on 9 of 10 problems at $n=65\,536$.
+\paragraph{Outcome.} With $\tau=.005$, fill is bounded on all ten problems.
+\begin{itemize}
+\item Total solve work at $n=256^2$ drops on heat flux (111 vs 168 multiples of the nonzeros of $A$), PW recirculation (112 vs 157), SA anisotropy
+(138 vs 297) and UA (119 vs 139). It is unchanged on Poisson and RS recirculation.
+\item On strongly anisotropic RS and both AIR problems the dropped couplings carry modes the coarse grid must correct. Even $\tau=.001$ raises the
+cycle count (RS aniso 8$\to$32, AIR aniso 11$\to$19, AIR checker 8$\to$23 at $n=256^2$), while lowering the operator complexity only from
+3.8--6.0 to 3.1--3.9. For these, the unfiltered flowed method has the smallest solve work, at the price of growing fill.
+\item Setup time grows like $n^{1.1\text{--}1.3}$ with filtering ($n^{1.06\text{--}1.45}$ without).
+\item The pyamg baselines reach the 200-cycle cap on 9 of 10 problems at $n=256^2$.
+\end{itemize}
 
-\paragraph{Automatic fill control.} Since no single tolerance is safe, the filter is chosen per problem during setup:
-for $\tau=.005$, then $\tau=.001$, the filtered hierarchy is built and its V-cycle factor is estimated from 15 cycles on a random error,
-$\hat\rho=(\|e_{15}\|/\|e_5\|)^{1/10}$; the first hierarchy with $\hat\rho\le0.3$ is accepted. Otherwise the unfiltered hierarchy is built too
-and the candidate with the least estimated work $W\log10^{-8}/\log\hat\rho$ is kept (a candidate whose coarsest operator becomes singular
-is skipped). Level~0 is shared, so the extra setup is at most two coarse hierarchies and 45 cycles, independent of $n$.
+\paragraph{Automatic fill control.} Since no single tolerance is safe, the filter is chosen per problem during setup.
+\begin{itemize}
+\item For $\tau=.005$, then $\tau=.001$, the filtered hierarchy is built and its V-cycle factor is estimated from 15 cycles on a random error: the
+error-norm ratio between cycles 15 and 5, to the power $1/10$.
+\item The first hierarchy with an estimate $\le0.3$ is accepted.
+\item Otherwise the unfiltered hierarchy is built too, and the candidate with the least estimated work to $10^{-8}$ is kept. A candidate whose
+coarsest operator becomes singular is skipped.
+\end{itemize}
+The finest level is shared, so the extra setup is at most two coarse hierarchies and 45 cycles, independent of $n$.
 \begin{table}[H]\centering\footnotesize
 \begin{tabular}{lcccccc}\toprule
 & \multicolumn{3}{c}{$n=64^2$} & \multicolumn{3}{c}{$n=128^2$}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-variant of $E'$ & work better & med.\ work ratio & med.\ oc & work better & med.\ work ratio & med.\ oc\\ \midrule
+variant of the flowed method & work better & med.\ work ratio & med.\ oc & work better & med.\ work ratio & med.\ oc\\ \midrule
 global flow (original) & 23/24 & 0.21 & 3.39 & 22/24 & 0.11 & 3.69\\
-local flow ($O(n)$ setup) & 23/24 & 0.21 & 3.39 & 22/24 & 0.11 & 3.69\\
+local flow ($\mathcal O(n)$ setup) & 23/24 & 0.21 & 3.39 & 22/24 & 0.11 & 3.69\\
 local, $\tau=.005$ & 20/23 & 0.25 & 2.42 & 20/24 & 0.18 & 2.51\\
 local, $\tau=.001$ & 20/24 & 0.24 & 2.66 & 20/24 & 0.15 & 2.86\\
 local, automatic & 23/24 & 0.18 & 2.43 & 23/24 & 0.09 & 2.52\\
-\midrule ML-$E_\mathrm{best}$ & & & 1.70 & & & 1.71\\ \bottomrule
+\midrule multilevel pyamg-best & & & 1.70 & & & 1.71\\ \bottomrule
 \end{tabular}
-\caption{The 24 promoted problems of Table~\ref{tab:mlindex} rerun with the $O(n)$ configuration. Work better: work to $10^{-8}$ below
-ML-$E_\mathrm{best}$ ($\rho$ is better on 24/24 for every variant without fixed filtering). Ratio: work of $E'$ over ML-$E_\mathrm{best}$.
-The only loss of the automatic variant is SA on the $10^6$ checkerboard, where nothing converges.}\label{tab:mlauto}
+\caption{The 24 promoted problems of Table~\ref{tab:mlindex} rerun with the $\mathcal O(n)$ configuration. Work better: work to $10^{-8}$ below
+multilevel pyamg-best (the factor is better on 24/24 for every variant without fixed filtering). Ratio: work of the flowed method over
+multilevel pyamg-best. The only loss of the automatic variant is SA on the $10^6$ checkerboard, where nothing converges.}\label{tab:mlauto}
 \end{table}
-With automatic control the gains over the baselines are kept or improved (median work ratio 0.09 at $n=128^2$, vs 0.11 originally)
-while the median operator complexity drops from 3.69 to 2.52. Compared with the unfiltered $E'$, the automatic variant needs less work on
-most problems (median ratio 0.89) and never more at $n=128^2$; at $n=64^2$ it is up to $2\times$ more on six problems, where a filtered
-hierarchy with $\hat\rho\le0.3$ is accepted although the unfiltered one converges faster (the price of the lower fill).
+With automatic control the gains over the baselines are kept or improved (median work ratio 0.09 at $n=128^2$, vs 0.11 originally),
+while the median operator complexity drops from 3.69 to 2.52. Compared with the unfiltered flowed method, the automatic variant needs less work on
+most problems (median ratio 0.89) and never more at $n=128^2$. At $n=64^2$ it needs up to $2\times$ more on six problems, where a filtered
+hierarchy with an estimate $\le0.3$ is accepted although the unfiltered one converges faster (the price of the lower fill).
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{figures/ml_scaling_auto.pdf}
-\caption{Scaling with automatic fill control (solid) vs unfiltered (dashed). The selector switches to the unfiltered hierarchy where
-filtering would cost convergence (RS anisotropy, both AIR problems), so cycles stay flat; there, operator complexity still grows.}\label{fig:mlscaleauto}
+\caption{Scaling with automatic fill control (solid) against unfiltered (dashed), from the run reported in Table~\ref{tab:mlauto}. The selector
+switches to the unfiltered hierarchy where filtering would cost convergence (RS anisotropy, both AIR problems), so cycles stay flat; there, the
+operator complexity still grows.}\label{fig:mlscaleauto}
 \end{figure}
 \end{document}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 08:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 09:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -812,24 +812,24 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 (./twogrid_report.aux)
 \openout1 = `twogrid_report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 12.
-LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -895,7 +895,7 @@ Package caption Info: longtable package is loaded.
 Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
 )
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring OFF on input line 12.
+Package hyperref Info: Link coloring OFF on input line 13.
 
 (./twogrid_report.out) (./twogrid_report.out)
 \@outlinefile=\write4
@@ -906,121 +906,123 @@ Package pgfplots notification 'compat/show suggested version=true': you might b
 enefit from \pgfplotsset{compat=1.18} (current compat level: 1.17).
 
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 1
-4.
+5.
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 1
-4.
+5.
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-14.
+15.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-14.
+15.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <17.28> on input line 14.
+(Font)              <12> on input line 15.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 14.
+(Font)              <8> on input line 15.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 14.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 14.
+(Font)              <6> on input line 15.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 15.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 14.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 15.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 14.
+(Font)              <10> on input line 18.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 14.
+(Font)              <7> on input line 18.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 16.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 16.
+(Font)              <5> on input line 18.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 3
+7.
 
-(./twogrid_tables.tex
+(/usr/share/texmf/tex/latex/lm/ts1lmr.fd
+File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) (./twogrid_tables.tex
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <9> on input line 1.
-)
-<figures/twogrid_winloss.pdf, id=27, 739.17831pt x 913.37923pt>
-File: figures/twogrid_winloss.pdf Graphic file (type pdf)
-<use figures/twogrid_winloss.pdf>
-Package pdftex.def Info: figures/twogrid_winloss.pdf  used on input line 59.
-(pdftex.def)             Requested size: 489.10307pt x 604.37917pt.
- [1
+) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
-dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
-re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
-lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
-Overfull \vbox (357.54651pt too high) has occurred while \output is active []
+dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/t
+exmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-m
+athsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}{/usr/share/texmf/
+fonts/enc/dvips/lm/lm-ts1.enc}]
+<figures/twogrid_winloss.pdf, id=50, 724.87488pt x 927.43565pt>
+File: figures/twogrid_winloss.pdf Graphic file (type pdf)
+<use figures/twogrid_winloss.pdf>
+Package pdftex.def Info: figures/twogrid_winloss.pdf  used on input line 71.
+(pdftex.def)             Requested size: 489.10307pt x 625.79395pt.
+ [2]
+Overfull \vbox (113.15746pt too high) has occurred while \output is active []
 
 
-[2 <./figures/twogrid_winloss.pdf>]
-<figures/twogrid_losses.pdf, id=136, 851.63483pt x 621.64981pt>
+[3 <./figures/twogrid_winloss.pdf>]
+<figures/twogrid_losses.pdf, id=144, 869.57686pt x 621.64981pt>
 File: figures/twogrid_losses.pdf Graphic file (type pdf)
 <use figures/twogrid_losses.pdf>
-Package pdftex.def Info: figures/twogrid_losses.pdf  used on input line 64.
-(pdftex.def)             Requested size: 489.10307pt x 357.01901pt.
-<figures/twogrid_stats_scatter_E.pdf, id=137, 722.7pt x 332.44202pt>
+Package pdftex.def Info: figures/twogrid_losses.pdf  used on input line 77.
+(pdftex.def)             Requested size: 489.10307pt x 349.65819pt.
+<figures/twogrid_stats_scatter_E.pdf, id=145, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E.pdf  used on input lin
-e 69.
+e 82.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
- [3 <./figures/twogrid_losses.pdf>]
-<figures/twogrid_stats_scatter_E_best.pdf, id=237, 722.7pt x 332.44202pt>
+<figures/twogrid_stats_scatter_E_best.pdf, id=146, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_scatter_E_best.pdf  used on inpu
-t line 74.
+t line 88.
 (pdftex.def)             Requested size: 489.10307pt x 224.98724pt.
-<figures/twogrid_stats_ratio_E.pdf, id=238, 722.7pt x 274.626pt>
+ [4 <./figures/twogrid_losses.pdf> <./figures/twogrid_stats_scatter_E.pdf>]
+<figures/twogrid_stats_ratio_E.pdf, id=327, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E.pdf  used on input line 
-79.
+93.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
-<figures/twogrid_stats_ratio_E_best.pdf, id=239, 722.7pt x 274.626pt>
+<figures/twogrid_stats_ratio_E_best.pdf, id=328, 722.7pt x 274.626pt>
 File: figures/twogrid_stats_ratio_E_best.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_ratio_E_best.pdf>
 Package pdftex.def Info: figures/twogrid_stats_ratio_E_best.pdf  used on input 
-line 80.
+line 94.
 (pdftex.def)             Requested size: 489.10307pt x 185.85901pt.
- [4 <./figures/twogrid_stats_scatter_E.pdf> <./figures/twogrid_stats_scatter_E_
-best.pdf>]
-<figures/twogrid_stats_work.pdf, id=448, 722.7pt x 317.98799pt>
+<figures/twogrid_stats_work.pdf, id=329, 722.7pt x 317.98799pt>
 File: figures/twogrid_stats_work.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_work.pdf>
-Package pdftex.def Info: figures/twogrid_stats_work.pdf  used on input line 85.
+Package pdftex.def Info: figures/twogrid_stats_work.pdf  used on input line 99.
 
 (pdftex.def)             Requested size: 489.10307pt x 215.20517pt.
-<figures/twogrid_stats_meshdep.pdf, id=449, 867.24pt x 628.74902pt>
+ [5 <./figures/twogrid_stats_scatter_E_best.pdf> <./figures/twogrid_stats_ratio
+_E.pdf> <./figures/twogrid_stats_ratio_E_best.pdf>]
+<figures/twogrid_stats_meshdep.pdf, id=546, 867.24pt x 628.74902pt>
 File: figures/twogrid_stats_meshdep.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_meshdep.pdf>
 Package pdftex.def Info: figures/twogrid_stats_meshdep.pdf  used on input line 
-90.
+105.
 (pdftex.def)             Requested size: 489.10307pt x 354.60106pt.
- [5 <./figures/twogrid_stats_ratio_E.pdf> <./figures/twogrid_stats_ratio_E_best
-.pdf> <./figures/twogrid_stats_work.pdf>] [6 <./figures/twogrid_stats_meshdep.p
-df>] (./twogrid_cases.tex [7
+ [6 <./figures/twogrid_stats_work.pdf> <./figures/twogrid_stats_meshdep.pdf>] (
+./twogrid_cases.tex [7
 
 ]) (./figures/ml_twin_index_m64_pgf.tex
 \pgf@layerbox@axis background=\box74
@@ -1045,24 +1047,24 @@ oreground'...
 Package pgfplots info on input line 49: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 )
-(./figures/ml_twin_index_m64_table.tex) [8]
+(./figures/ml_twin_index_m64_table.tex) [8] [9]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
-31.
+59.
 
 (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [9]
-<figures/ml_scaling_filt.pdf, id=833, 779.75514pt x 308.25966pt>
+)
+<figures/ml_scaling_filt.pdf, id=745, 779.75514pt x 308.25966pt>
 File: figures/ml_scaling_filt.pdf Graphic file (type pdf)
 <use figures/ml_scaling_filt.pdf>
-Package pdftex.def Info: figures/ml_scaling_filt.pdf  used on input line 135.
+Package pdftex.def Info: figures/ml_scaling_filt.pdf  used on input line 163.
 (pdftex.def)             Requested size: 489.10307pt x 193.35324pt.
  (./figures/ml_scaling_table.tex)
 [10 <./figures/ml_scaling_filt.pdf>] [11]
-<figures/ml_scaling_auto.pdf, id=981, 794.20917pt x 308.25966pt>
+<figures/ml_scaling_auto.pdf, id=883, 794.20917pt x 308.25966pt>
 File: figures/ml_scaling_auto.pdf Graphic file (type pdf)
 <use figures/ml_scaling_auto.pdf>
-Package pdftex.def Info: figures/ml_scaling_auto.pdf  used on input line 181.
+Package pdftex.def Info: figures/ml_scaling_auto.pdf  used on input line 216.
 (pdftex.def)             Requested size: 489.10307pt x 189.83961pt.
  [12 <./figures/ml_scaling_auto.pdf>]
 (./twogrid_report.aux)
@@ -1074,33 +1076,36 @@ Package rerunfilecheck Info: File `twogrid_report.out' has not changed.
 (rerunfilecheck)             Checksum: FED66099CA2FABE6170A7EC4ACB247C5;435.
  ) 
 Here is how much of TeX's memory you used:
- 33378 strings out of 476182
- 778563 string characters out of 5795595
- 2004975 words of memory out of 5000000
- 54781 multiletter control sequences out of 15000+600000
- 651575 words of font info for 98 fonts, out of 8000000 for 9000
+ 33429 strings out of 476182
+ 779600 string characters out of 5795595
+ 2006975 words of memory out of 5000000
+ 54819 multiletter control sequences out of 15000+600000
+ 673430 words of font info for 105 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 99i,20n,107p,5463b,2301s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,20n,107p,5459b,2303s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
-r/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/pu
-blic/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/sha
-re/texmf/fonts/type1/public/lm/lmmi6.pfb></usr/share/texmf/fonts/type1/public/l
-m/lmmi7.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf
-/fonts/type1/public/lm/lmmi9.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.
-pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/t
-ype1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/lm/lmr5.pfb></usr
-/share/texmf/fonts/type1/public/lm/lmr6.pfb></usr/share/texmf/fonts/type1/publi
-c/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texm
-f/fonts/type1/public/lm/lmr9.pfb></usr/share/texmf/fonts/type1/public/lm/lmri9.
-pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/
-type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></u
-sr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/pu
-blic/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on twogrid_report.pdf (12 pages, 771616 bytes).
+r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
+ublic/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/sh
+are/texmf/fonts/type1/public/lm/lmmi6.pfb></usr/share/texmf/fonts/type1/public/
+lm/lmmi7.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texm
+f/fonts/type1/public/lm/lmmi9.pfb></usr/share/texmf/fonts/type1/public/lm/lmmib
+10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/font
+s/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb><
+/usr/share/texmf/fonts/type1/public/lm/lmr5.pfb></usr/share/texmf/fonts/type1/p
+ublic/lm/lmr6.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/
+texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lm
+r9.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fon
+ts/type1/public/lm/lmri7.pfb></usr/share/texmf/fonts/type1/public/lm/lmri9.pfb>
+</usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type
+1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></usr/s
+hare/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/public
+/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/tex
+mf/fonts/type1/public/lm/lmtt10.pfb>
+Output written on twogrid_report.pdf (12 pages, 801061 bytes).
 PDF statistics:
- 1249 PDF objects out of 1440 (max. 8388607)
- 389 compressed objects within 4 object streams
+ 1163 PDF objects out of 1200 (max. 8388607)
+ 338 compressed objects within 4 object streams
  40 named destinations out of 1000 (max. 500000)
  95 words of extra memory for PDF output out of 10000 (max. 10000000)
 
