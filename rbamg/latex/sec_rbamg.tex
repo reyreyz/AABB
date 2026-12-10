@@ -200,10 +200,10 @@ pairs. Its median factor is $0.035$ in 2D, against $0.335$ for pyamg and $0.142$
 $10^{-2}$ come from the truncation, not from the ideal transfers; the largest is grid-aligned anisotropy under SA and UA.
 
 Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The pyamg factors grow towards 1, and between $32^2$ and $128^2$ its
-cycle counts grow from 11--16 to 48--62 on AIR anisotropy and RS heat flux, and from about 120 to 400 and beyond 1000 on PW anisotropy and RS
-recirculation; on the checkerboard SA does not converge at any size. At $n=128^2$ the flowed factors are smaller by factors of 6 to 200. They
-change little with $n$: the flowed cycle count lies between 3 and 13, changes by at most one on four pairs over the whole range, and varies
-between 9 and 13 without a trend on the checkerboard.
+measured cycle counts grow from 12 to 27 on RS heat flux, from 8 to 34 on AIR anisotropy, from 75 to 191 on PW anisotropy and from 71 to 583 on
+RS recirculation; on the checkerboard SA does not reach $10^{-8}$ within 1000 cycles at any size. At $n=128^2$ the flowed factors are smaller by
+factors of 6 to 200. They change little with $n$: the flowed method needs between 3 and 9 cycles, the count changes by at most one on four pairs
+over the whole range, and on the checkerboard it falls from 9 to 7.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -228,8 +228,8 @@ between 9 and 13 without a trend on the checkerboard.
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbtg}
 \caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against pyamg as shipped (dashed). (a) Asymptotic
-convergence factor, by power iteration. (b) Cycles to reduce the error by $10^{-8}$ at that factor, $\lceil 8/(-\log_{10}\text{factor})\rceil$;
-counts above 1000 and non-convergent cases are drawn at 1000.}\label{fig:rb:tg}
+convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
+solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000.}\label{fig:rb:tg}
 \end{figure}
 
 \subsubsection{Recursion}

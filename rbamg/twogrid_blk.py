@@ -118,7 +118,7 @@ def twin_projblk(A, Q, P0, R0, sweeps, theta=0.5, cap=128, Fonly=None):
     return TG.rho_power(step, A.shape[0])
 
 
-def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None, PR=None, slow=0, slow_it=60):
+def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=None, PR=None, slow=0, slow_it=60, count=None, tol=1e-8, maxit=1000):
     """E' with limit transfers and a sequence of sweeps, each ('q', d): line-block GS on A_Q (stays in range Q), or
     ('p', d): projected line-block GS on A (Fonly: lines of A_FF on F points), M' = (I - P* Phi) M_B."""
     from emap_q import block_parts
@@ -160,7 +160,13 @@ def twin_mixed(A, Q, P0, R0, pre, post, theta=0.5, cap=128, Fonly=None, Conly=No
         for _ in range(slow_it):
             V = np.column_stack([step(V[:, j]) for j in range(slow)]); V, _ = np.linalg.qr(V)
         return V
-    return TG.rho_power(step, A.shape[0])
+    rho = TG.rho_power(step, A.shape[0])
+    if count is None: return rho
+    e = np.array(count, float); r0 = np.linalg.norm(A @ e)   # count = exact solution x*: zero initial guess, error e = x*, residual A e
+    for k in range(1, maxit + 1):                      # measured cycles until ||A e_k|| <= tol ||A e_0||  (None if not reached)
+        e = step(e)
+        if np.linalg.norm(A @ e) <= tol * r0: return rho, k
+    return rho, None
 
 
 def flow_PR(A, Q, P0, R0, k, theta=0.5, cap=128, drop=1e-3):
