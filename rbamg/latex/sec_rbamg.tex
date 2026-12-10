@@ -47,11 +47,11 @@ The baselines are the six algebraic multigrid methods of \textsc{pyamg}: classic
 default parameters. The two-level setup on $A$ gives a prolongation $P\in\mathbb R^{n\times n_c}$, a restriction $R$ ($R=P^{\top}$ except for
 AIR), the coarse operator $A_\sigma=RAP$ and a pre- and a post-relaxation. The two-level error propagator is
 \begin{equation}\label{eq:rb:E}
-\vv{e}_{\mathrm{TG}}=T\,\bigl(I-PA_\sigma^{-1}RA\bigr)\,T,
+E_{\mathrm{TG}}=T\,\bigl(I-PA_\sigma^{-1}RA\bigr)\,T,
 \end{equation}
 where $T$ stands for the error propagator of the respective relaxation. In the paper's form, with $\widehat A=MA$, the coarse correction is
-$I-P(R\widehat AP)^{-1}R\widehat A$; with $R=\widehat{\vv{r}}M^{-1}$ it is $I-P(\widehat{\vv{r}}AP)^{-1}\widehat{\vv{r}}A$, and the baseline's
-restriction plays the role of $\widehat{\vv{r}}$. The convergence factor is the spectral radius of $\vv{e}_{\mathrm{TG}}$. The $\mathcal C/\mathcal F$ methods (RS, RSd, AIR) select a set $\mathcal C$ of $n_c$ coarse points. The
+$I-P(R\widehat AP)^{-1}R\widehat A$; with $R=\widehat RM^{-1}$ it is $I-P(\widehat RAP)^{-1}\widehat RA$, and the baseline's
+restriction plays the role of $\widehat R$. The convergence factor is the spectral radius of $E_{\mathrm{TG}}$. The $\mathcal C/\mathcal F$ methods (RS, RSd, AIR) select a set $\mathcal C$ of $n_c$ coarse points. The
 aggregation methods (SA, UA, PW) partition the points into $n_c$ aggregates and build from the constant vector the tentative prolongation
 $P_0$, which is constant on each aggregate and normalised; SA smooths $P_0$ once with damped Jacobi, UA and PW use $P_0$ itself.
 
@@ -75,16 +75,16 @@ R=R_0\bigl(I-\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q\bigr),
 with a start restriction $R_0$. They satisfy $\bar Q\widehat A\widetilde P=0$ and condition~(RAQ), $R\widehat AQ=0$. Since $\Pi_{\widehat A}Q=0$,
 $\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. The coarse operator is $A_\sigma=R\widehat A\widetilde P$, and the two-level propagator is
 \begin{equation}\label{eq:rb:Ep}
-\vv{e}_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(R\widehat A\widetilde P)^{-1}R\widehat A\bigr)\,T,
+E_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(R\widehat A\widetilde P)^{-1}R\widehat A\bigr)\,T,
 \end{equation}
 where $T$ stands for the error propagator of the respective relaxation. Because $R\widehat AQ=0$, the coarse correction is the identity on the range
 of $Q$.
 
-\paragraph{Simplification to $A$.} Choose the $M^{-1}$-weighted dual and write the restrictions through $\widehat{\vv{r}}=RM$:
+\paragraph{Simplification to $A$.} Choose the $M^{-1}$-weighted dual and write the restrictions through $\widehat R=RM$:
 \begin{equation}\label{eq:rb:dual}
-\bar Q=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}M^{-1},\qquad R=\widehat{\vv{r}}M^{-1},\quad R_0=\widehat{\vv{r}}_0M^{-1},
+\bar Q=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}M^{-1},\qquad R=\widehat RM^{-1},\quad R_0=\widehat R_0M^{-1},
 \end{equation}
-so that $\bar QQ=I$ and $R\widehat A=\widehat{\vv{r}}A$. Then
+so that $\bar QQ=I$ and $R\widehat A=\widehat RA$. Then
 \[
 \bar Q\widehat A=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}A,\qquad \bar Q\widehat AQ=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}AQ,\qquad
 \widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q=MAQ(Q^{\top}AQ)^{-1}Q^{\top}M^{-1},
@@ -92,15 +92,15 @@ so that $\bar QQ=I$ and $R\widehat A=\widehat{\vv{r}}A$. Then
 and \eqref{eq:rb:limit}--\eqref{eq:rb:Ep} become
 \begin{equation}\label{eq:rb:limitA}
 \widetilde P=\bigl(I-Q(Q^{\top}AQ)^{-1}Q^{\top}A\bigr)P_0,\qquad
-\widehat{\vv{r}}=\widehat{\vv{r}}_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),\qquad
-\vv{e}_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(\widehat{\vv{r}}A\widetilde P)^{-1}\widehat{\vv{r}}A\bigr)\,T,
+\widehat R=\widehat R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),\qquad
+E_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(\widehat RA\widetilde P)^{-1}\widehat RA\bigr)\,T,
 \end{equation}
-with $A_\sigma=\widehat{\vv{r}}A\widetilde P$, $Q^{\top}A\widetilde P=0$ and $\widehat{\vv{r}}AQ=0$. $M$ has dropped out: the $\widehat A$-orthogonality
-$\bar Q\widehat A\widetilde P=0$ is the $A$-orthogonality of $\widetilde P$ to the complement. The start restriction $\widehat{\vv{r}}_0$ is the
+with $A_\sigma=\widehat RA\widetilde P$, $Q^{\top}A\widetilde P=0$ and $\widehat RAQ=0$. $M$ has dropped out: the $\widehat A$-orthogonality
+$\bar Q\widehat A\widetilde P=0$ is the $A$-orthogonality of $\widetilde P$ to the complement. The start restriction $\widehat R_0$ is the
 baseline's $R$ for the $\mathcal C/\mathcal F$ methods and $P_0^{\top}$ for aggregation. For the $\mathcal C/\mathcal F$ methods
-$\widetilde P=[I;\,W_{\text{ideal}}]$ with $W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat{\vv{r}}=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$
-is the standard ideal restriction. For SPD $A$ and $\widehat{\vv{r}}_0=P_0^{\top}$, $\widehat{\vv{r}}=\widetilde P^{\top}$, and each column $p^i$ of
-$\widetilde P$ has minimal energy $\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat{\vv{r}}$, the
+$\widetilde P=[I;\,W_{\text{ideal}}]$ with $W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat R=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$
+is the standard ideal restriction. For SPD $A$ and $\widehat R_0=P_0^{\top}$, $\widehat R=\widetilde P^{\top}$, and each column $p^i$ of
+$\widetilde P$ has minimal energy $\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat R$, the
 restriction applied to residuals of $A$, so that $A_\sigma=RAP$.
 
 With the plain dual $\bar Q=Q^{\top}$ instead, \eqref{eq:rb:limit} does depend on $M$: $\bar Q\widehat A\widetilde P=0$ then makes $\widetilde P$
@@ -140,7 +140,7 @@ started from $P_0$. Its fixed points satisfy $Q^{\top}AP=0$, so the fixed point 
 After each step every column $p^i_\tau$ is truncated: outside the root rows, entries smaller than the drop tolerance times the column's largest
 magnitude are set to zero. Each row is then rescaled so that $P_\tau$ applied to $\bar P$ of the constant vector keeps its value before truncation.
 This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and, otherwise, its transpose is obtained by the same flow applied to
-$A^{\top}$, whose fixed point is $\widehat{\vv{r}}^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}).
+$A^{\top}$, whose fixed point is $\widehat R^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}).
 
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}llllp{6.4cm}@{}}\toprule
@@ -191,12 +191,12 @@ first acceptable hierarchy and can miss a less filtered one that needs fewer cyc
 Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve: the baseline is the
 \textsc{pyamg} hierarchy with two levels, and the flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
 Table~\ref{tab:rb:rule} and the relaxation of~\eqref{eq:rb:Ep}. With the ideal transfers~\eqref{eq:rb:limitA} the coarse correction removes the
-coarse component exactly. If only complement sweeps are used, $\vv{e}_{\mathrm{TG}}$ is the semi-Markovian $Q(Q^{\top}TQ)^k Q^{\top}$, and the
+coarse component exactly. If only complement sweeps are used, $E_{\mathrm{TG}}$ is the semi-Markovian $Q(Q^{\top}TQ)^k Q^{\top}$, and the
 convergence factor is that of compatible relaxation on $Q^{\top}AQ$. It is independent of $n$ whenever the line-block sweeps resolve the strong
 couplings of the complement. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its relaxation
 leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the baseline factor tends
-to 1 as $n$ grows. Over 174 problem--method pairs in 2D ($n=64^2$) and 66 in 3D ($n=16^3$), the flowed method has the smaller factor on 162 and 65
-pairs. Its median factor is $0.035$ in 2D, against $0.335$ for pyamg and $0.142$ for pyamg-best. The losses against pyamg-best with a factor above
+to 1 as $n$ grows. Over 174 problem--method pairs in 2D ($n=64^2$) and 66 in 3D ($n=16^3$), the flowed method has the smaller factor on 163 and 65
+pairs. Its median factor is $0.035$ in 2D, against $0.335$ for pyamg and $0.144$ for pyamg-best. The losses against pyamg-best with a factor above
 $10^{-2}$ come from the truncation, not from the ideal transfers; the largest is grid-aligned anisotropy under SA and UA.
 
 Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The pyamg factors grow towards 1, and between $32^2$ and $128^2$ its

@@ -25,7 +25,7 @@ the dual block $Q_0^\dagger$. The ideal transfers are, with $\widehat A=A$,
 \]
 so that $RAQ=0$ (condition RAQ) and $\bar QA\widetilde P=0$. The flowed method uses these transfers together with compatible relaxation on
 the complement, $\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}\bar Q\,\vv{r}^{(\ell)}$, so that $T=I-QM_{\mathit{ff}}\bar QA$. With ideal transfers
-its two-level propagator is the semi-Markovian $\vv{e}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$, and its convergence factor is the spectral radius of
+its two-level propagator is the semi-Markovian $E_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q$, and its convergence factor is the spectral radius of
 the CR operators $\bar QTQ$ of pre- and post-relaxation (verified to four digits, e.g.\ $0.0136/0.0136$).
 
 \paragraph{Approximate ideal transfers.} $\widetilde P$ is approximated by a few steps of the flow $P_{\tau+1}=P_\tau-QM_{\mathit{ff}}\bar QAP_\tau$,
@@ -55,14 +55,22 @@ sweeps, and pyamg with line-block Gauss--Seidel ($\mathcal F$-lines, and full li
 
 Tables~\ref{tab:summary}--\ref{tab:work} collect the statistics; Figures~\ref{fig:scE}--\ref{fig:mesh} show them.
 Wins and losses are counted strictly: we lose whenever the baseline factor is smaller, however small the gap.
+All two-grid numbers in this section come from one run (\texttt{twogrid\_cycles\_run.py}) that recomputes every factor and measures every
+cycle count; cycle counts are never derived from factors. It uses the fixed lognormal field (which moves the lognormal factors by up to $0.035$),
+and the AIR work per cycle counts the flowed restriction of the rule.
 \begin{itemize}
-\item \emph{Against pyamg,} the approximate ideal transfers are worse on 10 of 174 pairs in 2D and 1 of 66 in 3D. Of these 11, 7 have a flowed
+\item \emph{Against pyamg,} the approximate ideal transfers are worse on 9 of 174 pairs in 2D and 1 of 66 in 3D. Of these 10, 6 have a flowed
 factor $<10^{-10}$ (both methods are exact to round-off), and only one has a flowed factor $\ge10^{-2}$.
-\item \emph{Against pyamg-best,} the approximate ideal transfers lose on 30 (2D) and 10 (3D) pairs; 15 of these 40 have a flowed factor
+\item \emph{Against pyamg-best,} the approximate ideal transfers lose on 28 (2D) and 10 (3D) pairs; 14 of these 38 have a flowed factor
 $\ge10^{-2}$. The ideal transfers lose on 23 (2D) and 3 (3D) pairs, all but one with a factor $<10^{-2}$. So the losses with a non-negligible factor
 come from sparsification.
-\item \emph{In iterations to reach $10^{-8}$,} the approximate ideal transfers need more iterations than pyamg-best on 19 (2D) and 7 (3D) pairs,
-21 of them by one or two iterations. They need fewer on 131 and 55 pairs (median saving 10 and 9 iterations).
+\item \emph{In measured cycles to reduce the residual by $10^{-8}$} (random exact solution, zero initial guess; pyamg-best is the variant with
+the fewest cycles), the approximate ideal transfers need more cycles than pyamg-best on 19 (2D) and 3 (3D) pairs, 19 of them by one or two
+cycles. They need fewer on 128 and 53 pairs, with a median saving of 5 cycles in both; pyamg-best does not converge within 1000 cycles on 2 pairs
+in each set (SA and UA on the strongest jumps). In measured work to $10^{-8}$ (cycles times work per cycle), the flowed method is cheaper than
+pyamg on 92 of the 95 (2D) and 38 of the 39 (3D) pairs with a pyamg factor $\ge0.2$, by a median of $3.4\times$ and $2.8\times$
+(Table~\ref{tab:work}); the asymptotic factors alone suggest $4.7\times$ and $3.3\times$, because the first cycles of pyamg reduce the error faster
+than its asymptotic factor.
 \item \emph{The largest losses} are grid-aligned anisotropy with SA/UA, where a sparse $P$ cannot carry the long-range weights along strong lines
 that SA's square aggregates require (ideal $0.004$, approximate ideal $0.32$, pyamg-best $0.12$).
 \end{itemize}
@@ -70,7 +78,7 @@ that SA's square aggregates require (ideal $0.004$, approximate ideal $0.32$, py
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth,height=.7\textheight,keepaspectratio]{figures/twogrid_winloss.pdf}
 \caption{Strict wins / ties / losses (top two rows). Bottom rows: the size of every win and loss against pyamg-best, as the factor difference
-(sorted) and as iterations saved to reach $10^{-8}$. Most strict losses are a difference below $10^{-3}$ or at most 2 iterations.}\label{fig:winloss}
+(sorted) and as measured cycles saved to reach $10^{-8}$. Most strict losses are a difference below $10^{-3}$ or at most 2 cycles.}\label{fig:winloss}
 \end{figure}
 
 \begin{figure}[H]\centering
@@ -97,7 +105,7 @@ $10^{-4}$ are drawn at $10^{-4}$.}\label{fig:scE}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/twogrid_stats_work.pdf}
-\caption{Digits gained per unit work (digits per cycle divided by the work per cycle) for pyamg and the approximate ideal transfers. Factors are
+\caption{Digits gained per unit work (digits per cycle divided by the work per cycle) for pyamg and the approximate ideal transfers, from the asymptotic factors (measured work: Table~\ref{tab:work}). Factors are
 floored at $10^{-6}$; the cluster near $0.87$ consists of flowed factors $\approx0$.}\label{fig:work}
 \end{figure}
 

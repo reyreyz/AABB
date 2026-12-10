@@ -12,12 +12,12 @@ The complement Q is one of:
 
 **Conventions.**
 * Only symbols from the paper are used. Every other quantity is named in words.
-* "Convergence factor" is the spectral radius of the two-grid error propagator e_TG, computed by power iteration.
+* "Convergence factor" is the spectral radius of the two-grid error propagator E_TG, computed by power iteration.
 * Problem sizes are given as n = 64² and the like.
 * In the code, Q̄ is Qᵀ.
   - For the injection Q₀ this is the dual block Q₀^†.
   - For the aggregation root complement, Qᵀ is not the dual of [P Q]. The formulas below are then meant with Qᵀ.
-* The transfers are written with Â = A. This is the paper's Â = MA construction for any M, with the dual Q̄ = (QᵀM⁻¹Q)⁻¹QᵀM⁻¹ and R = r̂M⁻¹, so RÂ = r̂A (same transfers and coarse correction to 1e-13, `ahat_orth_check.py`). With Q̄ = Qᵀ instead, Â = MA (line-block Gauss–Seidel) makes P̃ A-orthogonal to MᵀQ rather than Q: unchanged factors on two 𝒞/ℱ trials (only RÂQ = 0 matters there), worse on SA anisotropy (0.070 → 0.084–0.093, coarse correction A-norm 1.17–1.20) (`ahat_trials.py`).
+* The transfers are written with Â = A. This is the paper's Â = MA construction for any M, with the dual Q̄ = (QᵀM⁻¹Q)⁻¹QᵀM⁻¹ and R = R̂M⁻¹, so RÂ = R̂A (same transfers and coarse correction to 1e-13, `ahat_orth_check.py`). With Q̄ = Qᵀ instead, Â = MA (line-block Gauss–Seidel) makes P̃ A-orthogonal to MᵀQ rather than Q: unchanged factors on two 𝒞/ℱ trials (only RÂQ = 0 matters there), worse on SA anisotropy (0.070 → 0.084–0.093, coarse correction A-norm 1.17–1.20) (`ahat_trials.py`).
 
 ## 1. Objects
 * **Ideal transfers.** P̃ = Π_Â P₀ = (I − Q(Q̄AQ)⁻¹Q̄A)P₀ and R₀(I − AQ(Q̄AQ)⁻¹Q̄). These are the k → ∞ limit of one flow step, and the effective transfers of the complete scheme.
@@ -35,7 +35,7 @@ The complement Q is one of:
 **Derivation.**
 * The CR operator is Q̄TQ = I − M_ff Q̄AQ.
 * With P̃ and the ideal restriction, in the basis [P̃ Q] the coarse correction is diag(0, I) and the relaxation is diag(I, Q̄TQ).
-* Hence e_TG = Q(Q̄TQ)^k Q̄. This is the semi-Markovian propagator, because RAQ = 0.
+* Hence E_TG = Q(Q̄TQ)^k Q̄. This is the semi-Markovian propagator, because RAQ = 0.
 
 **Consequence.** The two-grid convergence factor is the spectral radius of the CR operators of pre- and post-relaxation. With ideal transfers **only compatible relaxation matters**, and this drove every fix below.
 
@@ -283,6 +283,21 @@ Plain only is better 11 / worse 55 (2D) and 2 / 23 (3D); median factor 0.104 →
 * Examples: 3D anisotropy rot 0.039 (pyamg's R) → 0.033 at equal nonzeros; heatflux3d 0.080 → 0.040; 2D anisotropy ε=1e-4 0.281 → 0.036.
 
 **Rule:** AIR uses v9 in 2D and 3D.
+
+### Final rule, measured (`twogrid_cycles_run.py` → `results_twogrid_cycles_*.jsonl`, `results_twogrid_stats.md`)
+One run recomputes every factor and measures every cycle count (random exact solution, zero initial guess, residual reduced by 1e-8, cap 1000). It uses the fixed lognormal field and counts AIR work with the flowed R (`twogrid_work_air9_run.py`). The two-grid report and the paper section are generated from it.
+
+| | 2D n=64² (174) | 3D n=16³ (66) |
+|---|---|---|
+| factor vs pyamg: better / tie / worse | 163 / 2 / 9 | 65 / 0 / 1 |
+| factor vs pyamg-best | 141 / 5 / 28 | 56 / 0 / 10 |
+| median factor: pyamg / pyamg-best / approximate ideal | 0.335 / 0.144 / 0.035 | 0.433 / 0.192 / 0.037 |
+| measured cycles vs pyamg-best: fewer / equal / more | 128 / 27 / 19 | 53 / 10 / 3 |
+| median cycles saved (where fewer) | 5 | 5 |
+| pyamg factor ≥ 0.2: less measured work to 1e-8 | 92 of 95 | 38 of 39 |
+| measured work ratio pyamg / flowed: median / min | 3.4× / 0.84× | 2.8× / 0.91× |
+
+* Cycle counts derived from the factor (⌈8/−log₁₀ factor⌉) overstated the savings by about 2×, as did the factor-based work speed-up (4.7× / 3.3×): pyamg's first cycles reduce the error faster than its asymptotic factor.
 
 ### Grid-aligned anisotropy with SA/UA — remains open (coarse-space limit of pyamg's aggregates)
 | attempt | result |

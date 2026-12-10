@@ -4,18 +4,17 @@ import json, glob, numpy as np, matplotlib; matplotlib.use('Agg'); import matplo
 COL = {'RS': '#257de0', 'RSd': '#00b894', 'AIR': '#f47230', 'SA': '#ee7fac', 'UA': '#f2a600', 'PW': '#008a17'}
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['DejaVu Serif'], 'mathtext.fontset': 'cm', 'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': .6})
 def L(pat, key): return {(r['fam'], r['prob'], r['method']): r for f in glob.glob(pat) for r in map(json.loads, open(f)) if key in r}
-def dataset(d2, d, dF, air):
-    F = L('results_twogrid_final_%s.jsonl' % dF, 'rhoE'); W = L('results_twogrid_work_rec_%s.jsonl' % d, 'WT')
-    S = {'RS': L('results_twogrid_sparse3_%s.jsonl' % d, 'rho_sp'), 'SA': L('results_twogrid_sparse5_%s.jsonl' % d, 'rho_sp'),
-         'AIR': L('results_twogrid_sparse9_%s.jsonl' % d, 'rho_sp')}
-    S['RSd'] = S['RS']; S['UA'] = S['PW'] = S['SA']; rows = []
-    for k, f in F.items():
-        s = S[k[2]].get(k)
-        if s is None: continue
-        rows.append(dict(k=k, m=k[2], E=f['rhoE'], B=min(v for kk, v in f.items() if kk in ('rhoE', 'rhoE_ff', 'rhoE_blk', 'rhoE_blkfull')),
-                         X=f['rho_tw'], S=s['rho_sp'], nnz=s['nnzP'], WE=W.get(k, {}).get('WE'), WT=W.get(k, {}).get('WT')))
+def dataset(d):
+    """one row per (problem, method) pair, all from one run (twogrid_cycles_run.py): factors by power iteration and measured cycles to 1e-8"""
+    W = L('results_twogrid_work_rec_%s.jsonl' % d, 'WT'); W.update(L('results_twogrid_work_air9_%s.jsonl' % d.replace('_p*', ''), 'WT'))   # AIR: work of the v9 rule
+    cy = lambda v: np.inf if v is None else v                                                    # None = not reached in 1000 cycles
+    BV = ('E', 'E_ff', 'E_blk', 'E_blkfull'); rows = []
+    for k, c in L('results_twogrid_cycles_%s.jsonl' % d, 'cyc_sp').items():
+        rows.append(dict(k=k, m=k[2], E=c['rhoE'], B=min(c['rho' + v] for v in BV if 'rho' + v in c), X=c['rho_tw'], S=c['rho_sp'], nnz=c['nnzP'],
+                         WE=W.get(k, {}).get('WE'), WT=W.get(k, {}).get('WT'),
+                         cE=cy(c['cycE']), cB=min(cy(c['cyc' + v]) for v in BV if 'cyc' + v in c), cX=cy(c['cyc_tw']), cS=cy(c['cyc_sp'])))
     return rows
-D = {'2D, n=64²': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D, n=16³': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
+D = {'2D, n=64²': dataset('m64_p*'), '3D, n=16³': dataset('m16_3d')}
 fl = 1e-4; cl = lambda x: np.maximum(np.asarray(x, float), fl)
 REF = {'E': ('factor, pyamg (as shipped)', 'E'), 'B': ('factor, pyamg-best (best of as shipped, forward–forward GS, line GS)', 'E_best')}
 def save(fig, name): fig.savefig('latex/figures/%s.png' % name, dpi=200); fig.savefig('latex/figures/%s.pdf' % name)
@@ -86,6 +85,10 @@ for lab, rows in D.items():
     if wr:
         f = [np.log(max(x['S'], 1e-6)) / x['WT'] / (np.log(x['E']) / x['WE']) for x in wr]
         out += ['work-normalised, ρ_E ≥ 0.2 (%d pairs): sparse E′ more digits per unit work on %d; speed-up median %.1f×, min %.2f×, max %.1f×' % (len(wr), sum(v > 1 for v in f), np.median(f), min(f), max(f)), '']
+    cB, cS = np.array([x['cB'] for x in rows]), np.array([x['cS'] for x in rows]); dd = np.where(np.isinf(cB) & np.isinf(cS), 0, cB - cS)
+    out += ['measured cycles to 1e-8 (zero initial guess), sparse E′ vs E_best (best measured variant): fewer on %d, equal on %d, more on %d (%d of these by 1–2); '
+            'median saving where fewer %.0f (non-converged E_best counted at 1000); E_best not converged in 1000 cycles on %d, sparse E′ on %d' % ((dd > 0).sum(), (dd == 0).sum(), (dd < 0).sum(),
+            ((dd < 0) & (dd >= -2)).sum(), np.median(np.minimum(dd[dd > 0], 1000)), np.isinf(cB).sum(), np.isinf(cS).sum()), '']
     out += ['per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′', '']
     for m in COL:
         r = [x for x in rows if x['m'] == m]

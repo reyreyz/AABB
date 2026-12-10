@@ -36,7 +36,7 @@ for m in sp.COL:
     T.append(m + ' & ' + ' & '.join(c) + r'\\')
 T.append(r'\bottomrule\end{tabular}\end{table}')
 # work
-T.append(r'\begin{table}[t]\centering\small\caption{Work-normalised comparison: digits per unit work, i.e.\ digits per cycle divided by the work per cycle; work per cycle = smoothing sweeps $+$ 1 $+$ (nonzeros of $P$, $R$ and $A_\sigma$) / nonzeros of $A$.}\label{tab:work}')
+T.append(r'\begin{table}[t]\centering\small\caption{Work-normalised comparison. Top four rows: digits per unit work from the asymptotic factor, i.e.\ digits per cycle divided by the work per cycle; work per cycle = smoothing sweeps $+$ 1 $+$ (nonzeros of $P$, $R$ and $A_\sigma$) / nonzeros of $A$. Bottom two rows: measured work to $10^{-8}$, the measured cycles times the work per cycle, pyamg over flowed (pyamg runs not converged in 1000 cycles counted at 1000).}\label{tab:work}')
 T.append(r'\begin{tabular}{l cc}\toprule & 2D, $n=64^2$ & 3D, $n=16^3$\\ \midrule')
 cells = {}
 for lab, rows in D.items():
@@ -45,7 +45,11 @@ for lab, rows in D.items():
     re, rt = np.array([x['E'] ** (1 / x['WE']) for x in w]), np.array([max(x['S'], 1e-6) ** (1 / x['WT']) for x in w])
     cells[lab] = ['%d / %d' % ((rt < re).sum(), (rt > re).sum()), '%.2f / %.2f' % (np.median([x['WE'] for x in w]), np.median([x['WT'] for x in w])),
                   '%d of %d' % ((f > 1).sum(), len(f)), '%.1f$\\times$ / %.2f$\\times$' % (np.median(f), f.min())]
-for i, n in enumerate(['per-work rate better / worse (all pairs)', 'median work per cycle: pyamg / approx.\\ ideal', 'pyamg factor $\\ge0.2$: flowed better per work', 'pyamg factor $\\ge0.2$: speed-up median / min']):
+    # measured: work to 1e-8 = measured cycles x work per cycle (pyamg not converged in 1000 cycles: counted at 1000, ratio is a lower bound)
+    wm = np.array([min(x['cE'], 1000) * x['WE'] / (x['cS'] * x['WT']) for x in wr])
+    cells[lab] += ['%d of %d' % ((wm > 1).sum(), len(wm)), '%.1f$\\times$ / %.2f$\\times$' % (np.median(wm), wm.min())]
+for i, n in enumerate(['per-work rate better / worse (all pairs)', 'median work per cycle: pyamg / approx.\\ ideal', 'pyamg factor $\\ge0.2$: flowed better per work', 'pyamg factor $\\ge0.2$: speed-up median / min',
+                       'pyamg factor $\\ge0.2$: less measured work to $10^{-8}$', 'pyamg factor $\\ge0.2$: measured work ratio median / min']):
     T.append(n + ' & ' + ' & '.join(cells[l][i] for l in D) + r'\\')
 T.append(r'\bottomrule\end{tabular}\end{table}')
 # hardest cases vs E

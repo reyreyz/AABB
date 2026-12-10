@@ -6,23 +6,25 @@ sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Strict co
 
 | | exact E′ | sparse E′ |
 |---|---|---|
-| vs E: better / tie / worse | 160 / 2 / 12 | 162 / 2 / 10 |
-| vs E_best: better / tie / worse | 146 / 5 / 23 | 139 / 5 / 30 |
-| median ρ (E 0.335, E_best 0.142) | 0.004 | 0.035 |
+| vs E: better / tie / worse | 160 / 2 / 12 | 163 / 2 / 9 |
+| vs E_best: better / tie / worse | 146 / 5 / 23 | 141 / 5 / 28 |
+| median ρ (E 0.335, E_best 0.144) | 0.004 | 0.035 |
 | hard pairs (E_best ≥ 0.1): n | 94 | 94 |
 | hard: halved (ρ′ ≤ E_best/2) | 91 | 78 |
 | hard: ÷10 | 61 | 20 |
-| hard: geometric-mean factor ρ(E_best)/ρ′ | 29.6 | 5.8 |
+| hard: geometric-mean factor ρ(E_best)/ρ′ | 29.8 | 5.9 |
 | median nnz/col P | — | 12.8 |
 
-work-normalised, ρ_E ≥ 0.2 (95 pairs): sparse E′ more digits per unit work on 95; speed-up median 4.5×, min 1.11×, max 44253.0×
+work-normalised, ρ_E ≥ 0.2 (95 pairs): sparse E′ more digits per unit work on 95; speed-up median 4.7×, min 1.11×, max 44253.0×
+
+measured cycles to 1e-8 (zero initial guess), sparse E′ vs E_best (best measured variant): fewer on 128, equal on 27, more on 19 (16 of these by 1–2); median saving where fewer 5 (non-converged E_best counted at 1000); E_best not converged in 1000 cycles on 2, sparse E′ on 0
 
 per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 
 - RS   26 / 1 / 2,  0.022 → 0.000
 - RSd  26 / 1 / 2,  0.022 → 0.000
-- AIR  19 / 2 / 8,  0.022 → 0.000
-- SA   20 / 0 / 9,  0.119 → 0.108
+- AIR  20 / 2 / 7,  0.022 → 0.000
+- SA   21 / 0 / 8,  0.138 → 0.108
 - UA   24 / 0 / 5,  0.669 → 0.108
 - PW   24 / 1 / 4,  0.535 → 0.097
 
@@ -40,6 +42,8 @@ per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 | median nnz/col P | — | 11.9 |
 
 work-normalised, ρ_E ≥ 0.2 (39 pairs): sparse E′ more digits per unit work on 39; speed-up median 3.3×, min 1.61×, max 1167.5×
+
+measured cycles to 1e-8 (zero initial guess), sparse E′ vs E_best (best measured variant): fewer on 53, equal on 10, more on 3 (3 of these by 1–2); median saving where fewer 5 (non-converged E_best counted at 1000); E_best not converged in 1000 cycles on 2, sparse E′ on 0
 
 per method (sparse E′): better/tie/worse vs E_best, median ρ E_best → ρ′
 

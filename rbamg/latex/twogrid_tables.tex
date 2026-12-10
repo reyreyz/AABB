@@ -1,20 +1,20 @@
 \begin{table}[t]\centering\small\caption{Two-grid convergence factors over all problem/method pairs. Better / tie / worse is strict: worse whenever the reference factor is smaller; tie only for identical factors. ``Hard'' pairs have a reference factor $\ge 0.1$. Ideal: transfers $\widetilde{P}$ and the ideal restriction; approx.\ ideal: the sparse flowed transfers.}\label{tab:summary}
 \begin{tabular}{l rr rr}\toprule & \multicolumn{2}{c}{2D, $n=64^2$ (174 pairs)} & \multicolumn{2}{c}{3D, $n=16^3$ (66 pairs)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} & ideal & approx.\ ideal & ideal & approx.\ ideal\\ \midrule
 \multicolumn{5}{l}{\emph{reference pyamg}}\\
-\quad better / tie / worse & 160 / 2 / 12 & 162 / 2 / 10 & 65 / 0 / 1 & 65 / 0 / 1\\
+\quad better / tie / worse & 160 / 2 / 12 & 163 / 2 / 9 & 65 / 0 / 1 & 65 / 0 / 1\\
 \quad hard pairs & 105 & 105 & 43 & 43\\
 \quad hard: flowed $\le$ reference / 2 & 104 & 90 & 41 & 36\\
 \quad hard: flowed $\le$ reference / 10 & 74 & 31 & 28 & 7\\
-\quad hard: geo-mean reference / flowed & 38.3 & 7.9 & 28.8 & 8.7\\
+\quad hard: geo-mean reference / flowed & 38.4 & 8.0 & 28.8 & 8.7\\
 \multicolumn{5}{l}{\emph{reference pyamg-best}}\\
-\quad better / tie / worse & 146 / 5 / 23 & 139 / 5 / 30 & 63 / 0 / 3 & 56 / 0 / 10\\
+\quad better / tie / worse & 146 / 5 / 23 & 141 / 5 / 28 & 63 / 0 / 3 & 56 / 0 / 10\\
 \quad hard pairs & 94 & 94 & 39 & 39\\
 \quad hard: flowed $\le$ reference / 2 & 91 & 78 & 35 & 31\\
 \quad hard: flowed $\le$ reference / 10 & 61 & 20 & 18 & 4\\
-\quad hard: geo-mean reference / flowed & 29.6 & 5.8 & 16.4 & 4.4\\
+\quad hard: geo-mean reference / flowed & 29.8 & 5.9 & 16.4 & 4.4\\
 \midrule
 median flowed factor & 0.004 & 0.035 & 0.009 & 0.037\\
-median factor pyamg / pyamg-best & \multicolumn{2}{c}{0.335 / 0.142} & \multicolumn{2}{c}{0.433 / 0.192}\\
+median factor pyamg / pyamg-best & \multicolumn{2}{c}{0.335 / 0.144} & \multicolumn{2}{c}{0.433 / 0.192}\\
 median nonzeros per column of $P$ & -- & 12.8 & -- & 11.9\\
 \bottomrule\end{tabular}\end{table}
 \begin{table}[t]\centering\small\caption{Approximate ideal transfers per method: better / tie / worse and median convergence factor.}\label{tab:method}
@@ -22,15 +22,17 @@ median nonzeros per column of $P$ & -- & 12.8 & -- & 11.9\\
 method & vs pyamg & vs best & pyamg & best & flowed & vs pyamg & vs best & pyamg & best & flowed\\ \midrule
 RS & 29 / 0 / 0 & 26 / 1 / 2 & 0.054 & 0.022 & 0.000 & 11 / 0 / 0 & 10 / 0 / 1 & 0.045 & 0.020 & 0.001\\
 RSd & 29 / 0 / 0 & 26 / 1 / 2 & 0.054 & 0.022 & 0.000 & 11 / 0 / 0 & 10 / 0 / 1 & 0.045 & 0.020 & 0.001\\
-AIR & 21 / 2 / 6 & 19 / 2 / 8 & 0.052 & 0.022 & 0.000 & 10 / 0 / 1 & 7 / 0 / 4 & 0.027 & 0.011 & 0.005\\
-SA & 27 / 0 / 2 & 20 / 0 / 9 & 0.254 & 0.119 & 0.108 & 11 / 0 / 0 & 9 / 0 / 2 & 0.733 & 0.552 & 0.221\\
+AIR & 22 / 2 / 5 & 20 / 2 / 7 & 0.052 & 0.022 & 0.000 & 10 / 0 / 1 & 7 / 0 / 4 & 0.027 & 0.011 & 0.005\\
+SA & 27 / 0 / 2 & 21 / 0 / 8 & 0.254 & 0.138 & 0.108 & 11 / 0 / 0 & 9 / 0 / 2 & 0.733 & 0.552 & 0.221\\
 UA & 29 / 0 / 0 & 24 / 0 / 5 & 0.681 & 0.669 & 0.108 & 11 / 0 / 0 & 10 / 0 / 1 & 0.766 & 0.581 & 0.221\\
 PW & 27 / 0 / 2 & 24 / 1 / 4 & 0.557 & 0.535 & 0.097 & 11 / 0 / 0 & 10 / 0 / 1 & 0.434 & 0.430 & 0.067\\
 \bottomrule\end{tabular}\end{table}
-\begin{table}[t]\centering\small\caption{Work-normalised comparison: digits per unit work, i.e.\ digits per cycle divided by the work per cycle; work per cycle = smoothing sweeps $+$ 1 $+$ (nonzeros of $P$, $R$ and $A_\sigma$) / nonzeros of $A$.}\label{tab:work}
+\begin{table}[t]\centering\small\caption{Work-normalised comparison. Top four rows: digits per unit work from the asymptotic factor, i.e.\ digits per cycle divided by the work per cycle; work per cycle = smoothing sweeps $+$ 1 $+$ (nonzeros of $P$, $R$ and $A_\sigma$) / nonzeros of $A$. Bottom two rows: measured work to $10^{-8}$, the measured cycles times the work per cycle, pyamg over flowed (pyamg runs not converged in 1000 cycles counted at 1000).}\label{tab:work}
 \begin{tabular}{l cc}\toprule & 2D, $n=64^2$ & 3D, $n=16^3$\\ \midrule
 per-work rate better / worse (all pairs) & 143 / 31 & 64 / 2\\
 median work per cycle: pyamg / approx.\ ideal & 5.74 / 6.89 & 5.73 / 6.68\\
 pyamg factor $\ge0.2$: flowed better per work & 95 of 95 & 39 of 39\\
-pyamg factor $\ge0.2$: speed-up median / min & 4.5$\times$ / 1.11$\times$ & 3.3$\times$ / 1.61$\times$\\
+pyamg factor $\ge0.2$: speed-up median / min & 4.7$\times$ / 1.11$\times$ & 3.3$\times$ / 1.61$\times$\\
+pyamg factor $\ge0.2$: less measured work to $10^{-8}$ & 92 of 95 & 38 of 39\\
+pyamg factor $\ge0.2$: measured work ratio median / min & 3.4$\times$ / 0.84$\times$ & 2.8$\times$ / 0.91$\times$\\
 \bottomrule\end{tabular}\end{table}

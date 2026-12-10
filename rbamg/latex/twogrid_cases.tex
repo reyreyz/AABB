@@ -30,15 +30,16 @@
 2D & aniso & $\varepsilon$=1e-04, angle 0.79 & AIR & 0.463 & 0.146 & 0.045 (9) & 0.015\\
 2D & convdiff & const $\varepsilon$=1e+00 & UA & 0.673 & 0.669 & 0.087 (20) & 0.054\\
 2D & heatflux & $\varepsilon$=1e-03 & RS & 0.503 & 0.359 & 0.068 (13) & 0.024\\
+2D & jump & lognormal contrast 1e+02 & UA & 0.692 & 0.688 & 0.094 (20) & 0.014\\
 2D & heatflux & $\varepsilon$=1e-06 & RS & 0.504 & 0.361 & 0.069 (13) & 0.025\\
-2D & jump & lognormal contrast 1e+02 & UA & 0.691 & 0.687 & 0.097 (20) & 0.014\\
 2D & aniso & $\varepsilon$=1e+00, angle 0.00 & AIR & 0.723 & 0.723 & 0.103 (16) & 0.089\\
 2D & jump & checker contrast 1e+02 & UA & 0.951 & 0.946 & 0.137 (19) & 0.019\\
 2D & convdiff & recirc $\varepsilon$=1e-02 & UA & 0.692 & 0.690 & 0.100 (21) & 0.077\\
+2D & jump & lognormal contrast 1e+02 & PW & 0.683 & 0.676 & 0.101 (14) & 0.019\\
 2D & convdiff & recirc $\varepsilon$=1e+00 & UA & 0.681 & 0.679 & 0.101 (20) & 0.071\\
 2D & convdiff & recirc $\varepsilon$=1e-04 & UA & 0.677 & 0.677 & 0.102 (19) & 0.132\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.00 & RSd & 0.982 & 0.395 & 0.149 (36) & 0.004\\
-2D & jump & lognormal contrast 1e+02 & PW & 0.654 & 0.645 & 0.104 (14) & 0.015\\
+2D & jump & lognormal contrast 1e+06 & UA & 0.699 & 0.696 & 0.109 (21) & 0.011\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.39 & PW & 0.926 & 0.854 & 0.149 (15) & 0.020\\
 2D & graph & rgg & PW & 0.597 & 0.546 & 0.097 (14) & 0.002\\
 2D & jump & layers contrast 1e+06 & UA & 0.669 & 0.664 & 0.109 (20) & 0.024\\
@@ -46,7 +47,6 @@
 2D & graph & delaunay & RSd & 0.338 & 0.255 & 0.055 (21) & 0.013\\
 2D & graph & delaunay & RS & 0.335 & 0.252 & 0.056 (21) & 0.013\\
 2D & aniso & $\varepsilon$=1e+00, angle 0.00 & UA & 0.637 & 0.636 & 0.108 (36) & 0.023\\
-2D & jump & lognormal contrast 1e+06 & UA & 0.695 & 0.690 & 0.119 (21) & 0.011\\
 2D & jump & checker contrast 1e+02 & SA & 0.799 & 0.766 & 0.137 (19) & 0.019\\
 2D & convdiff & recirc $\varepsilon$=1e-02 & PW & 0.539 & 0.535 & 0.095 (13) & 0.062\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.39 & UA & 0.940 & 0.872 & 0.175 (30) & 0.079\\
@@ -62,12 +62,12 @@
 2D & convdiff & const $\varepsilon$=1e-02 & UA & 0.355 & 0.294 & 0.084 (22) & 0.060\\
 2D & graph & rgg & RS & 0.339 & 0.288 & 0.080 (24) & 0.024\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.39 & RSd & 0.950 & 0.892 & 0.226 (20) & 0.031\\
+2D & jump & lognormal contrast 1e+06 & PW & 0.644 & 0.637 & 0.163 (13) & 0.012\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.39 & RS & 0.821 & 0.732 & 0.226 (20) & 0.031\\
 2D & aniso & $\varepsilon$=1e-04, angle 0.39 & PW & 0.958 & 0.907 & 0.263 (16) & 0.025\\
-2D & convdiff & recirc $\varepsilon$=1e-04 & SA & 0.365 & 0.365 & 0.102 (19) & 0.132\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.79 & PW & 0.936 & 0.904 & 0.263 (14) & 0.011\\
+2D & convdiff & recirc $\varepsilon$=1e-04 & SA & 0.359 & 0.359 & 0.102 (19) & 0.132\\
 2D & heatflux & $\varepsilon$=1e-03 & UA & 0.910 & 0.820 & 0.283 (37) & 0.233\\
-2D & jump & lognormal contrast 1e+06 & PW & 0.609 & 0.601 & 0.190 (13) & 0.019\\
 2D & heatflux & $\varepsilon$=1e-06 & UA & 0.912 & 0.823 & 0.285 (37) & 0.235\\
 2D & aniso & $\varepsilon$=1e-04, angle 0.39 & UA & 0.966 & 0.917 & 0.313 (30) & 0.102\\
 2D & aniso & $\varepsilon$=1e-04, angle 0.39 & SA & 0.939 & 0.884 & 0.313 (30) & 0.102\\
@@ -75,7 +75,7 @@
 2D & aniso & $\varepsilon$=1e-02, angle 0.00 & SA & 0.940 & 0.119 & 0.323 (32) & 0.004\\
 2D & graph & rgg & AIR & 0.335 & 0.247 & 0.115 (12) & 0.163\\
 2D & heatflux & $\varepsilon$=1e-06 & SA & 0.819 & 0.687 & 0.285 (37) & 0.235\\
-2D & heatflux & $\varepsilon$=1e-03 & SA & 0.813 & 0.683 & 0.283 (37) & 0.233\\
+2D & heatflux & $\varepsilon$=1e-03 & SA & 0.813 & 0.684 & 0.283 (37) & 0.233\\
 2D & jump & layers contrast 1e+06 & PW & 0.602 & 0.598 & 0.229 (13) & 0.011\\
 2D & jump & layers contrast 1e+02 & PW & 0.595 & 0.590 & 0.232 (13) & 0.007\\
 2D & aniso & $\varepsilon$=1e-04, angle 0.79 & PW & 0.962 & 0.939 & 0.378 (14) & 0.013\\
@@ -89,7 +89,7 @@
 2D & graph & rgg & SA & 0.618 & 0.498 & 0.426 (30) & 0.238\\
 2D & graph & delaunay & SA & 0.395 & 0.277 & 0.328 (39) & 0.118\\
 2D & aniso & $\varepsilon$=1e-02, angle 0.79 & SA & 0.572 & 0.520 & 0.481 (31) & 0.116\\
-2D & aniso & $\varepsilon$=1e-04, angle 0.79 & SA & 0.716 & 0.683 & 0.609 (31) & 0.140\\
+2D & aniso & $\varepsilon$=1e-04, angle 0.79 & SA & 0.716 & 0.682 & 0.609 (31) & 0.140\\
 \midrule
 3D & 3D & aniso3d yz 1e-3 & UA & 0.848 & 0.000 & 0.000 (9) & 0.000\\
 3D & 3D & aniso3d yz 1e-3 & SA & 0.847 & 0.000 & 0.000 (9) & 0.000\\

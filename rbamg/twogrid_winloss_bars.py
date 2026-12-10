@@ -1,7 +1,7 @@
 """Bar graphs of wins/ties/losses for E' vs E and E_best, per method, and the loss cases. Writes latex/figures/twogrid_winloss.{png,pdf}"""
 import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 exec(open('twogrid_stats_plots.py').read().split("fl = 1e-4")[0].split("D = {")[0])
-D = {'2D, n=64²': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D, n=16³': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
+D = {'2D, n=64²': dataset('m64_p*'), '3D, n=16³': dataset('m16_3d')}
 C = {'better': '#257de0', 'tie': '#c9ced6', 'worse': '#e0583a'}; tb = 0
 cnt = lambda p, q: ((p < q - tb).sum(), (abs(p - q) <= tb).sum(), (p > q + tb).sum())
 def stack(a, labels, data, title):
@@ -23,7 +23,6 @@ for i, (lab, rows) in enumerate(D.items()):
           '%s: approx. ideal vs pyamg-best, per method' % lab)
 fig.axes[0].legend(ncol=3, fontsize=8, frameon=False, loc='lower left', bbox_to_anchor=(0, 1.12))
 # magnitude: every pair, sorted gap in rho, and iterations to 1e-8
-it = lambda r: np.ceil(-8 / np.log10(np.clip(r, 1e-300, 1 - 1e-12)))
 for i, (lab, rows) in enumerate(D.items()):
     b = np.array([r['B'] for r in rows]); s_ = np.array([r['S'] for r in rows]); d = np.sort(b - s_)[::-1]
     a = fig.add_subplot(gs[2, i]); x = np.arange(len(d))
@@ -31,11 +30,11 @@ for i, (lab, rows) in enumerate(D.items()):
     a.axhline(0, color='#333', lw=.8); a.set_xlim(-1, len(d)); a.set_ylim(-1, 1); a.grid(axis='x', visible=False)
     a.set(title='%s: factor difference, every pair' % lab, xlabel='pairs, sorted', ylabel='pyamg-best − approx. ideal\n(> 0: flowed wins)')
     a.text(.98, .06, 'largest loss %.3f\nlargest win %.2f' % (-d.min(), d.max()), transform=a.transAxes, ha='right', va='bottom', fontsize=8)
-    ib, is_ = it(b), it(s_); dd = (ib - is_).astype(int)
+    ib, is_ = np.array([r['cB'] for r in rows]), np.array([r['cS'] for r in rows]); dd = np.where(np.isinf(ib) & np.isinf(is_), 0, np.clip(np.nan_to_num(ib - is_, posinf=1000, neginf=-1000), -1000, 1000)).astype(int)   # measured cycles
     a = fig.add_subplot(gs[3, i]); bins = np.arange(min(dd.min(), -1) - .5, min(dd.max(), 40) + 1.5)
     for sel, k in ((dd > 0, 'better'), (dd == 0, 'tie'), (dd < 0, 'worse')):
         a.hist(np.minimum(dd[sel], 40), bins=bins, color=C[k], edgecolor='white', linewidth=.5, label='%s: %d' % (k, sel.sum()))
-    a.set(title='%s: iterations to 10⁻⁸ saved vs pyamg-best' % lab, xlabel='iterations: pyamg-best − approx. ideal\n(40 = 40 or more)', ylabel='pairs')
+    a.set(title='%s: measured cycles to 10⁻⁸ saved vs pyamg-best' % lab, xlabel='cycles: pyamg-best − approx. ideal\n(40 = 40 or more, incl. pyamg-best not converged in 1000)', ylabel='pairs')
     a.legend(fontsize=8, frameon=False); a.grid(axis='x', visible=False)
 fig.savefig('latex/figures/twogrid_winloss.png', dpi=200, bbox_inches='tight'); fig.savefig('latex/figures/twogrid_winloss.pdf', bbox_inches='tight')
 # detail of the strict losses, separate figure
