@@ -1,0 +1,178 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\was}[1]{{\color{red!70!black}#1}}
+\newcommand{\fix}[1]{{\color{green!45!black}#1}}
+\newcommand{\Qb}{\bar Q}
+\newcommand{\Pb}{\bar P}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\title{The flowed method: corrected notes}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+\noindent Corrections to the handwritten description, checked against \texttt{ml\_twin.py} (\texttt{complement\_B}, \texttt{flow\_sparse},
+\texttt{twin\_level}, \texttt{filter\_lump}) and \texttt{sec\_rbamg.tex}. \was{Red}: as written in the notes. \fix{Green}: corrected.
+
+\section{Two-grid propagator}
+The baseline has a pre- and a post-relaxation:
+\[
+\was{E=(I-P(RAP)^{-1}RA)(I-MA)^k}\quad\longrightarrow\quad
+\fix{E_{\mathrm{TG}}=T\,(I-PA_\sigma^{-1}RA)\,T,}
+\]
+with $T=I-MA$ and $A_\sigma=RAP$.
+The improvement is $E(P',R',M')$, not $E(P',R,M')$. The restriction changes too:
+\begin{itemize}
+\item symmetric $A$: $R=P^{\top}$;
+\item nonsymmetric $A$: $R^{\top}$ is obtained by the same flow on $A^{\top}$ (2 steps for RS/RSd, 4 for aggregation, drop 0.01);
+\item AIR: the baseline $R^{\top}$ is flowed (1 step, drop 0.01; each row keeps at least the baseline row's nonzeros).
+\end{itemize}
+
+\section{Objects}
+\begin{itemize}
+\item \textbf{Fixed basis $[P\ Q]$.} $P$ consists of the coarse-point unit vectors, so $\Pb P=I$, $\Qb=Q^{\top}$ and $QQ^{\top}=I-P\Pb$.
+  \begin{itemize}
+  \item C/F methods: $Q=Q_0=\begin{bmatrix}0\\ I_f\end{bmatrix}$ (as in the notes).
+  \item Aggregation: $Q$ consists of the unit vectors at the non-root points. The root of an aggregate is its point with the most strong
+  in-aggregate links.
+  \end{itemize}
+\item \textbf{Start $P_0$}, with $\Pb P_0=I$.
+  \begin{itemize}
+  \item RS, RSd, AIR: the baseline's own interpolation, $P_0=\begin{bmatrix}I\\ W_{\mathrm{RS}}\end{bmatrix}$, not injection.
+  \item SA, UA, PW: the tentative prolongation (for SA not the smoothed $P$). With root rows first,
+  \[
+  P_0=\begin{bmatrix}I\\ W_0\end{bmatrix},\qquad
+  \was{(W_0)_{ij}=1}\ \to\ \fix{(W_0)_{ij}=\frac{b_i}{b_{\mathrm{root}(j)}}}\ \text{if $i$ is in aggregate $j$, else }0.
+  \]
+  The notes' ``$=1$'' holds only on the finest level, where $b=1$. On level $\ell+1$ the near-kernel vector is $b_{\ell+1}=\Pb b_\ell$,
+  which is not constant.
+  \end{itemize}
+\end{itemize}
+
+\section{The smoother (main error)}
+Gauss--Seidel uses $M^{-1}=$ lower triangle of $A$ in the chosen ordering, not the block matrix $\begin{bmatrix}A_{cc}&0\\A_{fc}&A_{ff}\end{bmatrix}$.
+The twin needs the $\mathcal F$ points \emph{first}:
+\[
+\fix{M^{-1}=\begin{bmatrix}L_{ff}&0\\ A_{cf}&L_{cc}\end{bmatrix}
+\ \Rightarrow\
+M=\begin{bmatrix}L_{ff}^{-1}&0\\ -L_{cc}^{-1}A_{cf}L_{ff}^{-1}&L_{cc}^{-1}\end{bmatrix}}
+\qquad(\text{rows and columns in }\mathcal F,\mathcal C\text{ order}),
+\]
+with $L_{ff},L_{cc}$ the lower triangles of $A_{ff},A_{cc}$. The inverse in the notes is also wrong algebraically: the off-diagonal block of
+$\begin{bmatrix}X&0\\B&Y\end{bmatrix}^{-1}$ is $-Y^{-1}BX^{-1}$, \was{not $-A_{fc}$}.
+
+\section{The twin sweep and the twin interpolation}
+With $\mathcal F$ first,
+\[
+\fix{\Qb M=Q^{\top}M=\begin{bmatrix}L_{ff}^{-1}&0\end{bmatrix}=M_{ff}Q^{\top}
+\ \Rightarrow\
+M'=QQ^{\top}M=QM_{ff}Q^{\top}=\begin{bmatrix}L_{ff}^{-1}&0\\0&0\end{bmatrix}},
+\]
+the complement sweep. The notes order $\mathcal C$ first, which gives
+$\was{Q^{\top}M=\begin{bmatrix}-L_{ff}^{-1}A_{fc}L_{cc}^{-1}&L_{ff}^{-1}\end{bmatrix}}$. That $M'$ also feeds the $\mathcal C$ residual into the
+$\mathcal F$ update, so it is not the complement sweep. This is the ``pyamg natural order differs by 0.06--0.29'' case.
+
+\paragraph{Interpolation.} The notes' $P'=P+\sum_{\ell<k}Q(\Qb TQ)^{\ell}\Qb TP$ is correct for the basis $P$, where $\Qb P=0$ and hence
+$\Qb TP=-\Qb MAP$. The general form, valid for any $P$ with $\Pb P=I$, is
+\[
+\fix{P'=P-Q\sum_{\ell=0}^{k-1}(Q^{\top}TQ)^{\ell}M_{ff}Q^{\top}AP,\qquad Q^{\top}TQ=I-M_{ff}Q^{\top}AQ.}
+\]
+
+\paragraph{What is actually used.}
+\begin{itemize}
+\item In the flow, $M_{ff}$ is a \fix{symmetric line-block Gauss--Seidel} sweep on $Q^{\top}AQ$ (forward then backward over strength lines,
+$\theta=0.5$, cap 128), not point GS.
+\item The cycle does not use $M'$ alone:
+  \begin{itemize}
+  \item SPD $A$: pre = forward sweep on $A$, then forward complement sweep; post = backward complement sweep, then backward sweep on $A$;
+  \item nonsymmetric $A$: the complement-sweep directions are swapped;
+  \item AIR: post-relaxation only, two forward complement sweeps and one C-relaxation.
+  \end{itemize}
+\item Symmetric aggregation problems use the $\sqrt{\mathrm{diag}}$-weighted functional.
+\end{itemize}
+The sweeps on $A$ and the weighting are not part of the twin.
+
+\section{The flow}
+The notes use $\Qb_\tau=[-W_\tau\ \ I]$, the oblique dual of $[P_\tau\ Q]$. This does no harm: since $\Qb_\tau Q=I$,
+$\Qb_\tau(QM_{ff}Q^{\top})=M_{ff}Q^{\top}=Q^{\top}(QM_{ff}Q^{\top})$. With the twin sweep the notes' update with $k=1$ is therefore
+\[
+\fix{P_{\tau+1}=P_\tau-QM_{ff}Q^{\top}AP_\tau,}
+\]
+as in the code. It would be wrong only with $M$ = full GS on $A$. Writing $Q^{\top}$ is simpler and is what the fixed basis gives.
+
+\paragraph{Number of steps.} $k=1$ is right; \was{$\tau=3$} is not. Steps and drop tolerance depend on the method:
+\begin{center}
+\begin{tabular}{lcc}\toprule
+method & flow steps & drop\\\midrule
+RS, RSd & 2 & 0.02\\
+SA, UA, PW & 4 & 0.05\\
+AIR & 1 & 0.05\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Sparsification $f$,} applied after \emph{every} step.
+\begin{enumerate}
+\item Drop: $p_{ij}\leftarrow0$ if $|p_{ij}|<\text{drop}\cdot\max_i|p_{ij}|$. The tolerance is \fix{relative to the column maximum},
+\was{not an absolute $\theta$}. Root and $\mathcal C$ rows are never dropped.
+\item \was{No lumping into $P_{ii}$}: $P$ is rectangular, there is no diagonal. Each non-root row is \fix{rescaled}:
+\[
+p_{i,:}\leftarrow p_{i,:}\,\frac{(Pc)_i^{\text{before}}}{(Pc)_i^{\text{after}}},\qquad c=\Pb b\quad(\text{ones for C/F}),
+\]
+so $Pc$, and with it the near kernel, is kept row by row.
+\end{enumerate}
+
+\section{The coarse operator $g(RAP)$}
+\begin{itemize}
+\item \textbf{Drop criterion.}
+\[
+\was{|(A_\sigma)_{ij}|<\theta_\sigma|(A_\sigma)_{ii}|}\ \longrightarrow\
+\fix{|a_{ij}|<\theta_\sigma\min(m_i,m_j),\quad m_i=\max_{k\ne i}|a_{ik}|.}
+\]
+The reference is the largest off-diagonal magnitude, and the min means an entry must be small in both of its rows.
+\item \textbf{No lumping into the diagonal}, which destroys definiteness. Instead:
+  \begin{itemize}
+  \item symmetric levels, $a_{ij}<0$: the coupling is moved onto the path $i$--$\ell$--$j$ through a kept common neighbour $\ell$, with factors
+  $1+|a_{i\ell}|/|a_{\ell j}|$ and $1+|a_{\ell j}|/|a_{i\ell}|$. The result is $\succeq RAP$ and keeps the action on constants;
+  \item symmetric levels, $a_{ij}>0$: added to both $a_{ii}$ and $a_{jj}$;
+  \item nonsymmetric levels: the dropped sum of row $i$ is spread over its strong couplings ($|a_{ik}|\ge\frac14$ of the row maximum) in
+  proportion to $|a_{ik}|$; row sums are kept.
+  \end{itemize}
+\item \textbf{$\theta_\sigma$ is not one fixed small value.} It is chosen once during setup from $\{0.005,0.001,0\}$: the first hierarchy whose
+estimated factor is $\le0.3$, otherwise the candidate with the least estimated work to $10^{-8}$. (The section calls this threshold $\tau$, the
+same letter as the flow index; $\theta_\sigma$ is cleaner.)
+\item \textbf{Every level:} yes, and on each level the baseline's two-level setup is rerun on the current operator with $b_{\ell+1}=\Pb b_\ell$.
+The recursion stops at $\le50$ unknowns, where LU is used.
+\end{itemize}
+
+\section{Work count}
+\[
+\was{W=\frac{1}{\mathrm{nnz}(A)}\sum_{\ell=0}^{L}\bigl[K_\ell\,\mathrm{nnz}(A_\sigma^{(\ell)})+\mathrm{nnz}(R_\ell)+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(A_\sigma^{(\ell)})\bigr]}
+\]
+\[
+\fix{W=\frac{1}{\mathrm{nnz}(A)}\Bigl[\sum_{\ell=0}^{L-1}\Bigl(\sum_{s\in\text{sweeps}}\mathrm{cost}_s+\mathrm{nnz}(A^{(\ell)})+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(R_\ell)\Bigr)+\mathrm{nnz}(A^{(L)})\Bigr],\quad A^{(0)}=A.}
+\]
+\begin{itemize}
+\item The sum stops at $L-1$: the coarsest level has no $P$ or $R$ and only adds $\mathrm{nnz}(A^{(L)})$. Level 0 is $A$ itself.
+\item A sweep on a swept matrix $S$ costs
+$\mathrm{nnz}(S)-\mathrm{nnz}(\text{block diag})+\mathrm{nnz}(\text{LU of block diag})-\#\text{swept rows}$.
+For complement sweeps $S$ is $Q^{\top}AQ$ plus the couplings of the swept rows to the other rows. A flowed SPD level has 4 sweeps (2 on $A$,
+2 complement).
+\item The notes' simpler count (each sweep $=$ nnz of the level) is off by $-14\%$ to $+4\%$ for the flowed method.
+\end{itemize}
+
+\section{Numerical check}
+RS on 2D Poisson, $12\times12$ (script \texttt{method\_note\_check.py}):
+\begin{center}
+\begin{tabular}{lc}\toprule
+quantity & value\\\midrule
+$\|Q^{\top}M-M_{ff}Q^{\top}\|_{\max}$, GS $\mathcal C$ first (notes) & $6.25\cdot10^{-2}$\\
+same, GS $\mathcal F$ first & $0$\\
+$\|\Qb_\tau M-Q^{\top}M\|_{\max}$, twin sweep $M=QM_{ff}Q^{\top}$ & $0$\\
+same, full GS on $A$ & $6.25\cdot10^{-2}$\\
+notes' flow step vs.\ $P-QM_{ff}Q^{\top}AP$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+So the oblique $\Qb_\tau$ is fine, the $\mathcal C$-first ordering is not, and the $M$ in the flow must be the complement sweep.
+\end{document}
