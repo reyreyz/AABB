@@ -2,8 +2,8 @@
 Median factor and median measured cycles over all pairs and over the hard pairs (pyamg factor >= 0.2), per rung."""
 import json, glob, numpy as np
 def L(p): return {(d['fam'], d['prob'], d['method']): d for f in glob.glob(p) for d in map(json.loads, open(f)) if 'err' not in d}
-RUNG = [('E', 'pyamg (as shipped)'), ('jac', r'ideal transfers, point Jacobi on $Q^{\top}AQ$'), ('pgs', r'ideal transfers, point Gauss--Seidel'),
-        ('lgs', r'ideal transfers, line-block Gauss--Seidel'), ('tw', r'ideal transfers, final rule'), ('sp', r'truncated transfers, final rule')]
+RUNG = [('E', 'pyamg (as shipped)'), ('jac', r'ideal transfers, twin of Jacobi (F-relaxation)'), ('pgs', r'ideal transfers, twin of Gauss--Seidel'),
+        ('lgs', r'ideal transfers, twin of line-block Gauss--Seidel'), ('tw', r'ideal transfers, final rule'), ('sp', r'truncated transfers, final rule')]
 cy = lambda v: np.inf if v is None else v
 rows = []
 for lab, d in (('2D, $n=64^2$', 'm64_p*'), ('3D, $n=16^3$', 'm16_3d')):

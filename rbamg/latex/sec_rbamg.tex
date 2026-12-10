@@ -56,7 +56,8 @@ aggregation methods (SA, UA, PW) partition the points into $n_c$ aggregates and 
 $P_0$, which is constant on each aggregate and normalised; SA smooths $P_0$ once with damped Jacobi, UA and PW use $P_0$ itself.
 
 \subsection{The flowed method}\label{sec:rb:Eprime}
-The flowed method keeps everything of the baseline that defines the coarse space and replaces the transfers and the relaxation.
+The flowed method keeps everything of the baseline that defines the coarse space and replaces the transfers and the relaxation by those of
+its Markovian twin.
 \begin{itemize}
 \item $\bar P\in\mathbb R^{n_c\times n}$ is the coarse functional of the baseline: injection at the $\mathcal C$ points for the
 $\mathcal C/\mathcal F$ methods and, for aggregation, the constant-weighted value at a root point of each aggregate.
@@ -66,103 +67,76 @@ the non-root points of each aggregate.
 $P_0$ is the tentative prolongation.
 \end{itemize}
 
-\paragraph{Derivation from the baseline.} The flowed method follows from the paper's analysis of the two-level cycle in four steps. Throughout,
-the coarse space of the baseline is kept: $\bar P$, $Q$ and $P_0$ are fixed, and only $P\in P_0+\operatorname{range}(Q)$ and $R$ change, so
-$\bar PP=I$ and $\mathcal Q=I-P\bar P$ projects onto the range of $Q$ along the range of $P$.
+\paragraph{Derivation from the baseline.} The flowed method is the Markovian twin of the paper's non-Markovian scheme for the baseline's own
+relaxation. The analysis uses a fixed basis $[P\ \ Q]$ in which $P$ consists of the coarse-point unit vectors (for aggregation, the tentative
+prolongation on its root rows). Then $\bar PP=I$, the dual block of $Q$ is $\bar Q=Q^{\top}$, and $\mathcal Q=I-P\bar P=QQ^{\top}$. The start $P_0$
+differs from this $P$ only in the range of $Q$.
 
-\emph{Step 1: what the baseline neglects.} For a relaxation with $\widehat A=MA$ and $T=I-\widehat A$, let $\bar Q$ be the dual block of the basis
-$[P\ \ Q]$, so that $Q\bar Q=\mathcal Q$ and $\vv{e}=P\vv{e}_{\sigma}+Q\vv{e}_{\phi}$. After $k$ relaxation steps the error has the exact
-non-Markovian expansion
+\emph{Step 1: what the baseline neglects.} Let $T=I-\widehat A$, $\widehat A=MA$, be the baseline's relaxation (Gauss--Seidel on $A$). After $k$
+steps the error has the exact non-Markovian expansion
 \[
 \vv{e}^{(k)}=P^{(0)}\vv{e}^{(k)}_{\sigma}+P^{(1)}\vv{e}^{(k-1)}_{\sigma}+\dots+P^{(k)}\vv{e}^{(0)}_{\sigma}+Q(\bar QTQ)^{k}\vv{e}^{(0)}_{\phi},
 \qquad P^{(0)}=P,\quad P^{(\ell+1)}=(\bar QTQ)^{\ell-1}\bar Q\widehat AP\ (\ell>0),
 \]
 and the coarse components satisfy $\sum_{\ell=0}^{k}A_\sigma^{(\ell)}\vv{e}^{(k-\ell)}_{\sigma}=\widehat{\vv{r}}^{(k)}_{\sigma}+\vv{\eta}^{(k)}$ with
 $A_\sigma^{(\ell)}=R\widehat AP^{(\ell)}$ and the noise $\vv{\eta}^{(k)}=-R\widehat AQ(\bar QTQ)^k\vv{e}^{(0)}_{\phi}$. The baseline is the Markovian
-cycle: it keeps only $\ell=0$, interpolating with $P$ and solving $R\widehat AP\,\vv{e}_{\sigma}=\widehat{\vv{r}}_{\sigma}$. The interpolation memory it
-drops vanishes if and only if $\bar Q\widehat AP=0$, i.e.\ $\mathcal Q\widehat AP=0$: the range of $P$ is invariant under $\widehat A$. The coarse memory
-and the noise vanish if $R\widehat AQ=0$. The \textsc{pyamg} transfers satisfy neither condition; classical interpolation approximates
-$Q_0^{\top}AP=0$, and AIR's restriction approximates $RAQ_0=0$.
+cycle: it keeps only $\ell=0$, with its own $P$ and $R$, and drops the memory and the noise. Classical interpolation approximates $Q^{\top}AP=0$, and
+AIR's restriction approximates $RAQ=0$; neither removes these terms.
 
-\emph{Step 2: a relaxation for which the memory can be removed.} For a relaxation that acts on all of $A$, such as Gauss--Seidel, an
-$\widehat A$-invariant range of $P$ is an invariant subspace of $\widehat A$, which is dense and not local. If the relaxation acts on the complement
-only, $\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)}$ with $M_{\mathit{ff}}$ a relaxation for $Q^{\top}AQ$, then
-$\widehat A=QM_{\mathit{ff}}Q^{\top}A$; for $Q=Q_0$ and $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$ this is the paper's F-relaxation. Now
-$\widehat AP=QM_{\mathit{ff}}Q^{\top}AP$, and for invertible $M_{\mathit{ff}}$ the invariance $\mathcal Q\widehat AP=0$ holds if and only if
-$Q^{\top}AP=0$. This condition is local in each column and has exactly one solution in $P_0+\operatorname{range}(Q)$. Together with the restriction
-condition these are the \emph{ideal transfers} of the complete scheme. The coarse equation itself has to be formed with a relaxation $M$ on all of $A$,
-because for the complement relaxation the range of $\widehat A$ lies in the range of $Q$: condition~(RAQ) then forces $RQ=0$, hence
-$R\widehat A=0$, and the coarse equation would be empty. In terms of
-this $\widehat A=MA$ and a dual block $\bar Q$ with $\bar QQ=I$, the ideal transfers are
-\begin{equation}\label{eq:rb:limit}
-\widetilde P=\Pi_{\widehat A}P_0,\quad \Pi_{\widehat A}=I-Q(\bar Q\widehat AQ)^{-1}\bar Q\widehat A,\qquad
-R=R_0\bigl(I-\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q\bigr),
-\end{equation}
-with a start restriction $R_0$. They satisfy $\bar Q\widehat A\widetilde P=0$ and condition~(RAQ), $R\widehat AQ=0$, and $\widetilde P$ is the fixed
-point of the flow equation. Since $\Pi_{\widehat A}Q=0$, $\widetilde P$ depends on $P_0$ only through $\bar PP_0=I$. The coarse operator is
-$A_\sigma=R\widehat A\widetilde P$, and the two-level propagator is
-\begin{equation}\label{eq:rb:Ep}
-E_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(R\widehat A\widetilde P)^{-1}R\widehat A\bigr)\,T,
-\end{equation}
-where $T$ stands for the error propagator of the relaxation used in the cycle. Because $R\widehat AQ=0$, the coarse correction is the identity on the
-range of $Q$ and zero on the range of $\widetilde P$. The next paragraph shows that $M$ drops out and $\bar Q\widehat A\widetilde P=0$ becomes the
-invariance condition $Q^{\top}A\widetilde P=0$.
-
-\paragraph{Simplification to $A$.} Choose the $M^{-1}$-weighted dual and write the restrictions through $\widehat R=RM$:
-\begin{equation}\label{eq:rb:dual}
-\bar Q=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}M^{-1},\qquad R=\widehat RM^{-1},\quad R_0=\widehat R_0M^{-1},
-\end{equation}
-so that $\bar QQ=I$ and $R\widehat A=\widehat RA$. Then
+\emph{Step 2: the Markovian twin.} The non-Markovian scheme keeps every term. It coincides with a Markovian cycle: $k$ projected sweeps
+$\vv{x}\leftarrow\vv{x}+Q\bar QM\vv{r}$, followed by the coarse correction with the interpolation
 \[
-\bar Q\widehat A=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}A,\qquad \bar Q\widehat AQ=(Q^{\top}M^{-1}Q)^{-1}Q^{\top}AQ,\qquad
-\widehat AQ(\bar Q\widehat AQ)^{-1}\bar Q=MAQ(Q^{\top}AQ)^{-1}Q^{\top}M^{-1},
+P'=P-Q\sum_{\ell=0}^{k-1}(\bar QTQ)^{\ell}\,\bar Q\widehat AP .
 \]
-and \eqref{eq:rb:limit}--\eqref{eq:rb:Ep} become
+A projected sweep leaves $\bar P\vv{e}$ unchanged and acts on $\bar Q\vv{e}$ as $T$ does, so $k$ of them map $\vv{e}$ to
+$P'\bar P\vv{e}+Q(\bar QTQ)^k\bar Q\vv{e}$, and the coarse correction with $P'$ removes the first term. For Gauss--Seidel ordered $\mathcal F$
+first, $M$ is block lower triangular, so $Q^{\top}M=M_{\mathit{ff}}Q^{\top}$ with $M_{\mathit{ff}}$ Gauss--Seidel on $Q^{\top}AQ$. The twin sweep is
+therefore the \emph{complement sweep}
+\begin{equation}\label{eq:rb:twin}
+\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)},\qquad \bar QTQ=Q^{\top}TQ=I-M_{\mathit{ff}}Q^{\top}AQ,
+\end{equation}
+the $\mathcal F$-block of the baseline's relaxation. For Jacobi, $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$, it is the paper's F-relaxation. As
+$k\to\infty$, $\sum_\ell(\bar QTQ)^\ell=(M_{\mathit{ff}}Q^{\top}AQ)^{-1}$ and $\bar Q\widehat AP=M_{\mathit{ff}}Q^{\top}AP$ for the twin sweep, so
+$M_{\mathit{ff}}$ cancels. Written with $A$ ($R\widehat A=\widehat RA$), the noise vanishes if and only if $\widehat RAQ=0$. The limits are the
+\emph{ideal transfers}
 \begin{equation}\label{eq:rb:limitA}
 \widetilde P=\bigl(I-Q(Q^{\top}AQ)^{-1}Q^{\top}A\bigr)P_0,\qquad
-\widehat R=\widehat R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),\qquad
-E_{\mathrm{TG}}=T\,\bigl(I-\widetilde P(\widehat RA\widetilde P)^{-1}\widehat RA\bigr)\,T,
+\widehat R=\widehat R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),
 \end{equation}
-with $A_\sigma=\widehat RA\widetilde P$, $Q^{\top}A\widetilde P=0$ and $\widehat RAQ=0$. $M$ has dropped out: the $\widehat A$-orthogonality
-$\bar Q\widehat A\widetilde P=0$ is the $A$-orthogonality of $\widetilde P$ to the complement. The start restriction $\widehat R_0$ is the
-baseline's $R$ for the $\mathcal C/\mathcal F$ methods and $P_0^{\top}$ for aggregation. For the $\mathcal C/\mathcal F$ methods
-$\widetilde P=[I;\,W_{\text{ideal}}]$ with $W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat R=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$
-is the standard ideal restriction. For SPD $A$ and $\widehat R_0=P_0^{\top}$, $\widehat R=\widetilde P^{\top}$, and each column $p^i$ of
-$\widetilde P$ has minimal energy $\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat R$, the
-restriction applied to residuals of $A$, so that $A_\sigma=RAP$.
+with $Q^{\top}A\widetilde P=0$ and $\widehat RAQ=0$. $P_0$ may replace $P$ because the projector vanishes on the range of $Q$; $\widetilde P$ depends on
+the start only through $\bar PP_0=I$. The start restriction $\widehat R_0$ is the baseline's $R$ for the $\mathcal C/\mathcal F$ methods and
+$P_0^{\top}$ for aggregation. For the $\mathcal C/\mathcal F$ methods $\widetilde P=[I;\,W_{\text{ideal}}]$ with
+$W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat R=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$ is the standard ideal
+restriction. For SPD $A$ and $\widehat R_0=P_0^{\top}$, $\widehat R=\widetilde P^{\top}$, and each column $p^i$ of $\widetilde P$ has minimal energy
+$\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat R$, the restriction applied to residuals of $A$, so
+that $A_\sigma=RA\widetilde P$.
 
-With the plain dual $\bar Q=Q^{\top}$ instead, \eqref{eq:rb:limit} does depend on $M$: $\bar Q\widehat A\widetilde P=0$ then makes $\widetilde P$
-$A$-orthogonal to the range of $M^{\top}Q$ rather than of $Q$. In three trials at $n=32^2$ with $M$ forward or symmetric line-block Gauss--Seidel,
-$\widetilde P$ changed by $26$--$66\%$. The convergence factor was unchanged on RS heat flux and RS recirculation, where only complement sweeps act
-and only $R\widehat AQ=0$ matters. It became worse on SA anisotropy ($0.070\to0.084$ and $0.093$), where the $A$-norm of the coarse correction rose
-from $1$ to $1.17$--$1.20$. Damped Jacobi changed nothing on these problems.
-
-\emph{Step 3: only compatible relaxation is left.} With the complement relaxation of step~2, $T=I-QM_{\mathit{ff}}Q^{\top}A$, and the
+\emph{Step 3: only compatible relaxation is left.} With the twin sweep~\eqref{eq:rb:twin}, $T=I-QM_{\mathit{ff}}Q^{\top}A$, and the
 transfers~\eqref{eq:rb:limitA},
 \[
 T\widetilde P=\widetilde P-QM_{\mathit{ff}}Q^{\top}A\widetilde P=\widetilde P,\qquad TQ=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr),
 \]
 so in the basis $[\widetilde P\ \ Q]$ both the relaxation and the coarse correction are block diagonal, and $k$ sweeps give
-\[
+\begin{equation}\label{eq:rb:Ep}
 E_{\mathrm{TG}}\widetilde P=0,\qquad E_{\mathrm{TG}}Q=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr)^{k}.
-\]
+\end{equation}
 This is the semi-Markovian propagator, here reached with the Markovian cycle because no memory term is dropped. The convergence factor is the
 spectral radius of the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$ to the power $k$, and it no longer depends on the transfers.
 
-\emph{Step 4: choosing the compatible relaxation.} The design problem is reduced to choosing $M_{\mathit{ff}}$, a relaxation for the
-$n_f\times n_f$ matrix $Q^{\top}AQ$. The paper's F-relaxation, $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$, is the starting point, not the result.
-Table~\ref{tab:rb:ladder} follows the steps on all 240 problem--method pairs, with two sweeps before and two
-after the coarse correction on every rung. The ideal transfers with point Jacobi improve the median factor only modestly, and 16 (2D) and 11 (3D)
-pairs do not converge within 1000 cycles. Gauss--Seidel and then line-block Gauss--Seidel, where the blocks follow the strong couplings of $Q^{\top}AQ$ that point sweeps cannot
-resolve (anisotropy, convection), give most of the gain, exactly as the identity predicts. Lines are chains of mutually strong connections (a
-coupling is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of small
-banded solves; a chain block also contains the couplings between its non-consecutive points.
+\emph{Step 4: choosing $M_{\mathit{ff}}$.} The twin depends on the baseline's relaxation only through $M_{\mathit{ff}}$, a relaxation for the
+$n_f\times n_f$ matrix $Q^{\top}AQ$. Table~\ref{tab:rb:ladder} follows the steps on all 240 problem--method pairs, with two sweeps before and two
+after the coarse correction on every rung. The twin of Jacobi (the paper's F-relaxation) improves the median factor only modestly, and 16 (2D) and 11
+(3D) pairs do not converge within 1000 cycles. The twin of Gauss--Seidel (ordered $\mathcal F$ first; \textsc{pyamg} sweeps in natural order, whose
+twin is different) and then line-block Gauss--Seidel, where the blocks follow the strong couplings of $Q^{\top}AQ$ that point sweeps cannot resolve
+(anisotropy, convection), give most of the gain, exactly as~\eqref{eq:rb:Ep} predicts. Lines are chains of mutually strong connections (a coupling
+is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of small banded
+solves; a chain block also contains the couplings between its non-consecutive points.
 
 \begin{table}[H]\centering\small
 \input{data/ladder_table.tex}
 \caption{From the baseline to the flowed method, one change per row, two-level with an exact coarse solve. ``All'': every problem--method pair (174
 in 2D, 66 in 3D); ``hard'': pyamg factor $\ge0.2$ (95 and 39 pairs). Cycles: measured median number to reduce the residual by $10^{-8}$ from a zero
-initial guess (random exact solution). Rows 2--4 use the complement of the baseline with complement sweeps only, so their factor is the CR factor.
+initial guess (random exact solution). Rows 2--4 use the complement of the baseline with the twin sweeps~\eqref{eq:rb:twin} only, so their factor is the CR factor.
 The final rule adds the $\sqrt{\text{diagonal}}$-weighted complement for symmetric aggregation and sweeps on $A$; the last row uses the
 truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
 \end{table}
@@ -171,7 +145,7 @@ truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
 by $\sqrt{\text{diagonal}}$; with ideal transfers this gives a smaller factor than the root complement on 30 of 45 such pairs in 2D and 20 of 27
 in 3D, but it is worse on nonsymmetric convection, which keeps the root complement. And the transfers are truncated (\S\ref{sec:rb:sparse}): then
 $Q^{\top}AP\neq0$, the relaxation no longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. Sweeps on
-$A$ itself are therefore added. Sweeps projected with $\mathcal Q=I-P\bar P$ are not used with truncated transfers, because this oblique projector is not
+$A$ itself are therefore added; they are not part of the twin. Sweeps projected along the truncated $P$, with $I-P\bar P$, are not used, because this oblique projector is not
 $A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: for the aggregation methods in 2D, replacing the complement sweeps by sweeps
 on $A$ is worse on 55 and better on 11 of 87 pairs (median factor $0.104\to0.160$). The sweep orders are:
 \begin{itemize}
@@ -187,7 +161,7 @@ $\widehat A$, with the stationary dual $P_\tau^\dagger=\bar P$ and $\mathcal Q_\
 \[
 P_{\tau+1}=\sum_{\ell=0}^{1}(\mathcal Q_\tau T)^\ell P_\tau=P_\tau+\mathcal Q_\tau(I-\widehat A)P_\tau=P_\tau-\mathcal Q_\tau\widehat AP_\tau.
 \]
-The relaxation used in the flow is compatible relaxation, $\widehat A=QM_{\mathit{ff}}Q^{\top}A$ with $M_{\mathit{ff}}$ a symmetric line-block
+The relaxation used in the flow is the twin sweep~\eqref{eq:rb:twin}, $\widehat A=QM_{\mathit{ff}}Q^{\top}A$ with $M_{\mathit{ff}}$ a symmetric line-block
 Gauss--Seidel sweep on $Q^{\top}AQ$. Since $\mathcal Q_\tau Q=Q$, this simplifies to
 \begin{equation}\label{eq:rb:flow}
 P_{\tau+1}=P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau,
@@ -246,7 +220,7 @@ first acceptable hierarchy and can miss a less filtered one that needs fewer cyc
 \subsubsection{Two-level method}\label{sec:rb:tg}
 Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve: the baseline is the
 \textsc{pyamg} hierarchy with two levels, and the flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
-Table~\ref{tab:rb:rule} and the relaxation of~\eqref{eq:rb:Ep}. By step~3 of the derivation, with the ideal transfers and complement sweeps the
+Table~\ref{tab:rb:rule} and the relaxation of~\eqref{eq:rb:Ep}. By step~3 of the derivation, with the ideal transfers and the twin sweeps the
 convergence factor is that of compatible relaxation on $Q^{\top}AQ$. It is independent of $n$ whenever the line-block sweeps resolve the strong
 couplings of the complement. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its relaxation
 leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the baseline factor tends
