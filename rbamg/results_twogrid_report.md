@@ -17,7 +17,7 @@ The complement Q is one of:
 * In the code, Q̄ is Qᵀ.
   - For the injection Q₀ this is the dual block Q₀^†.
   - For the aggregation root complement, Qᵀ is not the dual of [P Q]. The formulas below are then meant with Qᵀ.
-* The transfers are built with Â = A (M = I). For a block upper-triangular M, (Q̄ÂQ)⁻¹Q̄Â = (Q̄AQ)⁻¹Q̄A, so nothing changes.
+* The transfers are written with Â = A. This is the paper's Â = MA construction for any M, with the dual Q̄ = (QᵀM⁻¹Q)⁻¹QᵀM⁻¹ and r̂ = RM⁻¹ (same transfers and coarse correction to 1e-13, `ahat_orth_check.py`). With Q̄ = Qᵀ instead, Â = MA (line-block Gauss–Seidel) makes P̃ A-orthogonal to MᵀQ rather than Q: unchanged factors on two 𝒞/ℱ trials (only RÂQ = 0 matters there), worse on SA anisotropy (0.070 → 0.084–0.093, coarse correction A-norm 1.17–1.20) (`ahat_trials.py`).
 
 ## 1. Objects
 * **Ideal transfers.** P̃ = Π_Â P₀ = (I − Q(Q̄AQ)⁻¹Q̄A)P₀ and R₀(I − AQ(Q̄AQ)⁻¹Q̄). These are the k → ∞ limit of one flow step, and the effective transfers of the complete scheme.
