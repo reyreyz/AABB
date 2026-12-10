@@ -26,8 +26,9 @@ def strong_labels(M, theta=0.5, cap=128, maxdeg=2):
     S = csr((np.ones(s.sum()), (C.row[s], C.col[s])), shape=M.shape); S = S.multiply(S.T)     # mutually strong
     nc, lab = connected_components(S, directed=False)
     out = np.empty_like(lab); nxt = 0
+    order_ = np.argsort(lab, kind='stable'); starts = np.r_[0, np.cumsum(np.bincount(lab, minlength=nc))]   # O(n log n), was O(n * nc)
     for c in range(nc):
-        idx = np.flatnonzero(lab == c)
+        idx = order_[starts[c]:starts[c + 1]]
         if len(idx) <= cap: out[idx] = nxt; nxt += 1; continue
         sub = S[idx][:, idx]; order = []; seen = np.zeros(len(idx), bool)
         for st in range(len(idx)):

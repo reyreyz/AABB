@@ -203,7 +203,7 @@ local flow is $O(n)$, and the excess is due to radius doubling near boundary lay
   \addplot[cGreen,mark=x] table[x=n,y=cyc]{data/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
   \addplot[cViolet,mark=+] table[x=n,y=cyc]{data/scal_ualogn.dat}; \addlegendentry{UA lognormal}
   \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
-\nextgroupplot[ylabel={WU to $10^{-8}$},title={(b) solve work per unknown},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
+\nextgroupplot[ylabel={WU to $10^{-8}$},title={(b) solve work to $10^{-8}$ (WU)},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
   \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
     airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
     {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data/scal_\t.dat};}\tmp}

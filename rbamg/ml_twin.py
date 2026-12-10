@@ -412,6 +412,15 @@ def _clusters(Gi, Gp, home, c, n):
     return out
 
 
+def _sub(M, rows, cols, lk):
+    """M[rows][:, cols] for CSR M and distinct cols, in O(nnz(M[rows]) + |cols|): lk is a reusable int array of length
+    M.shape[1] filled with -1 (scipy's minor-axis fancy indexing allocates O(M.shape[1]) per call -> O(n^2) over all chunks)"""
+    lk[cols] = np.arange(len(cols)); S = M[rows]; loc = lk[S.indices]; keep = loc >= 0
+    cnt = np.bincount(np.repeat(np.arange(len(rows)), np.diff(S.indptr))[keep], minlength=len(rows))
+    out = sp.csr_matrix((S.data[keep], loc[keep], np.r_[0, np.cumsum(cnt)]), shape=(len(rows), len(cols)))
+    lk[cols] = -1; return out
+
+
 def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48, d0=4, theta=0.5, cap=128, tau=0.1, colcap=None):
     """same iteration as flow_sparse, but each chunk of ~c spatially clustered columns is solved on a local subdomain:
     the Q-unknowns whose points lie within d graph hops (of A) of the chunk's home points, zero outside.  If any column
@@ -421,23 +430,24 @@ def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48
     G = csr(abs(A) + abs(A.T)); Gp, Gi = G.indptr, G.indices                     # symmetrised graph (coarse operators need not be)
     lab = TB.strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable'); pos = np.empty(nQ, int); pos[perm] = np.arange(nQ)
     _, LB, UB = EQ.block_parts(M[perm][:, perm], lab[perm]); LB = csr(LB); UB = csr(UB)
-    X0 = sp.csc_matrix(X0); Bm = csr(Bm); QtQ = csr(Q.T @ Q)
+    X0 = sp.csc_matrix(X0); X0r = csr(X0); Bm = csr(Bm); QtQ = csr(Q.T @ Q)
+    lkQ = -np.ones(nQ, np.int64); lkC = -np.ones(nc, np.int64)
     home = np.array([X0.indices[X0.indptr[j] + np.argmax(np.abs(X0.data[X0.indptr[j]:X0.indptr[j + 1]]))] for j in range(nc)])
     CL = _clusters(Gi, Gp, home, c, n); mark = np.zeros(n, bool)
     Y = sp.csc_matrix((nQ, nc)); X = None; dloc = {i: d0 for i in range(len(CL))}; stats = []
     for _ in range(k):
-        cols_r, cols_c, cols_v = [], [], []; s0, s1 = np.zeros(n), np.zeros(n); Ynew = []
+        cols_r, cols_c, cols_v = [], [], []; s0, s1 = np.zeros(n), np.zeros(n); Ynew = []; Yr = csr(Y)
         for ci, J in enumerate(CL):
             d = dloc[ci]
             while True:
                 pts, dist = _bfs(Gi, Gp, home[J], d, mark)
                 Sq = np.unique(Qc[pts].indices); Sq = Sq[np.argsort(pos[Sq])]          # local Q-unknowns, in global line order
-                Lp = pos[Sq]; LBs = sp.csc_matrix(LB[Lp][:, Lp]); UBs = sp.csc_matrix(UB[Lp][:, Lp]); Ms = M[Sq][:, Sq]
+                Lp = pos[Sq]; LBs = sp.csc_matrix(_sub(LB, Lp, Lp, lkQ)); UBs = sp.csc_matrix(_sub(UB, Lp, Lp, lkQ)); Ms = _sub(M, Sq, Sq, lkQ)
                 ll = spla.splu(LBs, permc_spec='NATURAL'); lu = spla.splu(UBs, permc_spec='NATURAL')
-                Yc = Y[:, J][Sq].toarray(); Bc_ = Bm[Sq][:, J].toarray()
+                Yc = _sub(Yr, Sq, J, lkC).toarray(); Bc_ = _sub(Bm, Sq, J, lkC).toarray()
                 Rr = Bc_ - Ms @ Yc; Z = ll.solve(Rr); Yc = Yc + Z + lu.solve(Rr - Ms @ Z)
                 rows = np.unique(np.r_[Qcsc[:, Sq].indices, X0[:, J].indices])            # fine rows touched
-                Xc = X0[:, J][rows].toarray() - Qc[rows][:, Sq] @ Yc
+                Xc = _sub(X0r, rows, J, lkC).toarray() - _sub(Qc, rows, Sq, lkQ) @ Yc
                 if d >= 4 * n: break
                 ring = np.zeros(n, bool); ring[pts[dist == dist.max()]] = True
                 cm = np.abs(Xc).max(axis=0); rb = ring[rows]
