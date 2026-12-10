@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 09:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 09:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -971,17 +971,14 @@ fonts/enc/dvips/lm/lm-ts1.enc}]
 File: figures/twogrid_winloss.pdf Graphic file (type pdf)
 <use figures/twogrid_winloss.pdf>
 Package pdftex.def Info: figures/twogrid_winloss.pdf  used on input line 71.
-(pdftex.def)             Requested size: 489.10307pt x 625.79395pt.
+(pdftex.def)             Requested size: 366.45157pt x 468.85368pt.
  [2]
-Overfull \vbox (113.15746pt too high) has occurred while \output is active []
-
-
-[3 <./figures/twogrid_winloss.pdf>]
-<figures/twogrid_losses.pdf, id=144, 869.57686pt x 621.64981pt>
+<figures/twogrid_losses.pdf, id=68, 869.57686pt x 621.64981pt>
 File: figures/twogrid_losses.pdf Graphic file (type pdf)
 <use figures/twogrid_losses.pdf>
 Package pdftex.def Info: figures/twogrid_losses.pdf  used on input line 77.
 (pdftex.def)             Requested size: 489.10307pt x 349.65819pt.
+ [3 <./figures/twogrid_winloss.pdf>]
 <figures/twogrid_stats_scatter_E.pdf, id=145, 722.7pt x 332.44202pt>
 File: figures/twogrid_stats_scatter_E.pdf Graphic file (type pdf)
 <use figures/twogrid_stats_scatter_E.pdf>
@@ -1024,7 +1021,8 @@ Package pdftex.def Info: figures/twogrid_stats_meshdep.pdf  used on input line
  [6 <./figures/twogrid_stats_work.pdf> <./figures/twogrid_stats_meshdep.pdf>] (
 ./twogrid_cases.tex [7
 
-]) (./figures/ml_twin_index_m64_pgf.tex
+])
+(./figures/ml_twin_index_m64_pgf.tex
 \pgf@layerbox@axis background=\box74
 \pgf@layerboxsaved@axis background=\box75
 \pgf@layerbox@axis grid=\box76
@@ -1046,12 +1044,11 @@ d,axis ticks,axis lines,axis tick labels,pre main,main,axis descriptions,axis f
 oreground'...
 Package pgfplots info on input line 49: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
-)
-(./figures/ml_twin_index_m64_table.tex) [8] [9]
+) (./figures/ml_twin_index_m64_table.tex)
+[8] [9]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
 59.
-
-(/usr/share/texmf/tex/latex/lm/t1lmtt.fd
+ (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 <figures/ml_scaling_filt.pdf, id=745, 779.75514pt x 308.25966pt>
@@ -1059,15 +1056,15 @@ File: figures/ml_scaling_filt.pdf Graphic file (type pdf)
 <use figures/ml_scaling_filt.pdf>
 Package pdftex.def Info: figures/ml_scaling_filt.pdf  used on input line 163.
 (pdftex.def)             Requested size: 489.10307pt x 193.35324pt.
- (./figures/ml_scaling_table.tex)
-[10 <./figures/ml_scaling_filt.pdf>] [11]
+
+(./figures/ml_scaling_table.tex) [10 <./figures/ml_scaling_filt.pdf>] [11]
 <figures/ml_scaling_auto.pdf, id=883, 794.20917pt x 308.25966pt>
 File: figures/ml_scaling_auto.pdf Graphic file (type pdf)
 <use figures/ml_scaling_auto.pdf>
 Package pdftex.def Info: figures/ml_scaling_auto.pdf  used on input line 216.
 (pdftex.def)             Requested size: 489.10307pt x 189.83961pt.
- [12 <./figures/ml_scaling_auto.pdf>]
-(./twogrid_report.aux)
+
+[12 <./figures/ml_scaling_auto.pdf>] (./twogrid_report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1102,7 +1099,7 @@ ts/type1/public/lm/lmri7.pfb></usr/share/texmf/fonts/type1/public/lm/lmri9.pfb>
 hare/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/public
 /lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/tex
 mf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on twogrid_report.pdf (12 pages, 801061 bytes).
+Output written on twogrid_report.pdf (12 pages, 801055 bytes).
 PDF statistics:
  1163 PDF objects out of 1200 (max. 8388607)
  338 compressed objects within 4 object streams
