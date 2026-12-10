@@ -1,6 +1,6 @@
 % ---------------------------------------------------------------------------------------------------------------
 %  pyamg methods with flowed transfer operators: problems, construction, approximations, multilevel extension, numerics.
-%  Notation: only symbols that appear in the main paper; every other quantity is named in words.
+%  Notation: symbols of the main paper; the problem definitions also use standard PDE notation (K, kappa, b, theta, c, m).
 %  Data: latex/data/*.dat (rbamg_section_data.py, ml_history_run.py; tg_*.dat from tg_scaling_pgf.py).  Requires pgfplots (groupplots), booktabs, amsmath.
 % ---------------------------------------------------------------------------------------------------------------
 \definecolor{cBlue}{HTML}{257DE0}\definecolor{cOrange}{HTML}{F47230}\definecolor{cAqua}{HTML}{00B894}
@@ -16,28 +16,28 @@
 \section{Algebraic multigrid methods with flowed transfer operators}\label{sec:rbamg}
 
 \subsection{Problems}\label{sec:rb:problems}
-All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from two-dimensional scalar boundary-value problems for $u(x,y)$ on a square
-with $u=0$ on the boundary. The square is the unit square, except for the transport problem, which is posed on $\Omega=(-1,1)^2$ so that
-$\operatorname{sign}y$ switches across the mid-line. The grids have $n=32^2,\dots,256^2$ points. Five families are used
-(Table~\ref{tab:rb:problems}). Only the anisotropic diffusion family, which contains the Poisson problem ($\varepsilon=1$), is taken from the
-\textsc{pyamg} gallery as it stands (\texttt{diffusion\_stencil\_2d} assembled by \texttt{stencil\_grid}). The heat-flux operator uses the same
-\textsc{pyamg} stencil routine pointwise, with a rotation angle that varies from node to node; the remaining families are assembled directly.
-Diffusion gives symmetric positive definite (SPD) operators; convection and transport give nonsymmetric ones.
+All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from two-dimensional scalar boundary-value problems for $u(x,y)$ on a square with
+homogeneous Dirichlet data, on an $m\times m$ grid, $n=m^2$. The square is the unit square, except for the transport problem, which is posed on
+$\Omega=(-1,1)^2$ so that $\operatorname{sign}y$ switches across the mid-line. Five families are used (Table~\ref{tab:rb:problems}). Only the
+anisotropic diffusion family, which contains the Poisson problem ($\varepsilon=1$), is taken from the \textsc{pyamg} gallery as it stands
+(\texttt{diffusion\_stencil\_2d} assembled by \texttt{stencil\_grid}). The heat-flux operator uses the same \textsc{pyamg} stencil routine pointwise,
+with a rotation angle that varies from node to node; the remaining families are assembled directly. Diffusion gives symmetric positive definite (SPD)
+operators; convection and transport give nonsymmetric ones.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}lp{6.3cm}ll@{}}\toprule
 family & operator & discretisation & source\\\midrule
-anisotropic diffusion & diffusion tensor with eigenvalues $1$ and $\varepsilon$, rotated by an angle & bilinear FE, 9-point & \textsc{pyamg} gallery\\
-jump coefficients & scalar diffusion coefficient: checkerboard / layers / lognormal & cell-centred FV, 5-point & own\\
-convection--diffusion & $-\varepsilon\nabla^2u+\vec v\cdot\vec\nabla u$, $\vec v$ constant or recirculating & upwind FD, 5-point & own\\
-transport & $-10^{-6}\nabla^2u+\vec v\cdot\vec\nabla u$, $\vec v=(\operatorname{sign}y,\,0.3)$ & upwind FD, 5-point & own\\
-heat flux & diffusion tensor $\varepsilon I+(1-\varepsilon)\,\vec v\,\vec v^{\top}$, circular $\vec v$ & FD, 9-point, per node & \textsc{pyamg} stencil\\\bottomrule
+anisotropic diffusion & $-\nabla\!\cdot\!(K\nabla u)$, $K=G_\theta\,\mathrm{diag}(1,\varepsilon)\,G_\theta^{\top}$ & bilinear FE, 9-point & \textsc{pyamg} gallery\\
+jump coefficients & $-\nabla\!\cdot\!(\kappa\nabla u)$, $\kappa$: checkerboard / layers / lognormal & cell-centred FV, 5-point & own\\
+convection--diffusion & $-\varepsilon\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b$ constant or recirculating & upwind FD, 5-point & own\\
+transport & $-10^{-6}\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b=(\operatorname{sign}y,\,0.3)$ & upwind FD, 5-point & own\\
+heat flux & $-\nabla\!\cdot\!(K\nabla u)$, $K=\varepsilon I+(1-\varepsilon)\,\mathbf b\mathbf b^{\top}$, circular $\mathbf b$ & FD, 9-point, per node & \textsc{pyamg} stencil\\\bottomrule
 \end{tabular}
-\caption{Problem families. Anisotropy $\varepsilon\in\{1,10^{-2},10^{-4}\}$; angle $0$, $\pi/8$ or $\pi/4$ (written $0.39$, $0.79$).
-Contrast (largest over smallest coefficient) $10^2$ or $10^6$: a checkerboard of $8\times8$ blocks, ten horizontal layers, or a lognormal field with
-correlation length $1/16$. The lognormal coefficient is the exponential of a standardised Gaussian field, scaled so that the contrast is the ratio over
-$\pm2$ standard deviations; one field on a $1024^2$ reference grid is sampled at the cell centres for every $n$, and its realised contrast for $10^2$ is
-$\approx530$. Recirculating wind $\vec v=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$; constant wind $\vec v=(\cos30^\circ,\sin30^\circ)$.}
+\caption{Problem families. $G_\theta$ is the rotation by $\theta$. Anisotropy $\varepsilon\in\{1,10^{-2},10^{-4}\}$, angle $\theta\in\{0,\pi/8,\pi/4\}$
+(written $\theta=0.39$, $0.79$); contrast $c=\max\kappa/\min\kappa\in\{10^2,10^6\}$: a checkerboard of $8\times8$ blocks, ten horizontal layers, or a
+lognormal field with correlation length $1/16$, $\kappa=\exp(g\ln c/4)$ with $g$ a standardised Gaussian field, so that $c$ is the ratio over $\pm2$
+standard deviations; one field on a $1024^2$ reference grid is sampled at the cell centres for every $m$, and its realised $\max\kappa/\min\kappa$ for
+$c=10^2$ is $\approx530$. Recirculating wind $\mathbf b=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$; constant wind $\mathbf b=(\cos30^\circ,\sin30^\circ)$.}
 \label{tab:rb:problems}
 \end{table}
 
