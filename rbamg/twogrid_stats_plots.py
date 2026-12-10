@@ -17,7 +17,7 @@ def dataset(d2, d, dF, air):
     return rows
 D = {'2D m=64': dataset('m64?', 'm64_p*', 'm64?', '7'), '3D m=16': dataset('m16_3d', 'm16_3d', 'm16_3d*', '2')}
 fl = 1e-4; cl = lambda x: np.maximum(np.asarray(x, float), fl)
-REF = {'E': (r'$\rho(E)$  (method as shipped)', 'E'), 'B': (r'$\rho(E_{\mathrm{best}})$  (best of $E$, $E_{\mathrm{ff}}$, $E_{\mathrm{blk}}$)', 'E_best')}
+REF = {'E': ('factor, pyamg (as shipped)', 'E'), 'B': ('factor, pyamg-best (best of as shipped, forward–forward GS, line GS)', 'E_best')}
 def save(fig, name): fig.savefig('latex/figures/%s.png' % name, dpi=200); fig.savefig('latex/figures/%s.pdf' % name)
 for ref, (xl, tag) in REF.items():
     fig, ax = plt.subplots(1, 2, figsize=(10, 4.6), constrained_layout=True)
@@ -28,17 +28,17 @@ for ref, (xl, tag) in REF.items():
             a.scatter(cl([x[ref] for x in r]), cl([x['X'] for x in r]), s=14, facecolor='none', edgecolor=c, linewidth=.8, alpha=.6, zorder=2)
         t = np.logspace(-4, 0, 50); a.plot(t, t, color='#666', lw=1); a.plot(t, t / 2, color='#999', lw=.8, ls='--'); a.plot(t, t / 10, color='#bbb', lw=.8, ls=':')
         a.text(0.2, 0.32, '=', color='#666', fontsize=9); a.text(0.45, 0.13, r'$\div 2$', color='#888', fontsize=8); a.text(0.45, 0.027, r'$\div 10$', color='#999', fontsize=8)
-        a.set(xscale='log', yscale='log', xlim=(fl, 1.05), ylim=(fl, 1.05), xlabel=xl, ylabel=r"$\rho(E')$", title='%s, %d pairs' % (lab, len(rows)))
-    ax[0].legend(title="filled: sparse $E'$, hollow: exact $E'$", fontsize=8, title_fontsize=8, loc='upper left', frameon=False)
+        a.set(xscale='log', yscale='log', xlim=(fl, 1.05), ylim=(fl, 1.05), xlabel=xl, ylabel='factor, flowed', title='%s, %d pairs' % (lab, len(rows)))
+    ax[0].legend(title='filled: approximate ideal, hollow: ideal', fontsize=8, title_fontsize=8, loc='upper left', frameon=False)
     save(fig, 'twogrid_stats_scatter_%s' % tag)
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True); bins = np.logspace(-1, 3.5, 28)
     for a, (lab, rows) in zip(ax, D.items()):
         h = [x for x in rows if x[ref] >= 0.1]
-        a.hist([x[ref] / max(x['X'], fl) for x in h], bins=bins, color='#b6d5f8', edgecolor='white', label="exact $E'$")
-        a.hist([x[ref] / max(x['S'], fl) for x in h], bins=bins, color='#257de0', edgecolor='white', alpha=.9, label="sparse $E'$")
+        a.hist([x[ref] / max(x['X'], fl) for x in h], bins=bins, color='#b6d5f8', edgecolor='white', label='ideal')
+        a.hist([x[ref] / max(x['S'], fl) for x in h], bins=bins, color='#257de0', edgecolor='white', alpha=.9, label='approximate ideal')
         a.axvline(1, color='#666', lw=1); a.axvline(2, color='#999', lw=.8, ls='--')
-        a.set(xscale='log', xlabel=r"$\rho(%s)\,/\,\rho(E')$   ($>1$: $E'$ better)" % ('E' if ref == 'E' else r'E_{\mathrm{best}}'), ylabel='pairs',
-              title=r'%s, %d hard pairs ($\rho(%s)\geq 0.1$)' % (lab, len(h), 'E' if ref == 'E' else r'E_{\mathrm{best}}'))
+        a.set(xscale='log', xlabel='factor of %s / factor of flowed   (> 1: flowed better)' % ('pyamg' if ref == 'E' else 'pyamg-best'), ylabel='pairs',
+              title='%s, %d hard pairs (%s factor ≥ 0.1)' % (lab, len(h), 'pyamg' if ref == 'E' else 'pyamg-best'))
     ax[0].legend(frameon=False, fontsize=8)
     save(fig, 'twogrid_stats_ratio_%s' % tag)
 # 3. work-normalised: digits per unit work, E vs sparse E'
@@ -48,7 +48,7 @@ for a, (lab, rows) in zip(ax, D.items()):
         r = [x for x in rows if x['m'] == m and x['WE']]
         a.scatter([-np.log10(max(x['E'], 1e-6)) / x['WE'] for x in r], [-np.log10(max(x['S'], 1e-6)) / x['WT'] for x in r], s=22, color=c, label=m, edgecolor='white', linewidth=.6)
     t = np.linspace(0, 1.2, 10); a.plot(t, t, color='#666', lw=1)
-    a.set(xlim=(0, 1.0), ylim=(0, 1.0), xlabel=r'digits per unit work, $E$:  $-\log_{10}\rho/W$', ylabel=r"digits per unit work, sparse $E'$", title=lab)
+    a.set(xlim=(0, 1.0), ylim=(0, 1.0), xlabel='digits per unit work, pyamg', ylabel='digits per unit work, approximate ideal', title=lab)
 ax[0].legend(fontsize=8, frameon=False, loc='lower right')
 save(fig, 'twogrid_stats_work')
 # 4. mesh dependence
@@ -60,12 +60,12 @@ fig, ax = plt.subplots(nr, nc, figsize=(12, 2.9 * nr), constrained_layout=True, 
 for a in ax[len(cases):]: a.axis('off')
 for a, cs in zip(ax, cases):
     g = sorted([r for r in M if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m']); gs = sorted([r for r in MS if (r['fam'], r['prob'], r['method']) == cs], key=lambda r: r['m'])
-    a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label=r'$E$')
-    if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label=r'$E_{\mathrm{blk}}$ (line GS)', ms=4)
-    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label="sparse $E'$")
-    a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label="exact $E'$")
+    a.plot([r['m'] for r in g], [r['rhoE'] for r in g], 'o-', color='#666', label='pyamg')
+    if 'rhoE_blk' in g[0]: a.plot([r['m'] for r in g], [r['rhoE_blk'] for r in g], 's--', color='#999', label='pyamg, line GS', ms=4)
+    a.plot([r['m'] for r in gs], [r['rho_sp'] for r in gs], 'o-', color=COL.get(cs[2], '#257de0'), label='approximate ideal')
+    a.plot([r['m'] for r in g], [r['rho_tw'] for r in g], 'o:', color=COL.get(cs[2], '#257de0'), mfc='white', label='ideal')
     a.set(title='%s %s, %s' % (cs[0].split()[1], cs[1], cs[2]), ylim=(0, 1.02), xticks=[32, 48, 64]); a.title.set_fontsize(9)
-[a.set_ylabel(r'two-grid $\rho$') for a in ax[::nc]]; [a.set_xlabel('m (grid m×m)') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
+[a.set_ylabel('two-grid factor') for a in ax[::nc]]; [a.set_xlabel('√n') for a in ax[-nc:]]; ax[0].legend(fontsize=7, frameon=False)
 save(fig, 'twogrid_stats_meshdep')
 # statistics
 out = ['# Two-grid E vs E′: statistics', '', 'sparse E′ = recommended fixed rule (RS/RSd v3, SA/UA/PW v5, AIR v9). Strict counting: we lose whenever the baseline ρ is smaller; tie = identical ρ.', '']

@@ -1,12 +1,12 @@
 """Scaling of multilevel E' with automatic fill control (twin_auto) vs unfiltered local E' and ML-E_best, n = 32^2..256^2.
 Per case: chosen tolerance per n, cycles, rho, W, oc, setup; exponents of oc, W, solve work per unknown, setup.
 Writes results_ml_scaling_auto_summary.txt (stdout) and latex/figures/ml_scaling_auto.{png,pdf}."""
-import json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import sys, json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['DejaVu Serif'], 'mathtext.fontset': 'cm', 'font.size': 8.5,
                      'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': .6, 'axes.grid': True, 'grid.color': '#ececec', 'grid.linewidth': .5})
 CAP = 200; key = lambda o: (o['fam'], o['prob'], o['method'])
 U = {(key(o), o['m']): o for o in map(json.loads, open('results_ml_scaling.jsonl'))}
-F = {(key(o), o['m']): o for o in map(json.loads, open('results_ml_scaling_auto.jsonl'))}
+F = {(key(o), o['m']): o for o in map(json.loads, open(sys.argv[1] if len(sys.argv) > 1 else 'results_ml_scaling_auto.jsonl'))}
 keys = []; [keys.append(k) for (k, m) in U if k not in keys]
 lab = lambda k: '%s %s %s' % (k[2], k[0].split(' ', 1)[1], k[1].replace('eps1e+00 th0.00', '(Poisson)'))
 its = lambda s: s['its'] if s.get('its') and s['its'] < CAP else CAP
@@ -36,10 +36,10 @@ for i, k in enumerate(keys):
     for j, fn in enumerate((its, lambda s: s['W'], lambda s: s['oc'], lambda s: s['W'] * its(s))):
         ax[j].plot(n, [fn(s) for s in f], label=lab(k) if j == 0 else None, **kw); ax[j].plot(n, [fn(s) for s in u], **kd)
 ax[0].set(xscale='log', yscale='log', ylabel='cycles to $10^{-8}$', title='cycles')
-ax[1].set(xscale='log', ylabel='work per cycle [nnz$(A)$]', title='work per V-cycle')
+ax[1].set(xscale='log', ylabel='work per cycle [work units]', title='work per V-cycle')
 ax[2].set(xscale='log', ylabel='operator complexity', title='operator complexity')
-ax[3].set(xscale='log', yscale='log', ylabel='work to $10^{-8}$ [nnz$(A)$]', title='total solve work')
-for a in ax: a.set_xlabel('$n$')
-fig.suptitle("Multilevel $E'$ with automatic fill control (solid) vs unfiltered (dashed)", y=1.03, fontsize=9.5)
+ax[3].set(xscale='log', yscale='log', ylabel='work to $10^{-8}$ [work units]', title='total solve work')
+for a in ax: a.set_xlabel('n')
+fig.suptitle('Multilevel flowed method with automatic fill control (solid) vs unfiltered (dashed)', y=1.03, fontsize=9.5)
 fig.legend(*ax[0].get_legend_handles_labels(), loc='lower center', bbox_to_anchor=(.5, -.18), ncol=5, frameon=False, fontsize=7)
 for ext in ('png', 'pdf'): fig.savefig('latex/figures/ml_scaling_auto.%s' % ext, dpi=300, bbox_inches='tight')

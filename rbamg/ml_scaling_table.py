@@ -9,7 +9,7 @@ MS = (32, 64, 128, 256)
 def prob(k):
     fam, p, meth = k; f = fam.split(' ', 1)[1]
     if p == 'eps1e+00 th0.00': return meth, 'Poisson'
-    p = p.replace('eps', r'$\varepsilon{=}').replace(' th', r'$, $\theta{=}').replace('checker c', r'checker $c{=}').replace('lognormal c', r'lognormal $c{=}')
+    p = p.replace('eps', r'$\varepsilon{=}').replace(' th', r'$, angle $').replace('checker c', r'checker contrast $').replace('lognormal c', r'lognormal contrast $')
     p = p.replace('recirc ', 'recirc ') + '$'
     p = re.sub(r'1e-0(\d)', r'10^{-\1}', p); p = re.sub(r'1e\+0(\d)', lambda m_: '1' if m_.group(1) == '0' else '10^{%s}' % m_.group(1), p)
     return meth, ({'aniso': 'aniso.', 'convdiff': 'conv.-diff.', 'jump': 'jump', 'heatflux': 'heat flux'}[f] + ' ' + p).replace('$$', '')
@@ -31,7 +31,7 @@ for i, k in enumerate(keys):
     for m in MS:
         o = U.get((k, m))
         if o: b = min((o[q] for q in ('E', 'blk') if 'rho' in o.get(q, {})), key=lambda s: (its(s) * s['W'], s['rho'])); B[(k, m)] = dict(tw=b)
-    for lab, D in (('none', U), ('$.005$', F5), ('$.001$', F1), ('ML-$E_\\mathrm{best}$', B)):
+    for lab, D in (('none', U), ('$.005$', F5), ('$.001$', F1), ('pyamg-best', B)):
         r = row(D, k)
         if r is None: continue
         L.append('%s & %s & %s & %s & %s & %s \\\\' % (meth if first else '', p if first else '', lab, ' & '.join(r[0]), r[1], r[2])); first = False
