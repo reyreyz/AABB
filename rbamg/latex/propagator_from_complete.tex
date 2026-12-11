@@ -201,44 +201,57 @@ the spectral radius does not decrease monotonically as more terms are retained.}
 Since only the full sums are exact, the question is which terms to retain for a given cost. Every memory term of power $m$ and every closure
 term of power $jk$ is evaluated by repeated application of $\bar QTQ$ to stored differences of iterates, and the powers can be generated once
 and shared. We therefore measure the cost of a choice by the number of applications of $\bar QTQ$ per cycle, i.e.\ by the highest retained power
-plus one; the $k$ relaxation steps are common to all choices. For a budget of $B$ applications every term with power at most $B-1$ is
-available, separately for the interpolation and for the coarse equation, and we seek the choice with the smallest spectral radius of
-\eqref{eq:E}.
+plus one, in addition to the $k$ relaxation steps. For a budget of $B$ applications every term with power at most $B-1$ is available,
+separately for the interpolation and for the coarse equation, and we seek the choice with the smallest spectral radius of \eqref{eq:E}.
+
+One family of choices can be evaluated in closed form. Group the terms of \eqref{eq:identity} in blocks, the $j$-th block consisting of the
+memory terms with $jk\le m<(j+1)k$ and, for $j\ge1$, the closure term of power $jk$. By \eqref{eq:interp} the block $j=0$ adds up to
+$\bar QT^k-(\bar QTQ)^k\bar Q$, and the block $j\ge1$ to $(\bar QTQ)^{jk}\bigl[I-(\bar QTQ)^k\bigr]\bar Q$. If the first $a$ blocks are
+retained in both places, the omitted terms therefore add up to $(\bar QTQ)^{ak}\bar Q$, while the prolongation is the $P'$ of $ak$ steps, and
+\begin{equation}\label{eq:blocks}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P'_{ak}\bigl(R\Ah P'_{ak}\bigr)^{-1}R\Ah\Bigr)Q(\bar QTQ)^{ak}\bar Q,\qquad
+P'_{ak}=P+\sum_{m=0}^{ak-1}Q(\bar QTQ)^m\bar QTP .
+\end{equation}
+This is the non-Markovian propagator for $ak$ relaxation steps, obtained here from $k$ steps: the closure terms replace the missing steps by
+applications of $\bar QTQ$ to the stored history. By \S5 it is also the propagator of the Markovian cycle with $ak$ projected sweeps
+$(I-\QQ\Ah)^{ak}$ and prolongation $P'_{ak}$, which needs no history and no full relaxation step at all.
 
 The search was carried out for five problems of size $n=16^2$: rotated and grid-aligned anisotropic diffusion, a checkerboard coefficient,
 and convection--diffusion with recirculating and with constant wind. The basis is that of classical Ruge--St\"uben coarsening: $P$ is its
 interpolation, $Q$ consists of the unit vectors at the $\mathcal F$ points, and $\widehat R$ is its restriction, so that $R=\widehat RM^{-1}$;
 the relaxation is forward Gauss--Seidel with $k=2$. With the same terms in both places all choices were examined; with separate choices, all
 of them up to a budget of five and a local search with single-term changes beyond. The cost of setting up the denser prolongation is not
-counted.
+counted. Two references are given: the Markovian cycle with $k+B$ relaxation steps, and the Markovian cycle with $B+k$ projected sweeps and
+prolongation $P'_{B+k}$, which costs the same if a full relaxation step is counted as one application of $\bar QTQ$.
 
 \begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{\input{data/subset_table.tex}}
-\caption*{\footnotesize Spectral radius of \eqref{eq:E} against the cost $B$ (applications of $\bar QTQ$ per cycle), $n=16^2$, $k=2$.
-\emph{First powers}: memory terms $m<B$, no closure term (for $B=k$ the non-Markovian scheme). \emph{All terms}: every term of power $\le B-1$,
-the same in both places. \emph{Best}: best choice found. \emph{Extra sweeps}: the Markovian cycle with $k+B$ relaxation steps, an application of
-$\bar QTQ$ being counted as one step. Last column: the best choice, written once if it is the same in both places and as interpolation ($I$)
-and coarse equation ($C$) otherwise.}
+\caption*{\footnotesize Spectral radius of \eqref{eq:E} against the cost $B$ (applications of $\bar QTQ$ per cycle, in addition to $k=2$
+relaxation steps), $n=16^2$. \emph{First powers}: memory terms $m<B$, no closure term. \emph{All terms}: every term of power $\le B-1$, the same
+in both places; for even $B$ this is \eqref{eq:blocks}. \emph{Best}: best choice found. \emph{Twin, $B+k$ sweeps}: projected sweeps with
+$P'_{B+k}$, i.e.\ \eqref{eq:blocks} with $ak=B+k$. \emph{Extra sweeps}: the Markovian cycle with $k+B$ relaxation steps. Last column: the best
+choice, written once if it is the same in both places and as interpolation ($I$) and coarse equation ($C$) otherwise.}
 \end{table}
 
-Three facts stand out. First, the gain comes from the closure terms. Without them, retaining more memory terms beyond $m=k-1$ changes almost nothing:
-once $m=k-1$ is included the column of first powers stays at the level of the non-Markovian scheme. As soon as the first closure term becomes
-available ($B=3$ for $k=2$) the spectral radius falls, by factors of 2.6 (rotated anisotropy), 10 (recirculating wind), 21 (constant wind) and
-65 (checkerboard) against the best choice at $B=2$, and every best choice from then on contains it. In the language of \S5 the
-compatible-relaxation term, which the non-Markovian scheme discards, is precisely what the cheapest closure term begins to restore.
+Three facts stand out. First, within the family the gain comes from the closure terms. Without them, retaining more memory terms beyond
+$m=k-1$ changes almost nothing: once $m=k-1$ is included the column of first powers stays at the level of the non-Markovian scheme. Every best
+choice from $B=3$ on contains the first closure term, and the best choice is nearly always the obvious one, all available terms in both places.
+The exceptions omit one or two memory terms or choose the two places differently; they improve on retaining everything by at most a factor of 20
+(checkerboard, $B=5$) and otherwise by less than 5. By \eqref{eq:blocks}, retaining everything is, for $B$ a multiple of $k$, exactly the
+non-Markovian scheme with $B$ steps.
 
-Second, the best choice is nearly always the obvious one: all available terms, in both places. The exceptions omit one or two memory
-terms ($m=2$ or $m=4$ for the rotated anisotropy and for the checkerboard, $m=3$ for constant wind at $B=4$) or choose the two places
-differently;
-they improve on retaining everything by at most a factor of 20 at $B=5$ for the checkerboard ($1.2\cdot10^{-5}$ against $2.4\cdot10^{-4}$),
-and otherwise by less than a factor of 5. The search thus confirms that the truncation should follow the order of the expansion, with the
-closure terms counted at their power $jk$.
+Second, against the Markovian cycle with the same number of full relaxation steps the family wins by large factors on four problems: at $B=6$
+by 9 (rotated anisotropy), $5\cdot10^4$ (checkerboard), 130 (recirculating wind) and 50 (constant wind).
 
-Third, spending the budget on the terms is much better than spending it on more relaxation, except in one case. At $B=6$ the spectral radius is
-smaller than that of the Markovian cycle with $k+B$ steps by a factor of 9 for the rotated anisotropy, of $5\cdot10^4$ for the checkerboard, of
-130 for recirculating and of 50 for constant wind. For grid-aligned anisotropy, on which point relaxation and classical coarsening do not match,
-the terms gain little ($0.674$ against $0.881$) and extra steps are slightly better ($0.634$). Here also truncating the memory without closure is
-unstable: retaining $m=0$ alone, or $m=0,1$, gives spectral radii of 3.0 and 16.6, larger than the Markovian one. The choice of terms cannot
-compensate for a coarse space that the relaxation does not complement.\footnote{Script \texttt{rbamg/subset\_search.py}, results in
-\texttt{rbamg/subset\_search\_m16.json} and \texttt{.log}; table generated by \texttt{rbamg/make\_subset\_table.py}.}
+Third, and decisively, the family does not beat its own Markovian twin at equal cost. The cycle with $B+k$ projected sweeps and $P'_{B+k}$ has
+the smaller spectral radius in 18 of the 20 comparisons with $B\ge3$, by factors up to 25 (constant wind, $B=6$: $2.1\cdot10^{-6}$ against
+$5.3\cdot10^{-5}$); only on the checkerboard at $B=3$ and $B=5$ is the best choice better, by factors of 1.2 and 4.9. The $k$ full relaxation
+steps, whose history the truncated schemes exploit, are worth less than the same number of applications of $\bar QTQ$ spent on projected sweeps.
+At fixed cost the optimal member of the family is thus, up to these exceptions, the block-complete truncation \eqref{eq:blocks}, and the
+cheapest way to realize it is the Markovian twin: projected sweeps and the prolongation built from the memory terms. For grid-aligned
+anisotropy, on which point relaxation and classical coarsening do not match, no choice helps much ($0.674$ against the Markovian $0.881$, and
+$0.60$ for the twin at $B=6$), and truncating the memory without closure is unstable: $m=0$ alone, or $m=0,1$, gives spectral radii of 3.0 and
+16.6.\footnote{Scripts \texttt{rbamg/subset\_search.py}, \texttt{rbamg/subset\_vs\_twin.py} and \texttt{rbamg/closure\_equiv\_check.py}
+(which verifies \eqref{eq:blocks} to $10^{-12}$); results in \texttt{rbamg/subset\_search\_m16.json}; table generated by
+\texttt{rbamg/make\_subset\_table.py}.}
 \end{document}
