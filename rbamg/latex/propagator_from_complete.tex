@@ -1,7 +1,8 @@
 \documentclass[10pt]{article}
 \usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
-\usepackage{amsmath,amssymb,lmodern}
+\usepackage{amsmath,amssymb,lmodern,booktabs,graphicx}
 \usepackage[T1]{fontenc}
+\usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\vv}[1]{\boldsymbol{#1}}
 \newcommand{\Ah}{\widehat{A}}
@@ -195,4 +196,49 @@ expansion of the complete scheme; only the full sums give an exact method for ar
 works only from the iterates (script \texttt{rbamg/series\_propagator\_check.py}; nonsymmetric matrix, $n=14$, $n_c=5$, $k=3$, series cut at
 $m=400$ with $\rho(\bar QTQ)=0.68$). For arbitrary retained sets the differences are below $2\cdot10^{-13}$. For such an arbitrary basis and $R$
 the spectral radius does not decrease monotonically as more terms are retained.}
+
+\section{Choice of terms at fixed cost}
+Since only the full sums are exact, the question is which terms to retain for a given cost. Every memory term of power $m$ and every closure
+term of power $jk$ is evaluated by repeated application of $\bar QTQ$ to stored differences of iterates, and the powers can be generated once
+and shared. We therefore measure the cost of a choice by the number of applications of $\bar QTQ$ per cycle, i.e.\ by the highest retained power
+plus one; the $k$ relaxation steps are common to all choices. For a budget of $B$ applications every term with power at most $B-1$ is
+available, separately for the interpolation and for the coarse equation, and we seek the choice with the smallest spectral radius of
+\eqref{eq:E}.
+
+The search was carried out for five problems of size $n=16^2$: rotated and grid-aligned anisotropic diffusion, a checkerboard coefficient,
+and convection--diffusion with recirculating and with constant wind. The basis is that of classical Ruge--St\"uben coarsening: $P$ is its
+interpolation, $Q$ consists of the unit vectors at the $\mathcal F$ points, and $\widehat R$ is its restriction, so that $R=\widehat RM^{-1}$;
+the relaxation is forward Gauss--Seidel with $k=2$. With the same terms in both places all choices were examined; with separate choices, all
+of them up to a budget of five and a local search with single-term changes beyond. The cost of setting up the denser prolongation is not
+counted.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{data/subset_table.tex}}
+\caption*{\footnotesize Spectral radius of \eqref{eq:E} against the cost $B$ (applications of $\bar QTQ$ per cycle), $n=16^2$, $k=2$.
+\emph{First powers}: memory terms $m<B$, no closure term (for $B=k$ the non-Markovian scheme). \emph{All terms}: every term of power $\le B-1$,
+the same in both places. \emph{Best}: best choice found. \emph{Extra sweeps}: the Markovian cycle with $k+B$ relaxation steps, an application of
+$\bar QTQ$ being counted as one step. Last column: the best choice, written once if it is the same in both places and as interpolation ($I$)
+and coarse equation ($C$) otherwise.}
+\end{table}
+
+Three facts stand out. First, the gain comes from the closure terms. Without them, retaining more memory terms beyond $m=k-1$ changes almost nothing:
+once $m=k-1$ is included the column of first powers stays at the level of the non-Markovian scheme. As soon as the first closure term becomes
+available ($B=3$ for $k=2$) the spectral radius falls, by factors of 2.6 (rotated anisotropy), 10 (recirculating wind), 21 (constant wind) and
+65 (checkerboard) against the best choice at $B=2$, and every best choice from then on contains it. In the language of \S5 the
+compatible-relaxation term, which the non-Markovian scheme discards, is precisely what the cheapest closure term begins to restore.
+
+Second, the best choice is nearly always the obvious one: all available terms, in both places. The exceptions omit one or two memory
+terms ($m=2$ or $m=4$ for the rotated anisotropy and for the checkerboard, $m=3$ for constant wind at $B=4$) or choose the two places
+differently;
+they improve on retaining everything by at most a factor of 20 at $B=5$ for the checkerboard ($1.2\cdot10^{-5}$ against $2.4\cdot10^{-4}$),
+and otherwise by less than a factor of 5. The search thus confirms that the truncation should follow the order of the expansion, with the
+closure terms counted at their power $jk$.
+
+Third, spending the budget on the terms is much better than spending it on more relaxation, except in one case. At $B=6$ the spectral radius is
+smaller than that of the Markovian cycle with $k+B$ steps by a factor of 9 for the rotated anisotropy, of $5\cdot10^4$ for the checkerboard, of
+130 for recirculating and of 50 for constant wind. For grid-aligned anisotropy, on which point relaxation and classical coarsening do not match,
+the terms gain little ($0.674$ against $0.881$) and extra steps are slightly better ($0.634$). Here also truncating the memory without closure is
+unstable: retaining $m=0$ alone, or $m=0,1$, gives spectral radii of 3.0 and 16.6, larger than the Markovian one. The choice of terms cannot
+compensate for a coarse space that the relaxation does not complement.\footnote{Script \texttt{rbamg/subset\_search.py}, results in
+\texttt{rbamg/subset\_search\_m16.json} and \texttt{.log}; table generated by \texttt{rbamg/make\_subset\_table.py}.}
 \end{document}
