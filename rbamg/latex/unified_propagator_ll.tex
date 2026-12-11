@@ -1,0 +1,160 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Ah}{\widehat{A}}
+\newcommand{\QQ}{\mathcal{Q}}
+\newcommand{\Sp}{\sideset{}{'}\sum_{\ell}}
+\newcommand{\Spp}{\sideset{}{''}\sum_{\ell}}
+\newcommand{\CR}{Q(\bar QTQ)^k\bar Q}
+\numberwithin{equation}{section}
+\renewcommand{\thesection}{\S\arabic{section}.}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{2.2ex plus .5ex}{1ex}{\normalfont\large\bfseries\centering}}
+\makeatother
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\setlength{\parindent}{1.2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Two-level propagators with truncated memory}
+\end{center}
+\vspace{.6em}
+
+\section{The exact relations}
+Let the error after $\ell$ relaxation steps be $\vv e^{(\ell)}=T^{\ell}\vv e^{(0)}$, with $T=I-\Ah$, and let it be split by the basis
+$[P\;Q]$ and its dual $[\bar P;\bar Q]$ into $\vv e^{(\ell)}_\sigma=\bar P\vv e^{(\ell)}$ and $\vv e^{(\ell)}_\phi=\bar Q\vv e^{(\ell)}$. Every
+two-level scheme of the Markovian, semi-Markovian, non-Markovian or complete type is obtained from three exact relations by discarding some of
+their terms. We begin by writing them down in operator form, since it is in this form that the propagator is most easily assembled.
+
+The first is the non-Markovian expansion
+\begin{equation}\label{eq:nm}
+\vv e^{(k)}=\sum_{\ell=0}^{k}P^{(\ell)}\vv e^{(k-\ell)}_\sigma+Q(\bar QTQ)^k\vv e^{(0)}_\phi,
+\qquad P^{(0)}=P,\quad P^{(\ell)}=Q(\bar QTQ)^{\ell-1}\bar QTP\ \ (\ell\ge1).
+\end{equation}
+Since $\vv e^{(k-\ell)}_\sigma=\bar PT^{k-\ell}\vv e^{(0)}$, it holds for every $\vv e^{(0)}$, and is therefore the identity
+\begin{equation}\label{eq:Tk}
+T^k=\sum_{\ell=0}^{k}P^{(\ell)}\bar PT^{k-\ell}+\CR .
+\end{equation}
+The right-hand side of \eqref{eq:Tk} consists of $k+1$ memory terms and one compatible-relaxation term; the latter is the only one that
+cannot be computed from coarse values.
+
+The second is the exact coarse equation, obtained by applying $R\Ah$ to \eqref{eq:nm} and using $\Ah\vv e^{(k)}=\widehat{\vv r}^{(k)}$:
+\begin{equation}\label{eq:coarse}
+\sum_{\ell=0}^{k}A^{(\ell)}_\sigma\vv e^{(k-\ell)}_\sigma=\widehat{\vv r}^{(k)}_\sigma+\vv\eta^{(k)},
+\qquad A^{(\ell)}_\sigma=R\Ah P^{(\ell)},\quad \vv\eta^{(k)}=-R\Ah\,\CR\,\vv e^{(0)}.
+\end{equation}
+
+The third consists of the shift relations. Since $\vv e^{(\ell)}-\vv e^{(k)}=\vv x^{(k)}-\vv x^{(\ell)}$, the earlier coarse and fine
+components are known as soon as the latest ones are:
+\begin{equation}\label{eq:shift}
+\vv e^{(\ell)}_\sigma=\vv e^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(\ell)}_\sigma,\qquad
+\vv e^{(0)}_\phi=\vv e^{(k)}_\phi+\vv x^{(k)}_\phi-\vv x^{(0)}_\phi .
+\end{equation}
+These relations involve no approximation. A scheme, however, uses them for its approximations $\vv\epsilon$ in place of the errors $\vv e$;
+because \eqref{eq:shift} is exact, the error committed is then the same at every iteration,
+\begin{equation}\label{eq:sameerr}
+\vv e^{(\ell)}_\sigma-\vv\epsilon^{(\ell)}_\sigma=\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma,\qquad
+\vv e^{(0)}_\phi-\vv\epsilon^{(0)}_\phi=\vv e^{(k)}_\phi-\vv\epsilon^{(k)}_\phi .
+\end{equation}
+
+\section{Truncation of the memory}
+Suppose first that the compatible-relaxation term is discarded, both in the interpolation and in the coarse equation, and that of the memory
+terms only some are retained. The interpolation may retain different terms from the coarse equation. We denote by $\sum'_\ell$ the sum over the memory
+terms retained in the interpolation, and by $\sum''_\ell$ the sum over those retained in the coarse equation; the term $\ell=0$ is retained in both,
+for otherwise the coarse equation would not determine $\vv\epsilon^{(k)}_\sigma$. The scheme then solves
+\begin{equation}\label{eq:scheme}
+\Spp A^{(\ell)}_\sigma\vv\epsilon^{(k-\ell)}_\sigma=\widehat{\vv r}^{(k)}_\sigma,\qquad
+\vv\epsilon^{(k)}=\Sp P^{(\ell)}\vv\epsilon^{(k-\ell)}_\sigma ,
+\end{equation}
+where the earlier $\vv\epsilon^{(\ell)}_\sigma$ are expressed through $\vv\epsilon^{(k)}_\sigma$ by the first relation \eqref{eq:shift}.
+
+The remaining error is found by subtracting the interpolation \eqref{eq:scheme} from \eqref{eq:nm}. By \eqref{eq:sameerr} each retained term
+contributes the same coarse error, and the terms not retained, together with the compatible-relaxation term, are by \eqref{eq:Tk} what is left
+of $T^k$ when the retained ones are taken away. Hence
+\begin{equation}\label{eq:interr}
+\vv e^{(k)}-\vv\epsilon^{(k)}=\Bigl(T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}\Bigr)\vv e^{(0)}
++\Bigl(\Sp P^{(\ell)}\Bigr)\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr).
+\end{equation}
+In the same way, subtracting the coarse equation \eqref{eq:scheme} from \eqref{eq:coarse}, we find that the memory terms not retained and the
+noise combine, again by \eqref{eq:Tk}, into
+\begin{equation}\label{eq:coarseerr}
+R\Ah\Bigl(\Spp P^{(\ell)}\Bigr)\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr)
+=-R\Ah\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}\Bigr)\vv e^{(0)} .
+\end{equation}
+Eliminating the coarse error between \eqref{eq:interr} and \eqref{eq:coarseerr}, we obtain the two-level error propagator
+\begin{equation}\label{eq:E}
+\boxed{\begin{aligned}\vv e^{(k)}_{\mathrm{TG}}={}&T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}\\
+&-\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}\Bigr).\end{aligned}}
+\end{equation}
+The first two terms are what the interpolation omits; the last term is the coarse correction, which acts on what the coarse equation omits.
+Nothing in the derivation depends on the retained terms entering with unit coefficients: if each is multiplied by an arbitrary number, the
+same numbers appear in the corresponding places of \eqref{eq:E}.\footnote{The numbers may differ between the interpolation and the coarse
+equation, and may even be matrices acting on the coarse components.}
+
+\section{Closure of the compatible-relaxation term}
+The compatible-relaxation term can be retained only if $\vv e^{(0)}_\phi$ is replaced by an approximation. The second relation
+\eqref{eq:shift} supplies one: $\vv\epsilon^{(0)}_\phi=\vv\epsilon^{(k)}_\phi+\vv x^{(k)}_\phi-\vv x^{(0)}_\phi$, with
+$\vv\epsilon^{(k)}_\phi=\bar Q\vv\epsilon^{(k)}$. Let the term $Q(\bar QTQ)^k\vv\epsilon^{(0)}_\phi$ be added to the interpolation
+\eqref{eq:scheme}, and $R\Ah Q(\bar QTQ)^k\vv\epsilon^{(0)}_\phi$ to the left-hand side of its coarse equation. By the second relation
+\eqref{eq:sameerr} the fine error so committed is $\bar Q(\vv e^{(k)}-\vv\epsilon^{(k)})$, i.e.\ it is a part of the very error being
+sought. Equations \eqref{eq:interr} and \eqref{eq:coarseerr} therefore acquire on the right the terms
+$-\CR\,\vv e^{(0)}+\CR\,(\vv e^{(k)}-\vv\epsilon^{(k)})$ and $R\Ah\,\CR\,\vv e^{(0)}-R\Ah\,\CR\,(\vv e^{(k)}-\vv\epsilon^{(k)})$
+respectively, and the elimination now gives an implicit relation for the propagator. Solving it, we have
+\begin{multline}\label{eq:Eclosed}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl[I-\CR+\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah\,\CR\Bigr]^{-1}\\
+\times\Bigl[T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}-\CR\\
+-\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah
+\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}-\CR\Bigr)\Bigr].
+\end{multline}
+If the closure is used in the interpolation only, the two terms $\CR$ standing outside the coarse correction are kept and the two inside it
+are omitted; if it is used in the coarse equation only, the reverse. When it is used in neither, the first factor becomes the unit matrix and
+\eqref{eq:Eclosed} reduces to \eqref{eq:E}. Formula \eqref{eq:Eclosed} is the most general propagator that can be built from the relations of
+\S1: each of its terms corresponds to one term of \eqref{eq:Tk} either retained or discarded, in the interpolation and in the coarse equation
+separately.\footnote{Both \eqref{eq:E} and \eqref{eq:Eclosed} were verified against an implementation that works only from the iterates
+$\vv x^{(\ell)}$ (script \texttt{rbamg/unified\_propagator\_check.py}); for a nonsymmetric matrix with $n=14$, $n_c=5$, $k=3$ and arbitrary
+retained terms and coefficients the two agree to within $2\cdot10^{-15}$.}
+
+\section{Particular cases}
+If only the term $\ell=0$ is retained in both places, then $\sum'_\ell P^{(\ell)}\bar PT^{k-\ell}=P\bar PT^k$ and, since $P(R\Ah P)^{-1}R\Ah$
+leaves $P$ unchanged, the two terms $P\bar PT^k$ in \eqref{eq:E} cancel. There remains the Markovian propagator
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
+\end{equation}
+
+If all memory terms are retained in the interpolation and only $\ell=0$ in the coarse equation, the first bracket of \eqref{eq:E} is, by
+\eqref{eq:Tk}, the compatible-relaxation term alone, and $T^k-P\bar PT^k=\QQ T^k$. With $P'=\sum_{\ell=0}^{k}P^{(\ell)}$,\footnote{The
+paper writes $P'=\sum_{\ell=0}^{k}P^{(\ell+1)}$, with the index shifted by one, and in the Markovian section gives
+$P^{(\ell+1)}=(\bar QTQ)^{\ell-1}\bar Q\Ah P$ without the factor $Q$ and the sign. With $P^{(\ell)}$ as in \eqref{eq:nm} the consistent form
+is the one used here; it is this form that reproduces the non-Markovian propagator below.}
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\CR-P'(R\Ah P)^{-1}R\Ah\,\QQ T^k .
+\end{equation}
+When $R\Ah\QQ=0$ the coarse operators $A^{(\ell)}_\sigma$ with $\ell\ge1$ vanish, the choice of terms in the coarse equation becomes
+immaterial, and the last term drops out: this is the semi-Markovian propagator $\CR$. For $R\Ah\QQ\neq0$ the scheme is not exact on the
+coarse components, and the second term need not be small.
+
+If all memory terms are retained in both places, both brackets of \eqref{eq:E} reduce to the compatible-relaxation term, and
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)\CR ,
+\end{equation}
+the non-Markovian propagator. If in addition the closure of \S3 is used in both places, the second factor of \eqref{eq:Eclosed} vanishes
+identically, and $\vv e^{(k)}_{\mathrm{TG}}=0$: this is the complete scheme, exact for any transfer operators. The factor
+$[I-(\bar QTQ)^k]^{-1}$ that appears in it comes from the first factor of \eqref{eq:Eclosed}.
+
+The non-Markovian propagator is also the propagator of a Markovian cycle. The projected sweep $\vv x\leftarrow\vv x+\QQ M\vv r$ has the error
+propagator $I-\QQ\Ah$; it leaves $\vv e_\sigma$ unchanged and acts on $\vv e_\phi$ as $\bar QT$ does, so that $k$ such sweeps give
+$(I-\QQ\Ah)^k=P'\bar P+\CR$. Since $P'(R\Ah P')^{-1}R\Ah$ leaves $P'$ unchanged, the Petrov--Galerkin coarse correction with $P'$, applied after
+these sweeps, gives exactly the non-Markovian propagator.
+
+Finally, retaining all memory terms in the coarse equation and only $\ell=0$ in the interpolation gives
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\QQ T^k-P(R\Ah P')^{-1}R\Ah\,\CR ,
+\end{equation}
+a scheme with the non-Markovian coarse operator and Markovian interpolation. Retaining in both places the terms up to some $\ell=m$ gives a
+family that passes from the Markovian ($m=0$) to the non-Markovian ($m=k$) propagator. It should be noted that for an arbitrary $R$ the
+spectral radius along this family need not decrease monotonically; in the example of the preceding footnote it is $0.010$, $0.003$, $0.011$
+and $0.003$ for $m=0,\dots,3$, and the scheme with all memory in the interpolation alone is worse than the Markovian one ($0.030$ against
+$0.010$).
+\end{document}
