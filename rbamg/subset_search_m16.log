@@ -19,3 +19,4 @@
   B=1: first B powers 0.125 | all terms<=B-1 0.125 | best same 0.125 {m0} | best separate 0.125 I={m0} C={m0} (exhaustive) | Markovian k+B sweeps 0.594  [0s]
   B=2: first B powers 0.063 | all terms<=B-1 0.063 | best same 0.063 {m0,m1} | best separate 0.053 I={} C={m0,m1} (exhaustive) | Markovian k+B sweeps 0.594  [1s]
   B=3: first B powers 0.066 | all terms<=B-1 0.004 | best same 0.003 {m0,m1,c1} | best separate 0.001 I={m0,m1,c1} C={m0,m1,m2,c1} (exhaustive) | Markovian k+B sweeps 0.594  [5s]
+  B=4: first B powers 0.066 | all terms<=B-1 0.004 | best same 0.003 {m0,m1,c1} | best separate 0.001 I={m0,m1,c1} C={m0,m1,m2,c1} (exhaustive) | Markovian k+B sweeps 0.594  [17s]
