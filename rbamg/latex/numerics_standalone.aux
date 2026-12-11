@@ -1,0 +1,114 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Numerical examples}{1}{}\protected@file@percent }
+\newlabel{sec:numerics}{{1}{1}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Work and stopping rules.}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Model problems}{2}{}\protected@file@percent }
+\newlabel{sec:num-problems}{{1.1}{2}{}{}{}}
+\newlabel{eq:cd}{{1}{2}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Grid and scaling.}{2}{}\protected@file@percent }
+\newlabel{eq:peclet}{{2}{2}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{First-order upwind (Example 1).}{2}{}\protected@file@percent }
+\newlabel{eq:upwind-stencil}{{3}{2}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Centered differences (Examples 2 and 3).}{3}{}\protected@file@percent }
+\newlabel{eq:centered-stencil}{{4}{3}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Jacobi on a constant flow.}{3}{}\protected@file@percent }
+\newlabel{eq:jacobi-spectrum}{{5}{3}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Velocity fields.}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Mathematical forms}{3}{}\protected@file@percent }
+\newlabel{sec:num-forms}{{1.2}{3}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Notation.}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Velocity fields and discretizations. All fields are divergence-free.}}{4}{}\protected@file@percent }
+\newlabel{tab:flows}{{1}{4}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.1}The examples as truncations of one expansion}{4}{}\protected@file@percent }
+\newlabel{sec:form-terms}{{1.2.1}{4}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{The complete expansion.}{4}{}\protected@file@percent }
+\newlabel{eq:complete-identity}{{6}{4}{}{}{}}
+\newlabel{eq:trunc-E}{{7}{4}{}{}{}}
+\newlabel{eq:trunc-markov}{{8}{4}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{The fixed-cost optimum.}{4}{}\protected@file@percent }
+\newlabel{eq:block-twin}{{9}{4}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{When the history pays.}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The examples as truncations of \eqref  {eq:complete-identity}. ``Equal-cost'' is the Markovian cycle that realizes the same kept terms without history.}}{5}{}\protected@file@percent }
+\newlabel{tab:terms}{{2}{5}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.2}Example 1: N with injections and F-relaxation is its own Markovian twin}{5}{}\protected@file@percent }
+\newlabel{sec:form-twin}{{1.2.2}{5}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Operators.}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The history vanishes.}{5}{}\protected@file@percent }
+\newlabel{eq:twin-update}{{10}{5}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{The interpolation is $k$ relaxation sweeps on $W$.}{6}{}\protected@file@percent }
+\newlabel{eq:twin-W}{{11}{6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Fewer interpolation sweeps than smoothing sweeps.}{6}{}\protected@file@percent }
+\newlabel{eq:twin-dP}{{12}{6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Numerical check.}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Example 1, two-level check of \eqref  {eq:twin-update}--\eqref  {eq:twin-dP} (stagnation flow, $m=20$).}}{6}{}\protected@file@percent }
+\newlabel{tab:twin-check}{{3}{6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Markovian reference M.}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.3}Example 2: semi-Markovian S, memory in the interpolation only}{6}{}\protected@file@percent }
+\newlabel{sec:form-semi}{{1.2.3}{6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Operators.}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{S}{6}{}\protected@file@percent }
+\newlabel{eq:ES}{{13}{6}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Markovian references}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Identity.}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.4}Example 3: true N, history in the coarse right-hand side and the interpolation}{7}{}\protected@file@percent }
+\newlabel{sec:form-trueN}{{1.2.4}{7}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Operators.}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error operators}{7}{}\protected@file@percent }
+\newlabel{eq:EN}{{14}{7}{}{}{}}
+\newlabel{eq:Etwin}{{15}{7}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Identity (simplest Markovian rewrite).}{7}{}\protected@file@percent }
+\newlabel{eq:MJF}{{16}{7}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Example 3b, untruncated level 0.}{7}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces (Example 1) Relaxation-built interpolation with injection restriction.}}{8}{}\protected@file@percent }
+\newlabel{alg:twin}{{1}{8}{}{}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces (Example 2) Semi-Markovian V-cycle (parametrized Algorithm~7.2).}}{8}{}\protected@file@percent }
+\newlabel{alg:semi}{{2}{8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Multilevel algorithms}{8}{}\protected@file@percent }
+\newlabel{sec:num-alg}{{1.3}{8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Numerical results}{8}{}\protected@file@percent }
+\newlabel{sec:num-results}{{1.4}{8}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.1}Example 1: the Markovian twin (upwind transport)}{8}{}\protected@file@percent }
+\newlabel{sec:num-twin}{{1.4.1}{8}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Problems.}{8}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces (Examples 3a and 3b) Non-Markovian V-cycle (Algorithm~7.3 family).}}{9}{}\protected@file@percent }
+\newlabel{alg:trueN}{{3}{9}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Configurations.}{9}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Example 1. Total work in WU / cycles to $10^{-10}$ (and operator complexity for the twin). The last column is the cheapest PyAMG solver found for $m\le 720$ (Section~\ref {sec:num-pyamg}); for $m=1440$ and $2880$ only default AIR was run.}}{10}{}\protected@file@percent }
+\newlabel{tab:twin}{{4}{10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Work complexity.}{10}{}\protected@file@percent }
+\newlabel{eq:work-complexity}{{17}{10}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.2}Example 2: semi-Markovian S (centered convection, cell P\'eclet 20)}{10}{}\protected@file@percent }
+\newlabel{sec:num-semi}{{1.4.2}{10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Problems.}{10}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Example 1: total work to residual $10^{-10}$ (a) and work per V-cycle (b) against the number of unknowns, for the twin ($=$ N, fixed configuration) and PyAMG's default AIR, from $m=90$ to $m=2880$.}}{11}{}\protected@file@percent }
+\newlabel{fig:scaling-ex1}{{1}{11}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Example 2. Semi-Markovian S (Algorithm~\ref {alg:semi}), its local twin and the Markovian cycle M on the same hierarchy. Local twin: $k$ F-Jacobi sweeps, coarse correction with $P'$ ($x_F\leftarrow x_F+S_ke$), no full sweeps, history or shift.}}{11}{}\protected@file@percent }
+\newlabel{tab:semi}{{5}{11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Markovian references.}{11}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Example 3a. N, its twin, MJ and MJF on the same hierarchy. ``div.\ ($g$)'': diverges, growth factor $g$ per cycle.}}{12}{}\protected@file@percent }
+\newlabel{tab:trueN-a}{{6}{12}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Equal-cost comparison.}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.3}Example 3: true N}{12}{}\protected@file@percent }
+\newlabel{sec:num-trueN}{{1.4.3}{12}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Example 3a: truncated interpolation (constant flow, cell P\'eclet 6).}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 3b: robust N (recirculating flow, cell P\'eclet 20).}{12}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Example 3b. Robust N and Markovian cycles on the same hierarchy. The $m=1023$ row comes from the development code (same configuration); its work was not recorded. ``div.\ ($g$)'': diverges, growth factor $g$ per cycle.}}{13}{}\protected@file@percent }
+\newlabel{tab:trueN-b}{{7}{13}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.4}All PyAMG solvers: error against work}{13}{}\protected@file@percent }
+\newlabel{sec:num-pyamg}{{1.4.4}{13}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Solvers.}{13}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Total work in WU / cycles to the example's tolerance: our methods and the best run of each PyAMG family. Superscript d: PyAMG's default solver; otherwise one of the 41 configurations. ``div.'': every run diverges; ``setup'': every run breaks down in the setup (singular coarse factor or non-finite entries).}}{14}{}\protected@file@percent }
+\newlabel{tab:pyamg}{{8}{14}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Work count.}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Protocol.}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Example~1 ($m=180$): relative error against work for the twin ($=$ N), M (direct) and the best run of each PyAMG family. Dashed: no run of that family converges.}}{15}{}\protected@file@percent }
+\newlabel{fig:errwork-ex1}{{2}{15}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Example~1, further problems ($m=180$): relative error against work for our cycle (N, the configuration listed in Section~\ref {sec:num-twin}) and the best run of each PyAMG family. Dashed: no run of that family converges.}}{15}{}\protected@file@percent }
+\newlabel{fig:errwork-ex1b}{{3}{15}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Examples~2 and~3 ($m=255$): relative error against work for S, N, MJF and the twin of N, and the best run of each PyAMG family. Dashed: no run of that family converges. Smoothed aggregation and root-node are missing in the panels where all their runs break down in the setup.}}{16}{}\protected@file@percent }
+\newlabel{fig:errwork-ex23}{{4}{16}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.5}Summary}{17}{}\protected@file@percent }
+\newlabel{sec:num-summary}{{1.4.5}{17}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces What each example shows.}}{17}{}\protected@file@percent }
+\newlabel{tab:summary}{{9}{17}{}{}{}}
+\gdef \@abspage@last{17}

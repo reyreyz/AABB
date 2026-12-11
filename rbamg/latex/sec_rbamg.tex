@@ -72,24 +72,29 @@ relaxation. The analysis uses a fixed basis $[P\ \ Q]$ in which $P$ consists of 
 prolongation on its root rows). Then $\bar PP=I$, the dual block of $Q$ is $\bar Q=Q^{\top}$, and $\mathcal Q=I-P\bar P=QQ^{\top}$. The start $P_0$
 differs from this $P$ only in the range of $Q$.
 
-\emph{Step 1: what the baseline neglects.} Let $T=I-\widehat A$, $\widehat A=MA$, be the baseline's relaxation (Gauss--Seidel on $A$). After $k$
-steps the error has the exact non-Markovian expansion
-\[
-\vv{e}^{(k)}=P^{(0)}\vv{e}^{(k)}_{\sigma}+P^{(1)}\vv{e}^{(k-1)}_{\sigma}+\dots+P^{(k)}\vv{e}^{(0)}_{\sigma}+Q(\bar QTQ)^{k}\vv{e}^{(0)}_{\phi},
-\qquad P^{(0)}=P,\quad P^{(\ell+1)}=(\bar QTQ)^{\ell-1}\bar Q\widehat AP\ (\ell>0),
-\]
-and the coarse components satisfy $\sum_{\ell=0}^{k}A_\sigma^{(\ell)}\vv{e}^{(k-\ell)}_{\sigma}=\widehat{\vv{r}}^{(k)}_{\sigma}+\vv{\eta}^{(k)}$ with
-$A_\sigma^{(\ell)}=R\widehat AP^{(\ell)}$ and the noise $\vv{\eta}^{(k)}=-R\widehat AQ(\bar QTQ)^k\vv{e}^{(0)}_{\phi}$. The baseline is the Markovian
-cycle: it keeps only $\ell=0$, with its own $P$ and $R$, and drops the memory and the noise. Classical interpolation approximates $Q^{\top}AP=0$, and
-AIR's restriction approximates $RAQ=0$; neither removes these terms.
+\emph{Step 1: the baseline as a truncation.} Let $T=I-\widehat A$, $\widehat A=MA$, be the baseline's relaxation (Gauss--Seidel on $A$),
+$K=\bar QTQ$ the compatible-relaxation (CR) operator and $W=\bar QTP$ the coupling. After $k$ steps the $\mathcal F$-part of the error is given
+exactly by the complete expansion
+\begin{equation}\label{eq:rb:complete}
+\bar QT^k=\sum_{m=0}^{\infty}K^mW\,\bar PT^{k-1-(m\bmod k)}+\sum_{j=1}^{\infty}K^{jk}\,\bar Q\bigl(I-T^k\bigr).
+\end{equation}
+The memory terms (first sum) act on stored differences of coarse values, and the closure terms (second sum) on the stored difference of
+$\mathcal F$-values. A two-level scheme keeps some terms in the interpolation and some in the coarse equation. Keeping all of them is block
+elimination and converges in one cycle; keeping none is the Markovian cycle. The baseline is the empty truncation with its own $P$ and $R$. Classical
+interpolation approximates $Q^{\top}AP=0$ and AIR's restriction approximates $RAQ=0$, but neither restores the omitted terms.
 
-\emph{Step 2: the Markovian twin.} The non-Markovian scheme keeps every term. It coincides with a Markovian cycle: $k$ projected sweeps
-$\vv{x}\leftarrow\vv{x}+Q\bar QM\vv{r}$, followed by the coarse correction with the interpolation
+\emph{Step 2: the optimum at fixed cost is the Markovian twin.} Group the terms in blocks. Block $j$ consists of the memory terms with
+$jk\le m<(j+1)k$ and, for $j\ge1$, the closure term of power $jk$. Keeping the first $a$ blocks in both places leaves the omitted part
+$K^{ak}\bar Q$, and the propagator is that of the paper's non-Markovian scheme with $ak$ steps. This is also the propagator of a Markovian cycle:
+$ak$ projected sweeps $\vv{x}\leftarrow\vv{x}+Q\bar QM\vv{r}$, followed by the coarse correction with the interpolation
 \[
-P'=P-Q\sum_{\ell=0}^{k-1}(\bar QTQ)^{\ell}\,\bar Q\widehat AP .
+P'=P-Q\sum_{\ell=0}^{ak-1}K^{\ell}\,\bar Q\widehat AP .
 \]
+Measured in applications of $K$, this block truncation is the best choice of terms at fixed cost, up to small factors. Its Markovian form
+needs no history and is cheaper still: on five model problems with a Ruge--St\"uben basis, the twin with as many projected sweeps as the truncated
+scheme spends on applications of $K$ had the smaller factor in 18 of 20 comparisons. The flowed method is this twin; below we write $k$ for $ak$.
 A projected sweep leaves $\bar P\vv{e}$ unchanged and acts on $\bar Q\vv{e}$ as $T$ does, so $k$ of them map $\vv{e}$ to
-$P'\bar P\vv{e}+Q(\bar QTQ)^k\bar Q\vv{e}$, and the coarse correction with $P'$ removes the first term. For Gauss--Seidel ordered $\mathcal F$
+$P'\bar P\vv{e}+QK^k\bar Q\vv{e}$, and the coarse correction with $P'$ removes the first term. For Gauss--Seidel ordered $\mathcal F$
 first, $M$ is block lower triangular, so $Q^{\top}M=M_{\mathit{ff}}Q^{\top}$ with $M_{\mathit{ff}}$ Gauss--Seidel on $Q^{\top}AQ$. The twin sweep is
 therefore the \emph{complement sweep}
 \begin{equation}\label{eq:rb:twin}
@@ -171,6 +176,13 @@ Gauss--Seidel sweep on $Q^{\top}AQ$. Since $\mathcal Q_\tau Q=Q$, this simplifie
 P_{\tau+1}=P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau,
 \end{equation}
 started from $P_0$. Its fixed points satisfy $Q^{\top}AP=0$, so the fixed point is $\widetilde P$ of~\eqref{eq:rb:limitA}.
+Without truncation, $s$ steps give
+\begin{equation}\label{eq:rb:Ps}
+P_s=P_0-Q\sum_{m=0}^{s-1}K^m M_{\mathit{ff}}Q^{\top}AP_0,\qquad K=I-M_{\mathit{ff}}Q^{\top}AQ ,
+\end{equation}
+so a flow step adds one memory power to the interpolation. The same flow on $A^{\top}$ adds one power to the coarse equation through the
+effective restriction. The transfers of $s$ flow steps are thus the truncation of~\eqref{eq:rb:complete} that keeps the memory powers $m<s$ in
+both places.
 After each step every column $p^i_\tau$ is truncated: outside the root rows, entries smaller than the drop tolerance times the column's largest
 magnitude are set to zero. Each row is then rescaled so that $P_\tau$ applied to $\bar P$ of the constant vector keeps its value before truncation.
 This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and, otherwise, its transpose is obtained by the same flow applied to
@@ -283,6 +295,72 @@ solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000
 cycle in work units (sweeps, each counted as one, plus one residual plus the nonzeros of $P$, $R$ and $A_\sigma$ relative to those of $A$); the
 non-convergent SA runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 \end{figure}
+
+\subsubsection{Interpolation powers against sweeps}\label{sec:rb:budget}
+The flowed method spends applications of the CR operator in two places: $s$ flow steps put the memory powers $m<s$ into the transfers
+\eqref{eq:rb:Ps}, and $k$ complement sweeps per cycle apply $K^k$ to the error. We now ask how a budget $s+k$ should be divided between them.
+
+\paragraph{The propagator.} Take $A$ SPD, $R=P_s^{\top}$, the flow without truncation, and $k$ symmetric complement steps before the coarse
+correction; let $M_{\mathit{ff}}$ in~\eqref{eq:rb:Ps} denote that step. Write
+\[
+A_Q=Q^{\top}AQ,\qquad \widehat W=-A_Q^{-1}Q^{\top}AP_0 .
+\]
+Since $\sum_{m\ge0}K^mM_{\mathit{ff}}=A_Q^{-1}$, the flow~\eqref{eq:rb:Ps} differs from the ideal interpolation by the omitted powers:
+\[
+P_s=\widetilde P-QK^s\widehat W,\qquad Q^{\top}AP_s=-A_QK^s\widehat W .
+\]
+In the basis $[\widetilde P\;Q]$ the complement sweep is block diagonal, $T\widetilde P=\widetilde P$ and $TQ=QK$, so
+$T^k=\widetilde P\bar P+QK^k\bar Q$, where $\bar Q$ is the dual block of $Q$ in this basis. Write $\Pi_s$ for the Galerkin coarse correction
+with $P_s$. It annihilates $P_s$, so $(I-\Pi_s)\widetilde P=(I-\Pi_s)QK^s\widehat W$, and
+\[
+E(s,k)=(I-\Pi_s)\,Q\bigl(K^s\widehat W\bar P+K^k\bar Q\bigr).
+\]
+Its non-zero eigenvalues are those of the $n_f\times n_f$ matrix obtained by moving $(I-\Pi_s)Q$ to the right. With $\bar PQ=0$, $\bar QQ=I$,
+$\bar PP_s=I$ and $\bar QP_s=-K^s\widehat W$, this matrix is
+\begin{equation}\label{eq:rb:Xsk}
+X(s,k)=K^k+\bigl(I-K^k\bigr)K^s\,C\,K^{s\top}A_Q,\qquad C=\widehat W\bigl(P_s^{\top}AP_s\bigr)^{-1}\widehat W^{\top}.
+\end{equation}
+Three consequences follow.
+\begin{itemize}
+\item For $s\to\infty$, or for any restriction with $RAQ=0$, the second term vanishes and $\rho(E)=\rho(K)^k$, as in step~3.
+\item The defect of the transfers enters twice, once through $P_s$ and once through $R=P_s^{\top}$. Hence $\rho(E)=\rho(K)^k+O(\|K^s\|^2)$. About
+$s\approx k/2$ flow steps reach the CR factor, and at a fixed budget $s+k$ the sweeps should receive the larger share.
+\item For nonsymmetric $A$ with the flow of $R^{\top}$ on $A^{\top}$, the factor $K^{s\top}$ becomes the $s$-th power of the CR operator of
+$A^{\top}$, and the conclusions are the same.
+\end{itemize}
+Formula~\eqref{eq:rb:Xsk} reproduces the measured factor of the cycle to four digits.\footnote{Script \texttt{rbamg/budget\_formula\_check.py}:
+grid-aligned anisotropy and checkerboard, RS and SA, $n=16^2$, five $(s,k)$ pairs each.}
+
+\paragraph{Measurements.} Table~\ref{tab:rb:budget} gives the two-level factor on the grid $s\in\{0,1,2,3,4,6,8\}$,
+$k\in\{1,2,3,4,6\}$ at $n=32^2$, with the flow both untruncated and truncated by the rule of Table~\ref{tab:rb:rule}
+(script \texttt{rbamg/budget\_study.py}).
+\begin{itemize}
+\item \textbf{Ideal transfers.} The factor is $\rho(K)^k$ in every case.
+\item \textbf{Flow steps needed.} The smallest $s$ that reaches $1.5\rho(K)^k$ is 1--3 for $k=2$, 2--4 for $k=4$ and 3--6 for $k=6$, about $k/2$ as
+predicted. The nonsymmetric transport problem needs one or two steps more.
+\item \textbf{Fixed budget.} At $s+k=6$ the split $(2,4)$ is the best on four of the five convergent pairs, and on the fifth it is within a
+factor 1.6 of the best. At $s+k=8$ the best split is $(2,6)$ or $(4,4)$. Putting the budget into flow steps, $(6,2)$, is always the worst, by
+factors of 5 (SA anisotropy) to $3\cdot10^4$ (SA constant wind).
+\item \textbf{Truncation.} The truncation adds a floor that does not depend on $k$: 0.033, 0.017 and 0.013 on the anisotropic and recirculating
+pairs. By $s=3$ the factor is within 1.5 of this floor. Beyond it, neither flow steps nor complement sweeps help. This is why the rule of Table~\ref{tab:rb:rule}
+uses two to four flow steps, and why sweeps on $A$ are added to act on the part of the error that leaves the range of $Q$.
+\end{itemize}
+Two kinds of pair are not in the table.
+\begin{itemize}
+\item On the checkerboard, recirculating, constant-wind and transport problems under RS, the line-block complement sweep is exact
+($\rho(K)<10^{-10}$), so one flow step reaches the ideal factor.
+\item The SA checkerboard with contrast $10^6$ is the exception to the law. The constant $C$ in~\eqref{eq:rb:Xsk} grows with the contrast, and the
+untruncated flow does not converge for $s\le8$. The truncated flow converges from $s=6$ on (0.021 at $k=6$), because its row rescaling keeps the
+constant exactly interpolated, which no partial sum of~\eqref{eq:rb:Ps} does.
+\end{itemize}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3.2pt}
+\resizebox{\linewidth}{!}{\input{data/budget_table.tex}}
+\caption{Two-level factor of the flowed method against the number $s$ of flow steps (memory powers in the transfers) and the number $k$ of
+symmetric complement steps before the coarse correction, $n=32^2$. $s_{\min}$: smallest $s$ with factor $\le1.5\,\rho(K)^k$ (untruncated flow).
+Middle columns: untruncated flow at a fixed budget $s+k$. Last column: smallest factor over $s$ with the truncated flow at $k=6$. ``pyamg'': the
+baseline as shipped.}\label{tab:rb:budget}
+\end{table}
 
 \subsubsection{Recursion}
 The construction is applied recursively, starting from $A$ and the constant vector. On each level the two-level setup of the baseline is run on the

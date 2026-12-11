@@ -9,15 +9,19 @@
 
 \section{Numerical examples}\label{sec:numerics}
 
-The examples below each isolate one mechanism of the theory.
+The examples below each isolate one mechanism of the theory. Each is a truncation of the complete expansion
+\eqref{eq:complete-identity} (Section~\ref{sec:form-terms}), labelled by the terms it keeps, and each is compared with the Markovian
+cycle that realizes the same terms at equal or lower cost.
 \begin{enumerate}
-  \item \textbf{The Markovian twin of N} (Section~\ref{sec:num-twin}). With injections for all operators and
-    F-relaxation, the history terms of N vanish identically. N becomes a Markovian cycle M$'$ whose interpolation
-    is built by relaxation.
-  \item \textbf{Semi-Markovian S} (Section~\ref{sec:num-semi}). Memory enters only the interpolation of the coarse
-    correction. Without the history shift, S reduces exactly to M$'$, and M$'$ diverges.
-  \item \textbf{True N} (Section~\ref{sec:num-trueN}). The smoother moves the C-values, so the history is non-zero,
-    and it enters both the coarse right-hand side and the interpolation. Two cases:
+  \item \textbf{The Markovian twin of N} (Section~\ref{sec:num-twin}). Kept: memory powers $m<k$ in both places. With
+    injections for all operators and F-relaxation, the history terms of N vanish identically. N becomes a Markovian
+    cycle M$'$ whose interpolation is built by relaxation. This is the fixed-cost optimum \eqref{eq:block-twin} itself.
+  \item \textbf{Semi-Markovian S} (Section~\ref{sec:num-semi}). Kept: memory powers $m<k$ in the interpolation only.
+    Without the history shift, S reduces exactly to M$'$, and M$'$ diverges. Its equal-cost twin uses F-Jacobi
+    sweeps instead of the history.
+  \item \textbf{True N} (Section~\ref{sec:num-trueN}). Kept: memory powers $m<k$ in both places, with $S_k$ truncated.
+    The smoother moves the C-values, so the history is non-zero, and it enters both the coarse right-hand side and the
+    interpolation. Two cases:
     \begin{itemize}
       \item (3a) truncated interpolation, $O(n)$ up to $10^6$ unknowns;
       \item (3b) the robust-N recirculating problem, where every Markovian cycle built on the given smoother and
@@ -178,6 +182,80 @@ smoother does, needs a coarse correction that removes this growth.
   \item In C/F ordering, injection is $P_0=[I;0]$, $Q_0=[0;I]$, $[I\;0]$, $[0\;I]$.
 \end{itemize}
 
+\subsubsection{The examples as truncations of one expansion}\label{sec:form-terms}
+
+\paragraph{The complete expansion.} After $k$ relaxation steps the F-part of the error is given exactly by
+\begin{equation}\label{eq:complete-identity}
+  \Qs T^k=\sum_{m=0}^{\infty}K^mH\,\Ps T^{k-1-(m\bmod k)}+\sum_{j=1}^{\infty}K^{jk}\,\Qs\bigl(I-T^k\bigr).
+\end{equation}
+The first sum contains the \emph{memory terms}. The term of power $m$ is evaluated on the stored C-differences
+$\Ps(x^{(k)}-x^{(i)})$. The second sum contains the \emph{closure terms}, evaluated on the stored F-difference
+$\Qs(x^{(k)}-x^{(0)})$. Keeping every term in the interpolation and in the coarse equation is block elimination of
+$MAe=Mr$, and it converges in one cycle. Every two-level scheme of the paper keeps a subset of the terms.
+\begin{itemize}
+  \item Let $S_I$ be the set of kept powers in the interpolation and $S_C$ the set in the coarse equation.
+  \item Write $P_X=P+Q\sum_{m\in S_X}K^mH$ for $X=I,C$, and $\Delta_X$ for the sum of the terms omitted
+    from \eqref{eq:complete-identity}.
+\end{itemize}
+The two-level propagator is then
+\begin{equation}\label{eq:trunc-E}
+  E=Q\Delta_I-P_I\bigl(\Rh AP_C\bigr)^{-1}\Rh AQ\Delta_C .
+\end{equation}
+If the same terms are kept in both places, this is a Markovian cycle,
+\begin{equation}\label{eq:trunc-markov}
+  E=\bigl(I-\Pi(P_{\mathrm{eff}})\bigr)G_{\mathrm{eff}},\qquad P_{\mathrm{eff}}=P_I,\qquad
+  G_{\mathrm{eff}}=P_{\mathrm{eff}}\Ps T^k+Q\Delta_I .
+\end{equation}
+Its smoother $G_{\mathrm{eff}}$ is defined only up to an operator with range in that of $P_{\mathrm{eff}}$.
+
+\paragraph{The fixed-cost optimum.} Keep the first $a$ blocks, each made of the memory terms with
+$jk\le m<(j+1)k$ and, for $j\ge1$, the closure term of power $jk$. The omitted terms then add up to $K^{ak}\Qs$, and
+\begin{equation}\label{eq:block-twin}
+  E=\bigl(I-\Pi(P'_{ak})\bigr)QK^{ak}\Qs=\bigl(I-\Pi(P'_{ak})\bigr)\bigl(I-Q\Qs MA\bigr)^{ak},\qquad
+  P'_{ak}=P+QS_{ak} .
+\end{equation}
+This is N with $ak$ steps. It is also the \emph{Markovian twin}: $ak$ projected sweeps, the coarse correction with
+$P'_{ak}$, and no history. A search over all subsets at fixed cost, for five problems with a Ruge--St\"uben basis and
+Gauss--Seidel, found that \eqref{eq:block-twin} is the best choice, up to small factors. Moreover, the twin with as
+many projected sweeps as the truncated scheme spends on applications of $K$ beats every subset in 18 of 20 cases.
+
+\paragraph{When the history pays.} The twin is cheaper only when a projected sweep $I-Q\Qs MA$ is local. This holds when
+$Q=Q_0$ and $M$ acts on the F-block: the sweep is then F-relaxation. Memory can win at equal cost in two ways.
+\begin{itemize}
+  \item The basis makes the projected sweep expensive. If $Q$ must satisfy $\Rh AQ=0$ for a general $\Rh$, it spans the range of
+    $I-\Pi(P_0)$, and each projected sweep costs a coarse solve. This is the form $(I-\Pi_RMA)^k\Pi_R$ of \eqref{eq:ES}.
+  \item The kept terms are themselves approximated, which \eqref{eq:trunc-E} does not cover. In Example~3, $S_k$ is
+    replaced by a truncated $\St$. The defect $Q(S_k-\St)$ then multiplies $\Ps T^k$ in N but $\Ps$ in the twin, and
+    only the former is damped by relaxation of the C-values.
+\end{itemize}
+Table~\ref{tab:terms} lists, for each example, the basis, the kept terms, the Markovian form and the Markovian cycle
+of equal or lower cost that it is compared with.
+
+\begin{table}[ht]
+\centering
+\caption{The examples as truncations of \eqref{eq:complete-identity}. ``Equal-cost'' is the Markovian cycle that
+realizes the same kept terms without history.}\label{tab:terms}
+{\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{p{0.07\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.24\textwidth}}
+\toprule
+\raggedright ex. & \raggedright basis, relaxation & \raggedright kept terms & \raggedright Markovian form
+  \eqref{eq:trunc-markov} & \raggedright equal-cost Markovian cycle \tabularnewline
+\midrule
+\raggedright 1 & \raggedright $[P\;Q_0]$, F-relaxation ($\Ps T_F=\Ps$) & \raggedright $m<k$ in both, no closure
+  term (N with $\Ps T_F=\Ps$) & \raggedright $P'$, smoother $T_F^k$ & \raggedright itself: \eqref{eq:block-twin}
+  with $a=1$ \tabularnewline
+\addlinespace
+\raggedright 2 & \raggedright $[P_0\;Q_0]$, Jacobi; $\Rh AQ_0=A_{cf}G^3$ ($=0$ on level~0) & \raggedright $m<k$ in the
+  interpolation; the coarse equation sees $Q$ only through $\Rh AQ_0$ & \raggedright $P'$, smoother: $k$ F-Jacobi sweeps & \raggedright
+  local twin: $k$ F-Jacobi sweeps and $P'$; equal to S on level~0 \tabularnewline
+\addlinespace
+\raggedright 3 & \raggedright $[P_0\;Q_0]$, Jacobi moving the C-values & \raggedright $m<k$ in both, $S_k$ truncated
+  to $\St$ & \raggedright $\Pt$, smoother $\Pt\Ps T^k+Q(S_k-\St)\Ps T^k+QK^k\Qs$ & \raggedright twin ($k$ F-sweeps);
+  MJF ($k$ Jacobi sweeps and F-sweeps) \tabularnewline
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \subsubsection{Example 1: N with injections and F-relaxation is its own Markovian twin}\label{sec:form-twin}
 
 \paragraph{Operators.}
@@ -253,7 +331,7 @@ Its error operator is
 \begin{equation}\label{eq:ES}
   E^S=QK^k\Qs=(\Pi_RT\Pi_R)^k=(I-\Pi_RMA)^k\,\Pi_R .
 \end{equation}
-The last form shows that the Markovian equivalent of S needs $k+1$ coarse solves per cycle.
+In this form a Markovian equivalent of S needs $k+1$ coarse solves per cycle. On level~0, where $\Rh AQ_0=0$, the same propagator is obtained with local sweeps (Section~\ref{sec:num-semi}).
 
 \paragraph{Markovian references} (same $T$ and $\Rh$):
 \[
@@ -482,22 +560,24 @@ differences with $\varepsilon$ chosen so that the cell P\'eclet number is 20. Ja
 $\rho(T)\approx5$--$6$. Algorithm~\ref{alg:semi}.
 
 \begin{table}[t]
-\centering\small
-\caption{Example 2. Semi-Markovian S (Algorithm~\ref{alg:semi}) and the Markovian cycle M on the same hierarchy.}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Example 2. Semi-Markovian S (Algorithm~\ref{alg:semi}), its local twin and the Markovian cycle M on the same hierarchy. Local
+twin: $k$ F-Jacobi sweeps, coarse correction with $P'$ ($x_F\leftarrow x_F+S_ke$), no full sweeps, history or shift.}
 \label{tab:semi}
-\begin{tabular}{llrlrrrl}
+\begin{tabular}{llrlrrrll}
 \toprule
-problem & $m$ & $n$ & S: factor / cycles & WU/cycle & WU total & \opcx & M (same hierarchy) \\
+& & & S & S & S & & local twin & M (same \\
+problem & $m$ & $n$ & factor / cycles & WU/cycle & WU total & \opcx & factor / WU & hierarchy) \\
 \midrule
-constant flow & 127  & 16,129    & 0.010 / 4 & 180 & 722   & 7.95 & \\
-              & 255  & 65,025    & 0.011 / 5 & 190 & 949   & 8.29 & diverges (316) \\
-              & 511  & 261,121   & 0.015 / 5 & 195 & 976   & 8.47 & \\
-              & 1023 & 1,046,529 & 0.036 / 6 & 198 & 1,188 & 8.57 & \\
+constant flow & 127  & 16,129    & 0.010 / 4 & 180 & 722   & 7.95 & 0.010 / 305 &\\
+              & 255  & 65,025    & 0.011 / 5 & 190 & 949   & 8.29 & 0.011 / 398 & div.\ (316)\\
+              & 511  & 261,121   & 0.015 / 5 & 195 & 976   & 8.47 & 0.016 / 407 &\\
+              & 1023 & 1,046,529 & 0.036 / 6 & 198 & 1,188 & 8.57 & 0.049 / 495 &\\
 \midrule
-shear flow    & 127  & 16,129    & 0.010 / 5 & 147 & 736   & 6.44 & \\
-              & 255  & 65,025    & 0.011 / 5 & 154 & 771   & 6.71 & diverges (156) \\
-              & 511  & 261,121   & 0.017 / 5 & 160 & 799   & 6.87 & \\
-              & 1023 & 1,046,529 & 0.053 / 7 & 161 & 1,126 & 6.92 & \\
+shear flow    & 127  & 16,129    & 0.010 / 5 & 147 & 736   & 6.44 & 0.010 / 324 &\\
+              & 255  & 65,025    & 0.011 / 5 & 154 & 771   & 6.71 & 0.011 / 337 & div.\ (156)\\
+              & 511  & 261,121   & 0.017 / 5 & 160 & 799   & 6.87 & 0.022 / 350 &\\
+              & 1023 & 1,046,529 & 0.053 / 7 & 161 & 1,126 & 6.92 & 0.075 / 492 &\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -516,6 +596,16 @@ shear flow    & 127  & 16,129    & 0.010 / 5 & 147 & 736   & 6.44 & \\
 \end{itemize}
 S converges in 4--7 cycles with bounded work per cycle (147--198\,WU) and operator complexity (6.4--8.6) up to $10^6$
 unknowns.
+
+\paragraph{Equal-cost comparison.} On level~0 the greedy F-points are independent, so $A_{ff}$ is diagonal, $G=0$ and
+$\Rh AQ_0=A_{cf}G^3=0$. The basis of S is then the injection basis, and its projected sweep is F-Jacobi, which is local. The
+twin \eqref{eq:block-twin} of S is thus the \emph{local twin}: $k$ F-Jacobi sweeps and the coarse correction with $P'$, without full sweeps, history
+or shift. For $m=31$ and $(\omega,k)=(0.9,2),(0.7,4)$ its two-level propagator equals $E^S$ to a relative difference of $3\cdot10^{-13}$
+(script \texttt{rbamg/semi\_local\_twin\_check.py}). This is cheaper than the form with $k+1$ coarse solves. On the coarse levels $G\ne0$ and
+the two cycles differ. In the V-cycle (Table~\ref{tab:semi}) the local twin needs the same number of cycles up to $10^6$ unknowns and
+$2.3$--$2.4\times$ less work, with a slightly larger factor on the finest grids (0.049 against 0.036 and 0.075 against 0.053 at $m=1023$). The
+history of S therefore buys nothing at equal cost. What S shows is that the amplifying Jacobi iterates can be used at all, by keeping the right
+terms, where every Markovian cycle built on them diverges.
 
 \subsubsection{Example 3: true N}\label{sec:num-trueN}
 
@@ -714,28 +804,38 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
 \subsubsection{Summary}\label{sec:num-summary}
 
 Table~\ref{tab:summary} collects what each example shows.
+Read through the expansion \eqref{eq:complete-identity}, the examples confirm the fixed-cost result of Section~\ref{sec:form-terms}. In every
+example the Markovian cycle that keeps the same terms without history is at least as cheap:
+\begin{itemize}
+  \item Example~1 is that cycle;
+  \item Example~2: its local twin needs 2.3--2.4$\times$ less work;
+  \item Example~3a: MJF needs 30--36\% less;
+  \item Example~3b: the twin needs 4--6$\times$ less.
+\end{itemize}
+The history is needed to use a given amplifying smoother at all, where every Markovian cycle built on that smoother diverges. At equal cost
+it never wins in these examples.
 
 \begin{table}[ht]
 \centering
 \caption{What each example shows.}\label{tab:summary}
 {\footnotesize\setlength{\tabcolsep}{4pt}%
-\begin{tabular}{p{0.15\textwidth}p{0.16\textwidth}p{0.2\textwidth}p{0.21\textwidth}p{0.17\textwidth}}
+\begin{tabular}{p{0.12\textwidth}p{0.14\textwidth}p{0.17\textwidth}p{0.2\textwidth}p{0.17\textwidth}}
 \toprule
-\raggedright example & \raggedright memory used at solve time & \raggedright Markovian cycles, same smoother and hierarchy
-  & \raggedright equivalent Markovian cycle & \raggedright PyAMG \tabularnewline
+\raggedright example & \raggedright kept terms of \eqref{eq:complete-identity} & \raggedright Markovian cycles, same smoother and hierarchy
+  & \raggedright equal-cost Markovian cycle & \raggedright PyAMG \tabularnewline
 \midrule
-\raggedright 1. twin (N with injections) & \raggedright none (history vanishes)
-  & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself Markovian (M$'$)
+\raggedright 1. twin (N with injections) & \raggedright $m<k$, both places; history vanishes
+  & \raggedright M (direct): 2.7--8.3$\times$ more work, fails at large $m$ & \raggedright is itself the optimum \eqref{eq:block-twin}
   & \raggedright best PyAMG solver: 2.2--4.3$\times$ more work (five problems, up to $8.3\cdot10^6$ unknowns) \tabularnewline
 \addlinespace
-\raggedright 2. S & \raggedright shift in the interpolation & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
-  & \raggedright needs $k+1$ coarse solves per cycle & \raggedright all five families fail \tabularnewline
+\raggedright 2. S & \raggedright $m<k$, interpolation only & \raggedright M, M$'$ ($=$ S without shift), M(ideal) diverge
+  & \raggedright local twin ($k$ F-Jacobi sweeps, $P'$): same cycles, 2.3--2.4$\times$ less work & \raggedright all five families fail \tabularnewline
 \addlinespace
-\raggedright 3a. true N, truncated & \raggedright history in coarse rhs and interpolation & \raggedright twin, MJ diverge
+\raggedright 3a. true N, truncated & \raggedright $m<k$, both places, $S_k\to\St$ & \raggedright twin, MJ diverge
   & \raggedright MJF (one F-sweep, $K=0$), 30--36\% cheaper & \raggedright default AIR converges, 4.9$\times$ less work
   than N \tabularnewline
 \addlinespace
-\raggedright 3b. true N, robust N & \raggedright history in coarse rhs and interpolation
+\raggedright 3b. true N, robust N & \raggedright $m<k$, both places, exact on level~0
   & \raggedright MJ, MJF, MJF$_k$ diverge & \raggedright twin (F-relaxation instead of the given smoother),
   4--6$\times$ cheaper & \raggedright all five families fail \tabularnewline
 \bottomrule
