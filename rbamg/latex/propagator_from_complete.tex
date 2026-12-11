@@ -1,0 +1,191 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Ah}{\widehat{A}}
+\newcommand{\QQ}{\mathcal{Q}}
+\newcommand{\Sm}{\sideset{}{'}\sum_{m}}
+\newcommand{\Smm}{\sideset{}{''}\sum_{m}}
+\newcommand{\Sj}{\sideset{}{'}\sum_{j}}
+\newcommand{\Sjj}{\sideset{}{''}\sum_{j}}
+\numberwithin{equation}{section}
+\renewcommand{\thesection}{\S\arabic{section}.}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{2.2ex plus .5ex}{1ex}{\normalfont\large\bfseries\centering}}
+\makeatother
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\setlength{\parindent}{1.2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Two-level propagators as truncations of the complete scheme}
+\end{center}
+\vspace{.6em}
+
+\section{The complete scheme}
+Let $\vv e^{(\ell)}=T^\ell\vv e^{(0)}$, $T=I-\Ah$, be the error after $\ell$ relaxation steps, split by the basis $[P\;Q]$ and its dual
+$[\bar P;\bar Q]$ into $\vv e^{(\ell)}_\sigma=\bar P\vv e^{(\ell)}$ and $\vv e^{(\ell)}_\phi=\bar Q\vv e^{(\ell)}$. The relaxation couples the two
+components through the interpolation relation
+\begin{equation}\label{eq:interp}
+\vv e^{(k)}_\phi=\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\,\vv e^{(k-\ell-1)}_\sigma+(\bar QTQ)^k\vv e^{(0)}_\phi ,
+\end{equation}
+and, since $\vv e^{(\ell)}-\vv e^{(k)}=\vv x^{(k)}-\vv x^{(\ell)}$, the components at earlier iterations differ from the latest ones by known
+quantities,
+\begin{equation}\label{eq:shift}
+\vv e^{(\ell)}_\sigma=\vv e^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(\ell)}_\sigma,\qquad
+\vv e^{(0)}_\phi=\vv e^{(k)}_\phi+\vv x^{(k)}_\phi-\vv x^{(0)}_\phi .
+\end{equation}
+Both relations are exact. Substituting the second relation \eqref{eq:shift} into \eqref{eq:interp} and solving for $\vv e^{(k)}_\phi$, we obtain the
+exact interpolation law of the complete scheme,
+\begin{equation}\label{eq:complete}
+\vv e^{(k)}_\phi=\bigl[I-(\bar QTQ)^k\bigr]^{-1}\Bigl[\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\,\vv e^{(k-\ell-1)}_\sigma
++(\bar QTQ)^k\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)\Bigr].
+\end{equation}
+Together with the restricted relaxation equation $R\Ah\vv e^{(k)}=\widehat{\vv r}^{(k)}_\sigma$, i.e.
+\begin{equation}\label{eq:coarse}
+R\Ah\bigl(P\vv e^{(k)}_\sigma+Q\vv e^{(k)}_\phi\bigr)=\widehat{\vv r}^{(k)}_\sigma ,
+\end{equation}
+and the first relation \eqref{eq:shift}, this determines $\vv e^{(k)}_\sigma$ and then $\vv e^{(k)}$ without error. The complete scheme
+therefore converges in one cycle for every choice of $P$, $Q$ and $R$.\footnote{It is the solution of $\Ah\vv e^{(k)}=\widehat{\vv r}^{(k)}$ by
+block elimination in the basis $[P\;Q]$: \eqref{eq:complete} is a rewriting of
+$\vv e^{(k)}_\phi=(\bar Q\Ah Q)^{-1}\bar Q(\widehat{\vv r}^{(k)}-\Ah P\vv e^{(k)}_\sigma)$ in which part of the inverse is supplied by the stored
+iterates.} Every other two-level scheme of the paper is obtained from it by discarding terms, and the purpose of what follows is to make this
+statement precise.
+
+\section{The expansion}
+The only non-local operation in \eqref{eq:complete} is the inverse. Expanding it in powers of $(\bar QTQ)^k$, which is legitimate when compatible
+relaxation converges, and inserting the first relation \eqref{eq:shift}, we find that each power of the compatible-relaxation operator appears
+exactly once:
+\begin{equation}\label{eq:series}
+\vv e^{(k)}_\phi=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\bigl(\vv e^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(k-1-\ell)}_\sigma\bigr)
++\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr);
+\end{equation}
+here and below $\ell$ denotes the remainder of $m$ on division by $k$. We shall call the terms of the first sum memory terms and those of the
+second closure terms. The parts of the memory terms proportional to $\vv e^{(k)}_\sigma$ add up to
+$\sum_m(\bar QTQ)^m\bar QTP=-(\bar Q\Ah Q)^{-1}\bar Q\Ah P$, so that the full series reproduces the ideal interpolation; this is the
+geometric-series identity of the paper read term by term.
+
+Since $\vv x^{(k)}_\sigma-\vv x^{(i)}_\sigma=\bar P(T^i-T^k)\vv e^{(0)}$ and $\vv x^{(k)}_\phi-\vv x^{(0)}_\phi=\bar Q(I-T^k)\vv e^{(0)}$, and
+$\vv e^{(k)}_\sigma=\bar PT^k\vv e^{(0)}$, \eqref{eq:series} holds for every $\vv e^{(0)}$ and is therefore the operator identity
+\begin{equation}\label{eq:identity}
+\bar QT^k=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr).
+\end{equation}
+The $\mathcal C$ components of $T^k$ are given by $P\bar PT^k$ exactly; all that a scheme approximates is contained in \eqref{eq:identity}.
+
+\section{Truncation}
+A scheme retains some of the terms of \eqref{eq:series} in the interpolation and some, possibly others, in the coarse equation \eqref{eq:coarse}.
+A prime on a sum over $m$ or over $j$ restricts it to the terms retained in the interpolation, a double prime to those retained in the coarse
+equation. The scheme solves
+\begin{align}
+&R\Ah\Bigl[P\vv\epsilon^{(k)}_\sigma+Q\Smm(\bar QTQ)^m\bar QTP\,\vv\epsilon^{(k-1-\ell)}_\sigma\nonumber\\
+&\hspace{8em}+Q\Sjj(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)\Bigr]=\widehat{\vv r}^{(k)}_\sigma ,\label{eq:tc}\\
+&\vv\epsilon^{(k)}=P\vv\epsilon^{(k)}_\sigma+Q\Sm(\bar QTQ)^m\bar QTP\,\vv\epsilon^{(k-1-\ell)}_\sigma
++Q\Sj(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr),\label{eq:ti}
+\end{align}
+with $\vv\epsilon^{(i)}_\sigma=\vv\epsilon^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(i)}_\sigma$. Since this shift is exact, the coarse error is
+the same at every iteration, $\vv e^{(i)}_\sigma-\vv\epsilon^{(i)}_\sigma=\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma$.
+
+Subtracting \eqref{eq:ti} from $\vv e^{(k)}=P\vv e^{(k)}_\sigma+Q\vv e^{(k)}_\phi$ with $\vv e^{(k)}_\phi$ given by \eqref{eq:series}, we see that
+each retained memory term leaves the coarse error multiplied by $(\bar QTQ)^m\bar QTP$, while the terms not retained remain whole. By
+\eqref{eq:identity} the latter are what is left of $\bar QT^k$ when the retained terms are taken away. Hence
+\begin{multline}\label{eq:ei}
+\vv e^{(k)}-\vv\epsilon^{(k)}=Q\Bigl[\bar QT^k-\Sm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr)\Bigr]\vv e^{(0)}\\
++\Bigl[P+Q\Sm(\bar QTQ)^m\bar QTP\Bigr]\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr).
+\end{multline}
+In the same way, subtracting \eqref{eq:tc} from \eqref{eq:coarse},
+\begin{multline}\label{eq:ec}
+R\Ah\Bigl[P+Q\Smm(\bar QTQ)^m\bar QTP\Bigr]\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr)\\
+=-R\Ah Q\Bigl[\bar QT^k-\Smm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sjj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr)\Bigr]\vv e^{(0)} .
+\end{multline}
+Eliminating the coarse error, we obtain the propagator of the truncated scheme:
+\begin{multline}\label{eq:E}
+\vv e^{(k)}_{\mathrm{TG}}=Q\Bigl[\bar QT^k-\Sm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr)\Bigr]\\
+-\Bigl[P+Q\Sm(\bar QTQ)^m\bar QTP\Bigr]\Bigl(R\Ah\Bigl[P+Q\Smm(\bar QTQ)^m\bar QTP\Bigr]\Bigr)^{-1}\\
+\times R\Ah Q\Bigl[\bar QT^k-\Smm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sjj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr)\Bigr].
+\end{multline}
+The first bracket is the part of the $\mathcal F$ error that the interpolation omits, the last bracket the part that the coarse equation omits;
+the prolongation in the middle is the one built from the retained memory terms. When every term is retained in both places, both brackets
+vanish by \eqref{eq:identity} and so does the propagator.
+
+\section{Particular cases}
+If no term is retained, the brackets reduce to $\bar QT^k$ and the prolongations to $P$. Since $Q\bar Q=\QQ=I-P\bar P$ and the coarse correction
+annihilates $P$, we recover the Markovian propagator
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
+\end{equation}
+
+If the memory terms with $m<k$ are retained and no closure term, the prolongation is
+$P+\sum_{m=0}^{k-1}Q(\bar QTQ)^m\bar QTP=\sum_{\ell=0}^{k}P^{(\ell)}=P'$, and the omitted terms of \eqref{eq:identity} are all memory terms with
+$m\ge k$ and all closure terms. Their sum is obtained by subtracting from \eqref{eq:identity} the first $k$ terms, which by \eqref{eq:interp}
+add up to $\bar QT^k-(\bar QTQ)^k\bar Q$; it is $(\bar QTQ)^k\bar Q$. Then
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)Q(\bar QTQ)^k\bar Q ,
+\end{equation}
+the non-Markovian propagator. The compatible-relaxation term $Q(\bar QTQ)^k\bar Q$ is thus not an independent object: it is the sum of all terms
+of the complete expansion beyond the first $k$ powers.
+
+Retaining the memory terms with $m<k$ in the interpolation and none in the coarse equation gives
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q-P'(R\Ah P)^{-1}R\Ah\,\QQ T^k ,
+\end{equation}
+which reduces to the semi-Markovian propagator $Q(\bar QTQ)^k\bar Q$ when $R\Ah\QQ=0$. Retaining only a subset of the memory terms with $m<k$,
+in either place, gives the truncated-memory schemes; with only powers below $k$ in play the term $(\bar QTQ)^m\bar QTP$ is the paper's
+$P^{(m+1)}$, and \eqref{eq:E} becomes the formula one obtains by dropping the corresponding $P^{(\ell)}$ from the non-Markovian expansion.
+Finally, if together with a set of powers $m<k$ all powers $m+jk$, $j\ge1$, are retained, and all closure terms, the retained part of the series
+is periodic in $m$ with period $k$ and can be summed with $[I-(\bar QTQ)^k]^{-1}$, without convergence of the series being required. This
+gives the schemes in which the compatible-relaxation term is restored by closure; for the full set of powers $m<k$ it is the complete scheme of
+\S1.
+
+The four classical schemes are therefore the four simplest truncations: none, the first $k$ powers in the interpolation, the first $k$ powers in
+both places, and everything. Nothing in the derivation requires the retained terms to enter with unit coefficients; any coefficients, which may
+differ between the interpolation and the coarse equation, appear in the corresponding places of \eqref{eq:E}.
+
+\section{Markovian form}
+For this section only we abbreviate. Let
+\begin{gather}
+P_I=P+Q\Sm(\bar QTQ)^m\bar QTP,\\
+\Delta_I=\bar QT^k-\Sm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
+\end{gather}
+and let $P_C$, $\Delta_C$ be the same with double primes; let $\widehat R=RM$, so that $R\Ah=\widehat RA$. Then \eqref{eq:E} reads
+$\vv e^{(k)}_{\mathrm{TG}}=Q\Delta_I-P_I(\widehat RAP_C)^{-1}\widehat RA\,Q\Delta_C$. Introduce the effective smoothers
+\begin{equation}\label{eq:G}
+G_I=P_I\bar PT^k+Q\Delta_I,\qquad G_C=P_C\bar PT^k+Q\Delta_C .
+\end{equation}
+Since $(\widehat RAP_C)^{-1}\widehat RAP_C=I$, the coarse correction maps $P_C\bar PT^k$ into $P_I\bar PT^k$, and
+\begin{equation}\label{eq:twosmoother}
+\vv e^{(k)}_{\mathrm{TG}}=G_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,G_C .
+\end{equation}
+The effective smoother is computable from the iterates: $G_I\vv e^{(0)}$ is the error of
+\begin{equation}
+\vv x^{(k)}+Q\Bigl[\Sm(\bar QTQ)^m\bar QTP\bigl(\vv x^{(k)}_\sigma-\vv x^{(k-1-\ell)}_\sigma\bigr)
++\Sj(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)\Bigr],
+\end{equation}
+i.e.\ $k$ relaxation steps followed by the retained memory and closure corrections. The effective prolongation is
+$P_I=(I-QZ\bar Q\Ah)P$ with $Z=\sum'_m(\bar QTQ)^m$, the ideal interpolation in which $(\bar Q\Ah Q)^{-1}$ is replaced by the retained part of
+its Neumann series. The coarse operator can equally be written with an effective restriction,
+\begin{equation}
+A_\sigma=R\Ah P_C=R_C\Ah P,\qquad R_C=R\Bigl(I-\Ah Q\Smm(\bar QTQ)^m\bar Q\Bigr),
+\end{equation}
+which for the full series is the identity $R\Ah\widetilde P=\widetilde{\vv r}\Ah P$ of the complete scheme.
+
+When the same terms are retained in both places, $P_I=P_C$ and $G_I=G_C$; writing them $P_{\mathrm{eff}}$ and $G_{\mathrm{eff}}$, we have the
+standard Petrov--Galerkin form
+\begin{equation}\label{eq:markov}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P_{\mathrm{eff}}\bigl(\widehat RAP_{\mathrm{eff}}\bigr)^{-1}\widehat RA\Bigr)\,G_{\mathrm{eff}}.\;}
+\end{equation}
+In this form the closure enters only through the smoother; it requires no separate treatment, because the closure terms are terms of the
+series like any other. The smoother is defined up to an operator with range in that of $P_{\mathrm{eff}}$, which the coarse-correction factor
+annihilates. For the non-Markovian truncation $G_{\mathrm{eff}}=Q(\bar QTQ)^k\bar Q+P'\bar PT^k$, while $k$ projected sweeps give
+$(I-\QQ\Ah)^k=Q(\bar QTQ)^k\bar Q+P'\bar P$; the two differ by $P'\bar P(T^k-I)$, and the non-Markovian propagator is the Markovian cycle
+$\bigl(I-P'(\widehat RAP')^{-1}\widehat RA\bigr)(I-\QQ\Ah)^k$ with local smoother. In the Markovian truncation $P_{\mathrm{eff}}=P$ and
+$G_{\mathrm{eff}}=T^k$; in the complete one $\Delta=0$, $G_{\mathrm{eff}}=\widetilde P\bar PT^k$ lies in the range of
+$P_{\mathrm{eff}}=\widetilde P$, and the propagator vanishes.
+
+Every scheme of the family is thus a Markovian cycle whose smoother, prolongation and coarse operator are partial sums of one expansion, the
+expansion of the complete scheme; only the full sums give an exact method for arbitrary $P$, $Q$ and $R$.\footnote{The identity
+\eqref{eq:identity}, the propagator \eqref{eq:E}, its particular cases and the Markovian forms were verified against an implementation that
+works only from the iterates (script \texttt{rbamg/series\_propagator\_check.py}; nonsymmetric matrix, $n=14$, $n_c=5$, $k=3$, series cut at
+$m=400$ with $\rho(\bar QTQ)=0.68$). For arbitrary retained sets the differences are below $2\cdot10^{-13}$. For such an arbitrary basis and $R$
+the spectral radius does not decrease monotonically as more terms are retained.}
+\end{document}
