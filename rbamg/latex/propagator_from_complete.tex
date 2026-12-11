@@ -108,41 +108,8 @@ The first bracket is the part of the $\mathcal F$ error that the interpolation o
 the prolongation in the middle is the one built from the retained memory terms. When every term is retained in both places, both brackets
 vanish by \eqref{eq:identity} and so does the propagator.
 
-\section{Particular cases}
-If no term is retained, the brackets reduce to $\bar QT^k$ and the prolongations to $P$. Since $Q\bar Q=\QQ=I-P\bar P$ and the coarse correction
-annihilates $P$, we recover the Markovian propagator
-\begin{equation}
-\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
-\end{equation}
-
-If the memory terms with $m<k$ are retained and no closure term, the prolongation is
-$P+\sum_{m=0}^{k-1}Q(\bar QTQ)^m\bar QTP=\sum_{\ell=0}^{k}P^{(\ell)}=P'$, and the omitted terms of \eqref{eq:identity} are all memory terms with
-$m\ge k$ and all closure terms. Their sum is obtained by subtracting from \eqref{eq:identity} the first $k$ terms, which by \eqref{eq:interp}
-add up to $\bar QT^k-(\bar QTQ)^k\bar Q$; it is $(\bar QTQ)^k\bar Q$. Then
-\begin{equation}
-\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)Q(\bar QTQ)^k\bar Q ,
-\end{equation}
-the non-Markovian propagator. The compatible-relaxation term $Q(\bar QTQ)^k\bar Q$ is thus not an independent object: it is the sum of all terms
-of the complete expansion beyond the first $k$ powers.
-
-Retaining the memory terms with $m<k$ in the interpolation and none in the coarse equation gives
-\begin{equation}
-\vv e^{(k)}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q-P'(R\Ah P)^{-1}R\Ah\,\QQ T^k ,
-\end{equation}
-which reduces to the semi-Markovian propagator $Q(\bar QTQ)^k\bar Q$ when $R\Ah\QQ=0$. Retaining only a subset of the memory terms with $m<k$,
-in either place, gives the truncated-memory schemes; with only powers below $k$ in play the term $(\bar QTQ)^m\bar QTP$ is the paper's
-$P^{(m+1)}$, and \eqref{eq:E} becomes the formula one obtains by dropping the corresponding $P^{(\ell)}$ from the non-Markovian expansion.
-Finally, if together with a set of powers $m<k$ all powers $m+jk$, $j\ge1$, are retained, and all closure terms, the retained part of the series
-is periodic in $m$ with period $k$ and can be summed with $[I-(\bar QTQ)^k]^{-1}$, without convergence of the series being required. This
-gives the schemes in which the compatible-relaxation term is restored by closure; for the full set of powers $m<k$ it is the complete scheme of
-\S1.
-
-The four classical schemes are therefore the four simplest truncations: none, the first $k$ powers in the interpolation, the first $k$ powers in
-both places, and everything. Nothing in the derivation requires the retained terms to enter with unit coefficients; any coefficients, which may
-differ between the interpolation and the coarse equation, appear in the corresponding places of \eqref{eq:E}.
-
 \section{Markovian form}
-For this section only we abbreviate. Let
+From here on we abbreviate. Let
 \begin{gather}
 P_I=P+Q\Sm(\bar QTQ)^m\bar QTP,\\
 \Delta_I=\bar QT^k-\Sm(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\Sj(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
@@ -176,11 +143,51 @@ standard Petrov--Galerkin form
 \end{equation}
 In this form the closure enters only through the smoother; it requires no separate treatment, because the closure terms are terms of the
 series like any other. The smoother is defined up to an operator with range in that of $P_{\mathrm{eff}}$, which the coarse-correction factor
-annihilates. For the non-Markovian truncation $G_{\mathrm{eff}}=Q(\bar QTQ)^k\bar Q+P'\bar PT^k$, while $k$ projected sweeps give
-$(I-\QQ\Ah)^k=Q(\bar QTQ)^k\bar Q+P'\bar P$; the two differ by $P'\bar P(T^k-I)$, and the non-Markovian propagator is the Markovian cycle
-$\bigl(I-P'(\widehat RAP')^{-1}\widehat RA\bigr)(I-\QQ\Ah)^k$ with local smoother. In the Markovian truncation $P_{\mathrm{eff}}=P$ and
-$G_{\mathrm{eff}}=T^k$; in the complete one $\Delta=0$, $G_{\mathrm{eff}}=\widetilde P\bar PT^k$ lies in the range of
-$P_{\mathrm{eff}}=\widetilde P$, and the propagator vanishes.
+annihilates; this freedom will be used below.
+
+\section{Particular cases}
+If no term is retained, the brackets reduce to $\bar QT^k$ and the prolongations to $P$. Since $Q\bar Q=\QQ=I-P\bar P$ and the coarse correction
+annihilates $P$, we recover the Markovian propagator
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k ;
+\end{equation}
+in \eqref{eq:markov}, $P_{\mathrm{eff}}=P$ and $G_{\mathrm{eff}}=T^k$.
+
+If the memory terms with $m<k$ are retained and no closure term, the prolongation is
+$P+\sum_{m=0}^{k-1}Q(\bar QTQ)^m\bar QTP=\sum_{\ell=0}^{k}P^{(\ell)}=P'$, and the omitted terms of \eqref{eq:identity} are all memory terms with
+$m\ge k$ and all closure terms. Their sum is obtained by subtracting from \eqref{eq:identity} the first $k$ terms, which by \eqref{eq:interp}
+add up to $\bar QT^k-(\bar QTQ)^k\bar Q$; it is $(\bar QTQ)^k\bar Q$. Then
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)Q(\bar QTQ)^k\bar Q ,
+\end{equation}
+the non-Markovian propagator. The compatible-relaxation term $Q(\bar QTQ)^k\bar Q$ is thus not an independent object: it is the sum of all terms
+of the complete expansion beyond the first $k$ powers. In \eqref{eq:markov}, $P_{\mathrm{eff}}=P'$ and
+$G_{\mathrm{eff}}=Q(\bar QTQ)^k\bar Q+P'\bar PT^k$. Since $k$ projected sweeps give $(I-\QQ\Ah)^k=Q(\bar QTQ)^k\bar Q+P'\bar P$, which differs from
+$G_{\mathrm{eff}}$ by $P'\bar P(T^k-I)$, an operator with range in that of $P'$, the smoother may be replaced by the projected sweeps:
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(\widehat RAP')^{-1}\widehat RA\bigr)(I-\QQ\Ah)^k ,
+\end{equation}
+the Markovian cycle with a local smoother.
+
+Retaining the memory terms with $m<k$ in the interpolation and none in the coarse equation, a case of the two-smoother form
+\eqref{eq:twosmoother} with $P_I=P'$ and $P_C=P$, gives
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=Q(\bar QTQ)^k\bar Q-P'(R\Ah P)^{-1}R\Ah\,\QQ T^k ,
+\end{equation}
+which reduces to the semi-Markovian propagator $Q(\bar QTQ)^k\bar Q$ when $R\Ah\QQ=0$. Retaining only a subset of the memory terms with $m<k$,
+in either place, gives the truncated-memory schemes; with only powers below $k$ in play the term $(\bar QTQ)^m\bar QTP$ is the paper's
+$P^{(m+1)}$, and \eqref{eq:E} becomes the formula one obtains by dropping the corresponding $P^{(\ell)}$ from the non-Markovian expansion.
+Finally, if together with a set of powers $m<k$ all powers $m+jk$, $j\ge1$, are retained, and all closure terms, the retained part of the series
+is periodic in $m$ with period $k$ and can be summed with $[I-(\bar QTQ)^k]^{-1}$, without convergence of the series being required. This
+gives the schemes in which the compatible-relaxation term is restored by closure; for the full set of powers $m<k$ it is the complete scheme of
+\S1. There $\Delta_I=\Delta_C=0$, $P_{\mathrm{eff}}=\widetilde P$ and $G_{\mathrm{eff}}=\widetilde P\bar PT^k$ lies in the range of
+$P_{\mathrm{eff}}$, so that \eqref{eq:markov} vanishes.
+
+The four classical schemes are therefore the four simplest truncations: none, the first $k$ powers in the interpolation, the first $k$ powers in
+both places, and everything. Nothing in the derivation requires the retained terms to enter with unit coefficients; any coefficients, which may
+differ between the interpolation and the coarse equation, appear in the corresponding places of \eqref{eq:E} and \eqref{eq:G}.
+
+
 
 Every scheme of the family is thus a Markovian cycle whose smoother, prolongation and coarse operator are partial sums of one expansion, the
 expansion of the complete scheme; only the full sums give an exact method for arbitrary $P$, $Q$ and $R$.\footnote{The identity
