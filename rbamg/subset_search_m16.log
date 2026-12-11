@@ -1,0 +1,5 @@
+
+== aniso eps=1e-2 th=pi/8  n=256  k=2  Markovian rho=0.709
+  B=1: first B powers 0.390 | all terms<=B-1 0.390 | best same 0.390 {m0} | best separate 0.390 I={m0} C={m0} (exhaustive) | Markovian k+B sweeps 0.624  [0s]
+  B=2: first B powers 0.384 | all terms<=B-1 0.384 | best same 0.384 {m0,m1} | best separate 0.384 I={m0,m1} C={m0,m1} (exhaustive) | Markovian k+B sweeps 0.584  [0s]
+  B=3: first B powers 0.379 | all terms<=B-1 0.149 | best same 0.149 {m0,m1,m2,c1} | best separate 0.149 I={m0,m1,m2,c1} C={m0,m1,m2,c1} (exhaustive) | Markovian k+B sweeps 0.538  [5s]
