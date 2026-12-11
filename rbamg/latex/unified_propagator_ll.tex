@@ -226,4 +226,83 @@ the Markovian cycle with projected sweeps as smoother and $P'$ as prolongation f
 $G_{\mathrm{eff}}=T^k$, and \eqref{eq:markovform} is the ordinary two-level propagator.\footnote{The forms \eqref{eq:twosmoother},
 \eqref{eq:twosmootherclosed}, \eqref{eq:markovform} and \eqref{eq:Geffclosed}, and the replacement of $G_{\mathrm{eff}}$ by projected sweeps,
 agree with \eqref{eq:E} and \eqref{eq:Eclosed} to within $6\cdot10^{-15}$ in the example of \S3.}
+
+\section{Truncation of the complete expansion}
+The schemes considered so far discard the compatible-relaxation term or restore it as a whole. A more general family is obtained by starting
+from the complete scheme, whose propagator vanishes, and retaining only some of the terms of the expansion on which it rests. Substituting the
+second relation \eqref{eq:shift} into the interpolation relation of the paper,
+$\vv e^{(k)}_\phi=\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\,\vv e^{(k-\ell-1)}_\sigma+(\bar QTQ)^k\vv e^{(0)}_\phi$, and repeating the
+substitution indefinitely, we find
+\begin{equation}\label{eq:fullseries}
+\vv e^{(k)}_\phi=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\,\vv e^{(k-1-\ell)}_\sigma
++\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr),
+\end{equation}
+where here and below $\ell$ denotes the remainder of $m$ on division by $k$. This is the expansion of the factor $[I-(\bar QTQ)^k]^{-1}$ of
+the complete scheme in powers of $(\bar QTQ)^k$; each power $(\bar QTQ)^m$ occurs once in the first sum, and the second sum collects the
+closure terms. The series converge if compatible relaxation converges. With the first relation \eqref{eq:shift},
+$\vv e^{(k-1-\ell)}_\sigma=\vv e^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(k-1-\ell)}_\sigma$, and the terms proportional to
+$\vv e^{(k)}_\sigma$ add up to $\sum_m(\bar QTQ)^m\bar QTP=-(\bar Q\Ah Q)^{-1}\bar Q\Ah P$, the ideal interpolation; this is the geometric-series
+identity of the paper, now read term by term. In operator form \eqref{eq:fullseries} is the identity
+\begin{equation}\label{eq:QTk}
+\bar QT^k=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
+\end{equation}
+which replaces \eqref{eq:Tk}: the $\mathcal C$ components of $T^k$ are given by $P\bar PT^k$ exactly, and all approximation concerns the
+$\mathcal F$ components.
+
+A scheme now retains some terms of \eqref{eq:QTk} in the interpolation and some, possibly others, in the coarse equation
+$R\Ah(P\vv\epsilon^{(k)}_\sigma+Q\vv\epsilon^{(k)}_\phi)=\widehat{\vv r}^{(k)}_\sigma$. Primes on the sums over $m$ and over $j$ denote, as before,
+the retained terms of the interpolation (one prime) and of the coarse equation (two primes). Extending the notation of \S5, we write
+\begin{equation}\label{eq:ZP}
+Z_I=\sideset{}{'}\sum_{m}(\bar QTQ)^m,\qquad P_I=P+QZ_I\bar QTP=\bigl(I-QZ_I\bar Q\Ah\bigr)P,
+\end{equation}
+and $Z_C$, $P_C$ with two primes, and denote by $\Delta_I$ and $\Delta_C$ the terms of \eqref{eq:QTk} not retained,
+\begin{equation}\label{eq:Delta}
+\Delta_I=\bar QT^k-\sideset{}{'}\sum_{m}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\sideset{}{'}\sum_{j}(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
+\end{equation}
+and $\Delta_C$ in the same way. The derivation of \S2 goes through unchanged. Subtracting the interpolation from
+$\vv e^{(k)}=P\vv e^{(k)}_\sigma+Q\vv e^{(k)}_\phi$, the retained terms leave the coarse error multiplied by $P_I$, and the terms not retained
+leave $Q\Delta_I\vv e^{(0)}$; the coarse equation gives
+$R\Ah P_C(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma)=-R\Ah Q\Delta_C\vv e^{(0)}$. Hence
+\begin{equation}\label{eq:Eseries}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=Q\Delta_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,Q\Delta_C .\;}
+\end{equation}
+If every term is retained in both places, $\Delta_I=\Delta_C=0$ and the propagator vanishes: this is the complete scheme. If none is retained,
+$\Delta=\bar QT^k$, $P_I=P_C=P$, and \eqref{eq:Eseries} is $(I-P(\widehat RAP)^{-1}\widehat RA)\,\QQ T^k$, the Markovian propagator, since the
+coarse-correction factor annihilates $P$. If the powers $m<k$ are retained and no closure term, the omitted terms add up, by
+\eqref{eq:QTk} and the expansion of the paper, to $\Delta=(\bar QTQ)^k\bar Q$, while $P_I=P_C=P'$; \eqref{eq:Eseries} is then the
+non-Markovian propagator. The compatible-relaxation term of the earlier sections is thus nothing but the sum of all terms of the complete
+expansion beyond the first $k$ powers. Retaining the powers $m<k$ in the interpolation and none in the coarse equation gives the
+semi-Markovian propagator of \S4. The truncations of \S2 retain a subset of the powers $m<k$ and no closure term; the closure of \S3 retains,
+with each retained power $m<k$, all the powers $m+jk$, and all closure terms, which can be summed with $[I-(\bar QTQ)^k]^{-1}$ even when the
+series diverge.
+
+The Markovian form of \S5 extends at once. With the effective smoothers
+\begin{equation}\label{eq:Gseries}
+G_I=P_I\bar PT^k+Q\Delta_I,\qquad G_C=P_C\bar PT^k+Q\Delta_C ,
+\end{equation}
+which coincide with those of \S5 when only powers $m<k$ are retained, \eqref{eq:Eseries} becomes
+$\vv e^{(k)}_{\mathrm{TG}}=G_I-P_I(\widehat RAP_C)^{-1}\widehat RA\,G_C$, and, when the same terms are retained in both places,
+\begin{equation}\label{eq:markovseries}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P_{\mathrm{eff}}\bigl(\widehat RAP_{\mathrm{eff}}\bigr)^{-1}\widehat RA\Bigr)G_{\mathrm{eff}},\qquad
+P_{\mathrm{eff}}=\bigl(I-QZ\bar Q\Ah\bigr)P .
+\end{equation}
+The effective prolongation is the ideal interpolation with $(\bar Q\Ah Q)^{-1}$ replaced by the retained part $Z$ of its Neumann series
+$\sum_m(\bar QTQ)^m$, and the coarse operator can equally be written with an effective restriction,
+\begin{equation}\label{eq:Rseries}
+A_\sigma=R\Ah P_C=R_C\Ah P,\qquad R_C=R\bigl(I-\Ah QZ_C\bar Q\bigr),
+\end{equation}
+which for the full series is the identity $R\Ah\widetilde P=\widetilde{\vv r}\Ah P$ of the complete scheme. The effective smoother is again
+computable from the iterates: $G_I\vv e^{(0)}$ is the error of
+\begin{equation}
+\vv x^{(k)}+Q\Bigl[\sideset{}{'}\sum_{m}(\bar QTQ)^m\bar QTP\bigl(\vv x^{(k)}_\sigma-\vv x^{(k-1-\ell)}_\sigma\bigr)
++\sideset{}{'}\sum_{j}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)\Bigr],
+\end{equation}
+$k$ relaxation steps followed by the retained history and closure corrections. Every scheme of the family is therefore a Markovian
+Petrov--Galerkin cycle whose three ingredients, smoother, prolongation and coarse operator, are partial sums of the same expansion; the
+complete scheme is the one in which the sums are taken in full, and only it is exact for every choice of $P$, $Q$ and $R$.\footnote{Formula
+\eqref{eq:Eseries}, its special cases, \eqref{eq:markovseries}, \eqref{eq:Rseries} and the equivalence with \S3 were verified against an
+implementation that works from the iterates (script \texttt{rbamg/series\_propagator\_check.py}; series cut at $m=400$ with
+$\rho(\bar QTQ)=0.68$); the differences are below $2\cdot10^{-13}$, except $7\cdot10^{-12}$ for the non-Markovian case, whose coarse matrix is
+nearly singular in that random example. For such an arbitrary basis and $R$ the spectral radius does not decrease monotonically as more
+powers are retained; only the full sum is guaranteed to give zero.}
 \end{document}
