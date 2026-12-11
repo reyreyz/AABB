@@ -157,4 +157,73 @@ family that passes from the Markovian ($m=0$) to the non-Markovian ($m=k$) propa
 spectral radius along this family need not decrease monotonically; in the example of the preceding footnote it is $0.010$, $0.003$, $0.011$
 and $0.003$ for $m=0,\dots,3$, and the scheme with all memory in the interpolation alone is worse than the Markovian one ($0.030$ against
 $0.010$).
+
+\section{Markovian form}
+The propagators \eqref{eq:E} and \eqref{eq:Eclosed} can be brought to the form of a Markovian two-level cycle, a smoother followed by a
+Petrov--Galerkin coarse correction, in which every effect of the memory is absorbed into effective operators. For this section only we
+introduce the effective prolongations of the interpolation and of the coarse equation,
+\begin{equation}\label{eq:Peff}
+P_I=\Sp P^{(\ell)},\qquad P_C=\Spp P^{(\ell)},
+\end{equation}
+the restriction $\widehat R=RM$ that acts on residuals of $A$, so that $R\Ah=\widehat RA$, and the effective smoothers
+\begin{equation}\label{eq:Geff}
+G_I=T^k-\Sp P^{(\ell)}\bar P\bigl(T^{k-\ell}-T^k\bigr),\qquad G_C=T^k-\Spp P^{(\ell)}\bar P\bigl(T^{k-\ell}-T^k\bigr).
+\end{equation}
+The coarse operator $A_\sigma=\widehat RAP_C=\sum''_\ell A^{(\ell)}_\sigma$ coincides with the generalized coarse operator of the paper when all
+memory terms are retained. The meaning of $G_I$ is seen by applying it to $\vv e^{(0)}$: since
+$\bar P(T^{k-\ell}-T^k)\vv e^{(0)}=\vv x^{(k)}_\sigma-\vv x^{(k-\ell)}_\sigma$,
+\begin{equation}
+G_I\vv e^{(0)}=\vv e^{(k)}-\Sp P^{(\ell)}\bigl(\vv x^{(k)}_\sigma-\vv x^{(k-\ell)}_\sigma\bigr),
+\end{equation}
+which is the error of the iterate $\vv x^{(k)}+\sum'_\ell P^{(\ell)}(\vv x^{(k)}_\sigma-\vv x^{(k-\ell)}_\sigma)$. The effective smoother is
+therefore $k$ relaxation steps followed by the history correction, computed from the stored coarse values of the iterates; the term $\ell=0$
+does not contribute to it.
+
+Adding and subtracting $P_I\bar PT^k$ in the first bracket of \eqref{eq:E}, and $P_C\bar PT^k$ in the second, we have
+$T^k-\sum'_\ell P^{(\ell)}\bar PT^{k-\ell}=G_I-P_I\bar PT^k$ and similarly for the coarse equation. Since $(\widehat RAP_C)^{-1}\widehat RAP_C=I$, the coarse
+correction maps $P_C\bar PT^k$ into $P_I\bar PT^k$, and the two terms $P_I\bar PT^k$ cancel. Thus
+\begin{equation}\label{eq:twosmoother}
+\vv e^{(k)}_{\mathrm{TG}}=G_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,G_C .
+\end{equation}
+This is a Markovian cycle in which the coarse equation sees the error of one smoother and the interpolation corrects the error of another,
+and in which the prolongation that builds the coarse operator differs from the one that interpolates. When the closure of \S3 is used, the
+compatible-relaxation term is subtracted from $G_I$, or from $G_C$, or from both, according to where it is retained, and the same steps give
+\begin{equation}\label{eq:twosmootherclosed}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl[I-\CR+P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,\CR\Bigr]^{-1}
+\Bigl[G_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,G_C\Bigr],
+\end{equation}
+with the same rule for the two terms $\CR$ of the first factor as in \eqref{eq:Eclosed}.
+
+The form becomes exactly Markovian when the same terms are retained in the interpolation and in the coarse equation. Then
+$P_I=P_C$ and $G_I=G_C$; we write them as $P_{\mathrm{eff}}$ and $G_{\mathrm{eff}}$, and \eqref{eq:twosmoother} becomes
+\begin{equation}\label{eq:markovform}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P_{\mathrm{eff}}\bigl(\widehat RAP_{\mathrm{eff}}\bigr)^{-1}\widehat RA\Bigr)\,G_{\mathrm{eff}}\;}
+\end{equation}
+the standard Petrov--Galerkin two-level propagator, with the effective smoother $G_{\mathrm{eff}}$, the effective prolongation
+$P_{\mathrm{eff}}$ and the restriction $\widehat R$. With the closure in both places, $G_{\mathrm{eff}}$ is to be replaced by
+$G_{\mathrm{eff}}-\CR$ in \eqref{eq:twosmootherclosed}. Let $\Pi$ stand, for brevity, for the coarse-correction projector
+$P_{\mathrm{eff}}(\widehat RAP_{\mathrm{eff}})^{-1}\widehat RA$. The first factor of \eqref{eq:twosmootherclosed} is then
+$I-(I-\Pi)\,\CR$, and since
+\[
+\bigl[I-(I-\Pi)\CR\bigr]^{-1}(I-\Pi)=(I-\Pi)\bigl[I-\CR(I-\Pi)\bigr]^{-1},
+\]
+the closed propagator again has the form \eqref{eq:markovform}, with the effective
+smoother
+\begin{equation}\label{eq:Geffclosed}
+G_{\mathrm{eff}}\ \to\ \bigl[I-\CR(I-\Pi)\bigr]^{-1}\bigl(G_{\mathrm{eff}}-\CR\bigr).
+\end{equation}
+The closure thus modifies only the smoother; the prolongation and the restriction are the same as without it.
+
+The effective smoother is not unique: any operator whose range lies in that of $P_{\mathrm{eff}}$ may be added to it without changing
+\eqref{eq:markovform}, because the coarse-correction factor annihilates $P_{\mathrm{eff}}$. This freedom can be used to make the smoother
+local. When all memory terms are retained, $P_{\mathrm{eff}}=P'$ and $G_{\mathrm{eff}}=\CR+P'\bar PT^k$, while $k$ projected sweeps give
+$(I-\QQ\Ah)^k=\CR+P'\bar P$; the two differ by $P'\bar P(T^k-I)$, which lies in the range of $P'$. The non-Markovian propagator is therefore
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(\widehat RAP')^{-1}\widehat RA\bigr)(I-\QQ\Ah)^k,
+\end{equation}
+the Markovian cycle with projected sweeps as smoother and $P'$ as prolongation found in \S4. In the complete scheme $G_{\mathrm{eff}}-\CR=P'\bar PT^k$ lies entirely in the range of $P'$, the first factor of
+\eqref{eq:Geffclosed} leaves it unchanged, and the propagator vanishes. In the Markovian scheme $P_{\mathrm{eff}}=P$ and
+$G_{\mathrm{eff}}=T^k$, and \eqref{eq:markovform} is the ordinary two-level propagator.\footnote{The forms \eqref{eq:twosmoother},
+\eqref{eq:twosmootherclosed}, \eqref{eq:markovform} and \eqref{eq:Geffclosed}, and the replacement of $G_{\mathrm{eff}}$ by projected sweeps,
+agree with \eqref{eq:E} and \eqref{eq:Eclosed} to within $6\cdot10^{-15}$ in the example of \S3.}
 \end{document}

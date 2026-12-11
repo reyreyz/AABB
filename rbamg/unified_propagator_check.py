@@ -62,3 +62,24 @@ for t in range(3):   # random real weights and closures
     print(f"random weights #{t}    |scheme - formula| = {ds:.1e}   rho = {max(abs(np.linalg.eigvals(Ef))):.3f}")
 # memory depth m: a_l = b_l = 1 for l <= m
 print("memory depth m:", ", ".join(f"m={m}: rho={max(abs(np.linalg.eigvals(E_formula([1]+[int(l<=m) for l in range(1,k+1)], [1]+[int(l<=m) for l in range(1,k+1)], 0, 0)))):.3f}" for m in range(k + 1)))
+
+# ---------------- Markovian form: effective smoothers G_I, G_C, effective prolongations P_I, P_C
+def markov_form(a, b, cI, cC):
+    PI = sum(a[l] * Pl[l] for l in range(k + 1)); PC = sum(b[l] * Pl[l] for l in range(k + 1))
+    GI = Tk - sum(a[l] * Pl[l] @ Pb @ (mp(T, k - l) - Tk) for l in range(k + 1)) - cI * S   # k sweeps + history correction (+ closure)
+    GC = Tk - sum(b[l] * Pl[l] @ Pb @ (mp(T, k - l) - Tk) for l in range(k + 1)) - cC * S
+    X = PI @ np.linalg.solve(R @ Ah @ PC, R @ Ah)                                           # P_I (R Ah P_C)^-1 R Ah
+    return np.linalg.solve(I - cI * S + cC * X @ S, GI - X @ GC), GI, PI, X
+print("Markovian form (two smoothers):")
+for nm, (a, b, cI, cC, _) in named.items():
+    print(f"  {nm:20s} |E_markovform - E_formula| = {np.abs(markov_form(a, b, cI, cC)[0] - E_formula(a, b, cI, cC)).max():.1e}")
+for m in range(k + 1):     # same terms in both places: E = (I - Pi) G_eff, G_eff = [I - c S (I - Pi)]^-1 G
+    a = [1] + [int(l <= m) for l in range(1, k + 1)]
+    for c in (0, 1):
+        E, G, PI, Pi = markov_form(a, a, c, c)
+        Geff = np.linalg.solve(I - c * S @ (I - Pi), G)
+        print(f"  depth m={m} closure={c}: |(I-Pi) G_eff - E| = {np.abs((I - Pi) @ Geff - E).max():.1e}   |Pi P_eff - P_eff| = {np.abs(Pi @ PI - PI).max():.1e}")
+# twin: for full memory, G may be replaced by k projected sweeps (I - QQbar Ah)^k
+E, G, PI, Pi = markov_form([1] * (k + 1), [1] * (k + 1), 0, 0)
+Tq = mp(I - Q @ Qb @ Ah, k)
+print(f"  full memory: |(I-Pi)(I-QQbar Ah)^k - E| = {np.abs((I - Pi) @ Tq - E).max():.1e}")
