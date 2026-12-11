@@ -125,7 +125,11 @@ $K^k+(I-K^k)K^sCK^{s\top}Q^{\top}AQ$, $C=\widehat W(P_s^{\top}AP_s)^{-1}\widehat
 steps reach the CR factor, and a fixed budget $s+k$ belongs mostly to the sweeps. At $n=32^2$ (RS and SA on rotated anisotropy, recirculation,
 constant wind and transport), the smallest $s$ that reaches $1.5\rho(K)^k$ is 1--3, 2--4 and 3--6 for $k=2,4,6$. At $s+k=8$ the split $(6,2)$ is
 worse than the best one by factors of 5 to $3\cdot10^4$. On anisotropy and recirculation the truncation adds a floor of 0.013--0.033, nearly reached by $s=3$, which is
-why the rule below needs no more than four steps. After each step every column is truncated (relative drop tolerance) and rows are rescaled so that the near
+why the rule below needs no more than four steps. Adding the expansion block by block on all 240 pairs (untruncated, two levels) confirms this. The $a$-th block, memory powers
+and closure terms below $2a$, is realized by $2a$ complement sweeps and $P'_{2a}$. Each block multiplies the median factor by $\rho(K)^2$
+(2D: $0.061$, $3.1\cdot10^{-3}$, $1.4\cdot10^{-4}$, $7.4\cdot10^{-6}$ for $a=1,\dots,4$), provided the restriction carries the same terms. With the
+baseline restriction kept, up to nine pairs diverge. In the V-cycle at $n=128^2$ the gain does not carry over: on the ten scaling problems the factor
+changes little, and twice or three times the sweeps cost a median 1.18 or 1.56 times the work of the rule. After each step every column is truncated (relative drop tolerance) and rows are rescaled so that the near
 kernel stays exactly interpolated; $R^{\top}$ is the same flow on $A^{\top}$. One fixed rule per method: RS/RSd 2 steps, drop 0.02;
 aggregation 4 steps, drop 0.05; AIR 1 step, drop 0.05 (restriction drop 0.01). Columns decay geometrically from their roots, so the flow is evaluated
 on clusters of about 48 columns, on a subdomain whose graph radius starts at 4 and doubles until the boundary values are below a tenth of the drop

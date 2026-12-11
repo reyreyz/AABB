@@ -1,0 +1,14 @@
+\begin{tabular}{@{}l l llll l@{}}\toprule
+& rule ($a=1$) & \multicolumn{2}{c}{sweeps $\times a$} & \multicolumn{2}{c}{flow steps and sweeps $\times a$} & pyamg-best\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+problem & cyc / WU/cyc / WU & $a=2$ & $a=3$ & $a=2$ & $a=3$ & WU\\\midrule
+RS Poisson & 6 / 11.5 / 69 & 5 / 75 & 6 / 110 & 5 / 76 & 5 / 94 & 51\\
+PW Poisson & 7 / 10.0 / 70 & 6 / 79 & 7 / 114 & 6 / 79 & 7 / 114 & 916\\
+RS recirc.\ $10^{-4}$ & 6 / 12.8 / 77 & 6 / 96 & 6 / 115 & 6 / 96 & 6 / 115 & 2336$^{\ast}$\\
+RS aniso.\ $10^{-4}$ & 6 / 26.5 / 159 & 5 / 168 & 5 / 204 & 5 / 168 & 5 / 204 & 2382$^{\ast}$\\
+RSd heat flux & 6 / 12.4 / 75 & 6 / 95 & 6 / 114 & 6 / 95 & 6 / 114 & 1660\\
+AIR checker $10^2$ & 6 / 13.0 / 78 & 6 / 108 & 6 / 139 & 13 / 206 & 12 / 243 & 1449$^{\ast}$\\
+AIR aniso.\ $10^{-4}$ & 10 / 10.3 / 103 & 10 / 139 & 10 / 176 & 10 / 139 & 10 / 176 & 1253\\
+SA aniso.\ $10^{-2}$ & 18 / 7.2 / 129 & 13 / 126 & 11 / 134 & 13 / 126 & 11 / 134 & 820\\
+UA lognormal & 12 / 9.9 / 119 & 9 / 119 & 8 / 132 & 11 / 145 & 10 / 165 & 1354$^{\ast}$\\
+PW recirc.\ $1$ & 6 / 14.7 / 88 & 7 / 133 & 7 / 162 & 7 / 133 & 7 / 162 & 1063\\
+\bottomrule\end{tabular}

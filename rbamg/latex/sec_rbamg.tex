@@ -362,6 +362,82 @@ Middle columns: untruncated flow at a fixed budget $s+k$. Last column: smallest 
 baseline as shipped.}\label{tab:rb:budget}
 \end{table}
 
+\subsubsection{Adding terms of the expansion: all pairs and the V-cycle}\label{sec:rb:terms}
+\paragraph{Two levels, every pair.} We now add the terms of~\eqref{eq:rb:complete} block by block on all 240 problem--method pairs. Take the
+basis $[P_0\ \ Q]$ and the complement sweep $T=I-QM_{\mathit{ff}}Q^{\top}A$, with $M_{\mathit{ff}}$ forward line-block Gauss--Seidel on
+$A_Q=Q^{\top}AQ$. Then $K=I-M_{\mathit{ff}}A_Q$, and $k=2$ steps make one block. Write
+\[
+Y_p=-\sum_{m<p}K^mM_{\mathit{ff}}Q^{\top}AP_0,\qquad P'_p=P_0+QY_p .
+\]
+Keeping the first $a$ blocks means keeping the memory powers $m<2a$ and the closure terms of power $<2a$. It gives
+$E_a=(I-\Pi(P'_{2a}))QK^{2a}\bar Q$, the Markovian twin with $2a$ complement sweeps. Since $\bar QP_0=0$ and $\bar QP'_p=Y_p$, the non-zero
+eigenvalues of $E_a$ are those of
+\begin{equation}\label{eq:rb:Xa}
+X_0=K^2-Y_2\bigl(RAP_0\bigr)^{-1}RAQ,\qquad X_a=K^{2a}\Bigl(I-Y_{2a}\bigl(RAP'_{2a}\bigr)^{-1}RAQ\Bigr)\quad(a\ge1).
+\end{equation}
+\begin{itemize}
+\item In $X_0$ no term is kept: two complement sweeps with the baseline transfers.
+\item $R$ is either the baseline restriction $R_0$ (the coarse equation keeps the same terms) or the restriction flowed with the same powers
+on $A^{\top}$, as in the method.
+\end{itemize}
+Formula~\eqref{eq:rb:Xa} agrees with the dense two-grid operator to all printed digits.\footnote{Scripts
+\texttt{rbamg/twogrid\_terms.py}, \texttt{rbamg/twogrid\_terms\_check.py} and \texttt{rbamg/twogrid\_terms\_summary.py}; results in
+\texttt{rbamg/results\_tgterms\_m32.jsonl} and \texttt{rbamg/results\_tgterms\_m10\_3d.jsonl}.} The transfers are not truncated here.
+Table~\ref{tab:rb:terms} summarizes the factors.
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{\input{data/terms_table.tex}}
+\caption{Two-level factor as blocks of the complete expansion are added, untruncated transfers. ``hard'': pairs with pyamg factor
+$\ge0.2$ (2D: 93, 3D: 39). ``div.'': number of pairs with factor $\ge1$. ``$<$pyamg'': number of pairs with a smaller factor than pyamg as
+shipped. Last row: median CR factor of one complement sweep.}\label{tab:rb:terms}
+\end{table}
+
+\begin{itemize}
+\item \textbf{No term.} Complement sweeps with the baseline transfers ($a=0$) are worse than pyamg: median 0.75 in 2D against 0.24. The sweeps
+alone do nothing for the coarse error that the baseline interpolation misses.
+\item \textbf{Each block buys $\rho(K)^2$.} With the flowed restriction the median factor falls from 0.061 ($a=1$) to $3.1\cdot10^{-3}$,
+$1.4\cdot10^{-4}$ and $7.4\cdot10^{-6}$ in 2D. On the hard pairs it falls from 0.29 to 0.066, 0.017 and 0.0043, and in 3D from 0.41 to 0.14,
+0.048 and 0.017. The median ratio $\rho(E_a)/\rho(K)^{2a}$ is 1.13 at $a=1$ and 1.00--1.09 from $a=2$ on: the factor is that of compatible
+relaxation, as~\eqref{eq:rb:Xsk} predicts for $s=k$. The number of pairs that beat pyamg rises from 123 to 159 of 174 in 2D and from 47 to 65
+of 66 in 3D.
+\item \textbf{The restriction must carry the terms too.} With $R_0$ the factor is 1.4--1.55 times larger, and 9, 5, 3 and 2 pairs diverge in 2D
+for $a=1,\dots,4$ (6, 3, 0, 0 in 3D). For example, RS on grid-aligned anisotropy ($\varepsilon=10^{-2}$) gives 11.6 at $a=1$ and 0.13 at $a=2$. With the flowed restriction
+no pair diverges.
+\item \textbf{The 15 pairs not won in 2D at $a=4$.}
+\begin{itemize}
+\item Six are ties at machine precision on space--time and transport problems.
+\item On four more, pyamg is already nearly exact ($\le4\cdot10^{-4}$).
+\item Five are contrast-$10^6$ problems under aggregation (factor 0.66--1.0), where the untruncated partial sums do not keep the constant vector
+interpolated, as for the SA checkerboard above.
+\end{itemize}
+\end{itemize}
+
+\paragraph{The V-cycle.} In the multilevel method the same blocks are added by multiplying, on every level, the flow steps of the rule and the
+number of complement sweeps by $a$. A second variant multiplies only the sweeps, which the budget law favours. The truncation, the automatic
+filter and the sweeps on $A$ are unchanged. Table~\ref{tab:rb:mlterms} gives the cycles and the work for the ten scaling problems at $n=128^2$.
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{data/mlterms_table.tex}}
+\caption{Multilevel flowed method at $n=128^2$ as blocks of terms are added: cycles to $10^{-8}$ and work units (WU per cycle times cycles).
+``rule'': the fixed rule of Table~\ref{tab:rb:rule}. Pyamg-best as in Fig.~\ref{fig:rb:scaling}; $\ast$: not converged within 200 cycles
+(work of 200 cycles). Script \texttt{rbamg/ml\_terms\_run.py}, results in \texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{tab:rb:mlterms}
+\end{table}
+
+The two-level gain does not carry over.
+\begin{itemize}
+\item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy
+$0.45\to0.25$, UA lognormal $0.29\to0.17$, and on three problems (RS and PW recirculation, AIR anisotropy) it gets slightly worse. The coarse levels set it, not the finest transfers:
+at the same size the two-level factor on RS recirculation is $4.8\cdot10^{-3}$, against 0.054 for the V-cycle.
+\item \textbf{The cycles fall little.} They fall from 18 to 11 on SA anisotropy and from 12 to 8 on UA lognormal. On seven problems they change by at most one, PW recirculation included (6 to 7). On AIR checker they rise from 6 to 12--13 when the flow steps are multiplied.
+\item \textbf{The work rises.} The work per cycle grows with every sweep, so the solve work grows. With twice the sweeps the median ratio to
+the rule is 1.18 (0.97--1.50), with three times 1.56; doubling flow steps and sweeps gives 1.24 (up to 2.64), tripling 1.51.
+\item \textbf{Flow steps beyond the rule change nothing.} With the truncation they give the same transfers on the RS problems, so ``both'' and
+``sweeps'' coincide there. On AIR checker they change the filter selected and double the work.
+\item \textbf{Only two problems break even.} SA anisotropy and UA lognormal break even with twice the sweeps (126 and 119 against 129 and 119\,WU).
+\end{itemize}
+In the V-cycle the first block, the rule, is therefore the cheapest. Further terms of the expansion pay at two levels, where each block
+multiplies the factor by $\rho(K)^2$, but not once the coarse levels are approximated.
+
 \subsubsection{Recursion}
 The construction is applied recursively, starting from $A$ and the constant vector. On each level the two-level setup of the baseline is run on the
 current operator (\textsc{pyamg} with two levels); $\bar P$, $Q$, $P_0$ and the sparse transfers $P$, $R$ are formed as above; the next level's
