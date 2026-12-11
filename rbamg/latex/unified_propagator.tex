@@ -1,0 +1,147 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,lmodern,listings,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Qb}{\bar Q}
+\newcommand{\Pb}{\bar P}
+\newcommand{\Ah}{\widehat A}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\cP}{\mathcal{P}}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,frame=single,framerule=.3pt,rulecolor=\color{black!40}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\title{A unified two-level propagator\\[2pt]\large Markovian, semi-Markovian, non-Markovian, complete and every truncation in between}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section{Objects}
+The basis $[P\ Q]$ has the dual rows $[\Pb;\Qb]$, so $\Pb P=I$, $\Qb Q=I$, $\Pb Q=0$, $\Qb P=0$. Relaxation is $T=I-\Ah$ with $\Ah=MA$, and
+$k\ge1$ is the number of sweeps. Write $\vv e=\vv e^{(0)}$ and $\vv e^{(j)}=T^j\vv e$. The error is $\vv e=\vv x_*-\vv x$, so
+$\vv e^{(j)}-\vv e^{(k)}=\vv x^{(k)}-\vv x^{(j)}$.
+\begin{itemize}
+\item CR operator: $K=\Qb TQ$.
+\item Memory prolongations: $P^{(0)}=P$ and $P^{(\ell)}=QK^{\ell-1}\Qb TP=-QK^{\ell-1}\Qb\Ah P$ for $\ell\ge1$ (because $\Qb P=0$).
+\item Tail: $S=QK^k\Qb$, the compatible-relaxation component that no coarse data reaches.
+\item Coarse operators $A_\sigma^{(\ell)}=R\Ah P^{(\ell)}$ and preconditioned residual $\widehat{\vv r}^{(k)}=\vv x^{(k+1)}-\vv x^{(k)}=\Ah\vv e^{(k)}$,
+$\widehat{\vv r}_\sigma=R\widehat{\vv r}^{(k)}$.
+\end{itemize}
+
+\section{The three exact facts}
+\paragraph{Fact 1 (expansion).} Iterating $\Qb\vv e^{(j+1)}=\Qb TP\,\Pb\vv e^{(j)}+K\,\Qb\vv e^{(j)}$ gives
+\[
+\vv e^{(k)}=\sum_{\ell=0}^{k}P^{(\ell)}\vv e_\sigma^{(k-\ell)}+S\vv e,
+\qquad\text{as operators}\qquad
+T^k=\sum_{\ell=0}^{k}P^{(\ell)}\Pb T^{k-\ell}+S. \tag{1}
+\]
+\paragraph{Fact 2 (coarse equation).} Applying $R\Ah$ to (1),
+\[
+\sum_{\ell=0}^{k}A_\sigma^{(\ell)}\vv e_\sigma^{(k-\ell)}=\widehat{\vv r}_\sigma-R\Ah S\vv e,\qquad \vv\eta=-R\Ah S\vv e\ \text{(noise)}. \tag{2}
+\]
+\paragraph{Fact 3 (shift and closure).} With known data
+$\vv d^{(j)}=\Pb(\vv x^{(k)}-\vv x^{(j)})$ and $\vv g=\Qb(\vv x^{(k)}-\vv x^{(0)})$,
+\[
+\vv e_\sigma^{(j)}=\vv e_\sigma^{(k)}+\vv d^{(j)},\qquad \Qb\vv e=\Qb\vv e^{(k)}+\vv g. \tag{3}
+\]
+The schemes of the paper differ only in which terms of (1)--(3) they keep.
+
+\section{The generalized scheme}
+Choose weights $a_\ell,b_\ell$ for $\ell=1,\dots,k$ (with $a_0=b_0=1$) and closure weights $c_I,c_C$. The scheme computes $\vv\epsilon_\sigma$ and
+$\vv\epsilon$ from
+\begin{align*}
+\text{coarse equation:}\quad&\sum_{\ell=0}^{k}b_\ell A_\sigma^{(\ell)}\bigl(\vv\epsilon_\sigma+\vv d^{(k-\ell)}\bigr)+c_C\,R\Ah QK^k\widehat{\vv z}=\widehat{\vv r}_\sigma,\\
+\text{interpolation:}\quad&\vv\epsilon=\sum_{\ell=0}^{k}a_\ell P^{(\ell)}\bigl(\vv\epsilon_\sigma+\vv d^{(k-\ell)}\bigr)+c_I\,QK^k\widehat{\vv z},\\
+\text{closure:}\quad&\widehat{\vv z}=\Qb\vv\epsilon+\vv g,
+\end{align*}
+and returns $\vv x^{(k)}+\vv\epsilon$, so the new error is $\vv e_{\rm new}=\vv e^{(k)}-\vv\epsilon$. Define
+\[
+P_w=\sum_{\ell=0}^{k}w_\ell P^{(\ell)},\qquad \cP_w=\sum_{\ell=0}^{k}w_\ell P^{(\ell)}\Pb T^{k-\ell},\qquad \Pi_{ab}=P_a\,(R\Ah P_b)^{-1}R\Ah .
+\]
+
+\section{Algebra}
+Let $\vv\delta=\vv\epsilon_\sigma-\vv e_\sigma^{(k)}$. By (3), $\vv\epsilon_\sigma+\vv d^{(j)}=\vv e_\sigma^{(j)}+\vv\delta$ and
+$\widehat{\vv z}-\Qb\vv e=\Qb\vv\epsilon-\Qb\vv e^{(k)}=-\Qb\vv e_{\rm new}$.
+
+\paragraph{Interpolation.} Subtracting $\vv\epsilon$ from (1):
+\[
+\vv e_{\rm new}=\bigl(T^k-\cP_a\bigr)\vv e-P_a\vv\delta-c_I\,QK^k\bigl(\Qb\vv e-\Qb\vv e_{\rm new}\bigr)
+\ \Longrightarrow\
+(I-c_IS)\,\vv e_{\rm new}=\bigl(T^k-\cP_a-c_IS\bigr)\vv e-P_a\vv\delta . \tag{4}
+\]
+\paragraph{Coarse equation.} Subtracting (2) from the scheme's coarse equation:
+\[
+R\Ah P_b\,\vv\delta=R\Ah\bigl(T^k-\cP_b-c_CS\bigr)\vv e+c_C\,R\Ah S\,\vv e_{\rm new}. \tag{5}
+\]
+\paragraph{Elimination.} Insert $\vv\delta$ from (5) into (4) and collect $\vv e_{\rm new}$:
+\[
+\boxed{\;
+E_{\rm unified}=\bigl[I-c_IS+c_C\,\Pi_{ab}S\bigr]^{-1}\Bigl[\bigl(T^k-\cP_a-c_IS\bigr)-\Pi_{ab}\bigl(T^k-\cP_b-c_CS\bigr)\Bigr]\;}
+\]
+\begin{itemize}
+\item $T^k-\cP_a$ is exactly the memory that the interpolation drops, plus the tail; $T^k-\cP_b$ is the same for the coarse equation.
+\item The left bracket is the price of closing the tail with $\widehat{\vv z}$ instead of dropping it.
+\item With $\nu_2$ post-relaxation sweeps the cycle is $T^{\nu_2}E_{\rm unified}$.
+\item The weights need not be $0$ or $1$: fractional (damped memory), matrix-valued weights and partial closure $0<c<1$ fit the same formula.
+\end{itemize}
+
+\section{Special cases}
+Write $P'=P_{\mathbf 1}=P+\sum_{\ell=0}^{k-1}QK^\ell\Qb TP$, and note that $\cP_{\mathbf 0}=P\Pb T^k$ and $\cP_{\mathbf 1}=T^k-S$ by (1).
+\begin{center}\small
+\begin{tabular}{@{}lccccl@{}}\toprule
+scheme & $a$ & $b$ & $c_I$ & $c_C$ & $E_{\rm unified}$ reduces to\\\midrule
+Markovian & 0 & 0 & 0 & 0 & $\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k$\\
+semi-Markovian, any $R$ & 1 & 0 & 0 & 0 & $S-P'(R\Ah P)^{-1}R\Ah\,Q\Qb T^k$\\
+semi-Markovian, $R\Ah Q=0$ & 1 & any & 0 & 0 & $S$ (paper)\\
+non-Markovian & 1 & 1 & 0 & 0 & $\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)S$ (paper)\\
+complete & 1 & 1 & 1 & 1 & $0$ (exact in one cycle)\\
+coarse memory only & 0 & 1 & 0 & 0 & $Q\Qb T^k-P(R\Ah P')^{-1}R\Ah S$\\
+memory depth $m$ & $\mathbb 1[\ell\le m]$ & $\mathbb 1[\ell\le m]$ & 0 & 0 & general formula\\\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Markovian.} $T^k-\cP_{\mathbf 0}=T^k-P\Pb T^k$, and $\Pi_{00}P=P$, so the two $P\Pb T^k$ terms cancel and $(I-\Pi_{00})T^k$ remains.
+\paragraph{Semi-Markovian.} $a=1$: $T^k-\cP_{\mathbf 1}=S$; $b=0$: $T^k-\cP_{\mathbf 0}=Q\Qb T^k$. If $R\Ah Q=0$, then $\Pi_{ab}$ annihilates
+everything in the range of $Q$, and $S$ remains for every $b$, as in the paper. The general form, for $R\Ah Q\ne0$, is new.
+\paragraph{Non-Markovian.} $a=b=1$: both brackets contain $S$, giving $(I-\Pi_{11})S$ with $\Pi_{11}=P'(R\Ah P')^{-1}R\Ah$.
+\paragraph{Complete.} $a=b=1$, $c_I=c_C=1$: the right bracket is $S-S-\Pi_{11}(S-S)=0$. The factor $(I-K^k)^{-1}$ of the paper's complete scheme
+appears when the left bracket is inverted in the equations for $\vv\epsilon$.
+\paragraph{Markovian twin.} $k$ projected sweeps $\vv x\leftarrow\vv x+Q\Qb M\vv r$ map $\vv e$ to $(P'\Pb+S)\vv e$, and
+$(I-\Pi_{11})(P'\Pb+S)=(I-\Pi_{11})S$ because $\Pi_{11}P'=P'$. The non-Markovian row is therefore a Markovian cycle with $P'$ after projected sweeps.
+
+\section{Note on the paper's indices}
+The paper's eq.~(P$'$) writes $P'=\sum_{\ell=0}^{k}P^{(\ell+1)}$, which is shifted by one, and the Markovian section writes
+$P^{(\ell+1)}=(\Qb TQ)^{\ell-1}\Qb\Ah P$, which lacks the factor $Q$ and the sign. With $P^{(\ell)}$ as in \S1 the consistent form is
+$P'=\sum_{\ell=0}^{k}P^{(\ell)}$; this is what reproduces the paper's non-Markovian propagator below.
+
+\section{Code}
+The script \texttt{rbamg/unified\_propagator\_check.py} implements the formula and, separately, the scheme of \S3 from the iterates (relax, form
+$\vv d^{(j)}$ and $\vv g$, solve the coupled system for $\vv\epsilon_\sigma$ and $\Qb\vv\epsilon$). The formula part:
+\begin{lstlisting}
+Pl  = [P] + [Q @ mp(K, l-1) @ Qb @ T @ P for l in range(1, k+1)]   # P^(l) = Q K^(l-1) Qbar T P
+S   = Q @ mp(K, k) @ Qb                                            # S = Q K^k Qbar   (tail)
+Pa  = sum(a[l]*Pl[l] for l in range(k+1))                          # P_a = sum a_l P^(l)
+Pbw = sum(b[l]*Pl[l] for l in range(k+1))                          # P_b = sum b_l P^(l)
+Pi  = Pa @ solve(R @ Ah @ Pbw, R @ Ah)                             # Pi_ab = P_a (R Ah P_b)^-1 R Ah
+opa = sum(a[l]*Pl[l] @ Pb @ mp(T, k-l) for l in range(k+1))        # calP_a = sum a_l P^(l) Pbar T^(k-l)
+opb = sum(b[l]*Pl[l] @ Pb @ mp(T, k-l) for l in range(k+1))        # calP_b
+E   = solve(I - cI*S + cC*Pi@S,                                    # [I - c_I S + c_C Pi S]^-1
+            Tk - opa - cI*S - Pi @ (Tk - opb - cC*S))              #  [(T^k-calP_a-c_I S)-Pi(T^k-calP_b-c_C S)]
+\end{lstlisting}
+
+\section{Numerical check}
+$n=14$, $n_c=5$, $k=3$; nonsymmetric diagonally dominant $A$, Gauss--Seidel $M=\mathrm{tril}(A)^{-1}$, random basis $[P\ Q]$ and random $R$.
+Errors are maximum entry differences over three random initial errors.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+case & scheme vs.\ formula & formula vs.\ closed form & $\rho(E)$\\\midrule
+Markovian & $1.4\cdot10^{-15}$ & $3.6\cdot10^{-17}$ & 0.010\\
+semi-Markovian (any $R$) & $5.7\cdot10^{-16}$ & $6.2\cdot10^{-17}$ & 0.030\\
+non-Markovian & $6.9\cdot10^{-16}$ & $3.3\cdot10^{-17}$ & 0.003\\
+complete & $2.2\cdot10^{-15}$ & $3.7\cdot10^{-17}$ & 0.000\\
+coarse memory only & $1.2\cdot10^{-15}$ & $5.0\cdot10^{-17}$ & 0.023\\
+3 random $(a,b,c_I,c_C)$ & $\le1.1\cdot10^{-15}$ & -- & 0.009--0.012\\\bottomrule
+\end{tabular}
+\end{center}
+Memory depth $m=0,1,2,3$ gives $\rho=0.010,\ 0.003,\ 0.011,\ 0.003$: with an arbitrary $R$, keeping more memory terms does not lower $\rho$
+monotonically, and the semi-Markovian scheme with $R\Ah Q\ne0$ is worse than the Markovian one ($0.030$ against $0.010$).
+\end{document}
