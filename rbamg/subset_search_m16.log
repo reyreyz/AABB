@@ -27,3 +27,11 @@
   B=1: first B powers 0.120 | all terms<=B-1 0.120 | best same 0.120 {m0} | best separate 0.120 I={m0} C={m0} (exhaustive) | Markovian k+B sweeps 0.154  [0s]
   B=2: first B powers 0.079 | all terms<=B-1 0.079 | best same 0.079 {m0,m1} | best separate 0.079 I={m0,m1} C={m0,m1} (exhaustive) | Markovian k+B sweeps 0.138  [0s]
   B=3: first B powers 0.075 | all terms<=B-1 0.008 | best same 0.008 {m0,m1,m2,c1} | best separate 0.008 I={m0,m1,m2,c1} C={m0,m1,m2,c1} (exhaustive) | Markovian k+B sweeps 0.090  [5s]
+  B=4: first B powers 0.075 | all terms<=B-1 0.006 | best same 0.006 {m0,m1,m2,m3,c1} | best separate 0.006 I={m0,m1,m2,m3,c1} C={m0,m1,m2,m3,c1} (exhaustive) | Markovian k+B sweeps 0.086  [18s]
+  B=5: first B powers 0.074 | all terms<=B-1 0.001 | best same 0.001 {m0,m1,m2,m3,m4,c1,c2} | best separate 0.001 I={m0,m1,m2,m3,m4,c1,c2} C={m0,m1,m2,m3,m4,c1,c2} (exhaustive) | Markovian k+B sweeps 0.069  [290s]
+  B=6: first B powers 0.074 | all terms<=B-1 0.000 | best same 0.000 {m0,m1,m2,m3,m4,m5,c1,c2} | best separate 0.000 I={m0,m1,m2,m3,m4,m5,c1,c2} C={m0,m1,m2,m3,m4,m5,c1,c2} (local search) | Markovian k+B sweeps 0.067  [12s]
+
+== convdiff const 1e-2  n=256  k=2  Markovian rho=0.085
+  B=1: first B powers 0.027 | all terms<=B-1 0.027 | best same 0.027 {m0} | best separate 0.027 I={m0} C={m0} (exhaustive) | Markovian k+B sweeps 0.031  [0s]
+  B=2: first B powers 0.038 | all terms<=B-1 0.038 | best same 0.027 {m0} | best separate 0.027 I={m0} C={m0} (exhaustive) | Markovian k+B sweeps 0.017  [1s]
+  B=3: first B powers 0.037 | all terms<=B-1 0.001 | best same 0.001 {m0,m1,m2,c1} | best separate 0.001 I={m0,m1,m2,c1} C={m0,m1,m2,c1} (exhaustive) | Markovian k+B sweeps 0.013  [5s]
