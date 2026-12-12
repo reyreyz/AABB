@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 11:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 11:25
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1023,7 +1023,85 @@ Underfull \hbox (badness 10000) in paragraph at lines 453--453
 _terms_filter_check.py\T1/lmr/m/n/8 ; re-sults in
  []
 
-(./data/ex1terms_tg_table.tex) [9] (./data/ex1terms_ml_table.tex) [10]
+(./data/ex1terms_tg_fig.tex
+Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 17: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 24: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 30: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+) [9] (./data/ex1terms_ml_fig.tex
+Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 24: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 35: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 46: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+) [10] [11]
 Package pgfplots info on input line 556: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
 Package pgfplots info on input line 556: Using 'lua backend=false' for axis: ym
@@ -1078,7 +1156,8 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
- [11]
+
+[12]
 Package pgfplots info on input line 602: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
 Package pgfplots info on input line 602: Using 'lua backend=false' for axis: ym
@@ -1089,8 +1168,7 @@ ode=log unsupported (yet).
 Package pgfplots info on input line 607: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
-
-[12]
+ [13]
 Package pgfplots info on input line 631: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsrecirc.dat}
@@ -1129,7 +1207,7 @@ ode=log unsupported (yet).
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
-) [13] [14] (./sec_rbamg_standalone.aux)
+) [14] [15] (./sec_rbamg_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1138,10 +1216,10 @@ Package rerunfilecheck Info: File `sec_rbamg_standalone.out' has not changed.
 (rerunfilecheck)             Checksum: 576B51B18EFF4610EE8877356FF971F3;2256.
  ) 
 Here is how much of TeX's memory you used:
- 33919 strings out of 476106
- 790329 string characters out of 5793932
- 1991975 words of memory out of 5000000
- 55236 multiletter control sequences out of 15000+600000
+ 34030 strings out of 476106
+ 792872 string characters out of 5793932
+ 2001975 words of memory out of 5000000
+ 55324 multiletter control sequences out of 15000+600000
  685577 words of font info for 111 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  102i,19n,107p,15956b,2579s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1166,10 +1244,10 @@ c/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/t
 exmf/fonts/type1/public/lm/lmtt8.pfb></usr/share/texmf/fonts/type1/public/lm/lm
 tt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm
 10.pfb>
-Output written on sec_rbamg_standalone.pdf (14 pages, 611514 bytes).
+Output written on sec_rbamg_standalone.pdf (15 pages, 627903 bytes).
 PDF statistics:
- 413 PDF objects out of 1000 (max. 8388607)
- 318 compressed objects within 4 object streams
- 66 named destinations out of 1000 (max. 500000)
+ 420 PDF objects out of 1000 (max. 8388607)
+ 324 compressed objects within 4 object streams
+ 69 named destinations out of 1000 (max. 500000)
  101 words of extra memory for PDF output out of 10000 (max. 10000000)
 

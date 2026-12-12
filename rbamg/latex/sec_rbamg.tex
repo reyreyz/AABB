@@ -448,15 +448,15 @@ Y_p=-\sum_{m<p}K^mD_{\mathit{ff}}^{-1}Q^{\top}AP_0,\qquad E(\nu,d_P)=\bigl(I-\Pi
 \]
 $P'_{d_P}$ is $d_P$ Jacobi sweeps on the F-rows of $P_0$. $d_P=0$ keeps no term, and $d_P=\nu$ is the Markovian twin with $\nu$ sweeps. Two
 ladders: $\nu=3$ with $d_P=0,\dots,8$, and whole blocks $d_P=\nu$. The spectral radius cannot rank them: for $d_P\ge1$ it is $\rho(K)^{\nu}$,
-and on curved $E$ is nilpotent. Table~\ref{tab:rb:ex1tg} therefore gives $\|E\|_2$ and $\|E^4\|_2^{1/4}$ at $m=48$, with the level-0 blocks of
+and on curved $E$ is nilpotent. Fig.~\ref{fig:rb:ex1tg} therefore gives $\|E\|_2$ and $\|E^4\|_2^{1/4}$ at $m=48$, with the level-0 blocks of
 the V-cycle (filtered with the method's $\tau$).\footnote{Scripts \texttt{rbamg/ex1\_terms.py}, \texttt{rbamg/ex1\_terms\_summary.py},
 \texttt{rbamg/ex1\_terms\_filter\_check.py}; results in \texttt{rbamg/results\_ex1terms\_*}.}
 
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\input{data/ex1terms_tg_table.tex}}
-\caption{Upwind transport, injection method, two levels ($m=48$): norms of $E(\nu,d_P)$ as terms are added. Left: $\nu=3$ sweeps, $d_P$ memory
-powers. Right: whole blocks, $d_P=\nu$.}\label{tab:rb:ex1tg}
-\end{table}
+\begin{figure}[H]\centering
+\input{data/ex1terms_tg_fig.tex}
+\caption{Upwind transport, injection method, two levels ($m=48$): norms of $E(\nu,d_P)$ as terms are added. Left: $\nu=3$ sweeps and $d_P$ memory
+powers. Right: whole blocks, $d_P=\nu$; dotted: $\rho(K)^\nu$ for stagnation. Top: $\|E\|_2$; bottom: $\|E^4\|_2^{1/4}$.}\label{fig:rb:ex1tg}
+\end{figure}
 
 \begin{itemize}
 \item \textbf{Terms beyond the sweeps do nothing.} At $\nu=3$ each term up to $d_P=2$--$3$ lowers $\|E\|_2$ by one to two orders (stagnation
@@ -468,13 +468,13 @@ norm falls only by 0.04--0.17 per sweep.
 $\varepsilon=10^{-6}$ couplings. Without it, $(\nu,d_P)=(6,6)$ gives $7.6\cdot10^{-15}$ and $8.9\cdot10^{-8}$.
 \end{itemize}
 
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\input{data/ex1terms_ml_table.tex}}
-\caption{Upwind transport, injection V-cycle: WU / cycles to $10^{-10}$ as terms are added. ``n.c.'': no convergence in 300 cycles. Last column:
-the cheapest of the 42 pairs $\nu\in\{1,2,3,4,6,8\}$, $d_P\in\{0,1,2,3,4,6,8\}$.}\label{tab:rb:ex1ml}
-\end{table}
+\begin{figure}[H]\centering
+\input{data/ex1terms_ml_fig.tex}
+\caption{Upwind transport, injection V-cycle: work units (top) and cycles (bottom) to $10^{-10}$ as terms are added. Solid: $m=180$; dashed:
+$m=720$. $d_P=0$ converges for no problem and is not plotted. Left: $\nu=3$; right: $d_P=\nu$.}\label{fig:rb:ex1ml}
+\end{figure}
 
-In the V-cycle (Table~\ref{tab:rb:ex1ml}, $m=180$ and $720$):
+In the V-cycle (Fig.~\ref{fig:rb:ex1ml}, $m=180$ and $720$):
 \begin{itemize}
 \item with $d_P=0$ nothing converges;
 \item at $\nu=3$ the work is least at $d_P=3$ on stagnation, curved and jump (stagnation, $m=180$: 43.1, 28.4, 19.3\,WU); more terms keep the

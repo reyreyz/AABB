@@ -885,17 +885,18 @@ E(\nu,d_P)=\bigl(I-\Pi(P'_{d_P})\bigr)T_F^{\,\nu},
 \end{equation}
 which is the empty truncation at $d_P=0$ and N (the twin) at $d_P=\nu$. We follow two ladders: $\nu=3$ with $d_P=0,\dots,8$ (terms added to a fixed
 smoother), and $d_P=\nu$ (whole blocks). The spectral radius does not measure them. For every $d_P\ge1$ it equals $\rho(K)^\nu$ (stagnation:
-$0.083^3=5.8\cdot10^{-4}$), and for curved $E$ is nilpotent, so $\rho(E)=0$ in every configuration. Table~\ref{tab:num-ex1-tg} gives instead
+$0.083^3=5.8\cdot10^{-4}$), and for curved $E$ is nilpotent, so $\rho(E)=0$ in every configuration. Figure~\ref{fig:num-ex1-tg} gives instead
 $\|E\|_2$ and $\|E^4\|_2^{1/4}$ at $m=48$, with the level-0 blocks exactly as the V-cycle builds them (filtered by $\tau$).\footnote{Scripts
 \texttt{rbamg/ex1\_terms.py} (with copies \texttt{ex1\_build.py}, \texttt{ex1\_cycle.py} of the code of Algorithm~\ref{alg:twin}),
 \texttt{rbamg/ex1\_terms\_summary.py}, \texttt{rbamg/ex1\_terms\_filter\_check.py}; results in \texttt{rbamg/results\_ex1terms\_*}.}
 
-\begin{table}[ht]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Example~1 problems, two levels ($m=48$, $n=2304$): norms of \eqref{eq:num-ex1-ladder} as terms are added. Left: $\nu=3$ sweeps,
-$d_P$ memory powers. Right: whole blocks, $d_P=\nu$. Each problem keeps its own $\theta$ and $\tau$ (Section~\ref{sec:num-twin}).}\label{tab:num-ex1-tg}
-\resizebox{\linewidth}{!}{\input{data/ex1terms_tg_table.tex}}
-\end{table}
+\begin{figure}[ht]
+\centering
+\input{data/ex1terms_tg_fig.tex}
+\caption{Example~1 problems, two levels ($m=48$, $n=2304$): norms of \eqref{eq:num-ex1-ladder} as terms are added. Left: $\nu=3$ sweeps and
+$d_P$ memory powers. Right: whole blocks, $d_P=\nu$; dotted: $\rho(K)^\nu$ for stagnation. Top: $\|E\|_2$; bottom: $\|E^4\|_2^{1/4}$. Each problem keeps
+its own $\theta$ and $\tau$ (Section~\ref{sec:num-twin}).}\label{fig:num-ex1-tg}
+\end{figure}
 
 \begin{itemize}
   \item \textbf{Terms beyond the sweeps do nothing.} At $\nu=3$ each term up to $d_P=2$ or $3$ lowers $\|E\|_2$ by one to two orders
@@ -910,15 +911,15 @@ $d_P$ memory powers. Right: whole blocks, $d_P=\nu$. Each problem keeps its own 
     $7.6\cdot10^{-15}$ on jump and $8.9\cdot10^{-8}$ on wind\_neg. Oscillating has no such floor ($8.4\cdot10^{-4}$ unfiltered against $1.3\cdot10^{-3}$).
 \end{itemize}
 
-Table~\ref{tab:num-ex1-ml} runs the same ladders as V-cycles (Algorithm~\ref{alg:twin}, protocol of Table~\ref{tab:twin}) at $m=180$ and $720$.
+Figure~\ref{fig:num-ex1-ml} runs the same ladders as V-cycles (Algorithm~\ref{alg:twin}, protocol of Table~\ref{tab:twin}) at $m=180$ and $720$.
 
-\begin{table}[ht]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Example~1 problems, V-cycle: WU / cycles to $10^{-10}$ as terms are added (Algorithm~\ref{alg:twin}, one-point $W_0$, each
-problem's $\theta$ and $\tau$). ``n.c.'': no convergence in 300 cycles. Last column: the cheapest of the 42 pairs $\nu\in\{1,2,3,4,6,8\}$,
-$d_P\in\{0,1,2,3,4,6,8\}$.}\label{tab:num-ex1-ml}
-\resizebox{\linewidth}{!}{\input{data/ex1terms_ml_table.tex}}
-\end{table}
+\begin{figure}[ht]
+\centering
+\input{data/ex1terms_ml_fig.tex}
+\caption{Example~1 problems, V-cycle (Algorithm~\ref{alg:twin}, one-point $W_0$, each problem's $\theta$ and $\tau$): work units (top) and
+cycles (bottom) to $10^{-10}$ as terms are added. Solid: $m=180$; dashed: $m=720$. $d_P=0$ converges for no problem and is not plotted. Left: $\nu=3$;
+right: $d_P=\nu$.}\label{fig:num-ex1-ml}
+\end{figure}
 
 \begin{itemize}
   \item \textbf{The empty truncation fails.} With $d_P=0$ (one-point $W_0$ only) no problem converges for any $\nu$.
