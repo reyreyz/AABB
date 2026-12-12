@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 11:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 12:36
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -935,10 +935,353 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
 re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
-lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}] [2] [3]
-Package pgfplots info on input line 163: Using 'lua backend=false' for axis: xm
+lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}] [2] (./data/budg
+et_fig.tex
+Package pgfplots info on input line 10: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+
+
+Package pgfplots Warning: Some input argument (domain restriction) explicitly r
+elies on the log basis of y (which is e). Please verify that this is intended a
+nd set 'log basis y=10' otherwise. This warning will be shown only once per doc
+ument. on input line 11.
+
+ [warning /pgfplots/warning/log basis required]
+PGFPlots: reading {data/budget_rsaniso.dat}
+PGFPlots: reading {data/budget_saaniso.dat}
+PGFPlots: reading {data/budget_sachk.dat}
+PGFPlots: reading {data/budget_sarecirc.dat}
+PGFPlots: reading {data/budget_saconst.dat}
+PGFPlots: reading {data/budget_satransp.dat}
+Package pgfplots info on input line 18: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/budget_rsaniso.dat}
+PGFPlots: reading {data/budget_saaniso.dat}
+PGFPlots: reading {data/budget_sachk.dat}
+PGFPlots: reading {data/budget_sarecirc.dat}
+PGFPlots: reading {data/budget_saconst.dat}
+PGFPlots: reading {data/budget_satransp.dat}
+Package pgfplots info on input line 26: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/budget_rsaniso.dat}
+PGFPlots: reading {data/budget_saaniso.dat}
+PGFPlots: reading {data/budget_sachk.dat}
+PGFPlots: reading {data/budget_sarecirc.dat}
+PGFPlots: reading {data/budget_saconst.dat}
+PGFPlots: reading {data/budget_satransp.dat}
+Package pgfplots info on input line 34: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/budget_rsaniso.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_saaniso.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_sachk.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_sarecirc.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_saconst.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_satransp.dat}
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (6,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+Package pgfplots info on input line 41: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/budget_rsaniso.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_saaniso.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_sachk.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_sarecirc.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_saconst.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+PGFPlots: reading {data/budget_satransp.dat}
+NOTE: coordinate (0,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (1,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (3,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (8,nan) has been dropped because it is unbounded (in y). (see 
+also unbounded coords=jump). 
+NOTE: coordinate (10,nan) has been dropped because it is unbounded (in y). (see
+ also unbounded coords=jump). 
+Package pgfplots info on input line 49: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/budget_rsaniso.dat}
+PGFPlots: reading {data/budget_saaniso.dat}
+PGFPlots: reading {data/budget_sachk.dat}
+PGFPlots: reading {data/budget_sarecirc.dat}
+PGFPlots: reading {data/budget_saconst.dat}
+PGFPlots: reading {data/budget_satransp.dat}
+PGFPlots: reading {data/budget_rsaniso.dat}
+PGFPlots: reading {data/budget_saaniso.dat}
+PGFPlots: reading {data/budget_sachk.dat}
+PGFPlots: reading {data/budget_sarecirc.dat}
+PGFPlots: reading {data/budget_saconst.dat}
+PGFPlots: reading {data/budget_satransp.dat}
+) (./data/terms_fig.tex
+Package pgfplots info on input line 9: Using 'lua backend=false' for axis: ymod
+e=log unsupported (yet).
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+Package pgfplots info on input line 19: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_2d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+PGFPlots: reading {data/tgterms_3d.dat}
+) (./data/mlterms_fig.tex
+Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+Package pgfplots info on input line 33: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+PGFPlots: reading {data/mlterms_rspois.dat}
+PGFPlots: reading {data/mlterms_pwpois.dat}
+PGFPlots: reading {data/mlterms_rsrecirc.dat}
+PGFPlots: reading {data/mlterms_rsaniso.dat}
+PGFPlots: reading {data/mlterms_rsdheat.dat}
+PGFPlots: reading {data/mlterms_airchk.dat}
+PGFPlots: reading {data/mlterms_airaniso.dat}
+PGFPlots: reading {data/mlterms_saaniso.dat}
+PGFPlots: reading {data/mlterms_ualogn.dat}
+PGFPlots: reading {data/mlterms_pwrecirc.dat}
+) (./data/ex1terms_tg_fig.tex
+Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 17: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 24: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+Package pgfplots info on input line 30: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1tg_stag.dat}
+PGFPlots: reading {data/ex1tg_curv.dat}
+PGFPlots: reading {data/ex1tg_jump.dat}
+PGFPlots: reading {data/ex1tg_wneg.dat}
+PGFPlots: reading {data/ex1tg_osc.dat}
+)
+(./data/ex1terms_ml_fig.tex
+Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 24: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 35: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+Package pgfplots info on input line 46: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+PGFPlots: reading {data/ex1ml_stag.dat}
+PGFPlots: reading {data/ex1ml_curv.dat}
+PGFPlots: reading {data/ex1ml_jump.dat}
+PGFPlots: reading {data/ex1ml_wneg.dat}
+PGFPlots: reading {data/ex1ml_osc.dat}
+) [3]
+Package pgfplots info on input line 181: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 163: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 181: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/tg_rsrecirc.dat}
 PGFPlots: reading {data/tg_rsheat.dat}
@@ -950,9 +1293,9 @@ PGFPlots: reading {data/tg_rsheat.dat}
 PGFPlots: reading {data/tg_airaniso.dat}
 PGFPlots: reading {data/tg_sachk.dat}
 PGFPlots: reading {data/tg_pwaniso.dat}
-Package pgfplots info on input line 172: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 190: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 172: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 190: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/tg_rsrecirc.dat}
 PGFPlots: reading {data/tg_rsheat.dat}
@@ -964,9 +1307,9 @@ PGFPlots: reading {data/tg_rsheat.dat}
 PGFPlots: reading {data/tg_airaniso.dat}
 PGFPlots: reading {data/tg_sachk.dat}
 PGFPlots: reading {data/tg_pwaniso.dat}
-Package pgfplots info on input line 177: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 195: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 177: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 195: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/tg_rsrecirc.dat}
 PGFPlots: reading {data/tg_rsheat.dat}
@@ -979,23 +1322,9 @@ PGFPlots: reading {data/tg_airaniso.dat}
 PGFPlots: reading {data/tg_sachk.dat}
 PGFPlots: reading {data/tg_pwaniso.dat}
  [4]
-Package pgfplots info on input line 233: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 251: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 233: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data/scal_rspois.dat}
-PGFPlots: reading {data/scal_pwpois.dat}
-PGFPlots: reading {data/scal_rsrecirc.dat}
-PGFPlots: reading {data/scal_rsaniso.dat}
-PGFPlots: reading {data/scal_rsdheat.dat}
-PGFPlots: reading {data/scal_airchk.dat}
-PGFPlots: reading {data/scal_airaniso.dat}
-PGFPlots: reading {data/scal_saaniso.dat}
-PGFPlots: reading {data/scal_ualogn.dat}
-PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 244: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 244: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 251: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1007,7 +1336,9 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 248: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 262: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 262: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1019,9 +1350,7 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 252: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 252: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 266: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1033,55 +1362,63 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 274: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 270: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 274: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 270: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data/scal_rspois.dat}
+PGFPlots: reading {data/scal_pwpois.dat}
+PGFPlots: reading {data/scal_rsrecirc.dat}
+PGFPlots: reading {data/scal_rsaniso.dat}
+PGFPlots: reading {data/scal_rsdheat.dat}
+PGFPlots: reading {data/scal_airchk.dat}
+PGFPlots: reading {data/scal_airaniso.dat}
+PGFPlots: reading {data/scal_saaniso.dat}
+PGFPlots: reading {data/scal_ualogn.dat}
+PGFPlots: reading {data/scal_pwrecirc.dat}
+ [5]
+Package pgfplots info on input line 292: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 292: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
-Package pgfplots info on input line 279: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 297: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 279: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data/rates.dat}
 Package pgfplots info on input line 297: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
-PGFPlots: reading {data/hist_rsrecirc.dat}
-
-
-Package pgfplots Warning: Some input argument (domain restriction) explicitly r
-elies on the log basis of y (which is e). Please verify that this is intended a
-nd set 'log basis y=10' otherwise. This warning will be shown only once per doc
-ument. on input line 298.
-
- [warning /pgfplots/warning/log basis required]
+PGFPlots: reading {data/rates.dat}
+Package pgfplots info on input line 315: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsrecirc.dat}
 PGFPlots: reading {data/hist_rsrecirc.dat}
-Package pgfplots info on input line 301: Using 'lua backend=false' for axis: ym
+PGFPlots: reading {data/hist_rsrecirc.dat}
+Package pgfplots info on input line 319: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsaniso.dat}
 PGFPlots: reading {data/hist_rsaniso.dat}
 PGFPlots: reading {data/hist_rsaniso.dat}
-Package pgfplots info on input line 305: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 323: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_airchk.dat}
 PGFPlots: reading {data/hist_airchk.dat}
 PGFPlots: reading {data/hist_airchk.dat}
-Package pgfplots info on input line 309: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 327: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_saaniso.dat}
 PGFPlots: reading {data/hist_saaniso.dat}
 PGFPlots: reading {data/hist_saaniso.dat}
-Package pgfplots info on input line 313: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 331: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
-Package pgfplots info on input line 317: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 335: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
-) [5] [6] (./sec_rbamg_short_standalone.aux)
+) [6] [7] [8] [9]
+(./sec_rbamg_short_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1091,13 +1428,13 @@ ged.
 (rerunfilecheck)             Checksum: DC9A8C017E241F9F02B1D3800D889812;351.
  ) 
 Here is how much of TeX's memory you used:
- 33636 strings out of 476106
- 785583 string characters out of 5793932
- 2017975 words of memory out of 5000000
- 55027 multiletter control sequences out of 15000+600000
+ 33917 strings out of 476106
+ 792215 string characters out of 5793932
+ 2108975 words of memory out of 5000000
+ 55225 multiletter control sequences out of 15000+600000
  666882 words of font info for 98 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 102i,19n,107p,15956b,2579s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,25n,107p,15956b,2672s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx8.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmbx9.pfb></usr/share/texmf/fonts/type1/pub
@@ -1117,10 +1454,10 @@ ts/type1/public/lm/lmri7.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb
 hare/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public
 /lm/lmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbol
 s/msbm10.pfb>
-Output written on sec_rbamg_short_standalone.pdf (6 pages, 496176 bytes).
+Output written on sec_rbamg_short_standalone.pdf (9 pages, 550078 bytes).
 PDF statistics:
- 244 PDF objects out of 1000 (max. 8388607)
- 172 compressed objects within 2 object streams
- 30 named destinations out of 1000 (max. 500000)
+ 275 PDF objects out of 1000 (max. 8388607)
+ 200 compressed objects within 2 object streams
+ 42 named destinations out of 1000 (max. 500000)
  21 words of extra memory for PDF output out of 10000 (max. 10000000)
 
