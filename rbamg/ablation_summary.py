@@ -15,6 +15,8 @@ VARS = [('rule', 'the rule'), ('R0', r'$R=R_0$ (no flow of $R$)'), ('notrunc', '
         ('once_8', r'once, $d=8$'), ('once_inf', r'once, $d=\infty$'), ('ideal', r'ideal $\widetilde P$, $\widehat R$'),
         ('ideal_R0', r'ideal $\widetilde P$, $R=R_0$'), ('q_only', 'complement sweeps only'), ('a_only', 'sweeps on $A$ only'),
         ('shipped', 'baseline as shipped')]
+PREFIX, MDOUT, TITLE = 'abl', 'results_ablation.md', '# Two-level ablation of the flowed method'
+ONCE = ((1, 'once_1'), (2, 'once_2'), (4, 'once_4'), (8, 'once_8'), (16, 'once_inf'))
 NOISE = 1e-10                                # pairs with both factors below this are ties (rounding)
 CAP = 1.0                                    # factors >= 1 count as divergent; capped in medians
 
@@ -44,7 +46,7 @@ def hard(rows):
 
 def main():
     R = {d: load(d) for d in FILES}
-    L = ['# Two-level ablation of the flowed method', '']
+    L = [TITLE, '']
     for d in FILES:
         rows = R[d]
         if not rows: continue
@@ -60,7 +62,7 @@ def main():
             rm = [r for r in rows if r['method'] == m]
             if rm: L.append('| %s | ' % m + ' | '.join('%.3g' % stats(rm, k)['med'] for k, _ in VARS) + ' |')
         L.append('')
-    open(os.path.join(HERE, 'results_ablation.md'), 'w').write('\n'.join(L) + '\n')
+    open(os.path.join(HERE, MDOUT), 'w').write('\n'.join(L) + '\n')
     write_tex(R)
 
 
@@ -74,9 +76,9 @@ def write_tex(R):
         a = stats(rows2, k); h = stats(hard(rows2), k); b = stats(rows3, k); hb = stats(hard(rows3), k)
         T.append(r'%s & %s & %s & %d & %d & %d & %s & %s & %d & %d & %d\\' % (lab, f3(a['med']), f3(h['med']), a['div'], a['worse'], a['better'],
                  f3(b['med']), f3(hb['med']), b['div'], b['worse'], b['better']))
-        if k in ('rule', 'norescale', 'once_inf', 'ideal_R0'): T.append(r'\addlinespace[2pt]')
+        if k in ('nofilter', 'norescale', 'once_inf', 'ideal_R0') or (k == 'rule' and 'nofilter' not in dict(VARS)): T.append(r'\addlinespace[2pt]')
     T.append(r'\bottomrule\end{tabular}')
-    open(os.path.join(DATA, 'abl_tab.tex'), 'w').write('\n'.join(T) + '\n')
+    open(os.path.join(DATA, PREFIX + '_tab.tex'), 'w').write('\n'.join(T) + '\n')
     # per-method table (2D, median factor)
     KM = ['shipped', 'rule', 'R0', 'notrunc', 'norescale', 'once_1', 'once_inf', 'ideal', 'ideal_R0', 'q_only', 'a_only']
     head = {'shipped': 'shipped', 'rule': 'rule', 'R0': '$R_0$', 'notrunc': 'no trunc.', 'norescale': 'no resc.', 'once_1': '$d{=}1$',
@@ -89,18 +91,18 @@ def write_tex(R):
             if rm: T.append('%s %s (%d) & ' % (m, dim, len(rm)) + ' & '.join(f3(stats(rm, k)['med']) for k in KM) + r'\\')
         if dim == '2D' and rows3: T.append(r'\addlinespace[2pt]')
     T.append(r'\bottomrule\end{tabular}')
-    open(os.path.join(DATA, 'abl_meth_tab.tex'), 'w').write('\n'.join(T) + '\n')
+    open(os.path.join(DATA, PREFIX + '_meth_tab.tex'), 'w').write('\n'.join(T) + '\n')
     # pgf data: once_d ladder
     for dim, rows in (('2d', rows2), ('3d', rows3)):
         if not rows: continue
-        with open(os.path.join(DATA, 'abl_once_%s.dat' % dim), 'w') as fh:
+        with open(os.path.join(DATA, PREFIX + '_once_%s.dat' % dim), 'w') as fh:
             fh.write('d med hard nnz oc rule rulehard rulennz ruleoc\n')
             s0, h0 = stats(rows, 'rule'), stats(hard(rows), 'rule')
-            for x, k in ((1, 'once_1'), (2, 'once_2'), (4, 'once_4'), (8, 'once_8'), (16, 'once_inf')):
+            for x, k in ONCE:
                 s, h = stats(rows, k), stats(hard(rows), k)
                 fh.write('%d %.4e %.4e %.3f %.3f %.4e %.4e %.3f %.3f\n' % (x, s['med'], h['med'], s['nnzP'], s['oc'], s0['med'], h0['med'], s0['nnzP'], s0['oc']))
         # per-method ratios to the rule
-        with open(os.path.join(DATA, 'abl_ratio_%s.dat' % dim), 'w') as fh:
+        with open(os.path.join(DATA, PREFIX + '_ratio_%s.dat' % dim), 'w') as fh:
             ks = ['R0', 'notrunc', 'norescale', 'once_1', 'once_inf', 'q_only', 'a_only']
             fh.write('i ' + ' '.join(ks) + '\n')
             for i, m in enumerate(METHODS):
@@ -110,7 +112,7 @@ def write_tex(R):
         for k in ('R0', 'once_1', 'once_inf', 'notrunc', 'norescale', 'q_only', 'a_only'):
             v = np.array([val(r, k) for r in rows]); rr = np.array([val(r, 'rule') for r in rows])
             q = np.sort(np.maximum(v, 1e-12) / np.maximum(rr, 1e-12)); q = np.minimum(q, 1e3)
-            with open(os.path.join(DATA, 'abl_cdf_%s_%s.dat' % (k, dim)), 'w') as fh:
+            with open(os.path.join(DATA, PREFIX + '_cdf_%s_%s.dat' % (k, dim)), 'w') as fh:
                 fh.write('p r\n'); [fh.write('%.4f %.4e\n' % ((i + 0.5) / len(q), x)) for i, x in enumerate(q)]
 
 
@@ -134,7 +136,7 @@ CDF = [('R0', 'cBlue', 'solid'), ('norescale', 'cOrange', 'solid'), ('once_1', '
 
 def write_fig():
     R = {d: load(d) for d in FILES}
-    with open(os.path.join(DATA, 'abl_med.dat'), 'w') as fh:
+    with open(os.path.join(DATA, PREFIX + '_med.dat'), 'w') as fh:
         fh.write('i m2 h2 m3 h3\n')
         for i, k in enumerate(FIGVARS):
             fh.write('%d %.4e %.4e %.4e %.4e\n' % (i, stats(R['2d'], k)['med'], stats(hard(R['2d']), k)['med'],
@@ -151,30 +153,31 @@ def write_fig():
     labs = ','.join('{%s}' % FIGLAB[k] for k in FIGVARS)
     a(r'\nextgroupplot[title={(a) median factor},ylabel={$\rho(E)$},xtick={0,...,%d},xticklabels={%s},' % (len(FIGVARS) - 1, labs))
     a(r'  x tick label style={rotate=60,anchor=east},xmin=-0.6,xmax=%.1f,ymin=5e-3,ymax=1,only marks,' % (len(FIGVARS) - 0.4))
-    a(r'  legend to name=ablmed,legend columns=4,legend style={/tikz/every even column/.append style={column sep=8pt}}]')
-    a(r'  \addplot[cBlue,mark=square*] table[x=i,y=m2]{data/abl_med.dat}; \addlegendentry{2D, all}')
-    a(r'  \addplot[cBlue,mark=square,mark options={line width=0.9pt}] table[x=i,y=h2]{data/abl_med.dat}; \addlegendentry{2D, hard}')
-    a(r'  \addplot[cOrange,mark=triangle*] table[x=i,y=m3]{data/abl_med.dat}; \addlegendentry{3D, all}')
-    a(r'  \addplot[cOrange,mark=triangle,mark options={line width=0.9pt}] table[x=i,y=h3]{data/abl_med.dat}; \addlegendentry{3D, hard}')
+    a(r'  legend to name=@@med,legend columns=4,legend style={/tikz/every even column/.append style={column sep=8pt}}]')
+    a(r'  \addplot[cBlue,mark=square*] table[x=i,y=m2]{data/@@_med.dat}; \addlegendentry{2D, all}')
+    a(r'  \addplot[cBlue,mark=square,mark options={line width=0.9pt}] table[x=i,y=h2]{data/@@_med.dat}; \addlegendentry{2D, hard}')
+    a(r'  \addplot[cOrange,mark=triangle*] table[x=i,y=m3]{data/@@_med.dat}; \addlegendentry{3D, all}')
+    a(r'  \addplot[cOrange,mark=triangle,mark options={line width=0.9pt}] table[x=i,y=h3]{data/@@_med.dat}; \addlegendentry{3D, hard}')
     a(r'\nextgroupplot[title={(b) $\tau=1$, $d$ terms at once, one truncation},xlabel={$d$},ylabel={median $\rho(E)$},xmode=log,log basis x=2,')
     a(r'  xtick={1,2,4,8,16},xticklabels={1,2,4,8,$\infty$},xmin=0.8,xmax=20,ymin=5e-3,ymax=1]')
     for dim, c, mk in (('2d', 'cBlue', 'square*'), ('3d', 'cOrange', 'triangle*')):
-        a(r'  \addplot[%s,mark=%s,forget plot] table[x=d,y=med]{data/abl_once_%s.dat};' % (c, mk, dim))
-        a(r'  \addplot[%s,mark=%s,mark options={fill=white},forget plot] table[x=d,y=hard]{data/abl_once_%s.dat};' % (c, mk, dim))
-        a(r'  \addplot[%s,dashed,no marks,forget plot] table[x=d,y=rule]{data/abl_once_%s.dat};' % (c, dim))
-        a(r'  \addplot[%s,dashed,no marks,forget plot] table[x=d,y=rulehard]{data/abl_once_%s.dat};' % (c, dim))
+        a(r'  \addplot[%s,mark=%s,forget plot] table[x=d,y=med]{data/@@_once_%s.dat};' % (c, mk, dim))
+        a(r'  \addplot[%s,mark=%s,mark options={fill=white},forget plot] table[x=d,y=hard]{data/@@_once_%s.dat};' % (c, mk, dim))
+        a(r'  \addplot[%s,dashed,no marks,forget plot] table[x=d,y=rule]{data/@@_once_%s.dat};' % (c, dim))
+        a(r'  \addplot[%s,dashed,no marks,forget plot] table[x=d,y=rulehard]{data/@@_once_%s.dat};' % (c, dim))
     for j, (dim, D) in enumerate((('2d', '2D'), ('3d', '3D'))):
-        opt = r'legend to name=ablcdf,legend columns=6,legend style={/tikz/every even column/.append style={column sep=8pt}},' if j == 0 else ''
+        opt = r'legend to name=@@cdf,legend columns=6,legend style={/tikz/every even column/.append style={column sep=8pt}},' if j == 0 else ''
         a(r'\nextgroupplot[title={(%s) %s: sorted $\rho(\text{variant})/\rho(\text{rule})$},xlabel={share of pairs},%s' % ('cd'[j], D, 'ylabel={ratio},' if j == 0 else ''))
         a(r'  xmin=0,xmax=1,ymin=0.1,ymax=1000,ytick={0.1,1,10,100,1000},%s]' % opt)
         a(r'  \addplot[black!60,thin,forget plot] coordinates {(0,1) (1,1)};')
         for k, c, sty in CDF:
-            a(r'  \addplot[%s,%s,no marks] table[x=p,y=r]{data/abl_cdf_%s_%s.dat};%s' % (c, sty, k, dim, r' \addlegendentry{%s}' % FIGLAB[k] if j == 0 else ''))
+            a(r'  \addplot[%s,%s,no marks] table[x=p,y=r]{data/@@_cdf_%s_%s.dat};%s' % (c, sty, k, dim, r' \addlegendentry{%s}' % FIGLAB[k] if j == 0 else ''))
     a(r'\end{groupplot}')
     a(r'\end{tikzpicture}\\[2pt]')
-    a(r'\pgfplotslegendfromname{ablmed}\\[1pt]')
-    a(r'\pgfplotslegendfromname{ablcdf}')
-    open(os.path.join(DATA, 'abl_fig.tex'), 'w').write('\n'.join(L) + '\n')
+    a(r'\pgfplotslegendfromname{%smed}\\[1pt]' % PREFIX)
+    a(r'\pgfplotslegendfromname{%scdf}' % PREFIX)
+    L = [x.replace('@@', PREFIX) for x in L]
+    open(os.path.join(DATA, PREFIX + '_fig.tex'), 'w').write('\n'.join(L) + '\n')
 
 
 if __name__ == '__main__':

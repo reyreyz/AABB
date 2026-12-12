@@ -55,9 +55,9 @@ def truncate(X, drop, keep, cvec=None, budget=None):
     return csr(X)
 
 
-def setup(A, meth):
-    """the pieces of twin_level, kept so that the variants can rebuild P and R"""
-    sym = MT.is_sym(A); B = np.ones(A.shape[0])
+def setup(A, meth, B=None):
+    """the pieces of twin_level, kept so that the variants can rebuild P and R (B: near-kernel vector, default ones)"""
+    sym = MT.is_sym(A); B = np.ones(A.shape[0]) if B is None else np.asarray(B, dtype=float)
     ml = TG.ml_E(A, meth) if meth not in ('SA', 'UA') else \
         MT.pyamg.smoothed_aggregation_solver(A, B=B.reshape(-1, 1), max_levels=2, max_coarse=1, keep=True, coarse_solver='splu',
                                              **({} if meth == 'SA' else dict(smooth=None)))
