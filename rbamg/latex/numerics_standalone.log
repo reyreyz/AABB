@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  11 DEC 2026 18:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 00:52
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -435,8 +435,9 @@ File: figures/err_work_ex23.pdf Graphic file (type pdf)
 <use figures/err_work_ex23.pdf>
 Package pdftex.def Info: figures/err_work_ex23.pdf  used on input line 779.
 (pdftex.def)             Requested size: 489.10307pt x 385.36215pt.
- [14] [15 <./figures/err_work_ex1.pdf> <./figures/err_work_ex1b.pdf>]
-[16 <./figures/err_work_ex23.pdf>]) [17
+ [14] (./data/terms_table.tex) [15 <./figures/err_work_ex1.pdf>]
+(./data/mlterms_table.tex) [16 <./figures/err_work_ex1b.pdf>] [17 <./figures/er
+r_work_ex23.pdf>] [18]) [19
 
 ] (./numerics_standalone.aux)
  ***********
@@ -445,13 +446,13 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4437 strings out of 476106
- 65996 string characters out of 5793932
+ 4456 strings out of 476106
+ 66368 string characters out of 5793932
  1949975 words of memory out of 5000000
- 26352 multiletter control sequences out of 15000+600000
- 653976 words of font info for 101 fonts, out of 8000000 for 9000
+ 26363 multiletter control sequences out of 15000+600000
+ 654295 words of font info for 102 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 57i,14n,65p,457b,353s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,14n,65p,544b,353s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
@@ -467,11 +468,12 @@ mf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr
 i9.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb>
 </usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type1
-/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on numerics_standalone.pdf (17 pages, 624938 bytes).
+/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/s
+hare/texmf/fonts/type1/public/lm/lmtt9.pfb>
+Output written on numerics_standalone.pdf (19 pages, 665804 bytes).
 PDF statistics:
- 362 PDF objects out of 1000 (max. 8388607)
- 184 compressed objects within 2 object streams
+ 374 PDF objects out of 1000 (max. 8388607)
+ 192 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  21 words of extra memory for PDF output out of 10000 (max. 10000000)
 

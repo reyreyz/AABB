@@ -800,6 +800,86 @@ panels where all their runs break down in the setup.}\label{fig:errwork-ex23}
     cycles with 5$\times$ less work.
 \end{itemize}
 
+\subsubsection{Adding terms of the expansion}\label{sec:num-terms}
+
+The examples keep the first block of \eqref{eq:complete-identity}. To see what the further terms do, we add them block by block on a wider set of
+problems: the 29 two-dimensional problems (anisotropic diffusion, coefficient jumps, convection--diffusion, transport, heat flux, space--time,
+graph Laplacians) and 11 three-dimensional problems, each with the six PyAMG coarsenings RS, RS-direct, AIR, smoothed, unsmoothed and
+pairwise aggregation. This gives 240 problem--method pairs.
+
+\paragraph{Two-level propagator.} Take the basis $[P_0\;Q]$: $P_0$ is the method's interpolation (aggregation: the tentative prolongation),
+and $Q$ spans the F-points (aggregation: the non-root points). The relaxation is the projected sweep $T=I-QM_{ff}Q^TA$, with $M_{ff}$ forward
+line-block Gauss--Seidel on $Q^TAQ$. In the notation of Section~\ref{sec:form-terms},
+\[
+K=I-M_{ff}Q^TAQ,\qquad H=-M_{ff}Q^TAP_0,\qquad P'_p=P_0+QS_p .
+\]
+With $k=2$ steps per block, keeping the first $a$ blocks keeps the memory powers $m<2a$ and the closure terms of power $<2a$. By
+\eqref{eq:block-twin} this gives
+\[
+E_a=\bigl(I-\Pi(P'_{2a})\bigr)QK^{2a}\Qs .
+\]
+Since $\Qs P_0=0$ and $\Qs P'_p=S_p$, the non-zero eigenvalues of $E_a$ are those of the $n_f\times n_f$ matrices
+\begin{equation}\label{eq:num-Xa}
+X_0=K^2-S_2\bigl(\Rh AP_0\bigr)^{-1}\Rh AQ,\qquad X_a=K^{2a}\Bigl(I-S_{2a}\bigl(\Rh AP'_{2a}\bigr)^{-1}\Rh AQ\Bigr)\quad(a\ge1).
+\end{equation}
+Here $X_0$ keeps no term: two projected sweeps with the method's own transfers. The restriction $\Rh$ is either the method's own restriction,
+which keeps the same terms in the coarse equation, or the restriction flowed with the same powers on $A^T$ (for symmetric $A$, $\Rh=P_{2a}'^T$).
+Formula~\eqref{eq:num-Xa} agrees with the dense two-grid operator to all printed digits.\footnote{Scripts \texttt{rbamg/twogrid\_terms.py},
+\texttt{rbamg/twogrid\_terms\_check.py}, \texttt{rbamg/twogrid\_terms\_summary.py}; results in \texttt{rbamg/results\_tgterms\_m32.jsonl} and
+\texttt{rbamg/results\_tgterms\_m10\_3d.jsonl}.} Table~\ref{tab:num-terms} summarizes the factors, with untruncated $P'$.
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{Two-level factor as blocks of \eqref{eq:complete-identity} are added (untruncated transfers). ``$R_0$'': the method's own
+restriction; ``flowed'': the restriction built from the same terms. ``hard'': pairs with PyAMG factor $\ge0.2$ (2D: 93, 3D: 39). ``div.'':
+pairs with factor $\ge1$. ``$<$pyamg'': pairs with a smaller factor than PyAMG as shipped. Last row: median CR factor $\rho(K)$.}\label{tab:num-terms}
+\resizebox{\linewidth}{!}{\input{data/terms_table.tex}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{No term.} Projected sweeps with the method's own transfers ($a=0$) are worse than PyAMG: median 0.75 in 2D against
+    0.24. This is the situation of M in Example~1, whose coarse error is not reduced by F-relaxation alone.
+  \item \textbf{Each block buys $\rho(K)^2$.} With the flowed restriction the median falls from 0.061 ($a=1$) to $3.1\cdot10^{-3}$,
+    $1.4\cdot10^{-4}$ and $7.4\cdot10^{-6}$ in 2D. On the hard pairs it falls from 0.29 to 0.066, 0.017 and 0.0043, and in 3D from 0.41 to 0.14,
+    0.048 and 0.017. The median ratio to the CR bound $\rho(K)^{2a}$ is 1.13 at $a=1$ and 1.00--1.09 from $a=2$ on. The number of pairs that
+    beat PyAMG rises from 123 to 159 of 174 in 2D and from 47 to 65 of 66 in 3D.
+  \item \textbf{The coarse equation must carry the terms too.} With the method's own restriction the factor is 1.4--1.55 times larger, and 9, 5, 3
+    and 2 pairs diverge in 2D for $a=1,\dots,4$ (6, 3, 0, 0 in 3D). For example, RS on grid-aligned anisotropy, $\varepsilon=10^{-2}$, gives 11.6
+    at $a=1$. With the flowed restriction no pair diverges. This is the two-smoother form \eqref{eq:trunc-E} with different terms in the two places.
+  \item \textbf{The 15 pairs not won in 2D at $a=4$.}
+    \begin{itemize}
+      \item Six are ties at machine precision (transport and space--time).
+      \item On four more, PyAMG is already nearly exact ($\le4\cdot10^{-4}$).
+      \item Five are contrast-$10^6$ problems under aggregation (factor 0.66--1.0), where the untruncated partial sums do not keep the constant
+        vector interpolated.
+    \end{itemize}
+\end{itemize}
+
+\paragraph{V-cycle.} In a multilevel cycle the same blocks are added by multiplying, on every level, the number of steps that build $P'$
+(and $\Rh$) and the number of projected sweeps by $a$. A second variant multiplies only the sweeps. We use the flowed AMG of the companion
+section. It has truncated transfers, an automatic coarse filter, line-block sweeps on $A$ in addition to the projected sweeps, and $a=1$ as its
+fixed rule. Table~\ref{tab:num-mlterms} gives cycles and work at $n=128^2$ on ten problems.
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{V-cycle at $n=128^2$ as blocks are added: cycles to $10^{-8}$ and work units (WU per cycle times cycles). ``rule'': $a=1$.
+PyAMG-best: the best PyAMG variant (default, line-block or forward Gauss--Seidel relaxation); $\ast$: not converged within 200 cycles (work of
+200 cycles). Script \texttt{rbamg/ml\_terms\_run.py}, results in \texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{tab:num-mlterms}
+\resizebox{\linewidth}{!}{\input{data/mlterms_table.tex}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy $0.45\to0.25$,
+    UA lognormal $0.29\to0.17$, and slightly worse on three problems. The coarse levels set it: on RS recirculation the two-level factor is
+    $4.8\cdot10^{-3}$, against 0.054 for the V-cycle.
+  \item \textbf{The cycles fall little.} They fall from 18 to 11 (SA anisotropy) and 12 to 8 (UA lognormal). On seven problems they change by at
+    most one; on AIR checker they rise to 12--13 when the steps that build $P'$ are multiplied.
+  \item \textbf{The work rises.} With twice the sweeps the median work ratio to $a=1$ is 1.18 (0.97--1.50), with three times 1.56. Multiplying
+    the steps that build $P'$ as well gives 1.24 (up to 2.64) and 1.51. Only SA anisotropy and UA lognormal break even.
+\end{itemize}
+The further terms of \eqref{eq:complete-identity} therefore pay at two levels, where each block multiplies the factor by $\rho(K)^2$, but not in the
+V-cycle, where the coarse levels are approximated. This agrees with Example~1: its cheapest configurations build $P'$ with two or three sweeps.
+
 \clearpage
 \subsubsection{Summary}\label{sec:num-summary}
 
@@ -813,7 +893,8 @@ example the Markovian cycle that keeps the same terms without history is at leas
   \item Example~3b: the twin needs 4--6$\times$ less.
 \end{itemize}
 The history is needed to use a given amplifying smoother at all, where every Markovian cycle built on that smoother diverges. At equal cost
-it never wins in these examples.
+it never wins in these examples. Adding further blocks of the expansion (Section~\ref{sec:num-terms}) multiplies the two-level factor by $\rho(K)^2$ per block, but in the
+V-cycle it raises the work by a median factor of 1.2--1.6.
 
 \begin{table}[ht]
 \centering
