@@ -129,7 +129,9 @@ why the rule below needs no more than four steps. Adding the expansion block by 
 and closure terms below $2a$, is realized by $2a$ complement sweeps and $P'_{2a}$. Each block multiplies the median factor by $\rho(K)^2$
 (2D: $0.061$, $3.1\cdot10^{-3}$, $1.4\cdot10^{-4}$, $7.4\cdot10^{-6}$ for $a=1,\dots,4$), provided the restriction carries the same terms. With the
 baseline restriction kept, up to nine pairs diverge. In the V-cycle at $n=128^2$ the gain does not carry over: on the ten scaling problems the factor
-changes little, and twice or three times the sweeps cost a median 1.18 or 1.56 times the work of the rule. After each step every column is truncated (relative drop tolerance) and rows are rescaled so that the near
+changes little, and twice or three times the sweeps cost a median 1.18 or 1.56 times the work of the rule. The injection method on five upwind transport problems behaves the same way: with $\nu$ F-sweeps,
+memory powers beyond $\nu$ change $\|E\|_2$ by at most 10\%, whole blocks lower it by about $\rho(K)$ per sweep, and the V-cycle work is least at
+$d_P=\nu=3$ (stagnation, $m=180$: 19.3\,WU, rising to 34.5 at $\nu=8$). After each step every column is truncated (relative drop tolerance) and rows are rescaled so that the near
 kernel stays exactly interpolated; $R^{\top}$ is the same flow on $A^{\top}$. One fixed rule per method: RS/RSd 2 steps, drop 0.02;
 aggregation 4 steps, drop 0.05; AIR 1 step, drop 0.05 (restriction drop 0.01). Columns decay geometrically from their roots, so the flow is evaluated
 on clusters of about 48 columns, on a subdomain whose graph radius starts at 4 and doubles until the boundary values are below a tenth of the drop

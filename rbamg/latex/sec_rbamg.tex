@@ -438,6 +438,55 @@ the rule is 1.18 (0.97--1.50), with three times 1.56; doubling flow steps and sw
 In the V-cycle the first block, the rule, is therefore the cheapest. Further terms of the expansion pay at two levels, where each block
 multiplies the factor by $\rho(K)^2$, but not once the coarse levels are approximated.
 
+\paragraph{Upwind transport with injection.} The same question for the injection method of the numerical examples (relaxation-built
+interpolation, injection restriction, F-relaxation) on five first-order upwind problems on $(-1,1)^2$: stagnation $\mathbf b=(x,-y)$ and curved
+$\mathbf b=(1+y/2,\tfrac12\sin\pi x)$ with $\varepsilon=0$; jump $\mathbf b=(\operatorname{sign}y,0.3)$, wind\_neg $\mathbf b=(-y,-x)$ and
+oscillating $\mathbf b=(\cos(y/0.05),0.1)$ with $\varepsilon=10^{-6}$. Here $P_0=[I;W_0]$ with one-point $W_0$, $Q$ spans the F-points,
+$R=[I\ \ 0]$, and the sweep is $T=I-QD_{\mathit{ff}}^{-1}Q^{\top}A$, so $K=I-D_{\mathit{ff}}^{-1}A_{\mathit{ff}}$ and
+\[
+Y_p=-\sum_{m<p}K^mD_{\mathit{ff}}^{-1}Q^{\top}AP_0,\qquad E(\nu,d_P)=\bigl(I-\Pi(P'_{d_P})\bigr)T^{\nu}.
+\]
+$P'_{d_P}$ is $d_P$ Jacobi sweeps on the F-rows of $P_0$. $d_P=0$ keeps no term, and $d_P=\nu$ is the Markovian twin with $\nu$ sweeps. Two
+ladders: $\nu=3$ with $d_P=0,\dots,8$, and whole blocks $d_P=\nu$. The spectral radius cannot rank them: for $d_P\ge1$ it is $\rho(K)^{\nu}$,
+and on curved $E$ is nilpotent. Table~\ref{tab:rb:ex1tg} therefore gives $\|E\|_2$ and $\|E^4\|_2^{1/4}$ at $m=48$, with the level-0 blocks of
+the V-cycle (filtered with the method's $\tau$).\footnote{Scripts \texttt{rbamg/ex1\_terms.py}, \texttt{rbamg/ex1\_terms\_summary.py},
+\texttt{rbamg/ex1\_terms\_filter\_check.py}; results in \texttt{rbamg/results\_ex1terms\_*}.}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{data/ex1terms_tg_table.tex}}
+\caption{Upwind transport, injection method, two levels ($m=48$): norms of $E(\nu,d_P)$ as terms are added. Left: $\nu=3$ sweeps, $d_P$ memory
+powers. Right: whole blocks, $d_P=\nu$.}\label{tab:rb:ex1tg}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Terms beyond the sweeps do nothing.} At $\nu=3$ each term up to $d_P=2$--$3$ lowers $\|E\|_2$ by one to two orders (stagnation
+$8.88$, $1.30$, $0.10$, $0.053$); beyond $d_P=\nu$ it changes by at most 10\%.
+\item \textbf{Whole blocks keep lowering the norm.} Along $d_P=\nu$ the stagnation norm is $2.63$, $0.40$, $0.053$, $4.4\cdot10^{-3}$,
+$2.5\cdot10^{-5}$, $1.6\cdot10^{-8}$ for $\nu=1,2,3,4,6,8$: about $\rho(K)=0.083$ per sweep from $\nu=3$ to 6. On curved $\rho(K)=0$, yet the
+norm falls only by 0.04--0.17 per sweep.
+\item \textbf{The filter sets a floor.} Jump stops at $2.7\cdot10^{-4}$ and wind\_neg at $8.3\cdot10^{-4}$: the filter drops the
+$\varepsilon=10^{-6}$ couplings. Without it, $(\nu,d_P)=(6,6)$ gives $7.6\cdot10^{-15}$ and $8.9\cdot10^{-8}$.
+\end{itemize}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{data/ex1terms_ml_table.tex}}
+\caption{Upwind transport, injection V-cycle: WU / cycles to $10^{-10}$ as terms are added. ``n.c.'': no convergence in 300 cycles. Last column:
+the cheapest of the 42 pairs $\nu\in\{1,2,3,4,6,8\}$, $d_P\in\{0,1,2,3,4,6,8\}$.}\label{tab:rb:ex1ml}
+\end{table}
+
+In the V-cycle (Table~\ref{tab:rb:ex1ml}, $m=180$ and $720$):
+\begin{itemize}
+\item with $d_P=0$ nothing converges;
+\item at $\nu=3$ the work is least at $d_P=3$ on stagnation, curved and jump (stagnation, $m=180$: 43.1, 28.4, 19.3\,WU); more terms keep the
+cycles and add work (34.4 against 28.0\,WU at $m=720$, $d_P=8$);
+\item along $d_P=\nu$ the cycles of the first four problems stay at 4--5 from $\nu=3$ on while the work grows (stagnation, $m=180$: 19.3, 22.4, 28.6, 34.5\,WU for
+$\nu=3,4,6,8$);
+\item the cheapest pair is $(3,3)$ on stagnation, curved and jump at both sizes; wind\_neg prefers $(3,2)$ or $(4,3)$, and oscillating $(2,2)$
+at $m=180$ and $(1,2)$ at $m=720$.
+\end{itemize}
+The same picture as for the flowed method: each sweep of the block lowers the two-level norm (by about $\rho(K)$ on stagnation), and the V-cycle
+is cheapest with two or three interpolation sweeps.
+
 \subsubsection{Recursion}
 The construction is applied recursively, starting from $A$ and the constant vector. On each level the two-level setup of the baseline is run on the
 current operator (\textsc{pyamg} with two levels); $\bar P$, $Q$, $P_0$ and the sparse transfers $P$, $R$ are formed as above; the next level's
