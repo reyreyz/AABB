@@ -1,0 +1,170 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern,enumitem,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Qb}{\bar Q}
+\newcommand{\Pb}{\bar P}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\title{What each ingredient of the flowed method does:\\ a two-level ablation on all 240 problem--method pairs}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{Summary}
+\begin{itemize}
+\item \textbf{Keeping the original $R$ costs about a factor 1.5 and breaks 12 pairs.} The median two-level factor rises from 0.032 to 0.050
+in 2D and from 0.020 to 0.044 in 3D. It is worse by more than 1.5 on 69 of 174 2D pairs and 24 of 66 3D pairs, and better on one. Twelve
+2D pairs no longer converge; eleven of them are aggregation pairs. With the \emph{ideal} $P$ the restriction hardly matters: the flowed $R$
+pays because $P$ is truncated.
+\item \textbf{One flow step with $d$ memory terms gives the same factor as the rule once $d$ reaches the rule's number of steps.}
+$d=1$ is enough for the C/F methods; aggregation needs $d=2$--4 (SA in 3D: 0.33 at $d=1$, 0.22--0.24 at $d\ge4$, 0.23 for the rule). Beyond that, extra
+terms change nothing, because the single truncation removes them: $d=4,8,\infty$ give identical factors and sparsity. The difference
+is the cost. Truncating once requires the untruncated $P'$ first (median 395 nonzeros per column in 2D, 698 in 3D, against 12 and 10),
+and $d=\infty$ requires $(Q^{\top}AQ)^{-1}$. Truncating after every step keeps every intermediate as sparse as the result.
+\item \textbf{The other ingredients:}
+\begin{itemize}
+\item Without the row rescale, the factor on the hard pairs doubles (2D 0.091$\to$0.204, 3D 0.102$\to$0.34).
+\item Without truncation, the median factor falls by 40--50\%, but $P$ has 30--70 times more nonzeros and $A_\sigma$ 3--3.6 times more.
+\item Both kinds of sweeps are needed: complement sweeps alone or sweeps on $A$ alone give median factors of 0.15--0.19, six to ten
+times the rule.
+\end{itemize}
+\end{itemize}
+
+\section{The cycle and its ingredients}
+The two-level propagator of the method as used is
+\[
+E=T_{\text{post}}\bigl(I-P'(R'AP')^{-1}R'A\bigr)T_{\text{pre}}
+\]
+with an exact Galerkin coarse solve (no coarse filter at two levels). The ingredients are:
+\begin{enumerate}
+\item \textbf{Flow of $P$.} $P_{\tau+1}=f\bigl(P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau\bigr)$, $s$ steps from $P_0$ (RS/RSd 2, aggregation 4,
+AIR 1). $M_{\mathit{ff}}$ is symmetric line-block Gauss--Seidel on $Q^{\top}AQ$. Without $f$, $s$ steps give exactly the memory terms
+$m<s$:
+\[
+P_s=P_0-Q\sum_{m=0}^{s-1}(\Qb TQ)^mM_{\mathit{ff}}Q^{\top}AP_0 .
+\]
+\item \textbf{Truncation $f$.} Column-relative drop (0.02 for RS/RSd, 0.05 otherwise), then a row rescale that keeps $P\Pb v$ ($v$ the near
+kernel; $\mathbf 1$ for C/F).
+\item \textbf{Restriction.} For symmetric $A$, $R'=P'^{\top}$. Otherwise $R'^{\top}$ is the same flow on $A^{\top}$ from $R_0^{\top}$ (drop 0.01;
+AIR keeps a per-row budget). $R_0$ is the baseline $R$ for C/F and $P_0^{\top}$ for aggregation.
+\item \textbf{Sweeps.} Sweeps on $A$ and complement sweeps $\vv{x}\leftarrow\vv{x}+QM_{\mathit{ff}}Q^{\top}\vv{r}$. For SPD $A$: forward
+on $A$, forward complement $|$ backward complement, backward on $A$. AIR: post only, two complement sweeps and one C-relaxation.
+\end{enumerate}
+
+\paragraph{Variants.} Each changes one ingredient and keeps the rest of the rule.
+\begin{center}\small
+\begin{tabular}{@{}lp{12.2cm}@{}}\toprule
+the rule & as above\\
+$R=R_0$ & $P'$ of the rule, restriction not flowed (for SPD this replaces $P'^{\top}$ by $R_0$)\\
+no truncation & the rule's $s$ steps without drop (so without rescale), for $P'$ and $R'$\\
+drop without rescale & the rule's drop, no row rescale\\
+once, $d$ & $\tau=1$: the memory terms $m<d$ placed in $P'$ at once ($d=\infty$: $\widetilde P$), then \emph{one} drop and rescale with
+the rule's tolerances; $R'$ built the same way\\
+ideal & $\widetilde P$ and $\widehat R$ (or $\widetilde P^{\top}$), untruncated; also with $R=R_0$\\
+complement / $A$ only & the rule's transfers, with only complement sweeps or only sweeps on $A$\\
+shipped & the baseline method as shipped (\textsc{pyamg}, two levels), for reference\\\bottomrule
+\end{tabular}
+\end{center}
+Problems: all 29 2D problems at $n=32^2$ and 11 3D problems at $n=10^3$, each with RS, RSd, AIR, SA, UA and PW (174 + 66 pairs).
+``Hard'' pairs have a shipped factor $\ge0.2$. The factor is the spectral radius of the dense error map of one cycle. SA and UA start from the
+same tentative prolongation, so their flowed variants coincide; only the shipped factors differ.\footnote{Scripts
+\texttt{rbamg/ablation\_tg.py}, \texttt{rbamg/ablation\_summary.py}; results \texttt{rbamg/results\_ablation\_m32.jsonl},
+\texttt{rbamg/results\_ablation\_m10\_3d.jsonl}, \texttt{rbamg/results\_ablation.md}.}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\input{data/abl_tab.tex}
+\caption{Median two-level factor over all pairs and over the hard pairs; number of pairs with factor $\ge1$ (including one singular coarse
+operator: PW, checkerboard $10^6$, $R=R_0$); number of pairs worse or better than the rule by a factor 1.5 (ties below $10^{-10}$
+ignored).}\label{tab:abl}
+\end{table}
+
+\begin{figure}[h]\centering
+\input{data/abl_fig.tex}
+\caption{(a) Median factor of each variant (filled: all pairs, open: hard pairs). (b) $\tau=1$ with $d$ terms and one truncation, against
+$d$: median over all (filled) and hard (open) pairs; dashed: the rule. (c), (d) $\rho(\text{variant})/\rho(\text{rule})$ sorted over the pairs
+(capped at $10^3$); above 1 the variant is worse.}\label{fig:abl}
+\end{figure}
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\input{data/abl_meth_tab.tex}
+\caption{Median factor over the hard pairs of each method (their number in parentheses).}\label{tab:abl-meth}
+\end{table}
+
+\section{Keeping the original restriction}
+\begin{itemize}
+\item \textbf{Numbers.} Median 0.032$\to$0.050 (2D) and 0.020$\to$0.044 (3D); hard pairs 0.091$\to$0.158 and 0.102$\to$0.233.
+\item \textbf{Where.} It is worst on aggregation (hard 2D: SA 0.21$\to$0.40, UA 0.12$\to$0.26, PW 0.11$\to$0.20). Twelve 2D pairs
+diverge:
+\begin{itemize}
+\item SA/UA on grid-aligned anisotropy $\varepsilon=10^{-2}$ and on the checkerboards;
+\item PW on layers, lognormal and the checkerboards;
+\item RSd on rotated anisotropy (32.4).
+\end{itemize}
+\item \textbf{Why.} By the split of the two-level propagator,
+\[
+E=\bigl(Q-P'(RAP')^{-1}RAQ\bigr)\bigl(-\Qb P'\,\Pb+(\Qb TQ)^k\Qb\bigr),
+\]
+the restriction enters only through $RAQ$, which multiplies both terms. With $R_0$, $RAQ$ keeps its baseline size; with the flowed $R'$ it
+shrinks with every step.
+\begin{itemize}
+\item For the ideal $\widetilde P$, $\Qb\widetilde P=0$, the first term vanishes, and the non-zero spectrum is that of $(\Qb TQ)^k$ for
+\emph{every} $R$. Indeed, with ideal $P$ the median ratio of the factors with $R_0$ and with $\widehat R$ is 1.00 in 2D. In 3D it is 1.35:
+the sweeps on $A$ are not part of this argument.
+\item The rule's $P'$ is truncated, $\Qb P'\neq\Qb\widetilde P$, so the first term remains. $RAQ$ then amplifies it, and the flowed $R'$
+is what keeps it small.
+\end{itemize}
+\end{itemize}
+
+\section{$\tau=1$ with all or some memory terms in $P'$}
+\begin{itemize}
+\item \textbf{Same polynomial.} Without truncation, one step with the terms $m<d$ is identical to $d$ flow steps, by the formula for $P_s$
+above. The only difference to the rule is \emph{when} the truncation acts: once at the end instead of after each step.
+\item \textbf{Same factor once $d$ reaches the rule's steps} (Fig.~\ref{fig:abl}b):
+\begin{itemize}
+\item medians are 0.031--0.033 in 2D for every $d$, against 0.032 for the rule;
+\item $d=1$ is worse by more than 1.5 on 21 (2D) and 10 (3D) pairs: 18 and 10 of them aggregation pairs (the rule uses four steps there), the
+rest RS/RSd on rotated anisotropy;
+\item $d=2$ leaves 7 and 2 such pairs, and $d\ge4$ none or two;
+\item SA in 3D (all pairs): 0.329, 0.293, 0.236, 0.221 for $d=1,2,4,\infty$, against 0.231 for the rule.
+\end{itemize}
+\item \textbf{More terms than steps buy nothing after truncation.} $d=4$, 8 and $\infty$ give the same factors and the same sparsity (median
+nnz per column 12 in 2D, 10 in 3D). The drop removes the extra terms, which are small.
+\item \textbf{The difference is the cost.} The one-shot $P'$ must be formed before it is truncated:
+\begin{itemize}
+\item with the rule's $d$, the untruncated $P'$ has a median of 395 (2D) and 698 (3D) nonzeros per column, out of $n=1024$ and 1000
+(``no truncation'');
+\item $d=\infty$ needs $(Q^{\top}AQ)^{-1}$ (657 and 703 per column).
+\end{itemize}
+The flow with a truncation after every step reaches the same transfers while every intermediate stays as sparse as the result. This is what
+makes the setup $\mathcal O(n)$.
+\end{itemize}
+
+\section{The other ingredients}
+\begin{itemize}
+\item \textbf{Truncation.} Without it the median is 0.019 (2D) and 0.010 (3D), about the ideal factor, but $P$ is nearly dense and
+$\mathrm{nnz}(A_\sigma)/\mathrm{nnz}(A)$ is 3.0 and 2.6, against 0.83 and 0.85. Truncation costs a factor 1.6 (2D) to 1.9 (3D) in the median factor and buys
+the sparsity. On the hard aggregation pairs in 3D the truncated rule is even better than the untruncated sums (SA 0.243 vs 0.294), because the
+rescale keeps $v$ exactly interpolated and no partial sum does.
+\item \textbf{Row rescale.} Without it, 68 (2D) and 19 (3D) pairs are worse by more than 1.5, and the hard medians rise to 0.204 and 0.34.
+\begin{itemize}
+\item It matters most for aggregation (hard 2D: SA 0.21$\to$0.45, UA 0.12$\to$0.38, PW 0.11$\to$0.33).
+\item It also matters for RS on Poisson (0.021$\to$0.45).
+\item For C/F in 3D it is neutral to slightly harmful (RS hard 0.099 vs 0.086).
+\end{itemize}
+\item \textbf{Sweeps.} With truncated transfers part of the error leaves the range of $Q$, so complement sweeps alone are not enough (median
+0.19 in 2D, 0.15 in 3D). Sweeps on $A$ alone do not give compatible relaxation (0.19). Together they give 0.032 and 0.020.
+\item \textbf{One exception: AIR.} With complement sweeps only (no C-relaxation), AIR is better than its rule on 6 of 11 3D pairs (e.g.\
+recirculation $1.2\cdot10^{-2}\to2.0\cdot10^{-4}$). In 2D it is mixed: better on 5 and worse on 2 of 29 (Poisson $0.086\to0.23$, random geometric graph $0.11\to0.39$).
+\end{itemize}
+
+\section*{Caveats}
+These are two-level factors with an exact coarse solve, at $n=32^2$ and $10^3$. In the V-cycle the coarse filter and the coarse levels add
+parts that none of these ingredients controls (see the notes, ``Why further terms stop paying''). Work per cycle is not compared here: all
+variants except ``no truncation'' and ``ideal'' have transfers of about the same sparsity, so their work is about the same.
+\end{document}
