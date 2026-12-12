@@ -112,12 +112,18 @@
 \@writefile{toc}{\contentsline {paragraph}{V-cycle.}{16}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Examples~2 and~3 ($m=255$): relative error against work for S, N, MJF and the twin of N, and the best run of each PyAMG family. Dashed: no run of that family converges. Smoothed aggregation and root-node are missing in the panels where all their runs break down in the setup.}}{17}{}\protected@file@percent }
 \newlabel{fig:errwork-ex23}{{4}{17}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Example~1 problems.}{17}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Two-level factor as blocks of \eqref  {eq:complete-identity} are added (untruncated transfers). ``$R_0$'': the method's own restriction; ``flowed'': the restriction built from the same terms. ``hard'': pairs with PyAMG factor $\ge 0.2$ (2D: 93, 3D: 39). ``div.'': pairs with factor $\ge 1$. ``$<$pyamg'': pairs with a smaller factor than PyAMG as shipped. Last row: median CR factor $\rho (K)$.}}{18}{}\protected@file@percent }
 \newlabel{tab:num-terms}{{9}{18}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces V-cycle at $n=128^2$ as blocks are added: cycles to $10^{-8}$ and work units (WU per cycle times cycles). ``rule'': $a=1$. PyAMG-best: the best PyAMG variant (default, line-block or forward Gauss--Seidel relaxation); $\ast $: not converged within 200 cycles (work of 200 cycles). Script \texttt  {rbamg/ml\_terms\_run.py}, results in \texttt  {rbamg/results\_mlterms\_m128.jsonl}.}}{18}{}\protected@file@percent }
 \newlabel{tab:num-mlterms}{{10}{18}{}{}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.6}Summary}{19}{}\protected@file@percent }
-\newlabel{sec:num-summary}{{1.4.6}{19}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces What each example shows.}}{19}{}\protected@file@percent }
-\newlabel{tab:summary}{{11}{19}{}{}{}}
-\gdef \@abspage@last{19}
+\newlabel{eq:num-ex1-ladder}{{19}{18}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Example~1 problems, two levels ($m=48$, $n=2304$): norms of \eqref  {eq:num-ex1-ladder} as terms are added. Left: $\nu =3$ sweeps, $d_P$ memory powers. Right: whole blocks, $d_P=\nu $. Each problem keeps its own $\theta $ and $\tau $ (Section~\ref {sec:num-twin}).}}{19}{}\protected@file@percent }
+\newlabel{tab:num-ex1-tg}{{11}{19}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Example~1 problems, V-cycle: WU / cycles to $10^{-10}$ as terms are added (Algorithm~\ref {alg:twin}, one-point $W_0$, each problem's $\theta $ and $\tau $). ``n.c.'': no convergence in 300 cycles. Last column: the cheapest of the 42 pairs $\nu \in \{1,2,3,4,6,8\}$, $d_P\in \{0,1,2,3,4,6,8\}$.}}{19}{}\protected@file@percent }
+\newlabel{tab:num-ex1-ml}{{12}{19}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.6}Summary}{21}{}\protected@file@percent }
+\newlabel{sec:num-summary}{{1.4.6}{21}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces What each example shows.}}{21}{}\protected@file@percent }
+\newlabel{tab:summary}{{13}{21}{}{}{}}
+\gdef \@abspage@last{21}

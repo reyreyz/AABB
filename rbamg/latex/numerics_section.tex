@@ -877,8 +877,63 @@ PyAMG-best: the best PyAMG variant (default, line-block or forward Gauss--Seidel
   \item \textbf{The work rises.} With twice the sweeps the median work ratio to $a=1$ is 1.18 (0.97--1.50), with three times 1.56. Multiplying
     the steps that build $P'$ as well gives 1.24 (up to 2.64) and 1.51. Only SA anisotropy and UA lognormal break even.
 \end{itemize}
-The further terms of \eqref{eq:complete-identity} therefore pay at two levels, where each block multiplies the factor by $\rho(K)^2$, but not in the
-V-cycle, where the coarse levels are approximated. This agrees with Example~1: its cheapest configurations build $P'$ with two or three sweeps.
+\paragraph{Example~1 problems.} The same study on the five upwind problems of Example~1 uses the basis of
+Section~\ref{sec:form-twin}: $[P\;Q_0]$ with one-point $W_0$, injection $\Rh$ and F-relaxation. Then $K=I-D_{ff}^{-1}A_{ff}$, $H_0=-D_{ff}^{-1}A_{fc}$
+and $P'_{d_P}=P+Q_0S_{d_P}$, i.e.\ $W_{d_P}$ of \eqref{eq:twin-W}, keeps the memory powers $m<d_P$. With $\nu$ F-sweeps the cycle is
+\begin{equation}\label{eq:num-ex1-ladder}
+E(\nu,d_P)=\bigl(I-\Pi(P'_{d_P})\bigr)T_F^{\,\nu},
+\end{equation}
+which is the empty truncation at $d_P=0$ and N (the twin) at $d_P=\nu$. We follow two ladders: $\nu=3$ with $d_P=0,\dots,8$ (terms added to a fixed
+smoother), and $d_P=\nu$ (whole blocks). The spectral radius does not measure them. For every $d_P\ge1$ it equals $\rho(K)^\nu$ (stagnation:
+$0.083^3=5.8\cdot10^{-4}$), and for curved $E$ is nilpotent, so $\rho(E)=0$ in every configuration. Table~\ref{tab:num-ex1-tg} gives instead
+$\|E\|_2$ and $\|E^4\|_2^{1/4}$ at $m=48$, with the level-0 blocks exactly as the V-cycle builds them (filtered by $\tau$).\footnote{Scripts
+\texttt{rbamg/ex1\_terms.py} (with copies \texttt{ex1\_build.py}, \texttt{ex1\_cycle.py} of the code of Algorithm~\ref{alg:twin}),
+\texttt{rbamg/ex1\_terms\_summary.py}, \texttt{rbamg/ex1\_terms\_filter\_check.py}; results in \texttt{rbamg/results\_ex1terms\_*}.}
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Example~1 problems, two levels ($m=48$, $n=2304$): norms of \eqref{eq:num-ex1-ladder} as terms are added. Left: $\nu=3$ sweeps,
+$d_P$ memory powers. Right: whole blocks, $d_P=\nu$. Each problem keeps its own $\theta$ and $\tau$ (Section~\ref{sec:num-twin}).}\label{tab:num-ex1-tg}
+\resizebox{\linewidth}{!}{\input{data/ex1terms_tg_table.tex}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Terms beyond the sweeps do nothing.} At $\nu=3$ each term up to $d_P=2$ or $3$ lowers $\|E\|_2$ by one to two orders
+    (stagnation $8.88$, $1.30$, $0.10$, $0.053$). Beyond $d_P=\nu$ the norm changes by at most 10\%. This is \eqref{eq:block-twin}: with $\nu$
+    sweeps only the first block can be realized, and further memory powers are not matched by the smoothing.
+  \item \textbf{Whole blocks keep lowering the norm.} Along $d_P=\nu$ the stagnation norm is $2.63$, $0.40$, $0.053$,
+    $4.4\cdot10^{-3}$, $2.5\cdot10^{-5}$, $1.6\cdot10^{-8}$ ($\nu=1,2,3,4,6,8$): a factor of about $\rho(K)=0.083$ per sweep from $\nu=3$ to 6,
+    and faster beyond. On curved, $\rho(K)=0$, but the norm falls only by a factor 0.04--0.17 per sweep: $K$ is nilpotent with an index that grows
+    with $m$, so the transient decides.
+  \item \textbf{The filter sets a floor.} On jump ($2.7\cdot10^{-4}$ from $\nu=2$) and wind\_neg ($8.3\cdot10^{-4}$ from $\nu=6$) the norm stops
+    falling. The filter $\tau$ drops the $\varepsilon=10^{-6}$ couplings from $W$ and $A_c$. Without filtering, $(\nu,d_P)=(6,6)$ gives
+    $7.6\cdot10^{-15}$ on jump and $8.9\cdot10^{-8}$ on wind\_neg. Oscillating has no such floor ($8.4\cdot10^{-4}$ unfiltered against $1.3\cdot10^{-3}$).
+\end{itemize}
+
+Table~\ref{tab:num-ex1-ml} runs the same ladders as V-cycles (Algorithm~\ref{alg:twin}, protocol of Table~\ref{tab:twin}) at $m=180$ and $720$.
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Example~1 problems, V-cycle: WU / cycles to $10^{-10}$ as terms are added (Algorithm~\ref{alg:twin}, one-point $W_0$, each
+problem's $\theta$ and $\tau$). ``n.c.'': no convergence in 300 cycles. Last column: the cheapest of the 42 pairs $\nu\in\{1,2,3,4,6,8\}$,
+$d_P\in\{0,1,2,3,4,6,8\}$.}\label{tab:num-ex1-ml}
+\resizebox{\linewidth}{!}{\input{data/ex1terms_ml_table.tex}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The empty truncation fails.} With $d_P=0$ (one-point $W_0$ only) no problem converges for any $\nu$.
+  \item \textbf{At fixed smoothing the work is least at $d_P=\nu$.} At $\nu=3$ the work falls until $d_P=3$ on stagnation, curved and jump
+    (stagnation, $m=180$: 43.1, 28.4, 19.3\,WU). More terms keep the cycles and add work: 19.9\,WU at $d_P=8$, and 34.4 against 28.0\,WU at
+    $m=720$. On wind\_neg and oscillating at $m=180$ the least work is at $d_P=2$.
+  \item \textbf{Whole blocks stop paying at $\nu=3$.} Along $d_P=\nu$ the cycles of stagnation, curved, jump and wind\_neg reach 4--5 at
+    $\nu=3$ or 4 and stay there, while the work per cycle grows: stagnation, $m=180$, 19.3, 22.4, 28.6, 34.5\,WU for $\nu=3,4,6,8$. The cheapest of all 42 pairs is $(3,3)$ on stagnation,
+    curved and jump at both sizes and on wind\_neg at $m=720$; at $m=180$ wind\_neg ties at 20.7\,WU between $(4,3)$ and $(3,2)$. Oscillating is
+    cheapest at $(2,2)$ for $m=180$ and at $(1,2)$, 58.5\,WU, for $m=720$.
+\end{itemize}
+
+The further terms of \eqref{eq:complete-identity} therefore pay at two levels, where each block multiplies the factor by $\rho(K)^2$ (by $\rho(K)$
+per sweep in Example~1), but not in the V-cycle, where the coarse levels are approximated. On the Example~1 problems the work is least with
+$d_P=2$ or $3$ interpolation sweeps, the configurations of Table~\ref{tab:twin}; oscillating at $m=720$ prefers one smoothing sweep.
 
 \clearpage
 \subsubsection{Summary}\label{sec:num-summary}
@@ -894,7 +949,8 @@ example the Markovian cycle that keeps the same terms without history is at leas
 \end{itemize}
 The history is needed to use a given amplifying smoother at all, where every Markovian cycle built on that smoother diverges. At equal cost
 it never wins in these examples. Adding further blocks of the expansion (Section~\ref{sec:num-terms}) multiplies the two-level factor by $\rho(K)^2$ per block, but in the
-V-cycle it raises the work by a median factor of 1.2--1.6.
+V-cycle it raises the work by a median factor of 1.2--1.6. On the Example~1 problems the least work is at $d_P=\nu=3$ (two sweeps for
+oscillating).
 
 \begin{table}[ht]
 \centering
