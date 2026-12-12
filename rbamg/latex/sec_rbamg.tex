@@ -331,7 +331,7 @@ $A^{\top}$, and the conclusions are the same.
 Formula~\eqref{eq:rb:Xsk} reproduces the measured factor of the cycle to four digits.\footnote{Script \texttt{rbamg/budget\_formula\_check.py}:
 grid-aligned anisotropy and checkerboard, RS and SA, $n=16^2$, five $(s,k)$ pairs each.}
 
-\paragraph{Measurements.} Table~\ref{tab:rb:budget} gives the two-level factor on the grid $s\in\{0,1,2,3,4,6,8\}$,
+\paragraph{Measurements.} Fig.~\ref{fig:rb:budget} gives the two-level factor on the grid $s\in\{0,1,2,3,4,6,8\}$,
 $k\in\{1,2,3,4,6\}$ at $n=32^2$, with the flow both untruncated and truncated by the rule of Table~\ref{tab:rb:rule}
 (script \texttt{rbamg/budget\_study.py}).
 \begin{itemize}
@@ -345,7 +345,7 @@ factors of 5 (SA anisotropy) to $3\cdot10^4$ (SA constant wind).
 pairs. By $s=3$ the factor is within 1.5 of this floor. Beyond it, neither flow steps nor complement sweeps help. This is why the rule of Table~\ref{tab:rb:rule}
 uses two to four flow steps, and why sweeps on $A$ are added to act on the part of the error that leaves the range of $Q$.
 \end{itemize}
-Two kinds of pair are not in the table.
+Two kinds of pair are not in the figure.
 \begin{itemize}
 \item On the checkerboard, recirculating, constant-wind and transport problems under RS, the line-block complement sweep is exact
 ($\rho(K)<10^{-10}$), so one flow step reaches the ideal factor.
@@ -354,13 +354,13 @@ untruncated flow does not converge for $s\le8$. The truncated flow converges fro
 constant exactly interpolated, which no partial sum of~\eqref{eq:rb:Ps} does.
 \end{itemize}
 
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3.2pt}
-\resizebox{\linewidth}{!}{\input{data/budget_table.tex}}
+\begin{figure}[H]\centering
+\input{data/budget_fig.tex}
 \caption{Two-level factor of the flowed method against the number $s$ of flow steps (memory powers in the transfers) and the number $k$ of
-symmetric complement steps before the coarse correction, $n=32^2$. $s_{\min}$: smallest $s$ with factor $\le1.5\,\rho(K)^k$ (untruncated flow).
-Middle columns: untruncated flow at a fixed budget $s+k$. Last column: smallest factor over $s$ with the truncated flow at $k=6$. ``pyamg'': the
-baseline as shipped.}\label{tab:rb:budget}
-\end{table}
+symmetric complement steps before the coarse correction, $n=32^2$, on the pairs with $\rho(K)>10^{-3}$. (a)--(c): untruncated flow, factor
+relative to the CR factor $\rho(K)^k$; dashed: $1.5$, so a curve meets it at $s_{\min}$. (d), (e): untruncated flow at a fixed budget $s+k$ ($s=0$: no flow step, baseline transfers).
+(f): truncated flow at $k=6$, and right of the gray line the baseline as shipped.}\label{fig:rb:budget}
+\end{figure}
 
 \subsubsection{Adding terms of the expansion: all pairs and the V-cycle}\label{sec:rb:terms}
 \paragraph{Two levels, every pair.} We now add the terms of~\eqref{eq:rb:complete} block by block on all 240 problem--method pairs. Take the
