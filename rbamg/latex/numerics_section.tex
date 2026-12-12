@@ -826,15 +826,16 @@ Here $X_0$ keeps no term: two projected sweeps with the method's own transfers. 
 which keeps the same terms in the coarse equation, or the restriction flowed with the same powers on $A^T$ (for symmetric $A$, $\Rh=P_{2a}'^T$).
 Formula~\eqref{eq:num-Xa} agrees with the dense two-grid operator to all printed digits.\footnote{Scripts \texttt{rbamg/twogrid\_terms.py},
 \texttt{rbamg/twogrid\_terms\_check.py}, \texttt{rbamg/twogrid\_terms\_summary.py}; results in \texttt{rbamg/results\_tgterms\_m32.jsonl} and
-\texttt{rbamg/results\_tgterms\_m10\_3d.jsonl}.} Table~\ref{tab:num-terms} summarizes the factors, with untruncated $P'$.
+\texttt{rbamg/results\_tgterms\_m10\_3d.jsonl}.} Figure~\ref{fig:num-terms} summarizes the factors, with untruncated $P'$.
 
-\begin{table}[ht]
-\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
-\caption{Two-level factor as blocks of \eqref{eq:complete-identity} are added (untruncated transfers). ``$R_0$'': the method's own
-restriction; ``flowed'': the restriction built from the same terms. ``hard'': pairs with PyAMG factor $\ge0.2$ (2D: 93, 3D: 39). ``div.'':
-pairs with factor $\ge1$. ``$<$pyamg'': pairs with a smaller factor than PyAMG as shipped. Last row: median CR factor $\rho(K)$.}\label{tab:num-terms}
-\resizebox{\linewidth}{!}{\input{data/terms_table.tex}}
-\end{table}
+\begin{figure}[ht]
+\centering
+\input{data/terms_fig.tex}
+\caption{Two-level factor as blocks of the complete expansion are added (untruncated transfers), against the number $a$ of blocks kept ($a=0$: no
+term, two complement sweeps with the baseline transfers). (a), (b): median factor over all pairs and over the hard pairs (PyAMG factor $\ge0.2$;
+2D: 93, 3D: 39), with the flowed restriction (solid) and the baseline restriction $R_0$ (dashed); dotted: median $\rho(K)^{2a}$ ($\rho(K)^2$ at
+$a=0$); dash-dotted: PyAMG as shipped. (c) share of pairs with a smaller factor than PyAMG; (d) pairs with factor $\ge1$; solid: flowed $R$, dashed: $R_0$.}\label{fig:num-terms}
+\end{figure}
 
 \begin{itemize}
   \item \textbf{No term.} Projected sweeps with the method's own transfers ($a=0$) are worse than PyAMG: median 0.75 in 2D against
@@ -858,15 +859,17 @@ pairs with factor $\ge1$. ``$<$pyamg'': pairs with a smaller factor than PyAMG a
 \paragraph{V-cycle.} In a multilevel cycle the same blocks are added by multiplying, on every level, the number of steps that build $P'$
 (and $\Rh$) and the number of projected sweeps by $a$. A second variant multiplies only the sweeps. We use the flowed AMG of the companion
 section. It has truncated transfers, an automatic coarse filter, line-block sweeps on $A$ in addition to the projected sweeps, and $a=1$ as its
-fixed rule. Table~\ref{tab:num-mlterms} gives cycles and work at $n=128^2$ on ten problems.
+fixed rule. Figure~\ref{fig:num-mlterms} gives cycles and work at $n=128^2$ on ten problems.
 
-\begin{table}[ht]
-\centering\scriptsize\setlength{\tabcolsep}{4pt}
-\caption{V-cycle at $n=128^2$ as blocks are added: cycles to $10^{-8}$ and work units (WU per cycle times cycles). ``rule'': $a=1$.
-PyAMG-best: the best PyAMG variant (default, line-block or forward Gauss--Seidel relaxation); $\ast$: not converged within 200 cycles (work of
-200 cycles). Script \texttt{rbamg/ml\_terms\_run.py}, results in \texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{tab:num-mlterms}
-\resizebox{\linewidth}{!}{\input{data/mlterms_table.tex}}
-\end{table}
+\begin{figure}[ht]
+\centering
+\input{data/mlterms_fig.tex}
+\caption{V-cycle at $n=128^2$ as blocks of terms are added: work units (top) and cycles (bottom) to $10^{-8}$ against $a$ ($a=1$: the fixed rule). Left: only the
+sweeps multiplied by $a$; right: flow steps and sweeps. Right of the gray line: the best PyAMG variant (default, line-block or forward Gauss--Seidel
+relaxation); RS recirculation, RS anisotropy, AIR checker and UA lognormal do not converge within 200 cycles there and are plotted at the work of
+200 cycles. Script \texttt{rbamg/ml\_terms\_run.py}, results in
+\texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{fig:num-mlterms}
+\end{figure}
 
 \begin{itemize}
   \item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy $0.45\to0.25$,

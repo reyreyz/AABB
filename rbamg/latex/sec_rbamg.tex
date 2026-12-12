@@ -383,14 +383,15 @@ on $A^{\top}$, as in the method.
 Formula~\eqref{eq:rb:Xa} agrees with the dense two-grid operator to all printed digits.\footnote{Scripts
 \texttt{rbamg/twogrid\_terms.py}, \texttt{rbamg/twogrid\_terms\_check.py} and \texttt{rbamg/twogrid\_terms\_summary.py}; results in
 \texttt{rbamg/results\_tgterms\_m32.jsonl} and \texttt{rbamg/results\_tgterms\_m10\_3d.jsonl}.} The transfers are not truncated here.
-Table~\ref{tab:rb:terms} summarizes the factors.
+Fig.~\ref{fig:rb:terms} summarizes the factors.
 
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
-\resizebox{\linewidth}{!}{\input{data/terms_table.tex}}
-\caption{Two-level factor as blocks of the complete expansion are added, untruncated transfers. ``hard'': pairs with pyamg factor
-$\ge0.2$ (2D: 93, 3D: 39). ``div.'': number of pairs with factor $\ge1$. ``$<$pyamg'': number of pairs with a smaller factor than pyamg as
-shipped. Last row: median CR factor of one complement sweep.}\label{tab:rb:terms}
-\end{table}
+\begin{figure}[H]\centering
+\input{data/terms_fig.tex}
+\caption{Two-level factor as blocks of the complete expansion are added (untruncated transfers), against the number $a$ of blocks kept ($a=0$: no
+term, two complement sweeps with the baseline transfers). (a), (b): median factor over all pairs and over the hard pairs (pyamg factor $\ge0.2$;
+2D: 93, 3D: 39), with the flowed restriction (solid) and the baseline restriction $R_0$ (dashed); dotted: median $\rho(K)^{2a}$ ($\rho(K)^2$ at
+$a=0$); dash-dotted: pyamg as shipped. (c) share of pairs with a smaller factor than pyamg; (d) pairs with factor $\ge1$; solid: flowed $R$, dashed: $R_0$.}\label{fig:rb:terms}
+\end{figure}
 
 \begin{itemize}
 \item \textbf{No term.} Complement sweeps with the baseline transfers ($a=0$) are worse than pyamg: median 0.75 in 2D against 0.24. The sweeps
@@ -414,14 +415,16 @@ interpolated, as for the SA checkerboard above.
 
 \paragraph{The V-cycle.} In the multilevel method the same blocks are added by multiplying, on every level, the flow steps of the rule and the
 number of complement sweeps by $a$. A second variant multiplies only the sweeps, which the budget law favours. The truncation, the automatic
-filter and the sweeps on $A$ are unchanged. Table~\ref{tab:rb:mlterms} gives the cycles and the work for the ten scaling problems at $n=128^2$.
+filter and the sweeps on $A$ are unchanged. Fig.~\ref{fig:rb:mlterms} gives the cycles and the work for the ten scaling problems at $n=128^2$.
 
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{4pt}
-\resizebox{\linewidth}{!}{\input{data/mlterms_table.tex}}
-\caption{Multilevel flowed method at $n=128^2$ as blocks of terms are added: cycles to $10^{-8}$ and work units (WU per cycle times cycles).
-``rule'': the fixed rule of Table~\ref{tab:rb:rule}. Pyamg-best as in Fig.~\ref{fig:rb:scaling}; $\ast$: not converged within 200 cycles
-(work of 200 cycles). Script \texttt{rbamg/ml\_terms\_run.py}, results in \texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{tab:rb:mlterms}
-\end{table}
+\begin{figure}[H]\centering
+\input{data/mlterms_fig.tex}
+\caption{Multilevel flowed method at $n=128^2$ as blocks of terms are added: work units (top) and cycles (bottom) to $10^{-8}$ against $a$ ($a=1$: the fixed rule). Left: only the
+sweeps multiplied by $a$; right: flow steps and sweeps. Right of the gray line: the best pyamg variant (default, line-block or forward Gauss--Seidel
+relaxation); RS recirculation, RS anisotropy, AIR checker and UA lognormal do not converge within 200 cycles there and are plotted at the work of
+200 cycles. Script \texttt{rbamg/ml\_terms\_run.py}, results in
+\texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{fig:rb:mlterms}
+\end{figure}
 
 The two-level gain does not carry over.
 \begin{itemize}
