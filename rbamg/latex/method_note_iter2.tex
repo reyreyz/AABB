@@ -1,0 +1,256 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\was}[1]{{\color{red!70!black}#1}}
+\newcommand{\fix}[1]{{\color{green!45!black}#1}}
+\newcommand{\ans}{\textbf{Answer.}\ }
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Qb}{\bar Q}
+\newcommand{\Pb}{\bar P}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\title{The flowed method: corrections to the notes, iteration 2}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+{\sloppy\noindent Each section follows one page of the handwritten notes. Everything was checked against the code
+(\texttt{ml\_twin.py}: \texttt{flow\_sparse}, \texttt{twin\_level}, \texttt{complement\_B}, \texttt{line\_solver}, \texttt{filter\_lump},
+\texttt{\_filter\_path}; \texttt{twogrid\_blk.py}: \texttt{strong\_labels}) and numerically (\S\ref{sec:check}). \was{Red}: as written in
+the notes. \fix{Green}: corrected. \textbf{Answer} marks a reply to a question in the notes.\par}
+
+\section{The two cases (page ``Notes: iteration 2'')}
+\begin{itemize}
+\item \textbf{Symmetric $A$, $R=P^{\top}$: correct}, but the relaxation after the coarse correction must be the adjoint of the one before it,
+otherwise the cycle is not symmetric:
+\[
+\was{E=T\bigl(I-P(P^{\top}AP)^{-1}P^{\top}A\bigr)T}\ \longrightarrow\
+\fix{E=T^{*}\bigl(I-P(P^{\top}AP)^{-1}P^{\top}A\bigr)T},
+\]
+with $T=I-MA$ and $T^{*}=I-M^{\top}A$,
+i.e.\ forward Gauss--Seidel before and backward Gauss--Seidel after.
+\item \textbf{Nonsymmetric $A$.} Both transfers are flowed, so the propagator is $E(P',R',T')$, \was{not $E(P,R',T)$} (the notes keep $P$
+in the right branch). The formula for $R'$ is not right:
+$\was{R'=R\bigl(I+\sum_{\ell=0}^{k-1}TQ(\Qb TQ)^{\ell}\Qb\bigr)}$: see \S\ref{sec:R} for the correct form.
+\end{itemize}
+
+\section{Smoothing}
+Correct, with $\mathcal F$ ordered first ($L$ includes the diagonal, $U$ is strictly upper triangular):
+\[
+\fix{M=L^{-1}=\begin{bmatrix}L_{ff}^{-1}&0\\-L_{cc}^{-1}A_{cf}L_{ff}^{-1}&L_{cc}^{-1}\end{bmatrix},\qquad T=I-MA.}
+\]
+In the code the point triangles are replaced by line blocks (\S\ref{sec:lbgs}), and the sweep on $A$ uses the line order of $A$, not
+$\mathcal F$ first.
+
+\paragraph{Our improvements.} $E(P,R,T^k)\to E(P',R',T'^k)$ is right. The formula for $T'^k$ is not:
+\[
+\was{T'^k=Q_0\bigl[\Qb_0TQ_0\bigr]^k\Qb_0}\quad\longrightarrow\quad
+\fix{T'=I-QM_{ff}Q^{\top}A,\qquad T'^k=I-Q\bigl(I-(\Qb TQ)^k\bigr)(Q^{\top}AQ)^{-1}Q^{\top}A.}
+\]
+$T'$ is the complement sweep. It changes only the $\mathcal F$ values, so it cannot be $Q(\cdot)\Qb$, which would set every $\mathcal C$
+value to zero. What is true is $T'^kQ=Q(\Qb TQ)^k$ and $T'^k\widetilde P=\widetilde P$. Hence $T'^k=\widetilde P\Pb+Q(\Qb TQ)^k\Qb$ in the basis
+$[\widetilde P\ \ Q]$. The notes' expression $Q(\Qb TQ)^k\Qb$ is the \emph{two-level} propagator $\vv{e}_{\mathrm{TG}}$ of the paper (relaxation
+\emph{and} coarse correction with ideal transfers), not the relaxation alone.
+
+\section{The compatible-relaxation operator and $P'$}
+\[
+\Qb_0TQ_0=T_{ff}=I_f-(MA)_{ff},\qquad (MA)_{ff}=L_{ff}^{-1}A_{ff}\quad(\text{F-relaxation by Gauss--Seidel}):
+\]
+\fix{correct, with $\mathcal F$ first.}
+\ans\textbf{How does the ordering affect GS?}
+\begin{itemize}
+\item \emph{$\mathcal C$ before $\mathcal F$.} The $\mathcal C$ values are updated first and the $\mathcal F$ update reads them, so
+\[
+(MA)_{ff}=L_{ff}^{-1}A_{ff}-L_{ff}^{-1}A_{fc}L_{cc}^{-1}A_{cf},\qquad Q^{\top}M\neq M_{ff}Q^{\top}.
+\]
+The $\mathcal F$ block of the sweep is then not compatible relaxation: it also depends on the $\mathcal C$ residual. In iteration~1 this
+changed the factor by 0.06--0.29 (\textsc{pyamg}'s natural order).
+\item \emph{Order inside $\mathcal F$.} It changes $\rho(\Qb TQ)$ itself. For example, downwind order makes Gauss--Seidel nearly exact for
+convection, and lines along the strong direction make it nearly exact for anisotropy. The code uses symmetric line-block GS
+(\S\ref{sec:lbgs}), which removes most of this dependence.
+\item \emph{Complement sweeps} touch only $\mathcal F$ rows, so the $\mathcal C$/$\mathcal F$ order does not matter for them. It matters only
+for sweeps on all of $A$.
+\end{itemize}
+
+\paragraph{$P'$.} The notes' formula holds for a $P$ with $\Qb P=0$, i.e.\ the basis $P=[0;\,I_c]$ ($\mathcal F$ first). The method starts
+from $P_0$ (\S\ref{sec:start}), with $\Qb P_0\neq0$. Since $\Qb TP_0=\Qb P_0-\Qb\widehat AP_0$, and $\Qb P_0$ is already contained in $P_0$,
+\[
+\was{P'=P+\sum_{\ell=0}^{k-1}Q(\Qb TQ)^{\ell}\Qb TP}\ \longrightarrow\
+\fix{P'=P_0-Q\sum_{\ell=0}^{k-1}(\Qb TQ)^{\ell}\,\Qb\widehat AP_0,\qquad \Qb\widehat A=M_{ff}Q^{\top}A,}
+\]
+which is the same as the notes' formula when $P_0=P$. $\Qb=Q^{\top}=[I_f\ \ 0]$, $\Qb TP=-Q^{\top}\widehat AP$ and
+$Q^{\top}\widehat A=L_{ff}^{-1}Q^{\top}A$ are correct for point GS with $\mathcal F$ first. In the code $L_{ff}^{-1}$ is replaced by $M_{ff}$
+(\S\ref{sec:lbgs}).
+
+\section{Starting operators}\label{sec:start}
+\begin{itemize}
+\item \textbf{C/F methods (RS, RSd, AIR).} $[I_c;\,0]$ and $Q_0=[0;\,I_f]$ (here $\mathcal C$ first) is the \emph{basis}: $\Pb=[I_c\ \ 0]$,
+$\Qb=Q_0^{\top}$. The \emph{start} of the flow is not injection:
+\[
+\was{P_0=\begin{bmatrix}I_c\\0\end{bmatrix}}\ \longrightarrow\ \fix{P_0=\begin{bmatrix}I_c\\W\end{bmatrix}=\text{the baseline's own }P,}
+\]
+and $\Pb_0=P_0^{\top}$ holds only for the basis, not for this $P_0$. The functional is $\Pb=[I_c\ \ 0]$ in both cases.
+\item \textbf{Aggregation (SA, UA, PW).} $\mathcal C$ = roots, $\mathcal F$ = non-roots, $Q_0=[0;\,I_f]$, $P_0=[I_c;\,W_0]$:
+\fix{correct}. The root of an aggregate is its point with the most strong in-aggregate couplings.
+\begin{itemize}
+\item $(W_0)_{ij}=v_i/v_j$ for $i$ a non-root of aggregate $j$ (else 0), and $\Pb=[I_c\ \ 0]$: \fix{correct up to a diagonal scaling of the coarse
+variables}. The code normalizes each column, $(P_0)_{ij}=v_i/\|v|_{\text{agg }j}\|$, and uses $(\Pb x)_j=x_{\text{root}(j)}\,\|v|_{\text{agg }j}\|/v_{\text{root}(j)}$,
+so that $\Pb P_0=I$ still holds.
+\item $\Qb_0=[-W_0\ \ I_f]$ is the dual of $[P_0\ \ Q_0]$: \fix{correct}. The flow uses $Q^{\top}=[0\ \ I_f]$ instead. With the complement
+sweep the two give the same flow, since $\Qb_0Q=Q^{\top}Q=I$ (shown in iteration~1).
+\end{itemize}
+\item \textbf{On level $\ell$: $v^{(\ell)}=\Pb_{(\ell-1)}v^{(\ell-1)}$} \fix{correct}. \ans\textbf{Explanation.} $v^{(\ell-1)}$ is a near-kernel
+vector of $A^{(\ell-1)}$. Its coarse representative is the vector $c$ with $P_{(\ell-1)}c=v^{(\ell-1)}$. Because $\Pb P=I$, it is
+$c=\Pb_{(\ell-1)}v^{(\ell-1)}$: exactly for the tentative $P_0$, and to the truncation tolerance for the flowed $P$, whose rows are rescaled to
+keep $Pc$ (\S\ref{sec:rescale}). Then
+\[
+A^{(\ell)}c=RA^{(\ell-1)}Pc=RA^{(\ell-1)}v^{(\ell-1)}\approx0,
+\]
+so $c$ is a near-kernel vector of the next level, and it defines $W_0$ there. For the C/F methods $v$ is not used; their rescale uses the
+constant vector.
+\end{itemize}
+
+\section{$L_{ff}^{-1}$: symmetric line-block Gauss--Seidel}\label{sec:lbgs}
+\ans\textbf{What is it?} Let $A_Q=Q^{\top}AQ$ ($=A_{ff}$ for C/F).
+\begin{enumerate}
+\item \emph{Lines.} For each row, keep its at most two strongest couplings with $|a_{ik}|\ge0.5\max_{l\ne i}|a_{il}|$. Keep a coupling only if it
+is strong in both directions. Every point then has at most two neighbours, so the connected components are chains or cycles (``lines'').
+Lines longer than 128 points are cut.
+\item \emph{Splitting.} Order the rows line by line and write $A_Q=D_B+L_B+U_B$: $D_B$ holds the couplings inside each line
+(block diagonal, tridiagonal-like), and $L_B$, $U_B$ hold those between lines below and above the diagonal.
+\item \emph{Sweeps.} Forward $(D_B+L_B)^{-1}$, backward $(D_B+U_B)^{-1}$. The flow uses the symmetric sweep, forward then backward:
+\[
+\fix{M_{ff}=(D_B+U_B)^{-1}+(D_B+L_B)^{-1}-(D_B+U_B)^{-1}A_Q(D_B+L_B)^{-1}=(D_B+U_B)^{-1}D_B(D_B+L_B)^{-1}.}
+\]
+With lines of length one, $D_B$ is the diagonal and $(D_B+L_B)^{-1}=L_{ff}^{-1}$, the point GS of the notes.
+\end{enumerate}
+\ans\textbf{Different between C/F and aggregation?} No. The construction is the same; only $Q$ differs ($\mathcal F$ points or non-roots),
+and with it $A_Q$. The cycle's complement sweeps use one direction each (forward before, backward after for SPD $A$), not the symmetric
+sweep.
+
+\section{The flow and the sparsification}
+\begin{itemize}
+\item \ans\textbf{Do we do the flow?} Yes: $P_{\tau+1}=P_\tau-QM_{ff}Q^{\top}AP_\tau$, \fix{correct}, from $P_0$, with $M_{ff}$ as in
+\S\ref{sec:lbgs}. Steps and tolerances: RS/RSd 2 steps, drop 0.02; SA/UA/PW 4, drop 0.05; AIR 1, drop 0.05.
+\item \textbf{Drop:} $(p_i)_j\to0$ iff $|(p_i)_j|<\alpha\max_l|(p_i)_l|$, \fix{correct}: relative to the largest entry of column $p_i$, with
+$\alpha$ the drop tolerance. The $\mathcal C$ / root rows are never dropped.
+\item \ans\textbf{Keeping $v$ at each $\tau$ or only at the end?} At \fix{each} step, after the drop. The rescale (\S\ref{sec:rescale})
+makes $P_{\tau+1}c$ equal to its value \emph{before the drop of the same step}. The drop therefore never changes $Pc$. The flow step itself
+changes it by $-QM_{ff}Q^{\top}A(P_\tau c)$, which is small when $Av\approx0$. So $v$ stays in the range of $P_\tau$ exactly for $v$ with
+$Q^{\top}Av=0$, and approximately otherwise.
+\end{itemize}
+
+\section{The rescale}\label{sec:rescale}
+\ans\textbf{How?} Each row is multiplied by one factor. With $c=\Pb v$ ($c=\mathbf 1$ for C/F) and $\hat P_{\tau}$ the result of step $\tau$
+before the drop,
+\[
+\was{(P^{\tau}_{i_0})_j\leftarrow(P^{\tau}_{i_0})_j\,\frac{(P\Pb b)^{\tau-1}_i}{(P\Pb b)^{\tau}_i}}
+\quad\longrightarrow\quad
+\fix{(P_\tau)_{jl}\leftarrow(P_\tau)_{jl}\,\frac{(\hat P_\tau c)_j}{(P_\tau c)_j}\quad\text{for all columns }l\text{, every non-root row }j.}
+\]
+\begin{itemize}
+\item The numerator is the value \emph{before the drop of the same step}, not the value of the previous step. The two differ:
+$\max_j|(P_1c)_j-(P_0c)_j|=0.78$ on the check problem.
+\item The factor belongs to the \emph{row} $j$ of the entry, not to the column: in the notes the column index $i_0$ is mixed with the row index
+$i$ of the ratio.
+\item Rows with $|(P_\tau c)_j|\le10^{-14}$, and the root rows, are not scaled.
+\item $P\Pb b$ is $Pc$ only when $c=\Pb b$, which is what is used. For C/F it is $P\mathbf 1$, the row sums.
+\end{itemize}
+
+\section{The restriction $R'$}\label{sec:R}
+\fix{For symmetric $A$: $R'=P'^{\top}$}. Otherwise $R'^{\top}$ is the same flow on $A^{\top}$, started from $R_0^{\top}$ (the baseline $R$ for
+C/F, $P_0^{\top}$ for aggregation):
+\[
+R'^{\top}_{\tau+1}=R'^{\top}_\tau-Q\widetilde M_{ff}Q^{\top}A^{\top}R'^{\top}_\tau,\qquad \widetilde M_{ff}=\text{sym.\ line-block GS on }Q^{\top}A^{\top}Q .
+\]
+Transposed, after $s$ steps:
+\[
+\was{R'=R-R\widehat AQ[\Qb TQ]\Qb}\quad\longrightarrow\quad
+\fix{R'=R_0-R_0AQ\sum_{m=0}^{s-1}\widetilde M_{ff}^{\top}\bigl(I-Q^{\top}AQ\,\widetilde M_{ff}^{\top}\bigr)^{m}\Qb.}
+\]
+\begin{itemize}
+\item As $s\to\infty$ the sum tends to $(Q^{\top}AQ)^{-1}$, and $R'\to R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr)$, the ideal restriction with
+$R'AQ=0$.
+\item The notes' version has $\widehat A=MA$ (the sweep on the wrong side of $A$), one fixed power $\Qb TQ$ instead of the sum, and the
+sweep of $A$ instead of $A^{\top}$.
+\end{itemize}
+\textbf{Sparsification of $R'$:} column-relative drop of $R'^{\top}$ (tolerance 0.01; AIR also keeps at least as many entries per row as the
+baseline). \was{The rescale with $(R^{\top}Rb)$} is not in the method: $R'$ is \fix{not rescaled}.
+
+\section{The coarse operator $A_\sigma=g(RAP)$}
+\[
+\was{|a_{ij}|<\theta_\sigma\min\bigl[\max_{k\ne j}|a_{ik}|,\ \max_{k\ne j}|a_{jk}|\bigr]}\ \longrightarrow\
+\fix{|a_{ij}|<\theta_\sigma\min\bigl[\max_{k\ne i}|a_{ik}|,\ \max_{k\ne j}|a_{jk}|\bigr]},
+\]
+each maximum over the off-diagonal entries of its own row. $\theta_\sigma$ is chosen during setup from $0.005$, $0.001$, none.
+
+\ans\textbf{Why the minimum of two rows?} An entry couples two unknowns, so it belongs to two rows: for symmetric $A$, $a_{ij}=a_{ji}$ appears in
+row $i$ and in row $j$. Next to a coefficient jump, row $i$ may have couplings of size 1 and row $j$ couplings of size $10^{-6}$. Then
+$a_{ij}=10^{-6}$ is negligible for row $i$ but is the largest coupling of row $j$, and dropping it disconnects $j$ from the coarse problem. The
+minimum drops an entry only if it is small in \emph{both} rows. The geometric mean $\sqrt{1\cdot10^{-6}}=10^{-3}$ would still drop it, because
+$10^{-6}<0.005\cdot10^{-3}$; that was the first version of the rule. On nonsymmetric levels the same rule is
+applied with the maxima of rows $i$ and $j$.
+
+\section{Lumping}
+\ans\textbf{Where does it come from; is it PyAMG?} No. \textsc{pyamg} builds Galerkin coarse operators and does not filter them. The rule was
+designed in this project (\texttt{filter\_lump}, \texttt{\_filter\_path} in \texttt{ml\_twin.py}). Related ideas, which remove coarse
+entries and move them to the diagonal or to strong neighbours, are the non-Galerkin and sparsified coarse operators of Falgout and Schroder,
+Treister and Yavneh, and Bienz et al. The path rule below follows from one matrix inequality.
+
+\ans\textbf{Why does the sign matter?} For symmetric $A$ write the pair of entries $a_{ij}=a_{ji}$ with $\vv{d}=e_i-e_j$:
+\begin{itemize}
+\item $a_{ij}<0$: the pair is $|a_{ij}|\,\vv{d}\vv{d}^{\top}$ minus $|a_{ij}|$ on the two diagonal entries, a positive-semidefinite ``edge''.
+Dropping it and adding $a_{ij}$ to $a_{ii},a_{jj}$ (row sums kept) gives $A-|a_{ij}|\vv{d}\vv{d}^{\top}$, which is \emph{smaller}. The coarse
+operator can lose definiteness, and the coarse correction can overshoot.
+\item $a_{ij}>0$: dropping it and adding $a_{ij}$ to $a_{ii}$ and $a_{jj}$ gives $A+a_{ij}\vv{d}\vv{d}^{\top}$, which is \emph{larger}.
+\end{itemize}
+A filtered $A_\sigma\succeq RAP$ is what we want: then $A_\sigma^{-1}\preceq(RAP)^{-1}$, and the coarse correction with $A_\sigma$ cannot
+increase the $A$-norm of the error.
+
+\textbf{$+$ve, symmetric:} $g_{ij}=g_{ji}=0$, $a_{ii}\leftarrow a_{ii}+a_{ij}$,
+\was{$a_{jj}\leftarrow a_{ii}+a_{ij}$}$\ \to\ $\fix{$a_{jj}\leftarrow a_{jj}+a_{ij}$}.
+
+\textbf{$-$ve, symmetric (the ``??'').} Write $w=|a_{ij}|$. Choose a kept common neighbour $k$ with $a_{ik},a_{kj}<0$ (the one with the largest
+$\min(|a_{ik}|,|a_{kj}|)$), set $t=|a_{ik}|/|a_{kj}|$, and use, with $\vv{x}=e_i-e_k$, $\vv{y}=e_k-e_j$, $\vv{d}=\vv{x}+\vv{y}$,
+\[
+\vv{d}\vv{d}^{\top}\preceq(1+t)\vv{x}\vv{x}^{\top}+(1+1/t)\vv{y}\vv{y}^{\top}
+\qquad\bigl(\text{the difference is }(\sqrt t\,\vv{x}-\vv{y}/\sqrt t)(\cdot)^{\top}\succeq0\bigr).
+\]
+So the edge $(i,j)$ is moved onto the path $i$--$k$--$j$:
+\[
+\fix{g_{ij}=g_{ji}=0,\quad a_{ik}\mathrel{-}=w(1+t),\quad a_{kj}\mathrel{-}=w(1+1/t),\quad a_{ii}\mathrel{+}=wt,\quad a_{jj}\mathrel{+}=w/t,\quad a_{kk}\mathrel{+}=w(2+t+1/t)}
+\]
+(symmetrically for $a_{ki},a_{jk}$). Both path couplings grow by the same relative amount. The result is $\succeq RAP$, and constants are kept
+because only difference vectors are added. If $i$ and $j$ have no kept common neighbour, $a_{ij}$ is \emph{not} dropped.
+
+\textbf{Nonsymmetric.} \ans\textbf{The formula} (also designed here, not from PyAMG):
+\[
+\fix{s_i=\sum_{j\in\mathcal O_i}a_{ij},\qquad S_i=\{k\ne i\text{ kept}:\ |a_{ik}|\ge\tfrac14\max_{l\ne i}|a_{il}|\},\qquad
+a_{ik}\leftarrow a_{ik}+s_i\,\frac{|a_{ik}|}{\sum_{l\in S_i}|a_{il}|}\ \ (k\in S_i)},
+\]
+and $a_{ii}\leftarrow a_{ii}+s_i$ if $S_i$ is empty. Row sums are kept, so $A_\sigma\mathbf 1$ is unchanged. The weights $|a_{ik}|$ are bounded
+by one; signed weights $a_{ik}/\sum a_{il}$ blow up when strong couplings of both signs nearly cancel. There is no definiteness guarantee here.
+
+\section{Numerical check}\label{sec:check}
+{\sloppy Script \texttt{rbamg/method\_note2\_check.py}, output in \texttt{rbamg/results\_method\_note2\_check.txt}. Problems: rescale, UA on 2D Poisson
+$12\times12$ with $v=\mathbf1$; sweeps, RS on rotated anisotropy ($\varepsilon=0.01$, $\theta=0.4$) $12\times12$, $\rho(\Qb TQ)=0.013$;
+restriction, RS on upwind convection--diffusion $12\times12$; filter, $\theta_\sigma=0.05$ on the RS coarse operator of rotated anisotropy
+$16\times16$ (1076 entries removed) and of convection--diffusion (320 removed).\par}
+\begin{center}\small
+\begin{tabular}{lc}\toprule
+quantity & value\\\midrule
+$\max|P_1c-\hat P_1c|$ (rescale target: same step, before the drop) & $5.6\cdot10^{-16}$\\
+$\max|P_1c-P_0c|$ (previous step, as in the notes) & $0.78$\\
+$\max|M_{ff}-(D_B+U_B)^{-1}D_B(D_B+L_B)^{-1}|$ & $3.3\cdot10^{-16}$\\
+$\max|T'^k-[I-Q(I-(\Qb TQ)^k)(Q^{\top}AQ)^{-1}Q^{\top}A]|$, $k=3$ & $3.3\cdot10^{-16}$\\
+$\max|T'^k-Q(\Qb TQ)^k\Qb|$ (the notes) & $1.0$\\
+$\max|T'^kQ-Q(\Qb TQ)^k|$ & $0$\\
+$\max|R'-\text{closed form}|$, $s=2$, no drop & $1.1\cdot10^{-16}$\\
+symmetric filter: smallest eigenvalue of $A_\sigma-RAP$ & $-7.6\cdot10^{-18}$\\
+symmetric filter: $\max|(A_\sigma-RAP)\mathbf1|$ & $1.7\cdot10^{-16}$\\
+nonsymmetric filter: $\max|(A_\sigma-RAP)\mathbf1|$ & $1.3\cdot10^{-15}$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{document}
