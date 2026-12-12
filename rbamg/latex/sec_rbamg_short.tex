@@ -132,6 +132,22 @@ baseline restriction kept, up to nine pairs diverge. In the V-cycle at $n=128^2$
 changes little, and twice or three times the sweeps cost a median 1.18 or 1.56 times the work of the rule. The injection method on five upwind transport problems behaves the same way (Fig.~\ref{fig:rbs:ex1}): with $\nu$ F-sweeps,
 memory powers beyond $\nu$ change $\|E\|_2$ by at most 10\%, whole blocks lower it by about $\rho(K)$ per sweep, and the V-cycle work is least at
 $d_P=\nu=3$ (stagnation, $m=180$: 19.3\,WU, rising to 34.5 at $\nu=8$).
+Why further terms stop paying follows from the basis $[\widetilde P\ \ Q]$, dual $[\bar P;\,\bar Q]$: with $T\widetilde P=\widetilde P$,
+$T^k=\widetilde P\bar P+Q(\bar QTQ)^k\bar Q$ and $P'=\widetilde P+Q\bar QP'$, so exactly
+\begin{equation}\label{eq:rbs:split}
+E_{\mathrm{TG}}=\Bigl(Q-P'\bigl(RAP'\bigr)^{-1}RAQ\Bigr)\Bigl(-\bar QP'\,\bar P+(\bar QTQ)^k\bar Q\Bigr).
+\end{equation}
+Terms shrink only the first part, $\bar QP'$ (omitted memory powers); $RAQ$ scales both parts. At fixed sweeps the first part falls below
+the compatible-relaxation part after two or three terms, and the factor stays at $\rho(\bar QTQ)^k$ (Fig.~\ref{fig:rbs:why}a,b). With whole blocks
+both fall, but the V-cycle is held by parts that do not depend on the terms (Fig.~\ref{fig:rbs:why}c,d): the filter of $A_\sigma$ (RS
+anisotropy, RS and PW recirculation; injection jump, wind\_neg, oscillating), the truncation (AIR and SA anisotropy, RS and PW Poisson), or the
+level-1 cycle (UA lognormal, AIR checker, injection along $d_P=\nu$).
+\providecommand{\rbsfit}[1]{\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}\input{#1}\end{tabular}}}
+\begin{figure}[htb]\centering\rbsfit{data/whyterms_fig.tex}
+\caption{The two parts of~\eqref{eq:rbs:split}: (a) injection, $\nu=3$; (b) flowed, $k=2$; solid first, dashed second part. (c) Injection
+along $d_P=\nu$: V-cycle (solid), two levels with (dashed) and without (dotted) filter. (d) Flowed, $a=3$: spectral radius at two levels
+(untruncated, truncated, filtered) and of the V-cycle.}\label{fig:rbs:why}
+\end{figure}
 \providecommand{\rbsfit}[1]{\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}\input{#1}\end{tabular}}}
 \begin{figure}[htb]\centering\rbsfit{data/budget_fig.tex}
 \caption{Flow steps $s$ against sweeps $k$ ($n=32^2$, untruncated unless noted). (a)--(c) $\rho(E)/\rho(K)^k$, dashed at 1.5; (d), (e) fixed

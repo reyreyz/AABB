@@ -429,8 +429,9 @@ relaxation); RS recirculation, RS anisotropy, AIR checker and UA lognormal do no
 The two-level gain does not carry over.
 \begin{itemize}
 \item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy
-$0.45\to0.25$, UA lognormal $0.29\to0.17$, and on three problems (RS and PW recirculation, AIR anisotropy) it gets slightly worse. The coarse levels set it, not the finest transfers:
-at the same size the two-level factor on RS recirculation is $4.8\cdot10^{-3}$, against 0.054 for the V-cycle.
+$0.45\to0.25$, UA lognormal $0.29\to0.17$, and on three problems (RS and PW recirculation, AIR anisotropy) it gets slightly worse. The two-level factor keeps falling (RS recirculation $4.8\cdot10^{-3}$ at
+the same size, against 0.054 for the V-cycle); the V-cycle is held by a part that does not depend on $a$, the filter of $A_\sigma$, the truncation
+or the coarse levels, depending on the problem (see ``Why further terms stop paying'' below).
 \item \textbf{The cycles fall little.} They fall from 18 to 11 on SA anisotropy and from 12 to 8 on UA lognormal. On seven problems they change by at most one, PW recirculation included (6 to 7). On AIR checker they rise from 6 to 12--13 when the flow steps are multiplied.
 \item \textbf{The work rises.} The work per cycle grows with every sweep, so the solve work grows. With twice the sweeps the median ratio to
 the rule is 1.18 (0.97--1.50), with three times 1.56; doubling flow steps and sweeps gives 1.24 (up to 2.64), tripling 1.51.
@@ -439,7 +440,7 @@ the rule is 1.18 (0.97--1.50), with three times 1.56; doubling flow steps and sw
 \item \textbf{Only two problems break even.} SA anisotropy and UA lognormal break even with twice the sweeps (126 and 119 against 129 and 119\,WU).
 \end{itemize}
 In the V-cycle the first block, the rule, is therefore the cheapest. Further terms of the expansion pay at two levels, where each block
-multiplies the factor by $\rho(K)^2$, but not once the coarse levels are approximated.
+multiplies the factor by $\rho(K)^2$, but not in the V-cycle, where the filter of $A_\sigma$, the truncation and the coarse levels add parts that further terms do not reduce.
 
 \paragraph{Upwind transport with injection.} The same question for the injection method of the numerical examples (relaxation-built
 interpolation, injection restriction, F-relaxation) on five first-order upwind problems on $(-1,1)^2$: stagnation $\mathbf b=(x,-y)$ and curved
@@ -489,6 +490,60 @@ at $m=180$ and $(1,2)$ at $m=720$.
 \end{itemize}
 The same picture as for the flowed method: each sweep of the block lowers the two-level norm (by about $\rho(K)$ on stagnation), and the V-cycle
 is cheapest with two or three interpolation sweeps.
+
+\paragraph{Why further terms stop paying.} Take the basis $[\widetilde P\ \ Q]$ with dual $[\bar P;\,\bar Q]$, a sweep with $T\widetilde P=\widetilde P$
+(the complement sweep~\eqref{eq:rb:twin}, or the F-relaxation of the injection method), $k$ sweeps before the coarse correction and an
+interpolation $P'$ with $\bar PP'=I$ ($P_s$ of~\eqref{eq:rb:Ps}, or $P'_{d_P}$ with $k=\nu$). Then $T^k=\widetilde P\bar P+Q(\bar QTQ)^k\bar Q$ and
+$P'=\widetilde P+Q\bar QP'$. The coarse correction annihilates $P'$, so it maps $\widetilde P$ to minus its image of $Q\bar QP'$, and the two-level
+propagator splits exactly into two terms:
+\begin{equation}\label{eq:rb:split}
+E_{\mathrm{TG}}=\Bigl(Q-P'\bigl(RAP'\bigr)^{-1}RAQ\Bigr)\Bigl(-\bar QP'\,\bar P\;+\;(\bar QTQ)^k\bar Q\Bigr).
+\end{equation}
+\begin{itemize}
+\item The first term holds the memory powers that $P'$ omits: $\bar QP'=\bar Q(P'-\widetilde P)$ shrinks by about $\rho(\bar QTQ)$ per flow step or
+interpolation sweep.
+\item The second term is compatible relaxation, $(\bar QTQ)^k$, and does not depend on the number of terms.
+\item The common factor carries $RAQ$. With $R=[I\ \ 0]$ or the baseline restriction, $RAQ$ is fixed and the factor has norm 2--98, which scales both
+terms but does not change which one is larger. With the flowed restriction, $RAQ$ shrinks with the flow steps and the factor tends to $Q$.
+\end{itemize}
+Formula~\eqref{eq:rb:split} reproduces the dense two-grid operator to $10^{-14}$ in every case.\footnote{Scripts \texttt{rbamg/why\_terms\_flowed.py},
+\texttt{rbamg/why\_terms\_ex1.py}, \texttt{rbamg/why\_terms\_summary.py}, \texttt{rbamg/why\_terms\_fig.py}; results in
+\texttt{rbamg/results\_why\_*} (flowed method $n=32^2$, injection method $m=48$).} Fig.~\ref{fig:rb:why} shows the norms of both terms
+and the parts of the V-cycle.
+\begin{itemize}
+\item \textbf{Fixed sweeps: compatible relaxation sets the floor.} Additional terms shrink only the first term. Once it is below the second, which happens at
+$d_P=2$ ($d_P=3$ on stagnation) for $\nu=3$ and at $s=1$--$3$ for $k=2$, the norm and the factor stop changing. Stagnation at $\nu=3$:
+first term $1.3$, $0.097$, $0.013$ for $d_P=1,2,3$, second term $0.048$ throughout. The flowed factor settles at $\rho(\bar QTQ)^2$: $0.221$
+on RS Poisson, $0.035$ on RS anisotropy, $1.4\cdot10^{-3}$ on RS recirculation. Further terms then remove nothing that matters.
+\item \textbf{Whole blocks: no floor at two levels.} With $d_P=\nu$ (or $s=k$) both terms shrink together and the first stays below the second
+at every $\nu$, so the two-level norm keeps falling.
+\item \textbf{V-cycle: a part that does not depend on the terms.} Three parts are added that further terms do not reduce: the filter of $A_\sigma$,
+the truncation of the transfers, and the cycle that replaces the coarse solve. For the last, the part of $T^k$ that comes from $\widetilde P\bar P$ does not decay
+with $k$, and as the number of terms grows it tends to $P'$ times the propagator of the level-1 cycle times $\bar P$. Whichever part is largest
+sets the factor:
+\begin{itemize}
+\item \emph{filter of $A_\sigma$}: RS anisotropy (truncated $0.023$, filtered $0.24$, V-cycle $0.30$), RS and PW recirculation; injection jump,
+wind\_neg and oscillating stop at $2.7\cdot10^{-4}$, $8.3\cdot10^{-4}$ and $1.0\cdot10^{-3}$ in norm at two levels;
+\item \emph{truncation}: AIR anisotropy (exact $0$, truncated $0.039$), SA anisotropy, PW and RS Poisson;
+\item \emph{coarse levels}: UA lognormal ($0.047$ at two levels, $0.26$ for the V-cycle and the level-1 cycle), AIR checker ($0$ and $0.15$),
+and the injection problems along $d_P=\nu$, where $\|E\|_2$ of the V-cycle stops at $1.7\cdot10^{-3}$ (stagnation) to $0.19$ (oscillating) and its
+factor equals that of the level-1 cycle (oscillating $0.018$ against $2.2\cdot10^{-4}$ at two levels);
+\item RSd heat flux still improves at $a=3$ ($0.053$, $0.007$, $0.004$).
+\end{itemize}
+\end{itemize}
+Further terms therefore pay only while the first term of~\eqref{eq:rb:split} is the largest part of the error. At fixed sweeps that ends after
+two or three terms; in the V-cycle it ends when the first term falls below the filter, truncation or coarse-level part, which is again after the
+first block on most problems.
+
+\begin{figure}[H]\centering
+\input{data/whyterms_fig.tex}
+\caption{The two terms of~\eqref{eq:rb:split} and the parts of the V-cycle. (a) Injection method, $m=48$, $\nu=3$: norms of the first (solid) and
+second (dashed) term against $d_P$. (b) Flowed method with the flowed restriction, $n=32^2$, $k=2$, untruncated: the same against $s$; AIR
+pairs are exact from $s=1$ and not drawn. (c) Injection method along $d_P=\nu$: $\|\cdot\|_2$ of the V-cycle (solid), of the two-level propagator with
+filtered $A_\sigma$ (dashed), and without filter (dotted). Legends from top: problems in (a), (c); pairs in (b); line styles in (c); markers in (d). (d) Flowed method, $n=32^2$, $a=3$ (flow steps and sweeps tripled): spectral radius at two levels
+with untruncated transfers, truncated transfers, truncated transfers and filtered $A_\sigma$, and of the V-cycle; values below $10^{-6}$ are
+drawn at $10^{-6}$. Values below $10^{-12}$ are not drawn.}\label{fig:rb:why}
+\end{figure}
 
 \subsubsection{Recursion}
 The construction is applied recursively, starting from $A$ and the constant vector. On each level the two-level setup of the baseline is run on the

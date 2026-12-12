@@ -873,8 +873,10 @@ relaxation); RS recirculation, RS anisotropy, AIR checker and UA lognormal do no
 
 \begin{itemize}
   \item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy $0.45\to0.25$,
-    UA lognormal $0.29\to0.17$, and slightly worse on three problems. The coarse levels set it: on RS recirculation the two-level factor is
-    $4.8\cdot10^{-3}$, against 0.054 for the V-cycle.
+    UA lognormal $0.29\to0.17$, and slightly worse on three problems. The two-level factor keeps falling (RS recirculation
+    $4.8\cdot10^{-3}$, against 0.054 for the V-cycle); the V-cycle is held by a part that does not depend on $a$: the filter of the coarse
+    operator (RS anisotropy, RS and PW recirculation), the truncation of the transfers (AIR and SA anisotropy, RS and PW Poisson) or the coarse
+    levels (UA lognormal, AIR checker).
   \item \textbf{The cycles fall little.} They fall from 18 to 11 (SA anisotropy) and 12 to 8 (UA lognormal). On seven problems they change by at
     most one; on AIR checker they rise to 12--13 when the steps that build $P'$ are multiplied.
   \item \textbf{The work rises.} With twice the sweeps the median work ratio to $a=1$ is 1.18 (0.97--1.50), with three times 1.56. Multiplying
@@ -936,7 +938,7 @@ right: $d_P=\nu$.}\label{fig:num-ex1-ml}
 \end{itemize}
 
 The further terms of \eqref{eq:complete-identity} therefore pay at two levels, where each block multiplies the factor by $\rho(K)^2$ (by $\rho(K)$
-per sweep in Example~1), but not in the V-cycle, where the coarse levels are approximated. On the Example~1 problems the work is least with
+per sweep in Example~1), but not in the V-cycle, where the coarse-operator filter, the truncation and the coarse levels add parts that further terms do not reduce. On the Example~1 problems the work is least with
 $d_P=2$ or $3$ interpolation sweeps, the configurations of Table~\ref{tab:twin}; oscillating at $m=720$ prefers one smoothing sweep.
 
 \clearpage

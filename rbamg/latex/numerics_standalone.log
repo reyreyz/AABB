@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 11:29
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  12 DEC 2026 13:14
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -943,7 +943,7 @@ PGFPlots: reading {data/mlterms_saaniso.dat}
 PGFPlots: reading {data/mlterms_ualogn.dat}
 PGFPlots: reading {data/mlterms_pwrecirc.dat}
 ) [16 <./figures/err_work_ex1b.pdf>] [17 <./figures/err_work_ex23.pdf>]
-Underfull \hbox (badness 5431) in paragraph at lines 894--894
+Underfull \hbox (badness 5431) in paragraph at lines 896--896
 [][]\T1/lmr/m/n/9 Scripts \T1/lmtt/m/n/9 rbamg/ex1_terms.py \T1/lmr/m/n/9 (with
  copies \T1/lmtt/m/n/9 ex1_build.py\T1/lmr/m/n/9 , \T1/lmtt/m/n/9 ex1_cycle.py 
 \T1/lmr/m/n/9 of the code of Al-go-rithm 1[]),
@@ -1061,7 +1061,7 @@ ts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb>
 </usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type1
 /public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/s
 hare/texmf/fonts/type1/public/lm/lmtt9.pfb>
-Output written on numerics_standalone.pdf (22 pages, 704744 bytes).
+Output written on numerics_standalone.pdf (22 pages, 705041 bytes).
 PDF statistics:
  387 PDF objects out of 1000 (max. 8388607)
  201 compressed objects within 3 object streams
