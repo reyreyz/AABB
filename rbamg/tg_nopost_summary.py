@@ -11,7 +11,7 @@ def load(pat):
 
 
 def wpd(W, r):
-    return W / np.log10(1 / r) if r < 1 else np.inf
+    return W / np.log10(1 / max(r, 1e-16)) if r < 1 else np.inf     # rho = 0 (nilpotent E): counted as 16 digits
 
 
 def report(rows, title, out):
@@ -55,7 +55,9 @@ def report(rows, title, out):
 if __name__ == '__main__':
     with open('results_tg_nopost.md', 'w') as out:
         print('# Two-grid: effect of removing the post-smoothing\n', file=out)
-        for pat, t in (('results_tg_nopost_m32.jsonl.part*', '2D, m = 32'), ('results_tg_nopost_m10_3d.jsonl.part*', '3D, m = 10')):
+        for pat, t in (('results_tg_nopost_m32.jsonl.part*', '2D symmetric (aniso, jump), m = 32'),
+                       ('results_tg_nopost_ns_m32.jsonl.part*', '2D nonsymmetric (convdiff, transport, heatflux), m = 32'),
+                       ('results_tg_nopost_m10_3d.jsonl.part*', '3D, m = 10')):
             rows, errs = load(pat)
             if rows: report(rows, t, out)
             if errs: print('errors: %d %s\n' % (len(errs), [(e['prob'], e['method']) for e in errs]), file=out)
