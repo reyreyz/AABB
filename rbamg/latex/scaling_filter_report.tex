@@ -1,0 +1,122 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern,enumitem,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\title{Multilevel scaling of the flowed method\\ with three coarse filters, $n=32^2$ to $256^2$}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{Summary}
+\begin{itemize}
+\item \textbf{Robustness: the Galerkin-only filter fixes every failure of the current filter that is due to the filter.} With the current
+filter, four of the seven AIR pairs fail at some $n$: divergence, or a singular coarsest operator. With the filter restricted to levels where $A$
+is symmetric and $R=P^{\top}$, all of them converge at every $n$, with exactly the unfiltered factors. The exception is AIR on checker
+$10^6$ at $n=256^2$, which converges in 200 cycles with no filter either ($\rho=0.958$).
+\item \textbf{Cost: on nonsymmetric problems the Galerkin-only filter is the same as no filter, and the operator complexity grows with
+$n$.} Where the current filter does converge on a nonsymmetric problem, it is cheaper. At $n=256^2$ the Galerkin-only filter needs 0--48\%
+more work to $10^{-8}$ (RSd heatflux 149 against 101 work units per unknown). Its operator complexity grows from 2.7--5.7 to 3.7--8.0,
+against at most 3.2 with the current filter.
+\item \textbf{Symmetric problems (non-AIR): identical by construction}, and the filter mostly helps or is harmless there. On RS with rotated
+anisotropy, though, it costs scalability, Galerkin or not. The factor grows from 0.30 to 0.87 and the work to $10^{-8}$ is 7.4 times the
+unfiltered one at $n=256^2$; the work per unknown grows as $n^{0.54}$ against $n^{0.15}$. A filter that cannot amplify the error can still
+weaken the coarse correction more and more as $n$ grows.
+\item \textbf{Net.} The Galerkin-only filter is the safer default: no pair fails because of it, and on symmetric problems it keeps the
+current filter's gain (SA) and its one loss (RS rotated anisotropy). What is still missing is a filter for nonsymmetric and Petrov--Galerkin levels that bounds the coarse correction
+and still limits the growth of the coarse operators.
+\end{itemize}
+
+\section{Setup}
+\begin{itemize}
+\item \textbf{Method.} The multilevel flowed method as used in the earlier scaling study: local (subdomain) transfer flow, max\_coarse 50,
+LU on the coarsest level, filter tolerance $\theta=0.005$.
+\item \textbf{Three filters for $A_{\ell+1}=f_\theta(R_\ell A_\ell P_\ell)$:}
+\begin{itemize}
+\item \emph{current}: path rerouting on symmetric levels, strong redistribution on nonsymmetric ones;
+\item \emph{Galerkin levels only}: path rerouting where $A_\ell$ is symmetric and $R_\ell=P_\ell^{\top}$, no filter elsewhere;
+\item \emph{none}.
+\end{itemize}
+\item \textbf{Why the Galerkin-only rule.} For SPD $A$, $R=P^{\top}$ and $A_f\succeq P^{\top}AP$ (path rerouting), $A_f^{-1}\preceq
+(P^{\top}AP)^{-1}$. So $A^{1/2}PA_f^{-1}P^{\top}A^{1/2}$ is below an orthogonal projector, and $\|I-PA_f^{-1}P^{\top}A\|_A\le1$. Elsewhere
+$I-PA_f^{-1}RA=(I-P(RAP)^{-1}RA)+PA_f^{-1}\delta(RAP)^{-1}RA$ with $\delta=A_f-RAP$, and nothing bounds the second term.
+\item \textbf{Pairs.} The 10 pairs of the earlier scaling study, plus 5 AIR pairs where the filter choice matters. $n=32^2$, $64^2$,
+$128^2$ and $256^2$.
+\item \textbf{Measurements.} $\rho$ by power iteration; cycles to a relative residual of $10^{-8}$ (at most 200); work per cycle $W$ and
+operator complexity as in the ablation. Work to $10^{-8}$ is $W\times$cycles, in units of $\mathrm{nnz}(A)$, so it is work per
+unknown up to the stencil size. The exponent $b$ is the least-squares slope of $\log(\text{work})$ against $\log n$; $b=0$ is $\mathcal O(n)$.
+\item All three filters were rerun with the current code.\footnote{Scripts \texttt{rbamg/ml\_scaling\_run.py} (env \texttt{FMODE},
+\texttt{EXTRA}, \texttt{NOBASE}) and \texttt{rbamg/ml\_scaling\_gal\_summary.py}; results \texttt{rbamg/results\_ml\_scaling\_filt2.jsonl*},
+\texttt{\_gal.jsonl*}, \texttt{\_nf2.jsonl*}, \texttt{\_filt\_extra.jsonl*}, \texttt{\_extra\_nf.jsonl*};
+summary \texttt{rbamg/results\_ml\_scaling\_gal\_summary.txt}.}
+\end{itemize}
+
+\section{Results}
+\begin{figure}[h]\centering
+\input{data/scalgal_fig.tex}
+\caption{Work to $10^{-8}$ (units of $\mathrm{nnz}(A)$) against $n$ for each pair. Missing points: the cycle diverges, does not converge in
+200 cycles, or (current filter, AIR anisotropy $\varepsilon=10^{-4}$, $n\ge128^2$) the filtered coarsest operator is singular. On the AIR
+pairs and on nonsymmetric problems the Galerkin-only filter coincides with no filter.}
+\label{fig:scal}
+\end{figure}
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\input{data/scalgal_tab.tex}
+\caption{Largest size, $n=256^2$: factor, cycles to $10^{-8}$ and work to $10^{-8}$. Last three columns: exponent $b$ of the work in
+$n$. sing.: singular filtered coarsest operator; div: $\rho\ge1$; n.c.: not converged in 200 cycles.}
+\label{tab:scal}
+\end{table}
+
+\begin{table}[h]\centering\scriptsize
+\input{data/scalgal_oc_tab.tex}
+\caption{Operator complexity at $n=32^2\to256^2$.}
+\label{tab:oc}
+\end{table}
+
+\clearpage
+\section{What the study shows}
+\paragraph{AIR: the current filter fails; Galerkin-only (= none) does not.}
+\begin{itemize}
+\item \textbf{Failures of the current filter.} It diverges on checker $10^2$ at every $n$ and on checker $10^6$ up to $128^2$. On anisotropy
+$\varepsilon=10^{-4}$, $\theta=0$ it diverges at $32^2$ and $64^2$, and its coarsest operator is singular at $128^2$ and $256^2$. On lognormal
+$10^6$ it diverges from $128^2$.
+\item \textbf{The Galerkin-only filter converges on all of these.} At $256^2$: 16, 8 and 10 cycles, and work exponents 0.18--0.35.
+\item \textbf{The remaining failure is not the filter.} Checker $10^6$ at $256^2$ has $\rho=0.958$ with every filter, none included. It is
+a limit of the AIR transfers on this problem.
+\item \textbf{Where the current filter works, it is cheaper.} On anisotropy $\varepsilon=10^{-2}$, $\theta=0$ the work is 110 against 128;
+on layers $10^2$ it is 88 against 104; on anisotropy $\varepsilon=10^{-4}$, $\theta=0.39$ it is 188 for both. The price of the
+Galerkin-only filter's convergence is complexity: AIR anisotropy reaches 7.5--8.0, against about 3 with the current filter.
+\end{itemize}
+
+\paragraph{Nonsymmetric problems (RS, RSd, PW): robust either way, cheaper with the current filter.}
+The current filter converges on all three pairs. At $256^2$ it needs 127, 101 and 106 work units, against 134, 149 and 147 for the
+Galerkin-only filter (the same as none). The operator complexity grows from 2.7--3.3 to 3.9--4.7 without the filter, against 2.4--2.8 with it.
+The work exponents are similar (0.07--0.29), so neither filter is $\mathcal O(n)$ on recirculating convection.
+
+\paragraph{Symmetric problems (RS, SA, UA, PW): the same with both filters.}
+On these five pairs the two filters give identical hierarchies, since every level is Galerkin.
+\begin{itemize}
+\item \textbf{Where filtering helps or is harmless.} SA on rotated anisotropy: work 137 against 296 without the filter, exponent 0.16
+against 0.35. Poisson (RS, PW) and lognormal UA: within 7\% of no filter, with exponents below 0.05.
+\item \textbf{Where it costs scalability: RS on rotated anisotropy} ($\varepsilon=10^{-4}$, $\theta=0.39$). The factor grows from 0.30 to
+0.87; the work at $256^2$ is 1674 against 225, and the exponent 0.54 against 0.15. The bound $\|C\|_A\le1$ holds here: the filter cannot
+amplify the error, but it removes the weak couplings that carry the anisotropy, so the coarse correction gets weaker on every level as $n$
+grows. The automatic cascade of tolerances (\texttt{twin\_auto}) exists for this case. A fixed $\theta=0.005$ is too large for it.
+\end{itemize}
+
+\paragraph{Answer to ``is it better''.}
+\begin{itemize}
+\item \textbf{In robustness, yes.} Every failure the current filter causes is removed, and the one remaining failure happens without a
+filter too. On symmetric problems nothing changes: the gain on SA and the loss on RS rotated anisotropy stay.
+\item \textbf{In cost, no.} On nonsymmetric and Petrov--Galerkin hierarchies it pays the unfiltered operator growth. Where the current
+filter does converge there, it is cheaper by 0--48\%.
+\item \textbf{What is missing.} A filter for those levels that keeps the coarse correction bounded. The bound above suggests a check: since
+the correction depends on $A_f^{-1}\delta$, an entry may be dropped only if the change $\delta$ is small against $RAP$ on smooth vectors,
+not only against the row maximum.
+\end{itemize}
+
+\end{document}
