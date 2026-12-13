@@ -1,0 +1,9 @@
+scal ('F1 aniso', 'eps1e+00 th0.00', 'RS') 32 {'tw': (0.0665, 7), 'M': (0.104, 8), 'E': (0.079, 7)}
+scal ('F5 heatflux', 'eps1e-03', 'RSd') 32 {'tw': (0.1691, 9), 'M': (0.6418, 36), 'E': (0.6711, 38)}
+scal ('F2 jump', 'lognormal c1e+02', 'UA') 32 {'tw': (0.3694, 15), 'M': (0.7825, 75), 'E': (0.8322, 77)}
+scal ('F3 convdiff', 'recirc eps1e-04', 'RS') 64 {'tw': (0.1566, 11), 'M': (0.9695, None), 'E': (0.9606, None)}
+scal ('F1 aniso', 'eps1e-04 th0.39', 'AIR') 64 {'tw': (0.0775, 7), 'M': (0.5485, 25), 'E': (0.5485, 25)}
+scal ('F1 aniso', 'eps1e+00 th0.00', 'RS') 128 {'tw': (0.1151, 7), 'M': (0.1172, 8), 'E': (0.1036, 7)}
+scal ('F5 heatflux', 'eps1e-03', 'RSd') 128 {'tw': (0.2532, 11), 'M': (0.9444, None), 'E': (0.9517, None)}
+scal ('F2 jump', 'lognormal c1e+02', 'UA') 128 {'tw': (0.4088, 18), 'M': (0.9626, None), 'E': (0.9529, None)}
+scal ('F3 convdiff', 'recirc eps1e-04', 'RS') 256 {'tw': (0.1977, 12), 'M': (0.9166, None), 'E': (0.9885, None)}

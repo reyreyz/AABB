@@ -21,7 +21,12 @@ Baselines (full pyamg hierarchies, same max_coarse, sparse LU on the coarsest le
 The transfer flow is computed in column chunks with sparse storage between steps (columns of the flow are independent;
 the row rescale is applied after each step from row sums accumulated over the chunks), so it runs at any size.
 """
-import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
+import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
+# cycle configuration (env RBCYCLE): 'hybrid' = the earlier method as used (sweeps on A and complement sweeps on both sides);
+# 'tpt' = T' C T: one complement (CR) sweep T' before the coarse correction, the baseline's T after it
+#         (T = one forward line-block GS sweep on A; AIR: pyamg's fc_jacobi, F, F, C Jacobi sweeps with omega = 1).
+# env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
+CYCLE = os.environ.get('RBCYCLE', 'hybrid'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
 import twogrid as TG, twogrid_blk as TB, emap_q as EQ
 warnings.filterwarnings('ignore')
 csr = sp.csr_matrix
@@ -265,11 +270,18 @@ class TwinML:
                 C = lv['C']; lv['sc'] = line_solver(A_[C][:, C]); lv['pre'] = []; lv['post'] = [('q', 'f'), ('q', 'f'), ('C', 'f')]
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
+            if CYCLE == 'tpt':                                        # T' C T
+                if meth == 'AIR':
+                    lv['F'] = np.setdiff1d(np.arange(A_.shape[0]), lv['C']); lv['Dinv'] = 1.0 / A_.diagonal()
+                    lv['pre'], lv['post'] = [('q', 'f')], [('J', 'F'), ('J', 'F'), ('J', 'C')]
+                else: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'f')]
 
     def _sm(self, lv, op, x, b):
         kind, d = op; r = b - lv['A'] @ x
         if kind == 'a': return x + lv['sa'](r, d)
         if kind == 'q': return x + lv['Q'] @ lv['sq'](lv['Q'].T @ r, d)
+        if kind == 'J':                                               # Jacobi (omega = 1) on the F or the C rows (fc_jacobi)
+            idx = lv['F'] if d == 'F' else lv['C']; x = x.copy(); x[idx] += lv['Dinv'][idx] * r[idx]; return x
         y = np.zeros_like(x); C = lv['C']; y[C] = lv['sc'](r[C], d); return x + y
 
     def cycle(self, x, b, l=0):
@@ -299,6 +311,8 @@ class TwinML:
             for kind, d in lv['pre'] + lv['post']:
                 if kind == 'a': We += sweep_cost(A_, lv['sa']); Wx += nn + lv['sa'].cost[d]
                 elif kind == 'q': We += sweep_cost(A_, lv['sq'], lv['Q']); Wx += nn + 2 * lv['Q'].nnz + lv['sq'].cost[d]
+                elif kind == 'J':
+                    rs = np.diff(A_.indptr)[lv['F'] if d == 'F' else lv['C']].sum(); We += rs; Wx += nn + rs
                 else: We += sweep_cost(A_, lv['sc'], rows=lv['C']); Wx += nn + lv['sc'].cost[d]
         return dict(levels=len(As), oc=sum(a.nnz for a in As) / n0, gc=sum(a.shape[0] for a in As) / As[0].shape[0],
                     W=We / n0, Wexec=Wx / n0, Wnom=W / n0, nnzP=np.mean([lv['P'].nnz / lv['P'].shape[1] for lv in self.L]), nc_last=self.Acoarse.shape[0])
@@ -396,7 +410,7 @@ def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, loca
     A = csr(A); lv0 = twin_level(A, meth, np.ones(A.shape[0]), local); cand = []
     for tol in tuple(tols) + (0.0,):
         try:
-            T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode='path', lv0=lv0)
+            T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode=FMODE_AUTO, lv0=lv0)
             r = rho_estimate(T.cycle, A.shape[0], k); W = T.stats()['W']
         except (RuntimeError, ValueError, np.linalg.LinAlgError):    # e.g. filtered coarsest operator singular
             if tol == 0.0: raise
@@ -420,6 +434,22 @@ def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
         if not np.isfinite(rr) or rr > 1e10 * nb: its = None; break
         if rr <= tol * nb: its = i; break
     return rho, its
+
+
+def ml_matched(A, meth, max_coarse=50, ml=None):
+    """matched baseline for CYCLE 'tpt': pyamg's own hierarchy with its T before and after the coarse correction,
+    T = one forward line-block GS sweep on A (RS, RSd, SA, UA, PW); AIR: pyamg's default (no pre, fc_jacobi after).
+    Returns (ml, W per cycle in work units, counted as TwinML.stats 'W': in-place sweeps)."""
+    ml = ml_full(A, meth, max_coarse) if ml is None else ml; n0 = ml.levels[0].A.nnz; W = 0.0   # ml: e.g. a two-level pyamg hierarchy
+    for lev in ml.levels[:-1]:
+        A_ = csr(lev.A); rn = np.diff(A_.indptr); W += A_.nnz + lev.P.nnz + lev.R.nnz
+        if meth == 'AIR':
+            Cm = lev.splitting.astype(bool); W += 2 * rn[~Cm].sum() + rn[Cm].sum()
+        else:
+            ap = line_solver(A_)
+            def f(_, x, b, A_=A_, ap=ap): x += ap(b - A_ @ x, 'f')
+            lev.presmoother = f; lev.postsmoother = f; W += 2 * sweep_cost(A_, ap)
+    return ml, (W + ml.levels[-1].A.nnz) / n0
 
 
 def pyamg_cycle(ml):
