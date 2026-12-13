@@ -31,3 +31,16 @@ ladder curved UA 64 {'rhoE': 0.0006, 'cycE': 10, 'rhoM': 0.0085, 'cycM': 21, 'rh
 ladder stagnation AIR 64 {'rhoE': 0.0069, 'cycE': 5, 'rhoM': 0.0069, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 3} 1s
 ladder jump RS 64 {'rhoE': 0.0002, 'cycE': 11, 'rhoM': 0.3603, 'cycM': 43, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 2} 1s
 ladder jump UA 64 {'rhoE': 0.2162, 'cycE': 14, 'rhoM': 0.799, 'cycM': 114, 'rho_sp': 0.2623, 'cyc_sp': 29, 'rho_id': 0.1256, 'cyc_id': 29} 6s
+ladder eps1e-03 AIR 64 {'rhoE': 0.7173, 'cycE': 52, 'rhoM': 0.7173, 'cycM': 52, 'rho_sp': 0.0618, 'cyc_sp': 7, 'rho_id': 0.0553, 'cyc_id': 6} 14s
+ladder eps1e-06 RS 64 {'rhoE': 0.5022, 'cycE': 20, 'rhoM': 0.4337, 'cycM': 18, 'rho_sp': 0.2206, 'cyc_sp': 11, 'rho_id': 0.2176, 'cyc_id': 11} 12s
+ladder eps1e-06 UA 64 {'rhoE': 0.9087, 'cycE': 162, 'rhoM': 0.873, 'cycM': 112, 'rho_sp': 0.4722, 'cyc_sp': 20, 'rho_id': 0.4627, 'cyc_id': 20} 7s
+ladder adv cfl1 AIR 64 {'rhoE': 0.0, 'cycE': 1, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder adv cfl4 RS 64 {'rhoE': 0.0, 'cycE': 5, 'rhoM': 0.0, 'cycM': 8, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder adv cfl4 UA 64 {'rhoE': 0.0017, 'cycE': 5, 'rhoM': 0.0022, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 5, 'rho_id': 0.0, 'cyc_id': 3} 4s
+ladder diff cfl1 AIR 64 {'rhoE': 0.0, 'cycE': 1, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder rgg RS 64 {'rhoE': 0.3356, 'cycE': 14, 'rhoM': 0.3461, 'cycM': 14, 'rho_sp': 0.1345, 'cyc_sp': 8, 'rho_id': 0.2077, 'cyc_id': 10} 5s
+ladder rgg UA 64 {'rhoE': 0.7144, 'cycE': 43, 'rhoM': 0.7592, 'cycM': 54, 'rho_sp': 0.5978, 'cyc_sp': 28, 'rho_id': 0.6076, 'cyc_id': 29} 2s
+ladder delaunay AIR 64 {'rhoE': 0.213, 'cycE': 11, 'rhoM': 0.213, 'cycM': 11, 'rho_sp': 0.0413, 'cyc_sp': 5, 'rho_id': 0.0606, 'cyc_id': 6} 12s
+ladder aniso3d z 1e-2 RS 16 {'rhoE': 0.043, 'cycE': 6, 'rhoM': 0.0781, 'cycM': 9, 'rho_sp': 0.0047, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d z 1e-2 UA 16 {'rhoE': 0.8031, 'cycE': 73, 'rhoM': 0.8865, 'cycM': 131, 'rho_sp': 0.3982, 'cyc_sp': 17, 'rho_id': 0.424, 'cyc_id': 18} 4s
+ladder aniso3d z 1e-4 AIR 16 {'rhoE': 0.0002, 'cycE': 2, 'rhoM': 0.0002, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
