@@ -7,3 +7,4 @@ scal ('F1 aniso', 'eps1e+00 th0.00', 'RS') 128 {'tw': (0.1151, 7), 'M': (0.1172,
 scal ('F5 heatflux', 'eps1e-03', 'RSd') 128 {'tw': (0.2532, 11), 'M': (0.9444, None), 'E': (0.9517, None)}
 scal ('F2 jump', 'lognormal c1e+02', 'UA') 128 {'tw': (0.4088, 18), 'M': (0.9626, None), 'E': (0.9529, None)}
 scal ('F3 convdiff', 'recirc eps1e-04', 'RS') 256 {'tw': (0.1977, 12), 'M': (0.9166, None), 'E': (0.9885, None)}
+scal ('F1 aniso', 'eps1e-04 th0.39', 'AIR') 256 {'tw': (0.2485, 11), 'M': (0.9773, None), 'E': (0.9773, None)}

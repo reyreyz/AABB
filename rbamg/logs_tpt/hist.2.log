@@ -1,0 +1,2 @@
+hist airchk tol 0.0 lens [14, 127, 127]
+hist pwrecirc tol 0.005 lens [16, 201, 201]

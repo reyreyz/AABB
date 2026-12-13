@@ -7,3 +7,4 @@ scal ('F1 aniso', 'eps1e-04 th0.39', 'RS') 128 {'tw': (0.1667, 10), 'M': (0.9358
 scal ('F1 aniso', 'eps1e-02 th0.39', 'SA') 128 {'tw': (0.6191, 28), 'M': (0.9157, 179), 'E': (0.9327, None)}
 scal ('F1 aniso', 'eps1e+00 th0.00', 'PW') 256 {'tw': (0.1981, 10), 'M': (0.9714, None), 'E': (0.9701, None)}
 scal ('F2 jump', 'checker c1e+02', 'AIR') 256 {'tw': (0.1213, 8), 'M': (1.1066, None), 'E': (1.1066, None)}
+scal ('F3 convdiff', 'recirc eps1e+00', 'PW') 256 {'tw': (0.2001, 10), 'M': (0.9594, None), 'E': (0.9612, None)}
