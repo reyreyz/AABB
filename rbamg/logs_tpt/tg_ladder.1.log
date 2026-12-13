@@ -21,3 +21,7 @@ ladder lognormal c1e+06 PW 64 {'rhoE': 0.6299, 'cycE': 37, 'rhoM': 0.6462, 'cycM
 ladder const eps1e+00 SA 64 {'rhoE': 0.1492, 'cycE': 9, 'rhoM': 0.1727, 'cycM': 12, 'rho_sp': 0.1756, 'cyc_sp': 10, 'rho_id': 0.1926, 'cyc_id': 11} 5s
 ladder const eps1e-02 RSd 64 {'rhoE': 0.0313, 'cycE': 6, 'rhoM': 0.0603, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
 ladder const eps1e-02 PW 64 {'rhoE': 0.3525, 'cycE': 17, 'rhoM': 0.436, 'cycM': 20, 'rho_sp': 0.3871, 'cyc_sp': 20, 'rho_id': 0.3868, 'cyc_id': 17} 12s
+ladder const eps1e-04 SA 64 {'rhoE': 0.0002, 'cycE': 3, 'rhoM': 0.0003, 'cycM': 3, 'rho_sp': 0.0027, 'cyc_sp': 4, 'rho_id': 0.003, 'cyc_id': 4} 5s
+ladder recirc eps1e+00 RSd 64 {'rhoE': 0.0447, 'cycE': 6, 'rhoM': 0.0988, 'cycM': 9, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder recirc eps1e+00 PW 64 {'rhoE': 0.4897, 'cycE': 22, 'rhoM': 0.4933, 'cycM': 23, 'rho_sp': 0.1175, 'cyc_sp': 8, 'rho_id': 0.1214, 'cyc_id': 8} 9s
+ladder recirc eps1e-02 SA 64 {'rhoE': 0.1403, 'cycE': 9, 'rhoM': 0.2254, 'cycM': 13, 'rho_sp': 0.2223, 'cyc_sp': 13, 'rho_id': 0.2249, 'cyc_id': 13} 5s

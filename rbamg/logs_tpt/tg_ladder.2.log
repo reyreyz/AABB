@@ -24,3 +24,10 @@ ladder const eps1e-04 RS 64 {'rhoE': 0.0001, 'cycE': 4, 'rhoM': 0.0004, 'cycM': 
 ladder const eps1e-04 UA 64 {'rhoE': 0.0005, 'cycE': 4, 'rhoM': 0.0009, 'cycM': 4, 'rho_sp': 0.0027, 'cyc_sp': 4, 'rho_id': 0.003, 'cyc_id': 4} 8s
 ladder recirc eps1e+00 AIR 64 {'rhoE': 0.0, 'cycE': 1, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
 ladder recirc eps1e-02 RS 64 {'rhoE': 0.0377, 'cycE': 6, 'rhoM': 0.1626, 'cycM': 13, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder recirc eps1e-02 UA 64 {'rhoE': 0.6915, 'cycE': 40, 'rhoM': 0.6828, 'cycM': 41, 'rho_sp': 0.2223, 'cyc_sp': 13, 'rho_id': 0.2249, 'cyc_id': 13} 5s
+ladder recirc eps1e-04 AIR 64 {'rhoE': 0.052, 'cycE': 6, 'rhoM': 0.052, 'cycM': 6, 'rho_sp': 0.001, 'cyc_sp': 3, 'rho_id': 0.0005, 'cyc_id': 3} 1s
+ladder curved RS 64 {'rhoE': 0.0, 'cycE': 8, 'rhoM': 0.0033, 'cycM': 13, 'rho_sp': 0.0, 'cyc_sp': 6, 'rho_id': 0.0, 'cyc_id': 6} 1s
+ladder curved UA 64 {'rhoE': 0.0006, 'cycE': 10, 'rhoM': 0.0085, 'cycM': 21, 'rho_sp': 0.0, 'cyc_sp': 10, 'rho_id': 0.0, 'cyc_id': 11} 4s
+ladder stagnation AIR 64 {'rhoE': 0.0069, 'cycE': 5, 'rhoM': 0.0069, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 3} 1s
+ladder jump RS 64 {'rhoE': 0.0002, 'cycE': 11, 'rhoM': 0.3603, 'cycM': 43, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 2} 1s
+ladder jump UA 64 {'rhoE': 0.2162, 'cycE': 14, 'rhoM': 0.799, 'cycM': 114, 'rho_sp': 0.2623, 'cyc_sp': 29, 'rho_id': 0.1256, 'cyc_id': 29} 6s
