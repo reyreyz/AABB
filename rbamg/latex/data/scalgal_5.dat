@@ -1,0 +1,5 @@
+n wk_old rho_old its_old W_old oc_old wk_galerkin rho_galerkin its_galerkin W_galerkin oc_galerkin wk_none rho_none its_none W_none oc_none
+1024 nan nan nan nan nan 1.1311e+02 2.7190e-01 12 9.426 1.580 1.1385e+02 2.7053e-01 12 9.488 1.593
+4096 nan nan nan nan nan 1.0787e+02 2.8782e-01 11 9.806 1.651 1.0796e+02 2.8772e-01 11 9.814 1.654
+16384 nan nan nan nan nan 1.1890e+02 2.9077e-01 12 9.908 1.648 1.1916e+02 3.0583e-01 12 9.930 1.652
+65536 nan nan nan nan nan nan nan nan nan nan 1.3943e+02 3.6877e-01 14 9.959 1.655

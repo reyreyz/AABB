@@ -1,0 +1,115 @@
+
+## RS, aniso Poisson
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    6  0.042  10.4 1.92     |    5  0.031  12.3 2.18    
+   4096 | --                       |    5  0.049  11.1 2.06     |    5  0.035  13.6 2.41    
+  16384 | --                       |    6  0.057  11.5 2.14     |    5  0.039  14.4 2.56    
+  65536 | --                       | --                       |    5  0.047  14.9 2.64    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.05
+
+## RS, aniso eps1e-04 th0.39
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |   13  0.295  13.9 2.75     |    6  0.043  21.9 4.12    
+   4096 | --                       |   25  0.564  15.1 2.98     |    6  0.048  27.9 5.11    
+  16384 | --                       |   55  0.761  15.8 3.14     |    6  0.061  30.6 5.64    
+  65536 | --                       | --                       |    8  0.136  32.6 6.02    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.16
+
+## RS, convdiff recirc eps1e-04
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    3  0.001  12.5 2.72     |    3  0.001  14.3 2.72    
+   4096 | --                       |    5  0.020  16.0 3.43     |    5  0.020  18.6 3.43    
+  16384 | --                       |    5  0.031  18.8 3.99     |    5  0.031  21.9 3.99    
+  65536 | --                       | --                       |    6  0.055  26.0 4.73    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.29
+
+## RSd, heatflux eps1e-03
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    6  0.054  16.0 3.26     |    6  0.054  17.7 3.26    
+   4096 | --                       |    6  0.068  19.2 3.95     |    6  0.068  21.5 3.95    
+  16384 | --                       |    6  0.083  20.7 4.24     |    6  0.083  23.2 4.24    
+  65536 | --                       | --                       |    7  0.094  24.0 4.38    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.10
+
+## SA, aniso eps1e-02 th0.39
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |   10  0.177   6.9 1.22     |   10  0.189   7.1 1.26    
+   4096 | --                       |   16  0.396   7.1 1.25     |   19  0.467   7.4 1.31    
+  16384 | --                       |   18  0.446   7.2 1.26     |   32  0.637   7.5 1.32    
+  65536 | --                       | --                       |   39  0.696   7.6 1.33    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.35
+
+## UA, jump lognormal c1e+02
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |   12  0.272   9.4 1.58     |   12  0.271   9.5 1.59    
+   4096 | --                       |   11  0.288   9.8 1.65     |   11  0.288   9.8 1.65    
+  16384 | --                       |   12  0.291   9.9 1.65     |   12  0.306   9.9 1.65    
+  65536 | --                       | --                       |   14  0.369  10.0 1.65    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.05
+
+## PW, aniso Poisson
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    7  0.077   9.4 1.79     |    7  0.077  10.2 1.84    
+   4096 | --                       |    6  0.079   9.8 1.88     |    6  0.077  10.9 1.95    
+  16384 | --                       |    7  0.112  10.0 1.91     |    7  0.103  11.3 2.01    
+  65536 | --                       |    7  0.122  10.1 1.93     |    7  0.119  11.5 2.05    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin 0.03  none 0.04
+
+## PW, convdiff recirc eps1e+00
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    6  0.058  16.5 3.02     |    6  0.058  17.5 3.02    
+   4096 | --                       |    6  0.073  18.7 3.44     |    6  0.073  19.9 3.44    
+  16384 | --                       |    6  0.089  20.1 3.72     |    6  0.089  21.5 3.72    
+  65536 | --                       | --                       |    7  0.107  22.5 3.90    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.09
+
+## AIR, aniso eps1e-02 th0.00
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 |    8  0.111   8.9 2.70     |    5  0.035  15.9 5.51     |    5  0.035  15.9 5.51    
+   4096 |    9  0.175   9.4 2.87     |    5  0.038  18.5 6.48     |    5  0.038  18.5 6.48    
+  16384 |   11  0.223   9.8 2.97     |    6  0.059  20.4 7.20     |    6  0.059  20.4 7.20    
+  exponent of work per unknown to 1e-8:  old 0.15  galerkin 0.16  none 0.16
+
+## AIR, aniso eps1e-04 th0.00
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 |  div  3.762   8.9 2.69     |    5  0.034  16.2 5.68     |    5  0.034  16.2 5.68    
+   4096 |  div 99.000   9.7 2.92     |    8  0.125  19.3 6.82     |    8  0.125  19.3 6.82    
+  16384 | --                       |   11  0.226  20.8 7.40     |   11  0.226  20.8 7.40    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin 0.37  none 0.37
+
+## AIR, aniso eps1e-04 th0.39
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    6  0.042  13.0 4.22     |    6  0.042  12.8 4.22    
+   4096 | --                       |    6  0.056  14.9 4.88     |    6  0.056  14.6 4.88    
+  16384 | --                       |    8  0.132  16.2 5.35     |    8  0.132  16.0 5.35    
+  65536 | --                       | --                       |   11  0.248  16.9 5.69    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin div/--  none 0.22
+
+## AIR, jump checker c1e+02
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 | --                       |    4  0.015  11.4 3.56     |    4  0.015  11.1 3.56    
+   4096 | --                       |    5  0.030  12.1 3.60     |    5  0.030  11.6 3.60    
+  16384 | --                       |    6  0.063  13.0 3.83     |    6  0.063  12.5 3.83    
+  65536 | --                       |    8  0.123  13.1 3.81     |    8  0.123  12.7 3.81    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin 0.20  none 0.20
+
+## AIR, jump checker c1e+06
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 |  div 99.000   8.8 2.48     |    4  0.004  10.7 3.26     |    4  0.004  10.7 3.26    
+   4096 |  div 99.000   9.9 2.76     |    5  0.017  11.4 3.35     |    5  0.017  11.4 3.35    
+  16384 |  div 64.654  10.5 2.90     |   34  0.652  12.5 3.65     |   34  0.652  12.5 3.65    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin 0.83  none 0.83
+
+## AIR, jump layers c1e+02
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 |    9  0.142   8.7 2.41     |    5  0.019   9.6 2.87     |    5  0.019   9.6 2.87    
+   4096 |   11  0.246  10.2 2.84     |    6  0.040  12.2 3.60     |    6  0.040  12.2 3.60    
+  16384 |   11  0.231  10.7 2.96     |    7  0.063  12.7 3.72     |    7  0.063  12.7 3.72    
+  exponent of work per unknown to 1e-8:  old 0.15  galerkin 0.22  none 0.22
+
+## AIR, jump lognormal c1e+06
+      n | old: its rho W oc        | galerkin: its rho W oc   | none: its rho W oc      
+   1024 |   12  0.240  10.3 3.08     |    5  0.023  13.1 4.25     |    5  0.023  13.1 4.25    
+   4096 |   48  0.721  12.1 3.59     |    6  0.057  16.5 5.27     |    6  0.057  16.5 5.27    
+  16384 |  div  2.156  12.0 3.45     |    8  0.107  15.7 4.91     |    8  0.107  15.7 4.91    
+  exponent of work per unknown to 1e-8:  old div/--  galerkin 0.23  none 0.23
