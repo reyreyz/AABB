@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  13 DEC 2026 00:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  13 DEC 2026 09:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -920,17 +920,15 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
 re/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-t
-s1.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fon
-ts/enc/dvips/lm/lm-mathex.enc}]
+s1.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 66.
+(Font)              <9> on input line 70.
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 8
-3.
-
-(/usr/share/texmf/tex/latex/lm/t1lmtt.fd
+7.
+ (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-Underfull \hbox (badness 10000) in paragraph at lines 83--83
+Underfull \hbox (badness 10000) in paragraph at lines 87--87
 [][][]\T1/lmr/m/n/8 Scripts \T1/lmtt/m/n/8 rbamg/ablation_ml.py\T1/lmr/m/n/8 , 
 \T1/lmtt/m/n/8 rbamg/ablation_ml_summary.py\T1/lmr/m/n/8 ; re-sults \T1/lmtt/m/
 n/8 rbamg/results_ablation_ml_m32.jsonl\T1/lmr/m/n/8 ,
@@ -985,24 +983,25 @@ PGFPlots: reading {data/mlabl_cdf_notrunc_3d.dat}
 PGFPlots: reading {data/mlabl_cdf_q_only_3d.dat}
 PGFPlots: reading {data/mlabl_cdf_a_only_3d.dat}
 PGFPlots: reading {data/mlabl_cdf_nofilter_3d.dat}
-) [2] [3] [4] [5]
+) [2{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
+[3] [4] [5]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 135.
+(Font)              <14.4> on input line 139.
  [6
 
-] [7] (./ablation_ml_report.aux)
+] (./data/mlabl_filt_tab.tex) [7] [8] (./ablation_ml_report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `ablation_ml_report.out' has not changed.
-(rerunfilecheck)             Checksum: 04DFD8A16E3041D05AA7624455B69794;1377.
+(rerunfilecheck)             Checksum: A751A676E8F4B5B4D4FBEF93C2659E16;1549.
  ) 
 Here is how much of TeX's memory you used:
- 32247 strings out of 476106
- 755532 string characters out of 5793932
- 2003975 words of memory out of 5000000
- 53646 multiletter control sequences out of 15000+600000
+ 32263 strings out of 476106
+ 755780 string characters out of 5793932
+ 2002975 words of memory out of 5000000
+ 53652 multiletter control sequences out of 15000+600000
  651674 words of font info for 99 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  99i,16n,101p,11686b,2383s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1022,10 +1021,10 @@ y10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy5.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb>
 </usr/share/texmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1
 /public/lm/lmtt8.pfb>
-Output written on ablation_ml_report.pdf (7 pages, 415897 bytes).
+Output written on ablation_ml_report.pdf (8 pages, 432997 bytes).
 PDF statistics:
- 232 PDF objects out of 1000 (max. 8388607)
- 167 compressed objects within 2 object streams
- 25 named destinations out of 1000 (max. 500000)
- 69 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 249 PDF objects out of 1000 (max. 8388607)
+ 183 compressed objects within 2 object streams
+ 32 named destinations out of 1000 (max. 500000)
+ 77 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -61,5 +61,24 @@ def cmp_table():
     open(os.path.join(S.DATA, 'mlabl_cmp_tab.tex'), 'w').write('\n'.join(T) + '\n')
 
 
+def filt_table():
+    """the coarse filter on nonsymmetric / Petrov-Galerkin levels: four choices, against the current one ('rule')"""
+    R = {d: S.load(d) for d in S.FILES}
+    ks = [('rule', '(a) current'), ('galerkin', '(b) Galerkin levels'), ('pathns', r'(c) path for $S$, $K$'), ('nofilter', '(d) none')]
+    wpd = lambda r, k: 0.0 if r[k] == 0 else (r['W_' + k] / -np.log10(r[k]) if r[k] < 1 else np.inf)
+    T = [r'\begin{tabular}{@{}l rrrr rr rrrr rr@{}}\toprule',
+         r' & \multicolumn{6}{c}{2D} & \multicolumn{6}{c}{3D}\\\cmidrule(lr){2-7}\cmidrule(l){8-13}',
+         r'filter & med. & hard & $\rho\ge1$ & w/b & $W$ & $W$/dig. & med. & hard & $\rho\ge1$ & w/b & $W$ & $W$/dig.\\\midrule']
+    for k, lab in ks:
+        c = []
+        for d in ('2d', '3d'):
+            s_, h = S.stats(R[d], k), S.stats(S.hard(R[d]), k)
+            c += [S.f3(s_['med']), S.f3(h['med']), '%d' % s_['div'], '--' if k == 'rule' else '%d/%d' % (s_['worse'], s_['better']),
+                  '%.1f' % np.median([r['W_' + k] for r in R[d]]), '%.1f' % np.median([wpd(r, k) for r in R[d]])]
+        T.append(lab + ' & ' + ' & '.join(c) + r'\\')
+    T.append(r'\bottomrule\end{tabular}')
+    open(os.path.join(S.DATA, 'mlabl_filt_tab.tex'), 'w').write('\n'.join(T) + '\n')
+
+
 if __name__ == '__main__':
-    S.main(); cost_table(); cmp_table(); S.write_fig()
+    S.main(); cost_table(); cmp_table(); filt_table(); S.write_fig()

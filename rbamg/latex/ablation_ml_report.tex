@@ -40,8 +40,12 @@ Per digit of accuracy the rule is 4--6 times cheaper than either.
 0.096$\to$0.158 in 3D; 76 and 21 pairs worse by 1.5). With one kind of sweep only, the median is 0.22--0.38.
 \item \textbf{The coarse filter costs a factor 1.5--2 in the median factor and saves 10--20\% of the work.} Without it the median is 0.045
 (2D) and 0.049 (3D); 39 and 22 pairs improve by more than 1.5, almost all C/F, and none gets worse. Per digit both are about the same
-(8.9 against 9.3 in 2D). The filter is also behind all four divergent pairs of the rule. These are AIR on nonsymmetric coarse levels; with
-the filter off they converge (AIR checker $10^6$: 574 against 0.0044).
+(8.9 against 9.3 in 2D). The filter is also behind all four divergent pairs of the rule (AIR; checker $10^6$: 574 against 0.0044 without it).
+\item \textbf{Fix: filter only the Galerkin levels.} The filter is safe only where $A_\ell$ is symmetric and $R_\ell=P_\ell^{\top}$: there
+$A_f\succeq P^{\top}AP$ gives $\|I-PA_f^{-1}P^{\top}A\|_A\le1$. On Petrov--Galerkin levels (AIR) and nonsymmetric levels nothing bounds
+the perturbed coarse correction. Filtering only the Galerkin levels removes all divergences, is never worse than the current filter by 1.5,
+and is better on 20 (2D) and 10 (3D) pairs. The medians go from 0.071 to 0.054 (2D) and from 0.096 to 0.068 (3D), for 7\% (2D) and 16\% (3D)
+more work per cycle (Section~\ref{sec:fix}). A filter that keeps the symmetric part monotone on nonsymmetric levels does \emph{not} help.
 \item The rule beats the shipped V-cycle on 159 of 174 2D pairs and 57 of 66 3D pairs (medians 0.071 against 0.384, 0.096 against 0.354).
 \end{itemize}
 
@@ -165,8 +169,62 @@ $A_1$ sparse enough for the next aggregation to be good.
 \item \textbf{The filter for the rule.} Without the filter the rule's median is 0.045 (2D) and 0.049 (3D). 39 and 22 pairs improve by more
 than 1.5: 34 and 17 of them C/F, and none gets worse. The filter saves 11\% (2D) and 18\% (3D) of the work per cycle, so per digit the two are
 equal (8.9 against 9.3 in 2D, 9.4 against 9.7 in 3D). The four divergent pairs of the rule (AIR: anisotropy $\varepsilon=10^{-4}$,
-$\theta=0$; checker $10^2$ and $10^6$; jump3d $10^4$) all converge without the filter. Their coarse levels are nonsymmetric, where the filter
-spreads the dropped entries over the strong couplings of the row and does not preserve definiteness.
+$\theta=0$; checker $10^2$ and $10^6$; jump3d $10^4$) all converge without the filter. The cause is not definiteness
+(Section~\ref{sec:fix}).
+\end{itemize}
+
+\section{Fixing the coarse filter}\label{sec:fix}
+\paragraph{What breaks.} On the divergent pairs every filtered operator stays positive real. The smallest real part of an eigenvalue,
+relative to the largest modulus, is $10^{-9}$--$10^{-1}$ on every level, filtered or not. What breaks is the coarse correction. Write
+$\delta=A_f-R'AP'$ for the filter's change. Then
+\[
+C=I-P'A_f^{-1}R'A=\bigl(I-P'(R'AP')^{-1}R'A\bigr)+P'A_f^{-1}\,\delta\,(R'AP')^{-1}R'A .
+\]
+The first term is an oblique projection. The second has no bound, and it is large when $R'AP'$ is nearly singular on smooth vectors.
+On checker $10^6$ with AIR, level 1 is symmetric but $R'\ne P'^{\top}$, and $\|C\|_A=3.81$; the two-grid factors of levels 1 and 2 with
+the filtered next operator are 3.8 and 269.
+
+\paragraph{Where the filter is safe.} Let $A$ be SPD, $R=P^{\top}$ and $A_f\succeq P^{\top}AP$ (which the path rerouting gives). Then
+$A_f^{-1}\preceq(P^{\top}AP)^{-1}$, so
+\[
+A^{1/2}PA_f^{-1}P^{\top}A^{1/2}\preceq A^{1/2}P(P^{\top}AP)^{-1}P^{\top}A^{1/2},
+\]
+and the right-hand side is an orthogonal projector. Hence $\|C\|_A\le1$: the filter can weaken the correction but never amplify the error.
+On the same problem with RS ($R=P^{\top}$), $\|C\|_A=1$ on every level, and $\lambda_{\min}(A_f-P^{\top}AP)\ge-2\cdot10^{-16}$ (relative).
+
+\paragraph{Two candidates.}
+\begin{itemize}
+\item[(b)] \emph{Galerkin levels only}: filter $A_{\ell+1}$ with the path rerouting where $A_\ell$ is symmetric and $R_\ell=P_\ell^{\top}$;
+no filter elsewhere.
+\item[(c)] \emph{Path for $S$ and $K$}: on nonsymmetric levels split $A=S+K$ (symmetric, skew). Drop a pair $\{i,j\}$ when both
+$a_{ij}$ and $a_{ji}$ are small. Reroute its symmetric part through a common neighbour $k$ as in the symmetric filter ($S_f\succeq S$), and
+its skew part $\kappa(e_ie_j^{\top}-e_je_i^{\top})$ along the same path, as
+$\kappa(e_ie_k^{\top}-e_ke_i^{\top})+\kappa(e_ke_j^{\top}-e_je_k^{\top})$. Then $x^{\top}A_fx\ge x^{\top}Ax$, $A_f\mathbf 1=A\mathbf 1$
+and $\mathbf 1^{\top}A_f=\mathbf 1^{\top}A$; checked on three coarse operators to $10^{-14}$.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\input{data/mlabl_filt_tab.tex}
+\caption{V-cycle with four choices for the coarse filter, $\theta=0.005$: (a) current: path rerouting on symmetric levels, strong
+redistribution otherwise; (b) path rerouting on Galerkin levels only; (c) path rerouting of $S$ and $K$ on every level; (d) none.
+w/b: pairs worse/better than (a) by more than 1.5.}
+\label{tab:filt}
+\end{table}
+
+\paragraph{Result} (Table~\ref{tab:filt}).
+\begin{itemize}
+\item \textbf{(b) is the fix.}
+\begin{itemize}
+\item No divergence; the four AIR pairs converge at their unfiltered factors (0.034, 0.015, 0.0044, 0.0045).
+\item Never worse than (a) by 1.5, and better on 20 (2D) and 10 (3D) pairs (AIR 10 and 5, RS/RSd 8 and 4, PW 2 and 1).
+\item Medians 0.054 (2D) and 0.068 (3D), against 0.071 and 0.096. The work per cycle grows by 7\% (2D) and 16\% (3D), and the median
+work per digit is unchanged pair by pair (median ratio 1.00).
+\item Against no filter, (b) is worse on 19 and 12 pairs, mostly RS/RSd: the price of filtering the Galerkin levels at all.
+\end{itemize}
+\item \textbf{(c) does not help.} It removes the divergences, but only just (0.78, 0.18, 0.78, 0.93). It is worse than (a) on 51 (2D) and
+14 (3D) pairs, for example AIR on anisotropy $\varepsilon=10^{-2}$, $\theta=0.39$: 0.048$\to$0.35. Keeping the symmetric part monotone does
+not bound the Petrov--Galerkin correction. A likely further cause, not measured here: rerouting the skew part moves transport onto paths
+the convection does not follow.
 \end{itemize}
 
 \section{Rescale and sweeps}
@@ -191,8 +249,8 @@ $d\ge s$ terms truncated once) and both kinds of sweeps are needed at two levels
 operators are dense, so the filter has to remove much of them; and for aggregation, the coarsening of the next level degrades. The
 truncation is what makes the levels below work, not only what makes the setup cheap.
 \item \textbf{The filter's trade.} It lowers the operator complexity from 2.3 to 2.0 (2D) and 1.8 (3D) for the price of a factor 1.5--2 in
-$\rho$, which is neutral per digit.
-On nonsymmetric levels it is the only source of divergence of the rule.
+$\rho$, which is neutral per digit. On Petrov--Galerkin levels it is the only source of divergence of the rule. Restricted to the
+Galerkin levels, it keeps most of the saving and no longer breaks any pair.
 \end{itemize}
 
 \end{document}
