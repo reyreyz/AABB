@@ -27,7 +27,7 @@ import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, 
 #         SPD A: T_b C T'_f;  nonsymmetric A: T_b C T'_b;  AIR: T_C C T'_f (T_C: forward line-block GS on A_cc).
 #         Matched baseline (ml_matched): pyamg's hierarchy with T_f C T_b; AIR: pyamg's default (no pre, F, F, C Jacobi after).
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
-CYCLE = os.environ.get('RBCYCLE', 'hybrid'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
+CYCLE = os.environ.get('RBCYCLE', 'hybrid'); TPT = os.environ.get('RBTPT', 'fb'); AIRPOST = os.environ.get('RBAIRPOST', 'fc'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
 import twogrid as TG, twogrid_blk as TB, emap_q as EQ
 warnings.filterwarnings('ignore')
 csr = sp.csr_matrix
@@ -272,9 +272,15 @@ class TwinML:
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
             if CYCLE == 'tpt':          # one sweep per side: the one-sweep analogs of the hybrid cycle (inner sweep before, outer after)
-                if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], [('C', 'f')]          # T_C C T'_f
-                elif lv['sym']: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]        # T_b C T'_f
-                else: lv['pre'], lv['post'] = [('q', 'b')], [('a', 'b')]                  # T_b C T'_b
+                if TPT == 'analog':     # per-type analogs: SPD T_b C T'_f, nonsymmetric T_b C T'_b, AIR T_C C T'_f
+                    if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], [('C', 'f')]
+                    elif lv['sym']: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]
+                    else: lv['pre'], lv['post'] = [('q', 'b')], [('a', 'b')]
+                elif meth == 'AIR' and AIRPOST == 'none': lv['pre'], lv['post'] = [('q', 'f')], []   # C T'_f (talk's injection logic)
+                elif meth == 'AIR':     # 'fb' (default): T_b C T'_f for every method; AIR: fc_jacobi (F, F, C Jacobi) after T'_f
+                    lv['F'] = np.setdiff1d(np.arange(A_.shape[0]), lv['C']); lv['Dinv'] = 1.0 / A_.diagonal()
+                    lv['pre'], lv['post'] = [('q', 'f')], [('J', 'F'), ('J', 'F'), ('J', 'C')]
+                else: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]
 
     def _sm(self, lv, op, x, b):
         kind, d = op; r = b - lv['A'] @ x

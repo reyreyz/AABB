@@ -43,7 +43,7 @@ def hist(cyc, A, W, xs, maxit=200, tol=1e-10):
 if __name__ == '__main__':
     job, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     if job in ('scal', 'rates', 'stg'):
-        out = {'scal': 'results_tpt_scaling.jsonl', 'rates': 'results_tpt_m128.jsonl', 'stg': 'results_tpt_stg_m128.jsonl'}[job]
+        out = os.environ.get('RBOUT') or {'scal': 'results_tpt_scaling.jsonl', 'rates': 'results_tpt_m128.jsonl', 'stg': 'results_tpt_stg_m128.jsonl'}[job]
         if job == 'scal': jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG]
         elif job == 'rates': jobs = [(key(o), 128) for o in map(json.loads, open('results_ml_twin_m128.jsonl'))]
         else: jobs = [((f, nm, meth), 128) for f in ('F6 spacetime', 'F7 graph') for nm in R.G[f] for meth in ('RS', 'RSd', 'AIR', 'SA', 'UA', 'PW')]
