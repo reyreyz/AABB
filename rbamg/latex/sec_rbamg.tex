@@ -156,13 +156,18 @@ $A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: for the
 on $A$ is worse on 55 and better on 11 of 87 pairs (median factor $0.104\to0.160$). With ideal transfers the sweeps on $A$ help aggregation but not the $\mathcal C/\mathcal F$ methods. Median factor over the hard
 pairs, twin sweeps only $\to$ final rule: aggregation $0.116\to0.024$ in 2D and $0.303\to0.049$ in 3D (this step also brings the weighted
 complement); RS and RSd $0.004\to0.013$ and $0.032\to0.048$; AIR, whose final rule uses post-relaxation with a C-relaxation instead,
-$0.000\to0.020$ and $0.000\to0.011$. The sweeps on $A$ are kept for every method because the transfers in use are truncated. The sweep orders are:
+$0.000\to0.020$ and $0.000\to0.011$. A sweep on $A$ is kept for every method because the transfers in use are truncated. The cycle is
+\[
+E_{\mathrm{TG}}=T\,\bigl(I-P\,A_\sigma^{-1}RA\bigr)\,T',\qquad T'=I-Q\,M_{\mathit{ff}}\,Q^{\top}A,\qquad T=I-M\,A,
+\]
+one sweep on each side of the coarse correction:
 \begin{itemize}
-\item SPD $A$: before the coarse correction, a forward sweep on $A$ and a forward complement sweep; after it, a backward complement sweep and a
-backward sweep on $A$;
-\item nonsymmetric $A$: before, a forward sweep on $A$ and a backward complement sweep; after, a forward complement sweep and a backward sweep on $A$;
-\item AIR: post-relaxation only, two forward complement sweeps and one forward C-relaxation.
+\item before it, one forward complement sweep $T'$: $M_{\mathit{ff}}=(D_B+L_B)^{-1}$ is forward line-block Gauss--Seidel on $Q^{\top}AQ$
+(compatible relaxation; with the ideal $\widetilde P$, $T'=\widetilde P\bar P+Q(\bar QT'Q)\bar Q$);
+\item after it, one forward sweep $T$ on $A$, $M=(D_B+L_B)^{-1}$ forward line-block Gauss--Seidel on $A$; for AIR, \textsc{pyamg}'s
+post-relaxation instead: Jacobi ($\omega=1$) on $\mathcal F$, on $\mathcal F$ and on $\mathcal C$.
 \end{itemize}
+$T$ is the relaxation of the matched \textsc{pyamg} baseline, which applies it on both sides; the flowed cycle replaces the first $T$ by $T'$.
 
 \subsection{Truncation, sparsification and the $\mathcal O(n)$ setup}\label{sec:rb:sparse}
 The ideal transfers~\eqref{eq:rb:limitA} are dense. They are replaced by a few steps of the flow equation with $k=1$. In terms of
@@ -584,10 +589,12 @@ its block diagonal, plus those of a fill-reducing LU factorisation of the block 
 nonzeros of the swept matrix. For a complement sweep the swept matrix is $Q^{\top}AQ$, with the couplings of the swept rows to the other rows added; for
 AIR the C-relaxation is counted the same way on $A_{\mathit{cc}}$. Point Gauss--Seidel and Jacobi sweeps cost the nonzeros of the swept rows.
 
-The baselines are counted in the same way. Multilevel pyamg is the full \textsc{pyamg} hierarchy with its default relaxation. Multilevel
-pyamg-best is, per problem, the best of multilevel pyamg and of the same hierarchy with line-block Gauss--Seidel ($A$ or $\mathcal F$-lines;
-for AIR also full lines) or with two forward point Gauss--Seidel sweeps. For the flowed method the count differs from the cruder one (one sweep
-costing the level's nonzeros) by $-14\%$ to $+4\%$. The setup is not counted in work units and is reported separately as time.
+The baselines are counted in the same way. Multilevel pyamg is the full \textsc{pyamg} hierarchy with its default relaxation (as shipped).
+The matched baseline is the same \textsc{pyamg} hierarchy, with its own $P$, $R$ and Galerkin coarse operators, run with the relaxation of the
+flowed cycle: one sweep $T$ (forward line-block Gauss--Seidel on $A$) before and one after the coarse correction; for AIR it is \textsc{pyamg}'s
+default, no pre-relaxation and $\mathcal F$, $\mathcal F$, $\mathcal C$ Jacobi sweeps after. The two cycles then differ only in what the
+theory changes: $T'$ in place of the first $T$, and the flowed transfers and filtered coarse operators in place of \textsc{pyamg}'s. The setup is
+not counted in work units and is reported separately as time.
 
 \subsection{Numerical results}\label{sec:rb:num}
 All runs use the configuration of \S\S\ref{sec:rb:sparse}--\ref{sec:rb:ml}: local flow, automatic filter, a single fixed rule per method.
@@ -595,16 +602,20 @@ The convergence factor is the asymptotic factor of the V-cycle error propagator,
 reduction of the residual by $10^{-8}$ from a zero initial guess.
 
 \paragraph{Linear complexity.} Ten problems, two Poisson problems and eight of the hardest pairs, were solved for $n=32^2,\dots,256^2$
-(Fig.~\ref{fig:rb:scaling}). The number of cycles is essentially independent of $n$ for the Poisson, heat-flux, lognormal, checkerboard-AIR and
-recirculating ($\varepsilon=1$) problems. It grows slowly on three: from \fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} for recirculating flow
-at $\varepsilon=10^{-4}$, from \fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} for SA on rotated anisotropy and from \fit{airaniso}{cyc0} to
-\fit{airaniso}{cyc1} for AIR anisotropy. On RS anisotropy it falls from \fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1}. Fitting a power of $n$ to the work needed for
-$10^{-8}$ gives growth exponents $\le0.09$ on seven problems, and \fit{saaniso}{wu}, \fit{rsrecirc}{wu} and \fit{airaniso}{wu} on SA anisotropy,
-RS recirculation and AIR anisotropy. Where the filter is accepted, the operator complexity is bounded (exponent $\le0.05$). On the two strongly
-anisotropic problems and on checkerboard AIR the selector chooses the unfiltered hierarchy at the larger $n$. This keeps the cycle count but lets the
-fill grow (exponents \fit{rsaniso}{oc}, \fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like
-$n^{0.03\text{--}0.14}$ on seven problems, i.e.\ the setup is linear up to logarithmic factors; on RS and AIR anisotropy, where the fill grows, and on
-SA anisotropy it grows like $n^{0.22\text{--}0.36}$.
+(Fig.~\ref{fig:rb:scaling}). The number of cycles grows by at most three between $32^2$ and $256^2$ on seven problems: Poisson (RS
+\fit{rspois}{cyc0} to \fit{rspois}{cyc1}, PW \fit{pwpois}{cyc0} to \fit{pwpois}{cyc1}), RS recirculation (\fit{rsrecirc}{cyc0} to
+\fit{rsrecirc}{cyc1}), RSd heat flux (\fit{rsdheat}{cyc0} to \fit{rsdheat}{cyc1}), checkerboard AIR (\fit{airchk}{cyc0} to \fit{airchk}{cyc1}),
+UA lognormal (\fit{ualogn}{cyc0} to \fit{ualogn}{cyc1}) and PW recirculation (\fit{pwrecirc}{cyc0} to \fit{pwrecirc}{cyc1}). It grows on the
+three anisotropic problems: from \fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1} under RS, from \fit{airaniso}{cyc0} to \fit{airaniso}{cyc1} under
+AIR and from \fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} under SA. Fitting a power of $n$ to the work needed for $10^{-8}$ gives growth
+exponents $\le0.12$ on the seven, and \fit{rsaniso}{wu}, \fit{saaniso}{wu} and \fit{airaniso}{wu} on RS, SA and AIR anisotropy. Where the
+filter is accepted, the operator complexity is bounded (exponent $\le0.05$). On RS and AIR anisotropy and on checkerboard AIR the selector
+chooses the unfiltered hierarchy at the larger $n$; this keeps the cycle count low but lets the fill grow (exponents \fit{rsaniso}{oc},
+\fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like $n^{0.02\text{--}0.14}$ on the seven,
+i.e.\ the setup is linear up to logarithmic factors; on the three anisotropic problems it grows like $n^{0.23\text{--}0.33}$. The matched
+\textsc{pyamg} baseline needs the same number of cycles on RS Poisson (8 at $256^2$) and, with its cheaper cycle, less work (37 against 62 work
+units); on the other nine problems its cycle count grows with $n$ and it does not reach $10^{-8}$ within 200
+cycles at $n=256^2$.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -642,26 +653,30 @@ are relative to the nonzeros of $A$, so a flat (b) means total solve work propor
 \end{figure}
 
 \paragraph{Convergence factor.} The 24 problem--method pairs with the largest two-level gain (four per method) were compared at $n=128^2$
-(Fig.~\ref{fig:rb:rates}a). The flowed method has the smaller factor in all 24 cases. The median factor falls from $0.91$ for multilevel
-pyamg-best to $0.18$, so the number of digits gained per cycle rises by a median factor of about 20. Multilevel pyamg-best fails to converge
-within 200 cycles on 9 problems, the flowed method on one: SA on the $10^6$ checkerboard, where no method converges.
+(Fig.~\ref{fig:rb:rates}a). The flowed method has the smaller factor in all 24 cases. The median factor falls from $0.94$ for the matched
+baseline (and for \textsc{pyamg} as shipped) to $0.26$; on the 20 pairs where both converge asymptotically, the number of digits gained per
+cycle rises by a median factor of 23. The matched baseline fails to reach $10^{-8}$ within 200 cycles on 14 problems, \textsc{pyamg} as
+shipped on 13 and the flowed method on three: SA on the $10^6$ checkerboard (factor $0.999$, where no method converges) and the two
+recirculation problems at $\varepsilon=10^{-4}$ under SA and PW, where the flowed cycle diverges (factors $1.17$ and $1.06$) and so does the
+matched baseline; \textsc{pyamg} as shipped converges on PW ($0.86$).
 
 \paragraph{Work.} In work units the gain is smaller, because a flowed cycle is more expensive: line relaxation on two operators and denser
-transfers, a median of $12.4$ against $8.2$ work units per cycle for multilevel pyamg at $n=128^2$. The flowed method needs less work for $10^{-8}$
-on 23 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median ratio of $0.09$ and a geometric mean of $0.13$. Where the baseline does not converge,
-its work is counted at 200 cycles and the ratio is an upper bound.
+transfers, a median of $8.7$ against $5.8$ work units per cycle for the matched baseline at $n=128^2$ ($8.2$ for \textsc{pyamg} as shipped).
+The flowed method needs less work for $10^{-8}$ on 21 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median ratio of $0.15$ and a geometric
+mean of $0.19$. The three others are the three on which neither method converges, where the ratio is that of the costs per cycle. Where the
+baseline does not converge, its work is counted at 200 cycles and the ratio is an upper bound.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
-\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={factor, multilevel pyamg-best},ylabel={factor, multilevel flowed},
+\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={factor, matched pyamg},ylabel={factor, multilevel flowed},
   title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
   legend style={at={(0.03,0.97)},anchor=north west},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
   3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
   \addplot[cGray,dashed,line width=.6pt,mark=none,domain=0.4:1.05,samples=2,forget plot] {x};
   \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=rhoB,y=rhoT,meta=meth]{data/rates.dat};
   \legend{RS,RSd,AIR,SA,UA,PW}
-\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={work units to $10^{-8}$, multilevel pyamg-best},ylabel={work units to $10^{-8}$, multilevel flowed},
+\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={work units to $10^{-8}$, matched pyamg},ylabel={work units to $10^{-8}$, multilevel flowed},
   title={(b) work},xtick={100,300,1000,3000},xticklabels={100,300,1000,3000},ytick={50,100,300,1000,3000},yticklabels={50,100,300,1000,3000},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
   \addplot[cGray,dashed,line width=.6pt,mark=none,domain=50:3000,samples=2] {x}; \addplot[cGray,dotted,line width=.8pt,mark=none,domain=500:3000,samples=2] {x/10};
   \node[font=\scriptsize,text=black!60,rotate=45,anchor=south] at (axis cs:160,160) {equal};
@@ -670,16 +685,18 @@ its work is counted at 200 cycles and the ratio is an upper bound.
 \end{groupplot}
 \end{tikzpicture}
 \caption{The 24 promoted problems at $n=128^2$. (a) Asymptotic factors; factors $\ge1$ are drawn at 1, factors below $10^{-4}$ at $10^{-4}$. (b) Work for a
-residual reduction of $10^{-8}$; baselines that do not converge within 200 cycles are counted at 200 cycles (the right-hand column of points).
+residual reduction of $10^{-8}$; methods that do not converge within 200 cycles are counted at 200 cycles. Baseline: the matched
+\textsc{pyamg} cycle ($T$, $C$, $T$).
 Points below the dashed line favour the flowed method. Colour: $\mathcal C/\mathcal F$ (blue), AIR (orange), aggregation (aqua).}\label{fig:rb:rates}
 \end{figure}
 
 \paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error in the Euclidean norm (random exact solution, right-hand side
 $A$ times it, zero initial guess) against the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the
-convergence factors per work unit. The flowed method reaches $10^{-10}$ after 136--281 work units on all six problems. After 1000 work units the
-\textsc{pyamg} hierarchies stand between $3\cdot10^{-3}$ and $6\cdot10^{-7}$, and on the AIR checkerboard every \textsc{pyamg} variant diverges
-(there the two baseline curves coincide). The most expensive flowed cycle, 28 work units on RS anisotropy, comes from the unfiltered coarse operators
-chosen there by the selector; even so, $10^{-8}$ is reached after 225 work units, where multilevel pyamg-best stands at $8\cdot10^{-4}$ after 1000.
+convergence factors per work unit. The flowed method reaches $10^{-10}$ after 153--293 work units on all six problems. After 1000 work units (or 200 cycles, where these cost less; the matched curves end there) the
+\textsc{pyamg} cycles stand between $7\cdot10^{-2}$ and $7\cdot10^{-7}$, and on the AIR checkerboard both diverge (there the two
+baseline curves coincide, the matched baseline being \textsc{pyamg}'s default for AIR). The most expensive flowed cycle, 18 work units on RS
+anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even so, $10^{-8}$ is reached after 238 work units, where
+the matched baseline stands at $7\cdot10^{-4}$ after 1000.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -689,7 +706,7 @@ chosen there by the selector; even so, $10^{-8}$ is reached after 225 work units
 \nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel flowed}
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel pyamg (as shipped)}
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel pyamg-best}
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{matched pyamg ($T$, $C$, $T$)}
 \nextgroupplot[title={RS, aniso.\ $10^{-4}$, angle $0.39$}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsaniso.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsaniso.dat};
@@ -714,6 +731,6 @@ chosen there by the selector; even so, $10^{-8}$ is reached after 225 work units
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbhist}
 \caption{Relative error against accumulated work, $n=256^2$. One work unit is as many multiply--adds as $A$ has nonzeros; the setup is not included.
-Multilevel pyamg-best is the \textsc{pyamg} variant (default, line-block or forward Gauss--Seidel relaxation, multilevel pyamg included) with the
-least work to $10^{-8}$ or, if none reaches it, the smallest error after 1000 work units.}\label{fig:rb:hist}
+Matched pyamg: \textsc{pyamg}'s hierarchy with one forward line-block Gauss--Seidel sweep before and after the coarse correction (AIR:
+\textsc{pyamg}'s default); flowed: $T'$, flowed coarse correction, $T$.}\label{fig:rb:hist}
 \end{figure}
