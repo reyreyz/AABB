@@ -17,6 +17,7 @@ VARS = [('rule', 'the rule'), ('R0', r'$R=R_0$ (no flow of $R$)'), ('notrunc', '
         ('shipped', 'baseline as shipped')]
 PREFIX, MDOUT, TITLE = 'abl', 'results_ablation.md', '# Two-level ablation of the flowed method'
 ONCE = ((1, 'once_1'), (2, 'once_2'), (4, 'once_4'), (8, 'once_8'), (16, 'once_inf'))
+VSEP = '2.3cm'                               # vertical gap between the plot rows
 NOISE = 1e-10                                # pairs with both factors below this are ties (rounding)
 CAP = 1.0                                    # factors >= 1 count as divergent; capped in medians
 
@@ -109,7 +110,7 @@ def write_tex(R):
                 rm = [r for r in rows if r['method'] == m]
                 fh.write('%d ' % i + ' '.join('%.4e' % stats(rm, k)['gmratio'] for k in ks) + '\n')
         # sorted ratio curves (cumulative view)
-        for k in ('R0', 'once_1', 'once_inf', 'notrunc', 'norescale', 'q_only', 'a_only'):
+        for k in [c[0] for c in CDF]:
             v = np.array([val(r, k) for r in rows]); rr = np.array([val(r, 'rule') for r in rows])
             q = np.sort(np.maximum(v, 1e-12) / np.maximum(rr, 1e-12)); q = np.minimum(q, 1e3)
             with open(os.path.join(DATA, PREFIX + '_cdf_%s_%s.dat' % (k, dim)), 'w') as fh:
@@ -120,10 +121,6 @@ def f3(x):
     if not np.isfinite(x): return '--'
     if x >= 1: return r'$\ge1$'
     return '%.3f' % x if x >= 1e-3 else r'$%.0f\cdot10^{%d}$' % (x / 10 ** np.floor(np.log10(x)), np.floor(np.log10(x))) if x > 0 else '0'
-
-
-if __name__ == '__main__':
-    main()
 
 
 FIGVARS = ['rule', 'R0', 'notrunc', 'norescale', 'once_1', 'once_2', 'once_inf', 'ideal', 'ideal_R0', 'q_only', 'a_only', 'shipped']
@@ -149,7 +146,7 @@ def write_fig():
     a(r'  title style={font=\small},grid=major,major grid style={draw=black!8},axis line style={draw=black!55},tick style={draw=black!55},')
     a(r'  every axis plot/.append style={line width=0.9pt,mark size=1.8pt},legend style={font=\scriptsize,draw=none,fill=none}}}')
     a(r'\begin{tikzpicture}')
-    a(r'\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.5cm,vertical sep=2.3cm},ablstyle,ymode=log]')
+    a(r'\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.5cm,vertical sep=%s},ablstyle,ymode=log]' % VSEP)
     labs = ','.join('{%s}' % FIGLAB[k] for k in FIGVARS)
     a(r'\nextgroupplot[title={(a) median factor},ylabel={$\rho(E)$},xtick={0,...,%d},xticklabels={%s},' % (len(FIGVARS) - 1, labs))
     a(r'  x tick label style={rotate=60,anchor=east},xmin=-0.6,xmax=%.1f,ymin=5e-3,ymax=1,only marks,' % (len(FIGVARS) - 0.4))
@@ -181,4 +178,4 @@ def write_fig():
 
 
 if __name__ == '__main__':
-    write_fig()
+    main(); write_fig()

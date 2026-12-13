@@ -1,0 +1,198 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern,enumitem,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Qb}{\bar Q}
+\newcommand{\Pb}{\bar P}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\title{What each ingredient of the flowed method does in the V-cycle:\\ a multilevel ablation on all 240 problem--method pairs}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{Summary}
+The ablation of the two-level report, repeated with the V-cycle as used: every level built by the same rule (or the same variant), coarse
+filter $\theta=0.005$, LU below 50 unknowns.
+\begin{itemize}
+\item \textbf{Keeping the original $R$ still costs, and breaks more pairs.} The median V-cycle factor goes from 0.071 to 0.088 in 2D
+(median ratio 1.49) and from 0.096 to 0.112 in 3D (ratio 1.07). 21 of 174 2D pairs and 4 of 66 3D pairs no longer converge (the rule:
+3 and 1, all AIR, see below); 15 of the 21 are aggregation pairs. The filter is not the cause: without it $R_0$ still fails on 17.
+$R_0$ is better than the rule by more than 1.5 on 16 2D and 11 3D pairs, almost all RS/RSd.
+\item \textbf{$\tau=1$ with $d$ memory terms behaves as at two levels.} $d=4$ gives the rule's factor on every 2D pair and on all but one
+3D pair (none worse or better by 1.5). $d=1$ and $d=2$ differ from the rule on 21+21 and 13 2D pairs, mostly aggregation, in both
+directions. The cost argument is unchanged: the one-shot $P'$ is dense before its single truncation.
+\item \textbf{The untruncated and ideal transfers lose their advantage in the V-cycle.} At two levels they beat the rule by a factor 1.6--1.9.
+In the V-cycle they are \emph{worse} than the rule (median 0.083 and 0.090 against 0.071 in 2D) and cost 3.4--4.4 times the work per
+cycle. Two causes, separated by rerunning them without the filter:
+\begin{itemize}
+\item the coarse filter: dense transfers give coarse operators with many small entries, and the filter removes them. Without
+the filter, untruncated and ideal transfers give 0.025 in 2D and 0.044--0.054 in 3D, but $A_c$ is then 4--5.6 times $A$;
+\item aggregation of a dense coarse operator: for SA/UA the ideal transfers make the level-1 operator a complete graph, and its
+aggregation is poor. On 2D Poisson (no filter) the level-1 two-grid factor is 0.48 against 0.15 for the rule.
+\end{itemize}
+Per digit of accuracy the rule is 4--6 times cheaper than either.
+\item \textbf{Rescale and sweeps matter as at two levels.} Without the rescale the median doubles (0.071$\to$0.151 in 2D,
+0.096$\to$0.158 in 3D; 76 and 21 pairs worse by 1.5). With one kind of sweep only, the median is 0.22--0.38.
+\item \textbf{The coarse filter costs a factor 1.5--2 in the median factor and saves 10--20\% of the work.} Without it the median is 0.045
+(2D) and 0.049 (3D); 39 and 22 pairs improve by more than 1.5, almost all C/F, and none gets worse. Per digit both are about the same
+(8.9 against 9.3 in 2D). The filter is also behind all four divergent pairs of the rule. These are AIR on nonsymmetric coarse levels; with
+the filter off they converge (AIR checker $10^6$: 574 against 0.0044).
+\item The rule beats the shipped V-cycle on 159 of 174 2D pairs and 57 of 66 3D pairs (medians 0.071 against 0.384, 0.096 against 0.354).
+\end{itemize}
+
+\section{The V-cycle and the variants}
+\paragraph{The cycle.} On level $\ell$ with operator $A_\ell$ the method builds $Q_\ell$, $P'_\ell$, $R'_\ell$ from $A_\ell$ and the
+near-kernel vector of the level ($\mathbf 1$ on level 0, $\Pb_{\ell-1}v_{\ell-1}$ below), and the coarse operator
+\[
+A_{\ell+1}=f_\theta\bigl(R'_\ell A_\ell P'_\ell\bigr),
+\]
+where $f_\theta$ is the coarse filter. It drops $a_{ij}$ with $|a_{ij}|<\theta\min(m_i,m_j)$, $m_i$ the largest off-diagonal of row $i$.
+On symmetric levels each dropped entry is rerouted through a common neighbour. On nonsymmetric levels it is spread over the strong
+couplings of its row. The V-cycle propagator is the recursion
+\[
+E_\ell=T^{\text{post}}_\ell\bigl(I-P'_\ell(I-E_{\ell+1})A_{\ell+1}^{-1}R'_\ell A_\ell\bigr)T^{\text{pre}}_\ell,\qquad E_L=0
+\]
+(LU on the coarsest level, $n_L\le50$). Through $A_{\ell+1}^{-1}$ and $E_{\ell+1}$, each level depends on the transfers of the level
+above it. The two-level factor sees only level 0 with $E_1=0$ and $f_\theta=\mathrm{id}$.
+
+\paragraph{Variants.} Each variant changes one ingredient \emph{on every level} and keeps the rest of the rule. The constructions are those of
+the two-level report, applied to $A_\ell$.
+\begin{center}\small
+\begin{tabular}{@{}lp{11.6cm}@{}}\toprule
+the rule & $P'$: $s$ flow steps with drop and row rescale after each; $R'=P'^{\top}$ or the flow on $A^{\top}$; both sweeps; filter $\theta=0.005$\\
+no coarse filter & the rule with $A_{\ell+1}=R'_\ell A_\ell P'_\ell$\\
+$R=R_0$ & $P'$ of the rule, $R_\ell=R_{0,\ell}$\\
+no truncation, drop without rescale & as in the two-level report\\
+once, $d$ & $\tau=1$, memory terms $m<d$ at once, one drop and rescale ($d=\infty$: from $\widetilde P$)\\
+ideal & $\widetilde P_\ell$ and $\widehat R_\ell$ (or $\widetilde P_\ell^{\top}$), untruncated; also with $R=R_0$\\
+\ldots, no filter & $R=R_0$, no truncation, ideal and ideal with $R_0$, each without the coarse filter\\
+complement / $A$ only & the rule's hierarchy with one kind of sweep on every level\\
+shipped & the baseline V-cycle as shipped (\textsc{pyamg}, max\_coarse 50)\\\bottomrule
+\end{tabular}
+\end{center}
+The problems are those of the two-level report: 29 2D problems at $n=32^2$ and 11 3D problems at $n=10^3$, each with RS, RSd, AIR, SA,
+UA and PW. ``Hard'' pairs have a shipped V-cycle factor $\ge0.2$ (115 in 2D, 39 in 3D). The factor is the spectral radius of the dense
+error map of one V-cycle. $W$ is the work per cycle in units of $\mathrm{nnz}(A)$, and work per digit is $W/\log_{10}(1/\rho)$. Where a
+method finds no coarse grid on some level, that level is the coarsest. This happens on one 3D problem, for the C/F methods.\footnote{Scripts
+\texttt{rbamg/ablation\_ml.py}, \texttt{rbamg/ablation\_ml\_summary.py}; results \texttt{rbamg/results\_ablation\_ml\_m32.jsonl},
+\texttt{rbamg/results\_ablation\_ml\_m10\_3d.jsonl}, \texttt{rbamg/results\_ablation\_ml.md}.}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\input{data/mlabl_tab.tex}
+\caption{V-cycle factor per variant. Median over all pairs and over the hard pairs, number of pairs with $\rho\ge1$, and number of pairs
+worse/better than the rule by more than a factor 1.5 (pairs where both factors are below $10^{-10}$ are ties). Medians count $\rho\ge1$ as 1.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[h]\centering\small
+\input{data/mlabl_cmp_tab.tex}\\[6pt]
+\input{data/mlabl_cost_tab.tex}
+\caption{Top: median factor at two levels against the V-cycle. Bottom: median cost of the V-cycle: nonzeros per column of $P$ (mean over
+levels), operator complexity, work per cycle $W$, and work per digit $W/\log_{10}(1/\rho)$ (infinite for $\rho\ge1$).}
+\label{tab:cost}
+\end{table}
+
+\begin{table}[h]\centering\small
+\input{data/mlabl_meth_tab.tex}
+\caption{Median V-cycle factor over the hard pairs of each method (number in parentheses).}
+\label{tab:meth}
+\end{table}
+
+\begin{figure}[p]\centering
+\input{data/mlabl_fig.tex}
+\caption{(a) Median V-cycle factor of each variant (filled: all pairs, open: hard pairs). (b) $\tau=1$ with $d$ terms and one
+truncation, against $d$; dashed: the rule. (c), (d) $\rho(\text{variant})/\rho(\text{rule})$ sorted over the pairs (capped at $10^3$);
+above 1 the variant is worse.}
+\label{fig:ml}
+\end{figure}
+
+\clearpage
+\section{The restriction}
+\begin{itemize}
+\item \textbf{Still needed, and failures are more frequent.} $R_0$ fails on 21 2D pairs, against 12 at two levels:
+\begin{itemize}
+\item SA and UA on checker $c=10^2,10^6$, layers and lognormal $c=10^6$, and anisotropy $\varepsilon=10^{-2}$, $\theta=0$;
+\item PW on checker and layers $c=10^2,10^6$ and lognormal $c=10^6$;
+\item RS on anisotropy $\varepsilon=10^{-2}$, $\theta=0$ and checker $10^6$; RSd on $\varepsilon=10^{-2}$, $\theta=0.39$ and checker $10^6$;
+\item AIR on the two pairs where the rule also fails (anisotropy $\varepsilon=10^{-4}$, $\theta=0$; checker $10^6$).
+\end{itemize}
+In 3D, 4 pairs fail, all on jump3d $10^4$ (AIR, SA, UA, PW).
+\item \textbf{Not the filter.} Without the filter $R_0$ still fails on 17 2D pairs: the 15 aggregation pairs and RS/RSd on $\varepsilon=10^{-2}$. The cause is the one
+from the two-level split: with a truncated $P'$, the error left in the range of $Q$ reaches the coarse grid through $RAQ$. With $R_0$
+that term is as large as for the baseline. In the V-cycle it is also passed on to every coarser level.
+\item \textbf{Where $R_0$ helps: RS/RSd.} Of the 16 (2D) and 11 (3D) pairs where $R_0$ is better by more than 1.5, 11 and 10 are RS/RSd.
+For these symmetric problems $R_0$ is the classical $R=P^{\top}_{\text{RS}}$. The coarse operator $R_0AP'$ is then nonsymmetric, and the
+levels below use the nonsymmetric rule. On RS 3D hard pairs this gives 0.124 against 0.183. It is cheaper as well ($W$ 8.9 against 10.5 in
+2D), but it is not robust (4 RS/RSd failures in 2D).
+\end{itemize}
+
+\section{\texorpdfstring{$\tau=1$}{tau=1} with all or some memory terms}
+\begin{itemize}
+\item \textbf{$d=4$ is the rule.} In 2D no pair is worse or better than the rule by 1.5; in 3D one pair is worse. The medians are 0.072
+against 0.071 (2D) and 0.110 against 0.096 (3D).
+\item \textbf{$d=1$, $d=2$ and $d=\infty$ move individual pairs, in both directions.}
+\begin{itemize}
+\item $d=1$: 21 2D pairs worse and 21 better (SA/UA 16 and 14 of them); its median, 0.058, is below the rule's.
+\item $d=2$: 13 worse, none better.
+\item $d=\infty$: 16 worse and 4 better.
+\end{itemize}
+At two levels $d\ge4$ was identical to the rule on all but two pairs. In the V-cycle a small change of $P'$ on level 0 changes $A_1$ and
+everything below it, so the single-truncation variants spread more.
+\item \textbf{Cost.} The same as at two levels, on every level: the one-shot $P'$ must be formed dense and then truncated. The flow
+truncates after every step and never forms more than the result.
+\end{itemize}
+
+\section{Truncation, the ideal transfers and the coarse filter}
+\begin{itemize}
+\item \textbf{The two-level ranking reverses.} At two levels the untruncated transfers were 1.6--1.9 times better than the rule. In the
+V-cycle they are worse: 0.083 (no truncation) and 0.090 (ideal) against 0.071 in 2D, and 0.107 and 0.127 against 0.096 in 3D. They are
+worse by more than 1.5 on 34 and 45 2D pairs.
+\item \textbf{First cause: the filter.} Dense transfers give coarse operators with many small entries, and $f_\theta$ drops them. Without
+the filter the same transfers give medians 0.025 (2D) and 0.044--0.054 (3D), 1.8--2.8 times better than the rule. For the C/F methods and PW
+the gain is larger, for example RS 2D 0.0075 against 0.035. But the operator complexity is then 4.1--5.6, and the work per digit is 28--48
+against 9 for the rule.
+\item \textbf{Second cause: aggregating a dense operator (SA/UA).} For SA and UA the unfiltered ideal transfers are still worse than the rule
+(2D 0.31 against 0.17). On 2D Poisson, level 1 of the ideal hierarchy has 121 unknowns and 121 nonzeros per row: a complete graph. The
+two-grid factor of that level is 0.48, against 0.15 for the rule's level 1 (19 nonzeros per row). Level 0 is not the problem: its factor is
+0.154 against 0.107, as at two levels. Aggregation by strength of connection does not work on a dense operator. The truncated flow keeps
+$A_1$ sparse enough for the next aggregation to be good.
+\item \textbf{The filter for the rule.} Without the filter the rule's median is 0.045 (2D) and 0.049 (3D). 39 and 22 pairs improve by more
+than 1.5: 34 and 17 of them C/F, and none gets worse. The filter saves 11\% (2D) and 18\% (3D) of the work per cycle, so per digit the two are
+equal (8.9 against 9.3 in 2D, 9.4 against 9.7 in 3D). The four divergent pairs of the rule (AIR: anisotropy $\varepsilon=10^{-4}$,
+$\theta=0$; checker $10^2$ and $10^6$; jump3d $10^4$) all converge without the filter. Their coarse levels are nonsymmetric, where the filter
+spreads the dropped entries over the strong couplings of the row and does not preserve definiteness.
+\end{itemize}
+
+\section{Rescale and sweeps}
+\begin{itemize}
+\item \textbf{Row rescale.} Without it the median factor doubles in 2D, from 0.071 to 0.151, and rises by 65\% in 3D, from 0.096 to 0.158. 76 and 21
+pairs are worse by more than 1.5. On the hard pairs:
+\begin{itemize}
+\item aggregation is hit hardest (2D: PW 0.113$\to$0.450, UA 0.18$\to$0.48);
+\item RS is hit less (0.062$\to$0.142);
+\item the 3D C/F pairs are nearly unchanged, as at two levels.
+\end{itemize}
+\item \textbf{Both kinds of sweeps.} Complement sweeps only give a median of 0.364 (2D) and 0.381 (3D). Sweeps on $A$ only give 0.221 and
+0.261. Either way the result is 2.7--5 times the rule's factor and 1.4--2 times its work per digit. AIR is again the exception:
+complement sweeps alone come close to the rule (hard medians 0.080 against 0.068 in 2D, 0.035 against 0.030 in 3D).
+\end{itemize}
+
+\section{What changes from two levels to the V-cycle}
+\begin{itemize}
+\item \textbf{Robust at both levels.} The flowed restriction, the row rescale, the flow with a truncation after every step (equivalently
+$d\ge s$ terms truncated once) and both kinds of sweeps are needed at two levels and in the V-cycle, with similar factors.
+\item \textbf{Reversed in the V-cycle.} Untruncated and ideal transfers, the best at two levels, are not the best in the V-cycle. Their coarse
+operators are dense, so the filter has to remove much of them; and for aggregation, the coarsening of the next level degrades. The
+truncation is what makes the levels below work, not only what makes the setup cheap.
+\item \textbf{The filter's trade.} It lowers the operator complexity from 2.3 to 2.0 (2D) and 1.8 (3D) for the price of a factor 1.5--2 in
+$\rho$, which is neutral per digit.
+On nonsymmetric levels it is the only source of divergence of the rule.
+\end{itemize}
+
+\end{document}

@@ -1,18 +1,22 @@
-\begin{tabular}{@{}l rrr rrr@{}}\toprule
- & \multicolumn{3}{c}{2D} & \multicolumn{3}{c}{3D}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
-variant & $\mathrm{nnz}(P)/n_c$ & op.\ compl. & $W$ & $\mathrm{nnz}(P)/n_c$ & op.\ compl. & $W$\\\midrule
-the rule & 12.1 & 2.0 & 10.5 & 9.8 & 1.8 & 9.0\\
-no coarse filter & 12.1 & 2.3 & 11.7 & 10.5 & 2.3 & 11.5\\
-$R=R_0$ (no flow of $R$) & 12.0 & 1.8 & 8.9 & 10.3 & 1.7 & 8.0\\
-no truncation & 170.4 & 2.4 & 35.4 & 328.0 & 2.4 & 33.3\\
-drop without rescale & 11.2 & 2.0 & 10.3 & 9.0 & 1.8 & 8.9\\
-once, $d=1$ & 12.0 & 2.0 & 10.1 & 10.0 & 1.8 & 9.2\\
-once, $d=2$ & 12.2 & 2.1 & 10.5 & 9.8 & 1.8 & 9.0\\
-once, $d=4$ & 12.0 & 2.1 & 10.5 & 9.7 & 1.8 & 9.1\\
-once, $d=\infty$ & 12.0 & 2.0 & 10.5 & 9.6 & 1.8 & 8.9\\
-ideal $\widetilde P$, $\widehat R$ & 261.1 & 2.5 & 46.0 & 328.0 & 2.5 & 34.5\\
-ideal $\widetilde P$, $R=R_0$ & 261.1 & 2.5 & 30.5 & 328.0 & 2.5 & 25.2\\
-complement sweeps only & 12.1 & 2.0 & 7.2 & 9.8 & 1.8 & 5.9\\
-sweeps on $A$ only & 12.1 & 2.0 & 8.0 & 9.8 & 1.8 & 6.7\\
+\begin{tabular}{@{}l rrrr rrrr@{}}\toprule
+ & \multicolumn{4}{c}{2D} & \multicolumn{4}{c}{3D}\\\cmidrule(lr){2-5}\cmidrule(l){6-9}
+variant & $\mathrm{nnz}/\mathrm{col}$ & o.c. & $W$ & $W/\text{digit}$ & $\mathrm{nnz}/\mathrm{col}$ & o.c. & $W$ & $W/\text{digit}$\\\midrule
+the rule & 12.1 & 2.0 & 10.5 & 8.9 & 9.4 & 1.8 & 9.0 & 9.4\\
+no coarse filter & 12.1 & 2.3 & 11.7 & 9.3 & 9.7 & 2.3 & 10.9 & 9.7\\
+$R=R_0$ (no flow of $R$) & 12.0 & 1.8 & 8.9 & 8.6 & 9.9 & 1.7 & 7.8 & 8.6\\
+no truncation & 170.4 & 2.4 & 35.4 & 42.1 & 327.7 & 2.5 & 34.5 & 36.5\\
+drop without rescale & 11.2 & 2.0 & 10.3 & 12.9 & 9.0 & 1.8 & 9.0 & 12.0\\
+once, $d=1$ & 12.0 & 2.0 & 10.1 & 8.5 & 9.6 & 1.8 & 9.2 & 9.5\\
+once, $d=2$ & 12.2 & 2.1 & 10.5 & 8.7 & 9.4 & 1.8 & 9.0 & 9.4\\
+once, $d=4$ & 12.0 & 2.1 & 10.5 & 8.9 & 9.4 & 1.9 & 9.1 & 10.0\\
+once, $d=\infty$ & 12.0 & 2.0 & 10.5 & 8.9 & 9.3 & 1.8 & 8.9 & 10.2\\
+ideal $\widetilde P$, $\widehat R$ & 261.1 & 2.5 & 46.0 & 52.9 & 327.7 & 2.6 & 35.4 & 43.7\\
+ideal $\widetilde P$, $R=R_0$ & 261.1 & 2.5 & 30.5 & 36.2 & 327.7 & 2.6 & 25.4 & 29.0\\
+complement sweeps only & 12.1 & 2.0 & 7.2 & 15.2 & 9.4 & 1.8 & 5.6 & 17.8\\
+sweeps on $A$ only & 12.1 & 2.0 & 8.0 & 13.4 & 9.4 & 1.8 & 6.7 & 13.3\\
+$R=R_0$, no filter & 12.1 & 1.8 & 9.5 & 8.8 & 10.4 & 2.0 & 9.5 & 8.9\\
+no truncation, no filter & 186.8 & 5.4 & 48.7 & 34.4 & 327.7 & 4.1 & 48.8 & 28.2\\
+ideal, no filter & 290.0 & 5.6 & 61.2 & 47.5 & 327.7 & 4.1 & 48.5 & 29.4\\
+ideal, $R=R_0$, no filter & 290.0 & 5.6 & 43.8 & 39.6 & 327.5 & 4.1 & 33.6 & 30.2\\
 baseline as shipped & & 1.5 & & & 1.5 & \\
 \bottomrule\end{tabular}

@@ -1,22 +1,26 @@
 \begin{tabular}{@{}l rrrrr rrrrr@{}}\toprule
- & \multicolumn{5}{c}{2D, 174 pairs (115 hard)} & \multicolumn{5}{c}{3D, 63 pairs (39 hard)}\\\cmidrule(lr){2-6}\cmidrule(l){7-11}
+ & \multicolumn{5}{c}{2D, 174 pairs (115 hard)} & \multicolumn{5}{c}{3D, 66 pairs (39 hard)}\\\cmidrule(lr){2-6}\cmidrule(l){7-11}
 variant & median & hard & $\rho\ge1$ & worse & better & median & hard & $\rho\ge1$ & worse & better\\\midrule
-the rule & 0.071 & 0.120 & 3 & 0 & 0 & 0.119 & 0.182 & 1 & 0 & 0\\
-no coarse filter & 0.045 & 0.081 & 0 & 0 & 39 & 0.055 & 0.124 & 0 & 0 & 21\\
+the rule & 0.071 & 0.120 & 3 & 0 & 0 & 0.096 & 0.182 & 1 & 0 & 0\\
+no coarse filter & 0.045 & 0.081 & 0 & 0 & 39 & 0.049 & 0.124 & 0 & 0 & 22\\
 \addlinespace[2pt]
-$R=R_0$ (no flow of $R$) & 0.088 & 0.151 & 21 & 80 & 16 & 0.115 & 0.235 & 4 & 19 & 11\\
-no truncation & 0.083 & 0.144 & 3 & 34 & 14 & 0.107 & 0.182 & 1 & 9 & 1\\
-drop without rescale & 0.151 & 0.259 & 3 & 76 & 4 & 0.165 & 0.340 & 1 & 21 & 0\\
+$R=R_0$ (no flow of $R$) & 0.088 & 0.151 & 21 & 80 & 16 & 0.112 & 0.235 & 4 & 21 & 11\\
+no truncation & 0.083 & 0.144 & 3 & 34 & 14 & 0.107 & 0.182 & 1 & 10 & 3\\
+drop without rescale & 0.151 & 0.259 & 3 & 76 & 4 & 0.158 & 0.340 & 1 & 21 & 3\\
 \addlinespace[2pt]
-once, $d=1$ & 0.058 & 0.126 & 3 & 21 & 21 & 0.103 & 0.200 & 1 & 7 & 3\\
-once, $d=2$ & 0.063 & 0.124 & 3 & 13 & 0 & 0.116 & 0.185 & 1 & 0 & 0\\
-once, $d=4$ & 0.072 & 0.124 & 3 & 0 & 0 & 0.116 & 0.185 & 1 & 1 & 0\\
-once, $d=\infty$ & 0.074 & 0.124 & 3 & 16 & 4 & 0.119 & 0.185 & 1 & 3 & 0\\
+once, $d=1$ & 0.058 & 0.126 & 3 & 21 & 21 & 0.095 & 0.200 & 1 & 7 & 3\\
+once, $d=2$ & 0.063 & 0.124 & 3 & 13 & 0 & 0.113 & 0.185 & 1 & 0 & 0\\
+once, $d=4$ & 0.072 & 0.124 & 3 & 0 & 0 & 0.110 & 0.185 & 1 & 1 & 0\\
+once, $d=\infty$ & 0.074 & 0.124 & 3 & 16 & 4 & 0.113 & 0.185 & 1 & 3 & 0\\
 \addlinespace[2pt]
-ideal $\widetilde P$, $\widehat R$ & 0.090 & 0.159 & 0 & 45 & 18 & 0.133 & 0.185 & 0 & 16 & 2\\
-ideal $\widetilde P$, $R=R_0$ & 0.120 & 0.171 & 0 & 70 & 9 & 0.172 & 0.272 & 0 & 24 & 5\\
+ideal $\widetilde P$, $\widehat R$ & 0.090 & 0.159 & 0 & 45 & 18 & 0.127 & 0.185 & 0 & 17 & 4\\
+ideal $\widetilde P$, $R=R_0$ & 0.120 & 0.171 & 0 & 70 & 9 & 0.126 & 0.272 & 0 & 25 & 7\\
 \addlinespace[2pt]
-complement sweeps only & 0.364 & 0.512 & 3 & 146 & 1 & 0.429 & 0.607 & 1 & 54 & 0\\
-sweeps on $A$ only & 0.221 & 0.310 & 1 & 136 & 6 & 0.322 & 0.377 & 1 & 52 & 1\\
-baseline as shipped & 0.384 & 0.704 & 5 & 142 & 8 & 0.364 & 0.562 & 0 & 50 & 4\\
+complement sweeps only & 0.364 & 0.512 & 3 & 146 & 1 & 0.381 & 0.607 & 1 & 56 & 0\\
+sweeps on $A$ only & 0.221 & 0.310 & 1 & 136 & 6 & 0.261 & 0.377 & 1 & 54 & 2\\
+$R=R_0$, no filter & 0.071 & 0.128 & 17 & 74 & 29 & 0.061 & 0.274 & 2 & 21 & 16\\
+no truncation, no filter & 0.025 & 0.063 & 0 & 19 & 65 & 0.044 & 0.125 & 0 & 2 & 32\\
+ideal, no filter & 0.025 & 0.064 & 0 & 28 & 71 & 0.054 & 0.122 & 0 & 6 & 27\\
+ideal, $R=R_0$, no filter & 0.053 & 0.103 & 0 & 61 & 55 & 0.064 & 0.170 & 0 & 15 & 25\\
+baseline as shipped & 0.384 & 0.704 & 5 & 142 & 8 & 0.354 & 0.562 & 0 & 52 & 5\\
 \bottomrule\end{tabular}
