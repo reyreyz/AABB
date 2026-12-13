@@ -210,6 +210,24 @@ values outside. The radius starts at 4 and is doubled while any column keeps, on
 tolerance times its maximum. The local result thus agrees with the global one to within the truncation. For a bounded radius the cost is
 $\mathcal O(1)$ per column, and the setup is $\mathcal O(n)$.
 
+\paragraph{Remark: the transfers need not be truncated.} Without truncation, $s$ flow steps are $s$ complement sweeps applied to the start
+operator: by~\eqref{eq:rb:flow}, $P_{\tau+1}=T'P_\tau$ with $T'=I-QM_{\mathit{ff}}Q^{\top}A$, so
+\[
+P_s=T'^{\,s}P_0 ,
+\]
+the compatible-relaxation smoothing of $P_0$ (checked to machine precision against~\eqref{eq:rb:flow} without dropping). In the cycle $P_s$ can
+therefore be applied exactly and without storing it: $P_s\vv v=T'^{\,s}(P_0\vv v)$, and for symmetric $A$, $R\vv r=P_0^{\top}(T'^{\top})^s\vv r$.
+Neither the drop nor the rescaling is then needed. The rescaling only repairs what the drop removes, and $T'$ keeps the near kernel to the extent that
+$A$ annihilates it, as $P_0$ does. Only the coarse operator has to be sparsified and lumped, which is the filter $A_\sigma$ below. Two costs remain.
+(i) Each application of $P$ or $R$ costs $s$ complement sweeps (with $M_{\mathit{ff}}$ symmetric, $2s$ one-way sweeps) instead of the nonzeros of
+a stored $P$. (ii) $A_\sigma$ is still a filtered $RAP$, and $RAP$ with the exact $P_s$ is dense when the line sweeps couple whole lines: on RS
+rotated anisotropy ($\varepsilon=10^{-4}$, $n=48^2$) a column of $T'P_0$ has 822 nonzeros after one sweep (23 above 2\% of its maximum, against 6.8
+in $P_0$), and $RAP$ has 512 nonzeros per row. The $\mathcal O(n)$ setup therefore still needs a sparse approximation of $RAP$, for example the
+product of the truncated transfers of this section followed by the filter; the cycle can nevertheless use the exact $P_s$ and $R_s$, which are
+consistent with $A_\sigma$ to the same extent as the truncated ones. The finite number of sweeps leaves $Q^{\top}AP_s\neq0$, so the sweep $T$
+after the coarse correction is still needed; what it removes is then the truncation of the expansion~\eqref{eq:rb:complete}, not a sparsification
+error.
+
 What remains is the coarse operator $A_\sigma=RAP$. On coarse levels it fills in from level to level, and the operator complexity grows with $n$.
 After each product, an off-diagonal entry $a_{ij}$ is removed when $|a_{ij}|$ is below $\tau$ times the smaller of the largest off-diagonal
 magnitudes of rows $i$ and $j$; $\mathcal O_i$ denotes the removed columns of row $i$. An entry must therefore be small in both of its rows. A
