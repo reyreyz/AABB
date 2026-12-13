@@ -4,6 +4,7 @@
   E       : pyamg as shipped (reference)
 jobs: 'scal'  10 scaling pairs x m = 32, 64, 128, 256  -> results_tpt_scaling.jsonl
       'rates' 24 promoted pairs at m = 128               -> results_tpt_m128.jsonl
+      'stg'   space-time (F6) and graph (F7) families x 6 methods at m = 128 -> results_tpt_stg_m128.jsonl (separate section)
       'hist'  6 histories at m = 256                     -> latex/data/hist_<tag>.dat (columns wtw etw wE eE wB eB; B = matched)
 usage: python ml_tpt_run.py job part nparts"""
 import sys, os, json, time, numpy as np, scipy.sparse as sp
@@ -41,10 +42,11 @@ def hist(cyc, A, W, xs, maxit=200, tol=1e-10):
 
 if __name__ == '__main__':
     job, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    if job in ('scal', 'rates'):
-        out = 'results_tpt_scaling.jsonl' if job == 'scal' else 'results_tpt_m128.jsonl'
-        jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG] if job == 'scal' else \
-               [(key(o), 128) for o in map(json.loads, open('results_ml_twin_m128.jsonl'))]
+    if job in ('scal', 'rates', 'stg'):
+        out = {'scal': 'results_tpt_scaling.jsonl', 'rates': 'results_tpt_m128.jsonl', 'stg': 'results_tpt_stg_m128.jsonl'}[job]
+        if job == 'scal': jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG]
+        elif job == 'rates': jobs = [(key(o), 128) for o in map(json.loads, open('results_ml_twin_m128.jsonl'))]
+        else: jobs = [((f, nm, meth), 128) for f in ('F6 spacetime', 'F7 graph') for nm in R.G[f] for meth in ('RS', 'RSd', 'AIR', 'SA', 'UA', 'PW')]
         done = {(key(o), o['m']) for o in map(json.loads, open(out))} if os.path.exists(out) else set()
         for k, m in jobs[part::nparts]:
             if (k, m) in done: continue
