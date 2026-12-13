@@ -1,0 +1,4 @@
+scal eps1e-02 th0.39 AIR 32 {'rhoE': 0.165, 'cycE': 9, 'rhoM': 0.165, 'cycM': 9, 'rho_sp': 0.01, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 0s
+scal eps1e-06 RS 64 {'rhoE': 0.5022, 'cycE': 20, 'rhoM': 0.4337, 'cycM': 18, 'rho_sp': 0.2206, 'cyc_sp': 11, 'rho_id': 0.2176, 'cyc_id': 11} 16s
+scal recirc eps1e-04 RS 128 {'rhoE': 0.9837, 'cycE': None, 'rhoM': 0.9793, 'cycM': None, 'rho_sp': 0.0633, 'cyc_sp': 8, 'rho_id': 0.0427, 'cyc_id': 6} 30s
+scal eps1e-02 th0.39 PW 128 {'rhoE': 0.9537, 'cycE': 331, 'rhoM': 0.9376, 'cycM': 246, 'rho_sp': 0.2498, 'cyc_sp': 12, 'rho_id': 0.1271, 'cyc_id': 8} 22s
