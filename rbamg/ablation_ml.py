@@ -6,6 +6,7 @@ level (the transfers of level l are built from A_l and the near-kernel vector B_
 radius of the dense error map of one V-cycle.  Variants as in ablation_tg.py, plus
   nofilter    rule without the coarse filter (Galerkin A_c on every level)
   X_nf        variant X (R0, notrunc, ideal, ideal_R0) without the coarse filter
+  pathns      the rule with the nonsymmetric levels filtered by rerouting the symmetric and the skew part (ml_twin 'pathns')
 and the baseline as shipped (pyamg V-cycle, max_coarse 50).  Per variant also: levels, operator complexity oc, work per cycle W
 (TwinML.stats), mean nnz per column of P.
 usage: python ablation_ml.py out.jsonl m dim part nparts"""
@@ -17,7 +18,7 @@ import twogrid as TG, ml_twin as MT, emap_problems as PP, ablation_tg as AT
 csr = sp.csr_matrix
 AFILT, MC = 0.005, 50
 VARS = ('rule', 'nofilter', 'R0', 'norescale', 'notrunc', 'once_1', 'once_2', 'once_4', 'once_inf', 'ideal', 'ideal_R0',
-        'q_only', 'a_only', 'R0_nf', 'notrunc_nf', 'ideal_nf', 'ideal_R0_nf')
+        'q_only', 'a_only', 'R0_nf', 'notrunc_nf', 'ideal_nf', 'ideal_R0_nf', 'pathns')
 
 
 def emap(cyc, n):
@@ -58,15 +59,17 @@ def hierarchy(A, meth, var):
     """V-cycle hierarchy for variant `var`; suffix _nf: the same transfers without the coarse filter.  If the method finds no
     coarse grid on some level (pyamg returns a single level: no splitting), that level becomes the coarsest (LU)."""
     base = var[:-3] if var.endswith('_nf') else var; af = 0.0 if (var == 'nofilter' or var.endswith('_nf')) else AFILT
+    fm = 'path'
+    if base == 'pathns': base, fm = 'rule', 'pathns'          # the rule with the nonsymmetric path filter (ml_twin._filter_path_ns)
     orig = MT.twin_level; built = [0]
     def tl(A_, meth_, B_, *a, **k):
         lv = level(A_, meth_, B_, base); built[0] += 1; return lv
     MT.twin_level = tl
     try:
-        try: T = MT.TwinML(A, meth, max_coarse=MC, afilt=af, fmode='path')
+        try: T = MT.TwinML(A, meth, max_coarse=MC, afilt=af, fmode=fm)
         except AttributeError:                                   # no coarsening on level built[0]: stop above it
             if built[0] == 0: raise
-            nl = built[0]; built[0] = 0; T = MT.TwinML(A, meth, max_coarse=MC, max_levels=nl + 1, afilt=af, fmode='path')
+            nl = built[0]; built[0] = 0; T = MT.TwinML(A, meth, max_coarse=MC, max_levels=nl + 1, afilt=af, fmode=fm)
     finally: MT.twin_level = orig
     for lv in T.L:
         if base == 'q_only':

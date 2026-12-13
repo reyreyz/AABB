@@ -145,7 +145,7 @@ def twin_level(A, meth, B, local=False, pcap=False, capf=1.0, capfix=None):
     return dict(P=P, R=R, Q=Q, C=C, sym=sym, Bc=Bc, AQ=AQ)
 
 
-def _filter_path(A, C, drop):
+def _filter_path(A, C, drop, paths=False):
     """symmetric A. A dropped off-diagonal a_ij > 0 contributes -a(e_i-e_j)(e_i-e_j)^T; removing it and adding a to a_ii, a_jj
     gives A + a(e_i-e_j)(e_i-e_j)^T >= A.  A dropped a_ij = -w < 0 is the edge w(e_i-e_j)(e_i-e_j)^T; it is rerouted through
     a kept common neighbour k using (u+v)(u+v)^T <= (1+t)uu^T + (1+1/t)vv^T  (u = e_i-e_k, v = e_k-e_j), i.e. edge (i,k)
@@ -176,7 +176,36 @@ def _filter_path(A, C, drop):
     rows += [di[nf], dj[nf]]; cols += [dj[nf], di[nf]]; vals += [dv[nf], dv[nf]]
     B = csr((v[kd], (r[kd], c[kd])), shape=(n, n))
     if rows: B = B + csr((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
-    return csr(B + sp.diags(dD))
+    B = csr(B + sp.diags(dD))
+    if not paths: return B
+    kk_up = np.full(len(di), -1); kk_up[ng[e]] = k_     # for each dropped upper pair (di, dj): the rerouting node, -1 if none
+    return B, (di, dj, kk_up)
+
+
+def _filter_path_ns(A, drop_fn):
+    """nonsymmetric A = S + K (S symmetric, K skew).  A pair {i,j} is dropped when both a_ij and a_ji are small (drop_fn).
+    S: the symmetric path rerouting above (S_f >= S in the Loewner order, S_f 1 = S 1).  K: each dropped skew pair
+    kappa (e_i e_j^T - e_j e_i^T) is rerouted through the same node k as kappa (e_i e_k^T - e_k e_i^T) + kappa (e_k e_j^T - e_j e_k^T)
+    (row and column sums kept, x^T K_f x = 0); kept in place where S found no rerouting node.  Hence
+    x^T A_f x >= x^T A x for all x, A_f 1 = A 1 and 1^T A_f = 1^T A."""
+    A = csr(A); n = A.shape[0]
+    U = abs(A) + abs(A.T); U = sp.coo_matrix(U); r, c = U.row, U.col               # union pattern
+    aij = np.asarray(A[r, c]).ravel(); aji = np.asarray(A[c, r]).ravel()
+    sv, kv = (aij + aji) / 2, (aij - aji) / 2
+    dr = drop_fn(r, c, aij) & drop_fn(c, r, aji) & (r != c)                           # pair-symmetric drop mask
+    Sc = sp.coo_matrix((sv, (r, c)), shape=(n, n))
+    Sf, (di, dj, kk) = _filter_path(A, Sc, dr, paths=True)
+    keepK = ~dr & (r != c)                                                            # skew part of kept pairs
+    rows, cols, vals = [r[keepK]], [c[keepK]], [kv[keepK]]
+    key = r.astype(np.int64) * n + c; o = np.argsort(key); ks = key[o]
+    kap = kv[o[np.searchsorted(ks, di.astype(np.int64) * n + dj)]]                    # skew value of each dropped pair (i<j)
+    rt = kk >= 0
+    i_, j_, k_, q = di[rt], dj[rt], kk[rt], kap[rt]                                   # rerouted: i->k, k->j
+    rows += [i_, k_, k_, j_]; cols += [k_, i_, j_, k_]; vals += [q, -q, q, -q]
+    nr = ~rt                                                                          # not rerouted: keep in place
+    rows += [di[nr], dj[nr]]; cols += [dj[nr], di[nr]]; vals += [kap[nr], -kap[nr]]
+    Kf = csr((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
+    return csr(Sf + Kf)
 
 
 STRONG_ABS = True          # bounded redistribution weights (fix: signed weights blew up on mixed-sign rows)
@@ -194,6 +223,10 @@ def filter_lump(A, tol, mode='abs'):
     drop = off & (a < tol * ref)                     # DROP_MIN: small in BOTH rows (the geometric mean drops, next to a
     if mode == 'path' and is_sym(A):                 # SPD- and constant-preserving rerouting (edge-Laplacian view):
         return _filter_path(A, C, drop)
+    if mode == 'pathns':                             # symmetric levels as 'path'; nonsymmetric: symmetric part rerouted,
+        if is_sym(A): return _filter_path(A, C, drop)    # skew part rerouted along the same paths (see _filter_path_ns)
+        ref_of = lambda i, j: np.minimum(mx[i], mx[j]) if DROP_MIN else np.sqrt(mx[i] * mx[j])
+        return _filter_path_ns(A, lambda i, j, a_: np.abs(a_) < tol * ref_of(i, j))
     if mode in ('strong', 'path'):                             # distribute the dropped mass of row i over its kept strong couplings,
         n = A.shape[0]; dsum = np.bincount(C.row[drop], C.data[drop], n)          # proportionally to a_ik (row sums kept,
         st = off & ~drop & (a >= 0.25 * mx[C.row])                                  # diagonal untouched); then symmetrise
