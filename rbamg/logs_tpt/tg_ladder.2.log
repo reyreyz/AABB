@@ -44,3 +44,17 @@ ladder delaunay AIR 64 {'rhoE': 0.213, 'cycE': 11, 'rhoM': 0.213, 'cycM': 11, 'r
 ladder aniso3d z 1e-2 RS 16 {'rhoE': 0.043, 'cycE': 6, 'rhoM': 0.0781, 'cycM': 9, 'rho_sp': 0.0047, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 2s
 ladder aniso3d z 1e-2 UA 16 {'rhoE': 0.8031, 'cycE': 73, 'rhoM': 0.8865, 'cycM': 131, 'rho_sp': 0.3982, 'cyc_sp': 17, 'rho_id': 0.424, 'cyc_id': 18} 4s
 ladder aniso3d z 1e-4 AIR 16 {'rhoE': 0.0002, 'cycE': 2, 'rhoM': 0.0002, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d yz 1e-3 RS 16 {'rhoE': 0.0449, 'cycE': 6, 'rhoM': 0.0, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 2} 2s
+ladder aniso3d yz 1e-3 UA 16 {'rhoE': 0.8451, 'cycE': 100, 'rhoM': 0.0014, 'cycM': 3, 'rho_sp': 0.002, 'cyc_sp': 3, 'rho_id': 0.0006, 'cyc_id': 2} 4s
+ladder jump3d 1e4 AIR 16 {'rhoE': 0.156, 'cycE': 10, 'rhoM': 0.156, 'cycM': 10, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder helical3d 1e-6 RS 16 {'rhoE': 0.0454, 'cycE': 6, 'rhoM': 0.034, 'cycM': 7, 'rho_sp': 0.0064, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder helical3d 1e-6 UA 16 {'rhoE': 0.6781, 'cycE': 35, 'rhoM': 0.6586, 'cycM': 34, 'rho_sp': 0.2382, 'cyc_sp': 11, 'rho_id': 0.285, 'cyc_id': 13} 4s
+ladder poisson3d AIR 16 {'rhoE': 0.0, 'cycE': 1, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d rot 1e-3 RS 16 {'rhoE': 0.5794, 'cycE': 29, 'rhoM': 0.5657, 'cycM': 28, 'rho_sp': 0.2945, 'cyc_sp': 13, 'rho_id': 0.2518, 'cyc_id': 12} 14s
+ladder aniso3d rot 1e-3 UA 16 {'rhoE': 0.7597, 'cycE': 56, 'rhoM': 0.7317, 'cycM': 50, 'rho_sp': 0.6365, 'cyc_sp': 34, 'rho_id': 0.6102, 'cyc_id': 30} 3s
+ladder aniso3d rot 1e-5 AIR 16 {'rhoE': 0.225, 'cycE': 12, 'rhoM': 0.225, 'cycM': 12, 'rho_sp': 0.043, 'cyc_sp': 6, 'rho_id': 0.0259, 'cyc_id': 5} 6s
+ladder convdiff3d helical 1e-4 RS 16 {'rhoE': 0.0107, 'cycE': 9, 'rhoM': 0.2405, 'cycM': 21, 'rho_sp': 0.0077, 'cyc_sp': 5, 'rho_id': 0.0033, 'cyc_id': 5} 7s
+ladder convdiff3d helical 1e-4 UA 16 {'rhoE': 0.1062, 'cycE': 9, 'rhoM': 0.4025, 'cycM': 25, 'rho_sp': 0.1722, 'cyc_sp': 16, 'rho_id': 0.158, 'cyc_id': 18} 6s
+ladder convdiff3d recirc 1e-4 AIR 16 {'rhoE': 0.0305, 'cycE': 5, 'rhoM': 0.0305, 'cycM': 5, 'rho_sp': 0.0008, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 2} 2s
+ladder heatflux3d fe 1e-6 RS 16 {'rhoE': 0.8596, 'cycE': 94, 'rhoM': 0.8754, 'cycM': 110, 'rho_sp': 0.4969, 'cyc_sp': 23, 'rho_id': 0.353, 'cyc_id': 16} 10s
+ladder heatflux3d fe 1e-6 UA 16 {'rhoE': 0.8879, 'cycE': 126, 'rhoM': 0.8853, 'cycM': 126, 'rho_sp': 0.8586, 'cyc_sp': 99, 'rho_id': 0.8389, 'cyc_id': 85} 4s
