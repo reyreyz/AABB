@@ -35,6 +35,8 @@ def make_class(q):
         def __init__(self, *a, **kw):
             super().__init__(*a, **kw)
             for lv in self.L:
+                if MT.CYCLE == 'tpt':                   # T'^q C T  (AIR: T'^q C fc_jacobi): the first q blocks before the correction
+                    lv['pre'] = [('q', 'f')] * q; continue
                 if self.meth == 'AIR': lv['post'] = [('q', 'f')] * (2 * q) + [('C', 'f')]
                 elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f')] + [('q', 'f')] * q, [('q', 'b')] * q + [('a', 'b')]
                 else: lv['pre'], lv['post'] = [('a', 'f')] + [('q', 'b')] * q, [('q', 'f')] * q + [('a', 'b')]
