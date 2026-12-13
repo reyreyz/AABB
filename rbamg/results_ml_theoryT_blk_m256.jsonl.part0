@@ -1,0 +1,3 @@
+{"fam": "F1 aniso", "prob": "eps1e+00 th0.00", "method": "RS", "m": 256, "pyamg_blk": {"W": 7.321264716509077, "rho": 0.10350485700421337, "its": 7}, "t": 2.300823926925659}
+{"fam": "F2 jump", "prob": "checker c1e+02", "method": "AIR", "m": 256, "pyamg_blk": {"W": 7.468388763714733, "rho": 1.5036617459141124, "its": null}, "t": 2.683485746383667}
+{"fam": "F5 heatflux", "prob": "eps1e-03", "method": "RSd", "m": 256, "pyamg_blk": {"W": 9.135613440680624, "rho": 0.9757569943333904, "its": null}, "t": 20.004340887069702}

@@ -1,0 +1,3 @@
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "RS", "m": 256, "pyamg_blk": {"W": 12.084851284009027, "rho": 0.95874210689418, "its": null}, "t": 31.13757300376892}
+{"fam": "F1 aniso", "prob": "eps1e-04 th0.39", "method": "AIR", "m": 256, "pyamg_blk": {"W": 10.468961544492089, "rho": 0.9724198721347671, "its": null}, "t": 9.82931637763977}
+{"fam": "F4 transport", "prob": "curved", "method": "AIR", "m": 256, "pyamg_blk": {"W": 10.866784636096606, "rho": 0.007808927523667473, "its": 6}, "t": 2.155252695083618}

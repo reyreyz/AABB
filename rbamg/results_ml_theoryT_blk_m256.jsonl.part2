@@ -1,0 +1,3 @@
+{"fam": "F1 aniso", "prob": "eps1e-02 th0.39", "method": "SA", "m": 256, "pyamg_blk": {"W": 6.322653709548773, "rho": 0.9356960200294928, "its": null}, "t": 18.229727745056152}
+{"fam": "F3 convdiff", "prob": "recirc eps1e-04", "method": "RS", "m": 256, "pyamg_blk": {"W": 11.880697124804076, "rho": 0.9879486564875737, "its": null}, "t": 7.84381103515625}
+{"fam": "F4 transport", "prob": "stagnation", "method": "AIR", "m": 256, "pyamg_blk": {"W": 9.931375448759791, "rho": 0.001152911355583807, "its": 6}, "t": 1.1912357807159424}

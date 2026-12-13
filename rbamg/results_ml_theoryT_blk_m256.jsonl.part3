@@ -1,0 +1,3 @@
+{"fam": "F2 jump", "prob": "lognormal c1e+02", "method": "UA", "m": 256, "pyamg_blk": {"W": 6.793755510384012, "rho": 0.9767603031835747, "its": null}, "t": 5.030322313308716}
+{"fam": "F3 convdiff", "prob": "recirc eps1e+00", "method": "PW", "m": 256, "pyamg_blk": {"W": 7.193506318573668, "rho": 0.9551886171509539, "its": null}, "t": 4.426729917526245}
+{"fam": "F4 transport", "prob": "jump", "method": "AIR", "m": 256, "pyamg_blk": {"W": 7.840094778605016, "rho": 0.004259338094903827, "its": 5}, "t": 1.330935001373291}
