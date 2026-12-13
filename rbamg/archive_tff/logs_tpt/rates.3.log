@@ -1,0 +1,6 @@
+rates ('F1 aniso', 'eps1e-04 th0.79', 'RSd') 128 {'tw': (0.3231, 13), 'M': (0.8399, 85), 'E': (0.7921, 58)}
+rates ('F2 jump', 'checker c1e+06', 'AIR') 128 {'tw': (0.6379, 34), 'M': (2.1572, None), 'E': (2.1572, None)}
+rates ('F5 heatflux', 'eps1e-03', 'RSd') 128 {'tw': (0.2532, 11), 'M': (0.9444, None), 'E': (0.9517, None)}
+rates ('F3 convdiff', 'const eps1e+00', 'UA') 128 {'tw': (0.3554, 16), 'M': (0.9429, None), 'E': (0.9377, None)}
+rates ('F1 aniso', 'eps1e+00 th0.00', 'PW') 128 {'tw': (0.1731, 8), 'M': (0.9366, 191), 'E': (0.9354, 194)}
+rates ('F2 jump', 'lognormal c1e+02', 'UA') 128 {'tw': (0.4088, 18), 'M': (0.9626, None), 'E': (0.9529, None)}

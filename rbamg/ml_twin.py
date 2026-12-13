@@ -23,8 +23,8 @@ the row rescale is applied after each step from row sums accumulated over the ch
 """
 import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
 # cycle configuration (env RBCYCLE): 'hybrid' = the earlier method as used (sweeps on A and complement sweeps on both sides);
-# 'tpt' = T' C T: one complement (CR) sweep T' before the coarse correction, the baseline's T after it
-#         (T = one forward line-block GS sweep on A; AIR: pyamg's fc_jacobi, F, F, C Jacobi sweeps with omega = 1).
+# 'tpt' = T'_f C T_b: one forward complement (CR) sweep T' before the coarse correction, one backward sweep T after it
+#         (T = line-block GS on A; AIR: pyamg's fc_jacobi, F, F, C Jacobi sweeps with omega = 1, after).  Matched baseline: T_f C T_b.
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
 CYCLE = os.environ.get('RBCYCLE', 'hybrid'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
 import twogrid as TG, twogrid_blk as TB, emap_q as EQ
@@ -274,7 +274,7 @@ class TwinML:
                 if meth == 'AIR':
                     lv['F'] = np.setdiff1d(np.arange(A_.shape[0]), lv['C']); lv['Dinv'] = 1.0 / A_.diagonal()
                     lv['pre'], lv['post'] = [('q', 'f')], [('J', 'F'), ('J', 'F'), ('J', 'C')]
-                else: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'f')]
+                else: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]       # T'_f C T_b (T_f diverged on recirculation)
 
     def _sm(self, lv, op, x, b):
         kind, d = op; r = b - lv['A'] @ x
@@ -437,8 +437,8 @@ def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
 
 
 def ml_matched(A, meth, max_coarse=50, ml=None):
-    """matched baseline for CYCLE 'tpt': pyamg's own hierarchy with its T before and after the coarse correction,
-    T = one forward line-block GS sweep on A (RS, RSd, SA, UA, PW); AIR: pyamg's default (no pre, fc_jacobi after).
+    """matched baseline for CYCLE 'tpt': pyamg's own hierarchy with T_f before and T_b after the coarse correction,
+    T = one line-block GS sweep on A, forward / backward (RS, RSd, SA, UA, PW); AIR: pyamg's default (no pre, fc_jacobi after).
     Returns (ml, W per cycle in work units, counted as TwinML.stats 'W': in-place sweeps)."""
     ml = ml_full(A, meth, max_coarse) if ml is None else ml; n0 = ml.levels[0].A.nnz; W = 0.0   # ml: e.g. a two-level pyamg hierarchy
     for lev in ml.levels[:-1]:
@@ -448,7 +448,8 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
         else:
             ap = line_solver(A_)
             def f(_, x, b, A_=A_, ap=ap): x += ap(b - A_ @ x, 'f')
-            lev.presmoother = f; lev.postsmoother = f; W += 2 * sweep_cost(A_, ap)
+            def g(_, x, b, A_=A_, ap=ap): x += ap(b - A_ @ x, 'b')
+            lev.presmoother = f; lev.postsmoother = g; W += 2 * sweep_cost(A_, ap)
     return ml, (W + ml.levels[-1].A.nnz) / n0
 
 
