@@ -156,18 +156,22 @@ $A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: for the
 on $A$ is worse on 55 and better on 11 of 87 pairs (median factor $0.104\to0.160$). With ideal transfers the sweeps on $A$ help aggregation but not the $\mathcal C/\mathcal F$ methods. Median factor over the hard
 pairs, twin sweeps only $\to$ final rule: aggregation $0.116\to0.024$ in 2D and $0.303\to0.049$ in 3D (this step also brings the weighted
 complement); RS and RSd $0.004\to0.013$ and $0.032\to0.048$; AIR, whose final rule uses post-relaxation with a C-relaxation instead,
-$0.000\to0.020$ and $0.000\to0.011$. A sweep on $A$ is kept for every method because the transfers in use are truncated. The cycle is
+$0.000\to0.020$ and $0.000\to0.011$. A sweep on $A$ is kept, after the coarse correction, because the transfers in use are truncated.
+The cycle has one sweep on each side of the coarse correction:
 \[
-E_{\mathrm{TG}}=T\,\bigl(I-P\,A_\sigma^{-1}RA\bigr)\,T',\qquad T'=I-Q\,M_{\mathit{ff}}\,Q^{\top}A,\qquad T=I-M\,A,
+E_{\mathrm{TG}}=T_b\,\bigl(I-P\,A_\sigma^{-1}RA\bigr)\,T'_f,\qquad T'_f=I-Q\,(D_B+L_B)^{-1}Q^{\top}A,\qquad T_b=I-(D_B+U_B)^{-1}A,
 \]
-one sweep on each side of the coarse correction:
+with the rightmost factor acting first.
 \begin{itemize}
-\item before it, one forward complement sweep $T'$: $M_{\mathit{ff}}=(D_B+L_B)^{-1}$ is forward line-block Gauss--Seidel on $Q^{\top}AQ$
-(compatible relaxation; with the ideal $\widetilde P$, $T'=\widetilde P\bar P+Q(\bar QT'Q)\bar Q$);
-\item after it, one forward sweep $T$ on $A$, $M=(D_B+L_B)^{-1}$ forward line-block Gauss--Seidel on $A$; for AIR, \textsc{pyamg}'s
-post-relaxation instead: Jacobi ($\omega=1$) on $\mathcal F$, on $\mathcal F$ and on $\mathcal C$.
+\item Before it, one forward complement sweep $T'_f$: forward line-block Gauss--Seidel on $Q^{\top}AQ$, with $D_B$, $L_B$, $U_B$ the block
+diagonal, lower and upper parts in line order (compatible relaxation; with the ideal $\widetilde P$, $T'_f=\widetilde P\bar P+Q(\bar QT'_fQ)\bar Q$).
+\item After it, one backward line-block Gauss--Seidel sweep $T_b$ on $A$, which removes the part of the error that the truncation leaves outside the
+range of $Q$. With a forward sweep here instead, SA and PW on recirculating flow ($\varepsilon=10^{-4}$, $n=128^2$) diverge (factors $1.17$
+and $1.06$); with the backward sweep they converge ($0.75$ and $0.47$) at the same cost.
+\item AIR: $E_{\mathrm{TG}}=(I-P\,A_\sigma^{-1}RA)\,T'_f$, one complement sweep and no relaxation after the coarse correction. Its transfers take one
+flow step, and one sweep matches it, as in the injection method of the numerical examples.
 \end{itemize}
-$T$ is the relaxation of the matched \textsc{pyamg} baseline, which applies it on both sides; the flowed cycle replaces the first $T$ by $T'$.
+The matched \textsc{pyamg} baseline uses $T_f=I-(D_B+L_B)^{-1}A$ before and $T_b$ after its coarse correction; the flowed cycle replaces $T_f$ by $T'_f$.
 
 \subsection{Truncation, sparsification and the $\mathcal O(n)$ setup}\label{sec:rb:sparse}
 The ideal transfers~\eqref{eq:rb:limitA} are dense. They are replaced by a few steps of the flow equation with $k=1$. In terms of
@@ -591,9 +595,10 @@ AIR the C-relaxation is counted the same way on $A_{\mathit{cc}}$. Point Gauss--
 
 The baselines are counted in the same way. Multilevel pyamg is the full \textsc{pyamg} hierarchy with its default relaxation (as shipped).
 The matched baseline is the same \textsc{pyamg} hierarchy, with its own $P$, $R$ and Galerkin coarse operators, run with the relaxation of the
-flowed cycle: one sweep $T$ (forward line-block Gauss--Seidel on $A$) before and one after the coarse correction; for AIR it is \textsc{pyamg}'s
-default, no pre-relaxation and $\mathcal F$, $\mathcal F$, $\mathcal C$ Jacobi sweeps after. The two cycles then differ only in what the
-theory changes: $T'$ in place of the first $T$, and the flowed transfers and filtered coarse operators in place of \textsc{pyamg}'s. The setup is
+flowed cycle: one forward line-block Gauss--Seidel sweep $T_f$ on $A$ before and one backward sweep $T_b$ after the coarse correction; for AIR it
+is \textsc{pyamg}'s default, no pre-relaxation and $\mathcal F$, $\mathcal F$, $\mathcal C$ Jacobi sweeps after. Apart from AIR, the two cycles
+then differ only in what the theory changes: $T'_f$ in place of $T_f$, and the flowed transfers and filtered coarse operators in place of
+\textsc{pyamg}'s. The setup is
 not counted in work units and is reported separately as time.
 
 \subsection{Numerical results}\label{sec:rb:num}
@@ -602,20 +607,20 @@ The convergence factor is the asymptotic factor of the V-cycle error propagator,
 reduction of the residual by $10^{-8}$ from a zero initial guess.
 
 \paragraph{Linear complexity.} Ten problems, two Poisson problems and eight of the hardest pairs, were solved for $n=32^2,\dots,256^2$
-(Fig.~\ref{fig:rb:scaling}). The number of cycles grows by at most three between $32^2$ and $256^2$ on seven problems: Poisson (RS
-\fit{rspois}{cyc0} to \fit{rspois}{cyc1}, PW \fit{pwpois}{cyc0} to \fit{pwpois}{cyc1}), RS recirculation (\fit{rsrecirc}{cyc0} to
-\fit{rsrecirc}{cyc1}), RSd heat flux (\fit{rsdheat}{cyc0} to \fit{rsdheat}{cyc1}), checkerboard AIR (\fit{airchk}{cyc0} to \fit{airchk}{cyc1}),
-UA lognormal (\fit{ualogn}{cyc0} to \fit{ualogn}{cyc1}) and PW recirculation (\fit{pwrecirc}{cyc0} to \fit{pwrecirc}{cyc1}). It grows on the
-three anisotropic problems: from \fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1} under RS, from \fit{airaniso}{cyc0} to \fit{airaniso}{cyc1} under
-AIR and from \fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} under SA. Fitting a power of $n$ to the work needed for $10^{-8}$ gives growth
-exponents $\le0.12$ on the seven, and \fit{rsaniso}{wu}, \fit{saaniso}{wu} and \fit{airaniso}{wu} on RS, SA and AIR anisotropy. Where the
-filter is accepted, the operator complexity is bounded (exponent $\le0.05$). On RS and AIR anisotropy and on checkerboard AIR the selector
-chooses the unfiltered hierarchy at the larger $n$; this keeps the cycle count low but lets the fill grow (exponents \fit{rsaniso}{oc},
-\fit{airaniso}{oc}, \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like $n^{0.02\text{--}0.14}$ on the seven,
-i.e.\ the setup is linear up to logarithmic factors; on the three anisotropic problems it grows like $n^{0.23\text{--}0.33}$. The matched
-\textsc{pyamg} baseline needs the same number of cycles on RS Poisson (8 at $256^2$) and, with its cheaper cycle, less work (37 against 62 work
-units); on the other nine problems its cycle count grows with $n$ and it does not reach $10^{-8}$ within 200
-cycles at $n=256^2$.
+(Fig.~\ref{fig:rb:scaling}). The number of cycles grows by at most two between $32^2$ and $256^2$ on five problems: Poisson (RS
+\fit{rspois}{cyc0} to \fit{rspois}{cyc1}, PW \fit{pwpois}{cyc0} to \fit{pwpois}{cyc1}), RSd heat flux (\fit{rsdheat}{cyc0} to
+\fit{rsdheat}{cyc1}), UA lognormal (\fit{ualogn}{cyc0} to \fit{ualogn}{cyc1}) and PW recirculation (\fit{pwrecirc}{cyc0} to
+\fit{pwrecirc}{cyc1}). It grows on the other five: from \fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} on RS recirculation, from
+\fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1} on RS anisotropy, from \fit{airchk}{cyc0} to \fit{airchk}{cyc1} on checkerboard AIR, from
+\fit{airaniso}{cyc0} to \fit{airaniso}{cyc1} on AIR anisotropy and from \fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} on SA anisotropy. Fitting
+a power of $n$ to the work needed for $10^{-8}$ gives growth exponents $\le0.07$ on the five, and between \fit{airaniso}{wu} (AIR anisotropy)
+and \fit{rsrecirc}{wu} (RS recirculation) on the others. Where the filter is accepted, the operator complexity is bounded (exponent $\le0.05$).
+On RS anisotropy and on checkerboard AIR the selector chooses the unfiltered hierarchy at the larger $n$; this lets the fill grow (exponents
+\fit{rsaniso}{oc} and \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like $n^{0.03\text{--}0.13}$ on eight
+problems, i.e.\ the setup is linear up to logarithmic factors, and like $n^{0.23}$ and $n^{0.33}$ on RS and AIR anisotropy. The matched
+\textsc{pyamg} baseline needs about as many cycles as the flowed method on RS Poisson (10 against 9 at $256^2$) and, with its cheaper cycle,
+less work (47 against 70 work units); on the other nine problems its cycle count grows with $n$, and at $n=256^2$ it does not reach $10^{-8}$
+within 200 cycles on any of them.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -654,17 +659,16 @@ are relative to the nonzeros of $A$, so a flat (b) means total solve work propor
 
 \paragraph{Convergence factor.} The 24 problem--method pairs with the largest two-level gain (four per method) were compared at $n=128^2$
 (Fig.~\ref{fig:rb:rates}a). The flowed method has the smaller factor in all 24 cases. The median factor falls from $0.94$ for the matched
-baseline (and for \textsc{pyamg} as shipped) to $0.26$; on the 20 pairs where both converge asymptotically, the number of digits gained per
-cycle rises by a median factor of 23. The matched baseline fails to reach $10^{-8}$ within 200 cycles on 14 problems, \textsc{pyamg} as
-shipped on 13 and the flowed method on three: SA on the $10^6$ checkerboard (factor $0.999$, where no method converges) and the two
-recirculation problems at $\varepsilon=10^{-4}$ under SA and PW, where the flowed cycle diverges (factors $1.17$ and $1.06$) and so does the
-matched baseline; \textsc{pyamg} as shipped converges on PW ($0.86$).
+baseline (and for \textsc{pyamg} as shipped) to $0.32$; on the 22 pairs where both converge asymptotically, the number of digits gained per
+cycle rises by a median factor of 21. The matched baseline fails to reach $10^{-8}$ within 200 cycles on 14 problems, \textsc{pyamg} as
+shipped on 13 and the flowed method on one, SA on the $10^6$ checkerboard (factor $0.999$), where no method converges.
 
 \paragraph{Work.} In work units the gain is smaller, because a flowed cycle is more expensive: line relaxation on two operators and denser
-transfers, a median of $8.7$ against $5.8$ work units per cycle for the matched baseline at $n=128^2$ ($8.2$ for \textsc{pyamg} as shipped).
-The flowed method needs less work for $10^{-8}$ on 21 of 24 problems (Fig.~\ref{fig:rb:rates}b), with a median ratio of $0.15$ and a geometric
-mean of $0.19$. The three others are the three on which neither method converges, where the ratio is that of the costs per cycle. Where the
-baseline does not converge, its work is counted at 200 cycles and the ratio is an upper bound.
+transfers, a median of $8.4$ against $5.8$ work units per cycle for the matched baseline at $n=128^2$ ($8.2$ for \textsc{pyamg} as shipped).
+The flowed method needs less work for $10^{-8}$ on 22 of 24 problems (Fig.~\ref{fig:rb:rates}b): the matched baseline needs a median of $6.4$
+times as much (geometric mean $5.6$). Of the two others, SA on the $10^6$ checkerboard converges with neither method, and on UA transport
+both need 35 cycles: the flowed factor is smaller ($0.26$ against $0.62$), but its error decays slowly at first, and its cycle costs more. Where the
+baseline does not converge, its work is counted at 200 cycles and the ratio is a lower bound.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -692,11 +696,11 @@ Points below the dashed line favour the flowed method. Colour: $\mathcal C/\math
 
 \paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error in the Euclidean norm (random exact solution, right-hand side
 $A$ times it, zero initial guess) against the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the
-convergence factors per work unit. The flowed method reaches $10^{-10}$ after 153--293 work units on all six problems. After 1000 work units (or 200 cycles, where these cost less; the matched curves end there) the
-\textsc{pyamg} cycles stand between $7\cdot10^{-2}$ and $7\cdot10^{-7}$, and on the AIR checkerboard both diverge (there the two
-baseline curves coincide, the matched baseline being \textsc{pyamg}'s default for AIR). The most expensive flowed cycle, 18 work units on RS
-anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even so, $10^{-8}$ is reached after 238 work units, where
-the matched baseline stands at $7\cdot10^{-4}$ after 1000.
+convergence factors per work unit. The flowed method reaches $10^{-10}$ after 144--311 work units on all six problems. After 1000 work units (or
+200 cycles, where these cost less; the matched curves end there) the \textsc{pyamg} cycles stand between $5\cdot10^{-3}$ and $1.5\cdot10^{-6}$,
+and on the AIR checkerboard both diverge (there the two baseline curves coincide, the matched baseline being \textsc{pyamg}'s default for AIR).
+The most expensive flowed cycle, 18 work units on RS anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even
+so, $10^{-8}$ is reached after 238 work units, where the matched baseline stands at $1.1\cdot10^{-3}$ after 1000.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
