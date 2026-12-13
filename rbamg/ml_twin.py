@@ -249,7 +249,12 @@ class TwinML:
             else: lv = twin_level(A, meth, B, local, (pcap or capfix is not None) and (cap0 or len(self.L) >= 1), capf, capfix)
             lv['A'] = A
             Ac = csr(lv['R'] @ A @ lv['P']); Ac.data[np.abs(Ac.data) < 1e-14 * np.abs(Ac.data).max()] = 0; Ac.eliminate_zeros()
-            if afilt > 0: Ac = filter_lump(Ac, afilt, fmode)
+            if afilt > 0:
+                if fmode == 'galerkin':                            # filter only where it cannot amplify the error: A symmetric and
+                    Pl, Rl = lv['P'], lv['R']                      # R = P^T (then A_f >= P^T A P gives ||I - P A_f^-1 P^T A||_A <= 1)
+                    gal = lv['sym'] and abs(Rl - Pl.T).max() <= 1e-12 * max(abs(Pl).max(), 1e-300)
+                    if gal: Ac = filter_lump(Ac, afilt, 'path')
+                else: Ac = filter_lump(Ac, afilt, fmode)
             self.L.append(lv)
             if Ac.shape[0] >= 0.97 * A.shape[0]: A = Ac; break     # stalled coarsening
             A = Ac; B = lv['Bc'] if lv['Bc'] is not None else np.ones(A.shape[0])

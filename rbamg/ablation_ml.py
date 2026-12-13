@@ -6,6 +6,7 @@ level (the transfers of level l are built from A_l and the near-kernel vector B_
 radius of the dense error map of one V-cycle.  Variants as in ablation_tg.py, plus
   nofilter    rule without the coarse filter (Galerkin A_c on every level)
   X_nf        variant X (R0, notrunc, ideal, ideal_R0) without the coarse filter
+  galerkin    the rule with the filter on Galerkin levels only (A_l symmetric and R_l = P_l^T); no filter elsewhere
   pathns      the rule with the nonsymmetric levels filtered by rerouting the symmetric and the skew part (ml_twin 'pathns')
 and the baseline as shipped (pyamg V-cycle, max_coarse 50).  Per variant also: levels, operator complexity oc, work per cycle W
 (TwinML.stats), mean nnz per column of P.
@@ -18,7 +19,7 @@ import twogrid as TG, ml_twin as MT, emap_problems as PP, ablation_tg as AT
 csr = sp.csr_matrix
 AFILT, MC = 0.005, 50
 VARS = ('rule', 'nofilter', 'R0', 'norescale', 'notrunc', 'once_1', 'once_2', 'once_4', 'once_inf', 'ideal', 'ideal_R0',
-        'q_only', 'a_only', 'R0_nf', 'notrunc_nf', 'ideal_nf', 'ideal_R0_nf', 'pathns')
+        'q_only', 'a_only', 'R0_nf', 'notrunc_nf', 'ideal_nf', 'ideal_R0_nf', 'pathns', 'galerkin')
 
 
 def emap(cyc, n):
@@ -61,6 +62,7 @@ def hierarchy(A, meth, var):
     base = var[:-3] if var.endswith('_nf') else var; af = 0.0 if (var == 'nofilter' or var.endswith('_nf')) else AFILT
     fm = 'path'
     if base == 'pathns': base, fm = 'rule', 'pathns'          # the rule with the nonsymmetric path filter (ml_twin._filter_path_ns)
+    if base == 'galerkin': base, fm = 'rule', 'galerkin'      # the rule, filter only on Galerkin levels (A symmetric, R = P^T)
     orig = MT.twin_level; built = [0]
     def tl(A_, meth_, B_, *a, **k):
         lv = level(A_, meth_, B_, base); built[0] += 1; return lv
