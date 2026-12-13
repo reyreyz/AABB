@@ -1,0 +1,3 @@
+rates ('F1 aniso', 'eps1e-04 th0.39', 'RS') 128 {'tw': (0.1675, 10), 'M': (0.9411, None), 'E': (0.9453, None)}
+rates ('F5 heatflux', 'eps1e-03', 'RS') 128 {'tw': (0.2532, 11), 'M': (0.7803, 63), 'E': (0.7957, 68)}
+rates ('F2 jump', 'checker c1e+06', 'SA') 128 {'tw': (0.9988, None), 'M': (1.0, None), 'E': (1.0, None)}
