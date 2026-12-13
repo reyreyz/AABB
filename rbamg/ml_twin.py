@@ -23,8 +23,9 @@ the row rescale is applied after each step from row sums accumulated over the ch
 """
 import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
 # cycle configuration (env RBCYCLE): 'hybrid' = the earlier method as used (sweeps on A and complement sweeps on both sides);
-# 'tpt' = T'_f C T_b: one forward complement (CR) sweep T' before the coarse correction, one backward sweep T after it
-#         (T = line-block GS on A; AIR: pyamg's fc_jacobi, F, F, C Jacobi sweeps with omega = 1, after).  Matched baseline: T_f C T_b.
+# 'tpt' = one sweep per side, the one-sweep analogs of 'hybrid' (propagators, rightmost first; T, T' line-block GS on A, on Q^T A Q):
+#         SPD A: T_b C T'_f;  nonsymmetric A: T_b C T'_b;  AIR: T_C C T'_f (T_C: forward line-block GS on A_cc).
+#         Matched baseline (ml_matched): pyamg's hierarchy with T_f C T_b; AIR: pyamg's default (no pre, F, F, C Jacobi after).
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
 CYCLE = os.environ.get('RBCYCLE', 'hybrid'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
 import twogrid as TG, twogrid_blk as TB, emap_q as EQ
@@ -270,11 +271,10 @@ class TwinML:
                 C = lv['C']; lv['sc'] = line_solver(A_[C][:, C]); lv['pre'] = []; lv['post'] = [('q', 'f'), ('q', 'f'), ('C', 'f')]
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
-            if CYCLE == 'tpt':                                        # T' C T
-                if meth == 'AIR':
-                    lv['F'] = np.setdiff1d(np.arange(A_.shape[0]), lv['C']); lv['Dinv'] = 1.0 / A_.diagonal()
-                    lv['pre'], lv['post'] = [('q', 'f')], [('J', 'F'), ('J', 'F'), ('J', 'C')]
-                else: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]       # T'_f C T_b (T_f diverged on recirculation)
+            if CYCLE == 'tpt':          # one sweep per side: the one-sweep analogs of the hybrid cycle (inner sweep before, outer after)
+                if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], [('C', 'f')]          # T_C C T'_f
+                elif lv['sym']: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]        # T_b C T'_f
+                else: lv['pre'], lv['post'] = [('q', 'b')], [('a', 'b')]                  # T_b C T'_b
 
     def _sm(self, lv, op, x, b):
         kind, d = op; r = b - lv['A'] @ x

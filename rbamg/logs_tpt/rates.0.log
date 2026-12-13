@@ -1,2 +1,0 @@
-rates ('F1 aniso', 'eps1e-04 th0.79', 'RS') 128 {'tw': (0.3663, 14), 'M': (0.681, 37), 'E': (0.6487, 33)}
-rates ('F3 convdiff', 'recirc eps1e-04', 'RS') 128 {'tw': (0.098, 9), 'M': (0.9919, None), 'E': (0.9728, None)}

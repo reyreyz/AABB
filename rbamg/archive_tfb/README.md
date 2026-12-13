@@ -1,0 +1,1 @@
+T'_f C T_b for every method (AIR: T'_f C fc_jacobi), matched pyamg T_f C T_b; rates and scaling finished, stopped at the histories (Dec 13, 23:04) when the per-type one-sweep analogs of the original cycle were chosen.
