@@ -1,0 +1,18 @@
+\begin{tabular}{@{}l rrr rrr@{}}\toprule
+ & \multicolumn{3}{c}{2D} & \multicolumn{3}{c}{3D}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+variant & $\mathrm{nnz}(P)/n_c$ & op.\ compl. & $W$ & $\mathrm{nnz}(P)/n_c$ & op.\ compl. & $W$\\\midrule
+the rule & 12.1 & 2.0 & 10.5 & 9.8 & 1.8 & 9.0\\
+no coarse filter & 12.1 & 2.3 & 11.7 & 10.5 & 2.3 & 11.5\\
+$R=R_0$ (no flow of $R$) & 12.0 & 1.8 & 8.9 & 10.3 & 1.7 & 8.0\\
+no truncation & 170.4 & 2.4 & 35.4 & 328.0 & 2.4 & 33.3\\
+drop without rescale & 11.2 & 2.0 & 10.3 & 9.0 & 1.8 & 8.9\\
+once, $d=1$ & 12.0 & 2.0 & 10.1 & 10.0 & 1.8 & 9.2\\
+once, $d=2$ & 12.2 & 2.1 & 10.5 & 9.8 & 1.8 & 9.0\\
+once, $d=4$ & 12.0 & 2.1 & 10.5 & 9.7 & 1.8 & 9.1\\
+once, $d=\infty$ & 12.0 & 2.0 & 10.5 & 9.6 & 1.8 & 8.9\\
+ideal $\widetilde P$, $\widehat R$ & 261.1 & 2.5 & 46.0 & 328.0 & 2.5 & 34.5\\
+ideal $\widetilde P$, $R=R_0$ & 261.1 & 2.5 & 30.5 & 328.0 & 2.5 & 25.2\\
+complement sweeps only & 12.1 & 2.0 & 7.2 & 9.8 & 1.8 & 5.9\\
+sweeps on $A$ only & 12.1 & 2.0 & 8.0 & 9.8 & 1.8 & 6.7\\
+baseline as shipped & & 1.5 & & & 1.5 & \\
+\bottomrule\end{tabular}

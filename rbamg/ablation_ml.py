@@ -5,6 +5,7 @@ levels, 'strong' redistribution on nonsymmetric ones), LU on the coarsest level.
 level (the transfers of level l are built from A_l and the near-kernel vector B_l, as in twin_level); the factor is the spectral
 radius of the dense error map of one V-cycle.  Variants as in ablation_tg.py, plus
   nofilter    rule without the coarse filter (Galerkin A_c on every level)
+  X_nf        variant X (R0, notrunc, ideal, ideal_R0) without the coarse filter
 and the baseline as shipped (pyamg V-cycle, max_coarse 50).  Per variant also: levels, operator complexity oc, work per cycle W
 (TwinML.stats), mean nnz per column of P.
 usage: python ablation_ml.py out.jsonl m dim part nparts"""
@@ -16,7 +17,7 @@ import twogrid as TG, ml_twin as MT, emap_problems as PP, ablation_tg as AT
 csr = sp.csr_matrix
 AFILT, MC = 0.005, 50
 VARS = ('rule', 'nofilter', 'R0', 'norescale', 'notrunc', 'once_1', 'once_2', 'once_4', 'once_inf', 'ideal', 'ideal_R0',
-        'q_only', 'a_only')
+        'q_only', 'a_only', 'R0_nf', 'notrunc_nf', 'ideal_nf', 'ideal_R0_nf')
 
 
 def emap(cyc, n):
@@ -54,15 +55,24 @@ def level(A, meth, B, var):
 
 
 def hierarchy(A, meth, var):
-    orig = MT.twin_level
-    MT.twin_level = lambda A_, meth_, B_, *a, **k: level(A_, meth_, B_, var)
-    try: T = MT.TwinML(A, meth, max_coarse=MC, afilt=0.0 if var == 'nofilter' else AFILT, fmode='path')
+    """V-cycle hierarchy for variant `var`; suffix _nf: the same transfers without the coarse filter.  If the method finds no
+    coarse grid on some level (pyamg returns a single level: no splitting), that level becomes the coarsest (LU)."""
+    base = var[:-3] if var.endswith('_nf') else var; af = 0.0 if (var == 'nofilter' or var.endswith('_nf')) else AFILT
+    orig = MT.twin_level; built = [0]
+    def tl(A_, meth_, B_, *a, **k):
+        lv = level(A_, meth_, B_, base); built[0] += 1; return lv
+    MT.twin_level = tl
+    try:
+        try: T = MT.TwinML(A, meth, max_coarse=MC, afilt=af, fmode='path')
+        except AttributeError:                                   # no coarsening on level built[0]: stop above it
+            if built[0] == 0: raise
+            nl = built[0]; built[0] = 0; T = MT.TwinML(A, meth, max_coarse=MC, max_levels=nl + 1, afilt=af, fmode='path')
     finally: MT.twin_level = orig
     for lv in T.L:
-        if var == 'q_only':
+        if base == 'q_only':
             lv['pre'] = [op for op in lv['pre'] if op[0] != 'a']; lv['post'] = [op for op in lv['post'] if op[0] != 'a']
             if meth == 'AIR': lv['post'] = [('q', 'f'), ('q', 'f')]
-        elif var == 'a_only':
+        elif base == 'a_only':
             lv['pre'] = [op for op in lv['pre'] if op[0] != 'q']; lv['post'] = [op for op in lv['post'] if op[0] != 'q']
             if meth == 'AIR': lv['post'] = [('a', 'f'), ('a', 'f')]
     return T
@@ -81,6 +91,7 @@ def run_pair(A, meth, only=None):
 
 if __name__ == '__main__':
     out, m, dim, part, nparts = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+    ONLY = os.environ.get('ONLY'); ONLY = ONLY.split(',') if ONLY else None
     fams = [f for f in PP.FAMILIES if (f.startswith('F8') or f.startswith('F9')) == (dim == '3d')]
     jobs = [(f, l, g, kw, meth) for f in fams for l, g, kw in PP.FAMILIES[f] for meth in TG.METHODS]
     done = {(d['prob'], d['method']) for d in map(json.loads, open(out))} if os.path.exists(out) else set()
@@ -89,11 +100,12 @@ if __name__ == '__main__':
         t0 = time.time(); o = dict(fam=fam, prob=lab, method=meth, m=m, dim=dim)
         try:
             A = csr(g(m, **kw)); o['n'] = A.shape[0]
-            try:
+            if ONLY is None:
+              try:
                 ml = MT.ml_full(A, meth, MC); o['shipped'] = AT.rho(emap(MT.pyamg_cycle(ml), A.shape[0]))
                 o['lev_shipped'] = len(ml.levels); o['oc_shipped'] = sum(l.A.nnz for l in ml.levels) / A.nnz
-            except Exception as ex: o['shipped'] = float('inf'); o['err_shipped'] = repr(ex)[:120]
-            o.update(run_pair(A, meth))
+              except Exception as ex: o['shipped'] = float('inf'); o['err_shipped'] = repr(ex)[:120]
+            o.update(run_pair(A, meth, ONLY))
         except Exception as ex: o['err'] = repr(ex)[:200]
         o['t'] = time.time() - t0
         with open(out, 'a') as fh: fh.write(json.dumps(o) + '\n')
