@@ -1,7 +1,7 @@
 #!/bin/bash
-# overnight rerun of sec_rbamg with T'_f C T_b (matched pyamg: T_f C T_b).  Each step resumes from the lines already on disk.
+# overnight rerun of sec_rbamg: T_b C T'_f (RS, RSd, SA, UA, PW), C T'_f (AIR); matched pyamg T_f C T_b (AIR: pyamg default). Steps resume.
 cd "$(dirname "$0")"
-export RBCYCLE=tpt RBFMODE=path OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export RBCYCLE=tpt RBFMODE=path RBTPT=fb RBAIRPOST=none OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 mkdir -p logs_tpt
 step() {  # name, command prefix, nparts
   [ -f logs_tpt/$1.done ] && return

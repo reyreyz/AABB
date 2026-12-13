@@ -23,8 +23,9 @@ the row rescale is applied after each step from row sums accumulated over the ch
 """
 import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, warnings
 # cycle configuration (env RBCYCLE): 'hybrid' = the earlier method as used (sweeps on A and complement sweeps on both sides);
-# 'tpt' = one sweep per side, the one-sweep analogs of 'hybrid' (propagators, rightmost first; T, T' line-block GS on A, on Q^T A Q):
-#         SPD A: T_b C T'_f;  nonsymmetric A: T_b C T'_b;  AIR: T_C C T'_f (T_C: forward line-block GS on A_cc).
+# 'tpt' = one sweep per side (propagators, rightmost first; T, T' line-block GS on A, on Q^T A Q).  env RBTPT:
+#         'fb' (default): T_b C T'_f for RS, RSd, SA, UA, PW; AIR: env RBAIRPOST 'none' -> C T'_f, 'fc' -> fc_jacobi after T'_f.
+#         'analog': SPD T_b C T'_f, nonsymmetric T_b C T'_b, AIR T_C C T'_f.
 #         Matched baseline (ml_matched): pyamg's hierarchy with T_f C T_b; AIR: pyamg's default (no pre, F, F, C Jacobi after).
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
 CYCLE = os.environ.get('RBCYCLE', 'hybrid'); TPT = os.environ.get('RBTPT', 'fb'); AIRPOST = os.environ.get('RBAIRPOST', 'fc'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
