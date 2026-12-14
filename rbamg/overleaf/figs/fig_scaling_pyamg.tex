@@ -1,0 +1,36 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.5cm},rbstyle,width=5.0cm,height=4.4cm,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
+\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=260,ytick={4,10,40,200},yticklabels={4,10,40,200},
+  legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{Plot data/extra files/scal_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{Plot data/extra files/scal_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{Plot data/extra files/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{Plot data/extra files/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{Plot data/extra files/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{Plot data/extra files/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{Plot data/extra files/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=x] table[x=n,y=cyc]{Plot data/extra files/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=+] table[x=n,y=cyc]{Plot data/extra files/scal_ualogn.dat}; \addlegendentry{UA lognormal}
+  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{Plot data/extra files/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,densely dashed,thin,mark=\m,mark options={solid,scale=0.6},opacity=0.55,forget plot] table[x=n,y=cycB]{Plot data/extra files/scal_\t.dat};}\tmp}
+\nextgroupplot[ylabel={operator complexity},title={(b) operator complexity},ymin=1,ymax=6.5]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{Plot data/extra files/scal_\t.dat};}\tmp}
+\nextgroupplot[ylabel={work units to $10^{-8}$},title={(c) solve work to $10^{-8}$},ymode=log,ymin=30,ymax=3200,ytick={50,200,1000,2500},yticklabels={50,200,1000,2500}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{Plot data/extra files/scal_\t.dat};}\tmp}
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,densely dashed,thin,mark=\m,mark options={solid,scale=0.6},opacity=0.55,forget plot] table[x=n,y=wuB]{Plot data/extra files/scal_\t.dat};}\tmp}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbscal}
+\caption{Multilevel relaxation-based method (solid) and the pyamg solver as shipped (dashed) for $n=32^2,\dots,256^2$: (a) cycles to reduce the residual by $10^{-8}$,
+(b) operator complexity, (c) work units to reduce the residual by $10^{-8}$. Work units are relative to the nonzeros of $A$, so a flat curve in (c) means total solve work proportional to $n$. pyamg runs are capped at 200 cycles; points at 200 did not converge.}\label{fig:rb:scaling:pyamg}
+\end{figure}
