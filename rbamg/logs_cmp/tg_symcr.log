@@ -1,0 +1,4 @@
+RS eps1e+00 th0.00 {'ff_sp': 0.0241, 'fb_sp': 0.0185, 'ff_id': 0.0334, 'fb_id': 0.037}
+PW eps1e+00 th0.00 {'ff_sp': 0.0232, 'fb_sp': 0.0356, 'ff_id': 0.0441, 'fb_id': 0.0594}
+RS recirc eps1e-04 {'ff_sp': 0.0042, 'fb_sp': 0.004, 'ff_id': 0.0001, 'fb_id': 0.0008}
+RS eps1e-04 th0.39 {'ff_sp': 0.057, 'fb_sp': 0.0701, 'ff_id': 0.0162, 'fb_id': 0.0289}
