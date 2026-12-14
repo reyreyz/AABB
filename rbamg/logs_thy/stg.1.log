@@ -1,3 +1,5 @@
 stg ('F6 spacetime', 'adv cfl1', 'RSd') 128 {'tw': (0.0, 2), 'M': (0.0, 2), 'E': (0.0, 3)}
 stg ('F6 spacetime', 'adv cfl1', 'PW') 128 {'tw': (0.0, 3), 'M': (0.0, 2), 'E': (0.0, 3)}
 stg ('F6 spacetime', 'adv cfl4', 'SA') 128 {'tw': (0.0, 6), 'M': (0.0216, 11), 'E': (16.334, None)}
+stg ('F6 spacetime', 'diff cfl1', 'RSd') 128 {'tw': (0.0003, 5), 'M': (0.0385, 6), 'E': (0.0403, 7)}
+stg ('F6 spacetime', 'diff cfl1', 'PW') 128 {'tw': (0.0355, 7), 'M': (0.2166, 17), 'E': (0.192, 18)}
