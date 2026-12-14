@@ -227,6 +227,58 @@ $G_{\mathrm{eff}}=T^k$, and \eqref{eq:markovform} is the ordinary two-level prop
 \eqref{eq:twosmootherclosed}, \eqref{eq:markovform} and \eqref{eq:Geffclosed}, and the replacement of $G_{\mathrm{eff}}$ by projected sweeps,
 agree with \eqref{eq:E} and \eqref{eq:Eclosed} to within $6\cdot10^{-15}$ in the example of \S3.}
 
+\paragraph{When the propagator vanishes.} Formula \eqref{eq:Eclosed} contains every term of \eqref{eq:Tk}, but it is not zero in
+general, because each term may be retained or discarded. Let $c_I=1$ if the closure is used in the interpolation and $c_I=0$ otherwise, and
+$c_C$ likewise for the coarse equation. Subtracting \eqref{eq:Tk} from the brackets of the second factor of \eqref{eq:Eclosed}, each bracket
+becomes the sum of the terms that are \emph{discarded} in its place:
+\begin{equation}\label{eq:discarded}
+\begin{aligned}
+T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}-c_I\,\CR&=\sideset{}{^{\prime c}}\sum_{\ell}P^{(\ell)}\bar PT^{k-\ell}+(1-c_I)\,\CR\equiv D_I,\\
+T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}-c_C\,\CR&=\sideset{}{^{\prime\prime c}}\sum_{\ell}P^{(\ell)}\bar PT^{k-\ell}+(1-c_C)\,\CR\equiv D_C,
+\end{aligned}
+\end{equation}
+where $\sum^{\prime c}$ and $\sum^{\prime\prime c}$ run over the terms not retained. Hence, writing for brevity
+\[
+\Pi=\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah ,
+\]
+\begin{equation}\label{eq:Ediscarded}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl[I-c_I\,\CR+c_C\,\Pi\,\CR\bigr]^{-1}\bigl(D_I-\Pi D_C\bigr).
+\end{equation}
+The propagator is a linear combination of the discarded terms only. It vanishes when nothing is discarded: all memory terms retained in both
+places, $\Sp=\Spp=\sum_{\ell=0}^{k}$, and the closure in both places, $c_I=c_C=1$. Then $D_I=D_C=0$, the second factor is zero, and
+$\vv e^{(k)}_{\mathrm{TG}}=0$ for every $P$, $Q$, $R$ and $T$. This is the complete scheme. If one of the two conditions fails, a residue
+remains; for instance, with all memory terms retained and the closure in the interpolation only, $D_I=0$ but $D_C=\CR$, and
+$\vv e^{(k)}_{\mathrm{TG}}=-\bigl[I-\CR\bigr]^{-1}\Pi\,\CR$; with the closure in the coarse equation only, $D_I=\CR$, $D_C=0$ and
+$\vv e^{(k)}_{\mathrm{TG}}=\bigl[I+\Pi\,\CR\bigr]^{-1}\CR$. Neither is small in general.
+
+The same result is seen directly from the scheme. With all terms and the closure in both places, the exact errors
+$\vv\epsilon^{(k)}_\sigma=\vv e^{(k)}_\sigma$, $\vv\epsilon^{(0)}_\phi=\vv e^{(0)}_\phi$ satisfy the scheme's equations: by \eqref{eq:shift} the
+shifted coarse values are the exact $\vv e^{(k-\ell)}_\sigma$, the interpolation is then \eqref{eq:nm} term by term, and the coarse equation is
+\eqref{eq:coarse} with the noise $\vv\eta^{(k)}$ moved to the left. If the scheme's equations have a unique solution, it is this one, the
+correction equals the error, and the new error is zero.
+
+The equations have a unique solution when the first factor of \eqref{eq:Eclosed} is invertible. With all terms retained,
+$\Pi=P'(R\Ah P')^{-1}R\Ah$ and that factor is $I-(I-\Pi)\CR$. It is invertible unless $1$ is an eigenvalue of
+$(I-\Pi)\CR$, which is the non-Markovian propagator of \S4; its non-zero eigenvalues are those of the $n_f\times n_f$ matrix
+$(\bar QTQ)^k\bar Q(I-\Pi)Q$. The complete scheme is therefore well defined, and
+exact, precisely when the non-Markovian propagator has no eigenvalue equal to $1$; this holds in particular whenever the non-Markovian scheme
+converges. If $R\Ah Q=0$, then $\Pi Q=0$ and the factor is $I-\CR$, whose inverse is the factor $[I-(\bar QTQ)^k]^{-1}$ of the paper; this
+requires only that compatible relaxation have no eigenvalue $1$.
+
+In the Markovian form of this section the same thing appears as follows. With all memory terms retained, \eqref{eq:Geff} and \eqref{eq:Tk}
+give $G_{\mathrm{eff}}=\CR+P'\bar PT^k$, so with the closure in both places
+\[
+G_{\mathrm{eff}}-\CR=P'\bar PT^k ,
+\]
+which lies in the range of $P'$. The first factor of \eqref{eq:Geffclosed} leaves it unchanged, because $(I-\Pi)P'=0$, and the coarse-correction
+factor of \eqref{eq:markovform} annihilates it. The closed smoother of the complete scheme thus produces an error that the coarse space
+represents exactly, and the coarse correction removes it in one step.\footnote{Checked for a nonsymmetric $A$ with $n=14$, $n_c=5$, $k=3$,
+Gauss--Seidel relaxation and random $P$, $Q$, $R$: \eqref{eq:discarded} and \eqref{eq:Ediscarded} agree with \eqref{eq:Eclosed} to
+$5\cdot10^{-14}$; the complete scheme gives $\max|\vv e^{(k)}_{\mathrm{TG}}|=8\cdot10^{-14}$; $G_{\mathrm{eff}}-\CR-P'\bar PT^k$ and
+$(I-\Pi)P'\bar PT^k$ are below $3\cdot10^{-14}$. In this example compatible relaxation diverges ($\rho((\bar QTQ)^3)=23$), yet the
+non-Markovian factor is $0.45$ and the complete scheme is exact; with all memory terms and the closure in the interpolation only, or in the
+coarse equation only, the spectral radius is $1.02$ and $0.98$.}
+
 \section{Truncation of the complete expansion}
 The schemes considered so far discard the compatible-relaxation term or restore it as a whole. A more general family is obtained by starting
 from the complete scheme, whose propagator vanishes, and retaining only some of the terms of the expansion on which it rests. Substituting the
