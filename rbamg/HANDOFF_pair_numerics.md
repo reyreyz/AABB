@@ -16,6 +16,19 @@ Repository `reyreyz/AABB`, branch `ccr-77ba07c6-oj46p7`, directory `rbamg/`. Eve
    
    Start only after the user says yes. If they want something different, follow them.
 
+## 0b. Read these first: the paper section and its PDF
+
+They are in the repository on the branch. They show which experiments exist and how each table and figure is laid out.
+
+| file | what it is |
+|---|---|
+| `rbamg/latex/sec_rbamg.tex` | The section itself: the theory (Derivation, Steps 1–4, eq. rb:twin), and every table and figure. `make_pair_doc.py` copies each table and figure environment from here into the new PDF, by its `\label`. |
+| `rbamg/latex/sec_rbamg_standalone.tex` | The standalone wrapper (preamble plus `\input{sec_rbamg.tex}`). |
+| `rbamg/latex/sec_rbamg_standalone.pdf` | The old compiled version. Use it to see what each table and figure should look like. **Its numbers are from the old configuration. Do not copy any of them**, and do not rebuild or overwrite this PDF. |
+| `rbamg/latex/data/` | The old data files that the old PDF reads. Reference only; do not modify. |
+
+If the user uploads copies of these files to you instead, treat them as the same files, for reading only.
+
 ## 1. What this is
 
 We are rerunning the numerical experiments of `rbamg/latex/sec_rbamg.tex`. Only the cycle configuration changes; the experiments themselves stay exactly as in the paper. The new configuration is called *exact pairing*.
