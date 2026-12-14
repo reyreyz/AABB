@@ -41,3 +41,6 @@ ladder diff cfl1 RSd 64 {'rhoE': 0.037, 'cycE': 6, 'rhoM': 0.2368, 'cycM': 15, '
 ladder diff cfl1 PW 64 {'rhoE': 0.1501, 'cycE': 12, 'rhoM': 0.0289, 'cycM': 13, 'rho_sp': 0.0, 'cyc_sp': 6, 'rho_id': 0.0, 'cyc_id': 5} 4s
 ladder rgg SA 64 {'rhoE': 0.6181, 'cycE': 31, 'rhoM': 0.5515, 'cycM': 26, 'rho_sp': 0.4149, 'cyc_sp': 16, 'rho_id': 0.4389, 'cyc_id': 17} 3s
 ladder delaunay RSd 64 {'rhoE': 0.3377, 'cycE': 14, 'rhoM': 0.2725, 'cycM': 12, 'rho_sp': 0.0449, 'cyc_sp': 5, 'rho_id': 0.0595, 'cyc_id': 6} 6s
+ladder delaunay PW 64 {'rhoE': 0.4786, 'cycE': 21, 'rhoM': 0.4193, 'cycM': 18, 'rho_sp': 0.0985, 'cyc_sp': 7, 'rho_id': 0.0853, 'cyc_id': 6} 8s
+ladder aniso3d z 1e-2 SA 16 {'rhoE': 0.7608, 'cycE': 55, 'rhoM': 0.7496, 'cycM': 53, 'rho_sp': 0.1903, 'cyc_sp': 10, 'rho_id': 0.2274, 'cyc_id': 11} 4s
+ladder aniso3d z 1e-4 RSd 16 {'rhoE': 0.0432, 'cycE': 6, 'rhoM': 0.0001, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 2s
