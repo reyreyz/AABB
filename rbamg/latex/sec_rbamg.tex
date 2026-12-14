@@ -538,25 +538,27 @@ the truncation of the transfers, and the cycle that replaces the coarse solve. F
 with $k$, and as the number of terms grows it tends to $P'$ times the propagator of the level-1 cycle times $\bar P$. Whichever part is largest
 sets the factor:
 \begin{itemize}
-\item \emph{filter of $A_\sigma$}: RS anisotropy (truncated $0.023$, filtered $0.24$, V-cycle $0.30$), RS and PW recirculation; injection jump,
-wind\_neg and oscillating stop at $2.7\cdot10^{-4}$, $8.3\cdot10^{-4}$ and $1.0\cdot10^{-3}$ in norm at two levels;
-\item \emph{truncation}: AIR anisotropy (exact $0$, truncated $0.039$), SA anisotropy, PW and RS Poisson;
-\item \emph{coarse levels}: UA lognormal ($0.047$ at two levels, $0.26$ for the V-cycle and the level-1 cycle), AIR checker ($0$ and $0.15$),
-and the injection problems along $d_P=\nu$, where $\|E\|_2$ of the V-cycle stops at $1.7\cdot10^{-3}$ (stagnation) to $0.19$ (oscillating) and its
-factor equals that of the level-1 cycle (oscillating $0.018$ against $2.2\cdot10^{-4}$ at two levels);
-\item RSd heat flux still improves at $a=3$ ($0.053$, $0.007$, $0.004$).
+\item \emph{truncation}: RS recirculation (exact $1.2\cdot10^{-5}$, truncated $0.021$ at $a=3$), RS anisotropy ($6.6\cdot10^{-3}$ and
+$0.056$; V-cycle $0.085$), AIR anisotropy (exact $10^{-12}$, truncated $0.017$; the filter adds a factor 2.5, V-cycle $0.072$), SA anisotropy,
+RS and PW Poisson and PW recirculation;
+\item \emph{coarse levels}: UA lognormal ($0.052$ at two levels, $0.41$ for the V-cycle and $0.42$ for the level-1 cycle), AIR checker
+($10^{-14}$ and $0.19$), and the injection problems along $d_P=\nu$, where $\|E\|_2$ of the V-cycle stops at $1.7\cdot10^{-3}$ (stagnation) to
+$0.19$ (oscillating) and its factor equals that of the level-1 cycle (oscillating $0.018$ against $2.2\cdot10^{-4}$ at two levels);
+\item \emph{filter of $A_\sigma$}: for the flowed method with one sweep on each side it is never the largest part at $n=32^2$; the injection
+problems jump, wind\_neg and oscillating stop at $2.7\cdot10^{-4}$, $8.3\cdot10^{-4}$ and $1.0\cdot10^{-3}$ in norm at two levels;
+\item RSd heat flux still improves at $a=3$ ($0.20$, $0.073$, $0.033$ for the V-cycle).
 \end{itemize}
 \end{itemize}
 Further terms therefore pay only while the first term of~\eqref{eq:rb:split} is the largest part of the error. At fixed sweeps that ends after
-two or three terms; in the V-cycle it ends when the first term falls below the filter, truncation or coarse-level part, which is again after the
-first block on most problems.
+two or three terms; in the V-cycle it ends when the first term falls below the truncation or coarse-level part, which is after the first or second
+block on all problems but RSd heat flux.
 
 \begin{figure}[H]\centering
 \input{data/whyterms_fig.tex}
 \caption{The two terms of~\eqref{eq:rb:split} and the parts of the V-cycle. (a) Injection method, $m=48$, $\nu=3$: norms of the first (solid) and
 second (dashed) term against $d_P$. (b) Flowed method with the flowed restriction, $n=32^2$, $k=2$, untruncated: the same against $s$; AIR
 pairs are exact from $s=1$ and not drawn. (c) Injection method along $d_P=\nu$: $\|\cdot\|_2$ of the V-cycle (solid), of the two-level propagator with
-filtered $A_\sigma$ (dashed), and without filter (dotted). Legends from top: problems in (a), (c); pairs in (b); line styles in (c); markers in (d). (d) Flowed method, $n=32^2$, $a=3$ (flow steps and sweeps tripled): spectral radius at two levels
+filtered $A_\sigma$ (dashed), and without filter (dotted). Legends from top: problems in (a), (c); pairs in (b); line styles in (c); markers in (d). (d) Flowed method, $n=32^2$, $a=3$ (flow steps and complement sweeps tripled; one sweep $T_b$ after the coarse correction): spectral radius at two levels
 with untruncated transfers, truncated transfers, truncated transfers and filtered $A_\sigma$, and of the V-cycle; values below $10^{-6}$ are
 drawn at $10^{-6}$. Values below $10^{-12}$ are not drawn.}\label{fig:rb:why}
 \end{figure}

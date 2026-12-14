@@ -4,7 +4,8 @@ Prints: pairs, wins on the factor (rho_sp < rhoM), medians of rho_sp / rho_id / 
 work to 1e-8 (W * cycles; non-convergent = inf) wins and median ratio over the hard pairs (rhoE >= 0.2) and over all pairs."""
 import json, numpy as np
 inf = np.inf
-def L(f): return [d for d in map(json.loads, open(f)) if 'err' not in d and 'errE' not in d]
+import os
+def L(f): return [d for d in map(json.loads, open(f)) if 'err' not in d and 'errE' not in d] if os.path.exists(f) else []
 cy = lambda v: inf if v is None else v
 def summ(name, D):
     if not D: print(name, 'no data'); return
