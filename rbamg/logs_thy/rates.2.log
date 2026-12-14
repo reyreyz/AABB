@@ -3,3 +3,4 @@ rates ('F2 jump', 'layers c1e+02', 'AIR') 128 {'tw': (0.3339, 17), 'M': (0.8153,
 rates ('F3 convdiff', 'recirc eps1e-04', 'RSd') 128 {'tw': (0.0694, 6), 'M': (0.9896, None), 'E': (0.9696, None)}
 rates ('F2 jump', 'checker c1e+02', 'SA') 128 {'tw': (0.261, 12), 'M': (0.8506, 88), 'E': (0.879, 151)}
 rates ('F2 jump', 'checker c1e+02', 'UA') 128 {'tw': (0.261, 12), 'M': (0.9858, None), 'E': (0.9902, None)}
+rates ('F3 convdiff', 'const eps1e+00', 'PW') 128 {'tw': (0.2024, 9), 'M': (0.892, 146), 'E': (0.8908, 151)}

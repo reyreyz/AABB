@@ -3,3 +3,4 @@ rates ('F2 jump', 'checker c1e+06', 'AIR') 128 {'tw': (0.7522, 63), 'M': (2.1572
 rates ('F5 heatflux', 'eps1e-03', 'RSd') 128 {'tw': (0.0666, 6), 'M': (0.9322, 186), 'E': (0.9517, None)}
 rates ('F3 convdiff', 'const eps1e+00', 'UA') 128 {'tw': (0.1407, 10), 'M': (0.9064, 149), 'E': (0.9377, None)}
 rates ('F1 aniso', 'eps1e+00 th0.00', 'PW') 128 {'tw': (0.0786, 6), 'M': (0.9152, 141), 'E': (0.9354, 194)}
+rates ('F2 jump', 'lognormal c1e+02', 'UA') 128 {'tw': (0.2496, 11), 'M': (0.9294, None), 'E': (0.9529, None)}
