@@ -4,13 +4,16 @@ unchanged: they do not use the cycle of the method), ideal transfers with the me
 cycle (results_tpt_tg_*).  2D: families F1-F5 (space-time F6 and graph F7 are reported separately), n = 64^2; 3D: F8, F9, n = 16^3.
 Median factor over all pairs and over the hard pairs (pyamg as shipped >= 0.2), median cycles to 1e-8 over the hard pairs."""
 import json, glob, numpy as np
+import os; PFX = os.environ.get('RBPFX', 'tpt')   # 'thy': theory rerun, 'pair': exact pairing (RBPAIR=ff)
 def L(p): return {(d['fam'], d['prob'], d['method']): d for f in glob.glob(p) for d in map(json.loads, open(f)) if 'err' not in d and 'errE' not in d}
 RUNG = [('E', 'pyamg (as shipped)'), ('M', r'matched pyamg ($T_f$, $C$, $T_b$)'), ('jac', r'ideal transfers, twin of Jacobi ($\mathcal F$-relaxation)'),
         ('pgs', r'ideal transfers, twin of Gauss--Seidel'), ('lgs', r'ideal transfers, twin of line-block Gauss--Seidel'),
         ('id', r"ideal transfers, $T_b$, $C$, $T'_f$"), ('sp', r"truncated transfers, $T_b$, $C$, $T'_f$")]
+if PFX in ('thy', 'pair'):     # theory cycle: ours T_b T_f C T'_f^2, matched T_b T_f C T_f^2 (AIR: C T'_f; pyamg default)
+    RUNG[1] = ('M', r'matched pyamg ($T_bT_f\,C\,T_f^2$)'); RUNG[5] = ('id', r"ideal transfers, $T_bT_f\,C\,T_f'^2$"); RUNG[6] = ('sp', r"truncated transfers, $T_bT_f\,C\,T_f'^2$")
 cy = lambda v: np.inf if v is None else v
 rows = []
-for lab, d, dold, fams in (('2D, $n=64^2$', 'results_tpt_tg_m64.jsonl', 'm64_p*', ('F1', 'F2', 'F3', 'F4', 'F5')), ('3D, $n=16^3$', 'results_tpt_tg_m16_3d.jsonl', 'm16_3d', ('F8', 'F9'))):
+for lab, d, dold, fams in (('2D, $n=64^2$', 'results_' + PFX + '_tg_m64.jsonl', 'm64_p*', ('F1', 'F2', 'F3', 'F4', 'F5')), ('3D, $n=16^3$', 'results_' + PFX + '_tg_m16_3d.jsonl', 'm16_3d', ('F8', 'F9'))):
     N, Lad = L(d), L('results_twogrid_ladder_%s.jsonl' % dold); K = sorted(k for k in set(N) & set(Lad) if k[0][:2] in fams)
     def get(k, r, w):
         if r in ('E', 'M'): return N[k]['rho' + r] if w == 'rho' else cy(N[k]['cyc' + r])

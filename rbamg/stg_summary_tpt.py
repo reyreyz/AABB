@@ -2,8 +2,9 @@
 Writes latex/data/stg_table.tex: per pair the multilevel cycles and work to 1e-8 (flowed / matched pyamg / pyamg as shipped) and the two-level
 factors (flowed / matched).  Non-convergence within the cycle cap is printed as a dash."""
 import json, numpy as np
-TG = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_tpt_tg_m64.jsonl')) if d['fam'][:2] in ('F6', 'F7')}
-ML = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_tpt_stg_m128.jsonl'))}
+import os; PFX = os.environ.get('RBPFX', 'tpt')   # 'thy': theory rerun, 'pair': exact pairing (RBPAIR=ff)
+TG = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_' + PFX + '_tg_m64.jsonl')) if d['fam'][:2] in ('F6', 'F7')}
+ML = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_' + PFX + '_stg_m128.jsonl'))}
 NAME = {'adv cfl1': r'advection, CFL 1', 'adv cfl4': r'advection, CFL 4', 'diff cfl1': r'diffusion, CFL 1', 'rgg': 'random geometric', 'delaunay': 'Delaunay'}
 ok = lambda r: r.get('its') is not None and r.get('rho', 9) < 1
 wu = lambda r: r['W'] * r['its'] if ok(r) else np.inf
