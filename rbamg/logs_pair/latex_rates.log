@@ -1,14 +1,14 @@
 exponents:
-  rspois {'oc': np.float64(0.03), 'wu': np.float64(0.03), 'setup': np.float64(1.17), 'cyc0': 5, 'cyc1': 5}
-  pwpois {'oc': np.float64(0.02), 'wu': np.float64(0.05), 'setup': np.float64(1.16), 'cyc0': 6, 'cyc1': 7}
-  rsrecirc {'oc': np.float64(0.05), 'wu': np.float64(0.26), 'setup': np.float64(1.22), 'cyc0': 5, 'cyc1': 11}
-  rsaniso {'oc': np.float64(0.17), 'wu': np.float64(0.14), 'setup': np.float64(1.39), 'cyc0': 7, 'cyc1': 8}
-  rsdheat {'oc': np.float64(0.02), 'wu': np.float64(0.13), 'setup': np.float64(1.23), 'cyc0': 5, 'cyc1': 8}
-  airchk {'oc': np.float64(0.08), 'wu': np.float64(0.17), 'setup': np.float64(1.27), 'cyc0': 11, 'cyc1': 17}
-  airaniso {'oc': np.float64(0.03), 'wu': np.float64(0.15), 'setup': np.float64(1.41), 'cyc0': 10, 'cyc1': 17}
-  saaniso {'oc': np.float64(0.01), 'wu': np.float64(0.21), 'setup': np.float64(1.23), 'cyc0': 9, 'cyc1': 21}
-  ualogn {'oc': np.float64(0.01), 'wu': np.float64(0.01), 'setup': np.float64(1.11), 'cyc0': 12, 'cyc1': 12}
-  pwrecirc {'oc': np.float64(0.03), 'wu': np.float64(0.12), 'setup': np.float64(1.14), 'cyc0': 7, 'cyc1': 10}
+  rspois {'oc': np.float64(0.03), 'wu': np.float64(0.03), 'setup': np.float64(1.08), 'cyc0': 5, 'cyc1': 5}
+  pwpois {'oc': np.float64(0.02), 'wu': np.float64(0.05), 'setup': np.float64(1.04), 'cyc0': 6, 'cyc1': 7}
+  rsrecirc {'oc': np.float64(0.05), 'wu': np.float64(0.26), 'setup': np.float64(1.15), 'cyc0': 5, 'cyc1': 11}
+  rsaniso {'oc': np.float64(0.17), 'wu': np.float64(0.14), 'setup': np.float64(1.35), 'cyc0': 7, 'cyc1': 8}
+  rsdheat {'oc': np.float64(0.02), 'wu': np.float64(0.13), 'setup': np.float64(1.18), 'cyc0': 5, 'cyc1': 8}
+  airchk {'oc': np.float64(0.08), 'wu': np.float64(0.17), 'setup': np.float64(1.08), 'cyc0': 11, 'cyc1': 17}
+  airaniso {'oc': np.float64(0.03), 'wu': np.float64(0.15), 'setup': np.float64(1.34), 'cyc0': 10, 'cyc1': 17}
+  saaniso {'oc': np.float64(0.01), 'wu': np.float64(0.21), 'setup': np.float64(1.26), 'cyc0': 9, 'cyc1': 21}
+  ualogn {'oc': np.float64(0.01), 'wu': np.float64(0.01), 'setup': np.float64(1.02), 'cyc0': 12, 'cyc1': 12}
+  pwrecirc {'oc': np.float64(0.03), 'wu': np.float64(0.12), 'setup': np.float64(1.11), 'cyc0': 7, 'cyc1': 10}
  rspois    32:5/6(52|43) 64:5/6(55|44) 128:5/6(58|44) 256:5/7(59|51)
  pwpois    32:6/44(56|292) 64:6/85(59|565) 128:6/168(60|1119) 256:7/200(71|1331)
  rsrecirc  32:5/200(53|2191) 64:5/200(61|2308) 128:7/200(90|2336) 256:11/200(155|2376)
@@ -33,9 +33,9 @@ idx meth rhoE rhoB rhoT wuE wuB wuT convE convB convT
 11 2 1 1 0.7522 1632.0 1632.0 543.2 0 0 1
 12 2 0.8153 0.8153 0.3339 639.2 639.2 129.0 1 1 1
 13 3 0.9327 0.9102 0.4544 1262.0 1047.4 136.3 0 1 1
-14 3 0.8791 0.839 0.2565 1186.4 678.3 117.7 1 1 1
+14 3 0.8791 0.8385 0.2565 1186.4 678.3 117.7 1 1 1
 15 3 1 1 0.9983 1571.3 1577.8 1944.1 0 0 0
-16 3 1 1 0.4485 1571.3 1571.4 294.9 0 0 1
+16 3 1 1 0.4485 1571.3 1571.3 294.9 0 0 1
 17 4 0.9902 0.9869 0.2565 1354.3 1359.2 117.7 0 0 1
 18 4 0.9529 0.9279 0.257 1354.3 1355.9 109.0 0 0 1
 19 4 0.9377 0.9184 0.1566 1354.3 1091.0 114.9 0 1 1
@@ -58,9 +58,9 @@ idx meth rhoE rhoB rhoT wuE wuB wuT convE convB convT
 11 ('F2 jump', 'checker c1e+06', 'AIR') tol 0.0 rho tw 0.752 M 2.16 E 2.16
 12 ('F2 jump', 'layers c1e+02', 'AIR') tol 0.005 rho tw 0.334 M 0.815 E 0.815
 13 ('F1 aniso', 'eps1e-02 th0.39', 'SA') tol 0.005 rho tw 0.454 M 0.91 E 0.933
-14 ('F2 jump', 'checker c1e+02', 'SA') tol 0.001 rho tw 0.256 M 0.839 E 0.879
+14 ('F2 jump', 'checker c1e+02', 'SA') tol 0.001 rho tw 0.256 M 0.838 E 0.879
 15 ('F2 jump', 'checker c1e+06', 'SA') tol 0.005 rho tw 0.998 M 1 E 1
-16 ('F3 convdiff', 'recirc eps1e-04', 'SA') tol 0.005 rho tw 0.448 M 475 E 3.12e+26
+16 ('F3 convdiff', 'recirc eps1e-04', 'SA') tol 0.005 rho tw 0.448 M 385 E 1.91e+25
 17 ('F2 jump', 'checker c1e+02', 'UA') tol 0.001 rho tw 0.256 M 0.987 E 0.99
 18 ('F2 jump', 'lognormal c1e+02', 'UA') tol 0.005 rho tw 0.257 M 0.928 E 0.953
 19 ('F3 convdiff', 'const eps1e+00', 'UA') tol 0.005 rho tw 0.157 M 0.918 E 0.938

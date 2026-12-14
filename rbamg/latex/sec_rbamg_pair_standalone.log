@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 19:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1163,7 +1163,7 @@ ed.
  ) 
 Here is how much of TeX's memory you used:
  33930 strings out of 476182
- 790468 string characters out of 5795594
+ 790467 string characters out of 5795594
  2045975 words of memory out of 5000000
  55325 multiletter control sequences out of 15000+600000
  602547 words of font info for 72 fonts, out of 8000000 for 9000
@@ -1182,7 +1182,7 @@ are/texmf/fonts/type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/
 lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texm
 f/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk1
 0.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on sec_rbamg_pair_standalone.pdf (5 pages, 364159 bytes).
+Output written on sec_rbamg_pair_standalone.pdf (5 pages, 364214 bytes).
 PDF statistics:
  161 PDF objects out of 1000 (max. 8388607)
  109 compressed objects within 2 object streams

@@ -1,4 +1,4 @@
-F6 spacetime pairs 18 V work wins vs matched 15 vs shipped 5 nonconv T/M/E 0 6 3 median ratio M/T (both conv) 1.56 geo 1.49 (12) two-level factor wins 14
+F6 spacetime pairs 18 V work wins vs matched 15 vs shipped 5 nonconv T/M/E 0 6 3 median ratio M/T (both conv) 1.56 geo 1.55 (12) two-level factor wins 14
 F7 graph pairs 12 V work wins vs matched 10 vs shipped 11 nonconv T/M/E 0 0 0 median ratio M/T (both conv) 1.70 geo 1.50 (12) two-level factor wins 9
 \begin{tabular}{@{}llrrrrrr@{}}\toprule
  & & \multicolumn{4}{c}{V-cycle, $n=128^2$} & \multicolumn{2}{c}{two-level factor, $n=64^2$}\\\cmidrule(lr){3-6}\cmidrule(lr){7-8}
@@ -18,7 +18,7 @@ advection, CFL 4 & RS & 5 & 70 & -- & 59 & 0.00 & 1.47\\
 diffusion, CFL 1 & RS & 6 & 111 & 214 & 100 & 0.00 & 0.24\\
  & RSd & 6 & 111 & 225 & 98 & 0.00 & 0.24\\
  & AIR & 17 & 195 & 198 & 198 & 0.00 & 0.00\\
- & SA & 7 & 94 & 301 & -- & 0.06 & 0.12\\
+ & SA & 7 & 94 & 478 & -- & 0.06 & 0.12\\
  & UA & 7 & 94 & -- & -- & 0.06 & 0.48\\
  & PW & 7 & 124 & 146 & 132 & 0.00 & 0.03\\
 \midrule

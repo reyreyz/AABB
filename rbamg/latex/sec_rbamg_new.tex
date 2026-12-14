@@ -147,6 +147,7 @@ twin is different) and then line-block Gauss--Seidel, where the blocks follow th
 is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of small banded
 solves; a chain block also contains the couplings between its non-consecutive points.
 
+\rbIfDone{ladder}{%
 \begin{table}[H]\centering\small
 \input{data_pair/ladder_table.tex}
 \caption{From the baseline to the flowed method, two-level with an exact coarse solve. ``All'': every problem--method pair;
@@ -156,7 +157,7 @@ twin sweeps~\eqref{eq:rb:twin} only, two before and two after the coarse correct
 $T_bT_f\,(I-PA_\sigma^{-1}RA)\,T_f^2$ on \textsc{pyamg}'s two-level hierarchy, with the shared relaxation $T$ of~\S\ref{sec:rb:Eprime}. The last two
 rows use the cycle of the method, two complement sweeps $T'_f$ before and the sweeps $T_f$ and $T_b$ on $A$ after (AIR: one complement sweep
 before and no sweep after), with the ideal and with the truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
-\end{table}
+\end{table}}{\rbPending{\refstepcounter{table}\label{tab:rb:ladder}Table~\thetable{} (rb:ladder): step \texttt{ladder} still running.}}
 
 \paragraph{Relaxation as used.} The transfers in use are truncated (\S\ref{sec:rb:sparse}): then $Q^{\top}AP\neq0$, the relaxation no
 longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. Sweeps on $A$ itself are therefore added
@@ -536,6 +537,7 @@ are relative to the nonzeros of $A$, so a flat (b) means total solve work propor
 % baseline does not converge, its work is counted at 200 cycles and the ratio is a lower bound.
 
 
+\rbIfDone{rates}{%
 \begin{figure}[H]\centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
@@ -558,7 +560,7 @@ are relative to the nonzeros of $A$, so a flat (b) means total solve work propor
 residual reduction of $10^{-8}$; methods that do not converge within 200 cycles are counted at 200 cycles. Baseline: the matched
 \textsc{pyamg} cycle ($T_bT_f\,C\,T_f^2$ with the shared $T$; AIR: \textsc{pyamg}'s default).
 Points below the dashed line favour the flowed method. Colour: $\mathcal C/\mathcal F$ (blue), AIR (orange), aggregation (aqua).}\label{fig:rb:rates}
-\end{figure}
+\end{figure}}{\rbPending{\refstepcounter{figure}\label{fig:rb:rates}Figure~\thefigure{} (rb:rates): step \texttt{rates} still running.}}
 
 \rbPending{\textbf{Error against work} ($n=256^2$, Fig.~\ref{fig:rb:hist}); waits for step \texttt{hist}.}
 % OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
@@ -628,12 +630,13 @@ two-level factor at $n=64^2$.\footnote{Scripts \texttt{rbamg/ml\_tpt\_run.py} (j
 \texttt{rbamg/stg\_summary\_tpt.py}, environment \texttt{RBPAIR=ff}; results in \texttt{rbamg/results\_pair\_stg\_m128.jsonl} and
 \texttt{rbamg/results\_pair\_tg\_m64.jsonl}.}
 
+\rbIfDone{stg}{%
 \begin{table}[H]\centering\small
 \input{data_pair/stg_table.tex}
 \caption{Space-time and graph problems. V-cycle: cycles of the flowed method and work units to $10^{-8}$ for the flowed method, matched
 \textsc{pyamg} ($T_bT_f\,C\,T_f^2$ with the shared $T$; AIR: \textsc{pyamg}'s default) and \textsc{pyamg} as shipped; a dash marks no convergence within 200 cycles.
 Two-level: convergence factor with an exact coarse solve, flowed method and matched \textsc{pyamg}.}\label{tab:rb:stg}
-\end{table}
+\end{table}}{\rbPending{\refstepcounter{table}\label{tab:rb:stg}Table~\thetable{} (rb:stg): step \texttt{stg} still running.}}
 
 \rbPending{\textbf{Graph Laplacians} and \textbf{Space-time} (Table~\ref{tab:rb:stg}). To be rewritten.}
 % OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
