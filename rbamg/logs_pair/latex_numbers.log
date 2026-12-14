@@ -16,28 +16,28 @@
   rbRatesRatioMedE 0.104
   rbRatesRatioGmE 0.128
   rbRatesWinsE 22
-  rbLadTwoN None
-  rbLadTwoHard None
-  rbLadTwoDivSp None
-  rbLadTwoMedE None
-  rbLadTwoMedM None
-  rbLadTwoMedid None
-  rbLadTwoMedsp None
-  rbLadTwoHardMedE None
-  rbLadTwoHardMedM None
-  rbLadTwoHardMedid None
-  rbLadTwoHardMedsp None
-  rbLadThreeN None
-  rbLadThreeHard None
-  rbLadThreeDivSp None
-  rbLadThreeMedE None
-  rbLadThreeMedM None
-  rbLadThreeMedid None
-  rbLadThreeMedsp None
-  rbLadThreeHardMedE None
-  rbLadThreeHardMedM None
-  rbLadThreeHardMedid None
-  rbLadThreeHardMedsp None
+  rbLadTwoN 144
+  rbLadTwoHard 82
+  rbLadTwoMedE 0.388
+  rbLadTwoHardMedE 0.717
+  rbLadTwoMedM 0.460
+  rbLadTwoHardMedM 0.691
+  rbLadTwoMedid 0.009
+  rbLadTwoHardMedid 0.061
+  rbLadTwoMedsp 0.039
+  rbLadTwoHardMedsp 0.137
+  rbLadTwoDivSp 0
+  rbLadThreeN 66
+  rbLadThreeHard 39
+  rbLadThreeMedE 0.432
+  rbLadThreeHardMedE 0.725
+  rbLadThreeMedM 0.393
+  rbLadThreeHardMedM 0.711
+  rbLadThreeMedid 0.050
+  rbLadThreeHardMedid 0.149
+  rbLadThreeMedsp 0.072
+  rbLadThreeHardMedsp 0.190
+  rbLadThreeDivSp 0
   rbStgSTN None
   rbStgSTWinsB None
   rbStgSTWinsE None

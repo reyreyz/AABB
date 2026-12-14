@@ -8,6 +8,7 @@ Same columns as rbamg_section_data.py, so the figures need no change (B now mean
 import json, numpy as np
 import os; PFX = os.environ.get('RBPFX', 'tpt')   # 'thy': theory rerun, 'pair': exact pairing (RBPAIR=ff)
 from rbamg_section_data_tags import TAG
+import os as _os; DATA = _os.environ.get('RBDATA') or ('latex/data_pair' if _os.environ.get('RBPFX') == 'pair' else 'latex/data')   # exact-pairing data kept apart
 CAP = 200; key = lambda o: (o['fam'], o['prob'], o['method'])
 conv = lambda s: bool(s.get('its')) and s['its'] < CAP and s.get('rho', 2) < 1
 its = lambda s: s['its'] if conv(s) else CAP
@@ -18,7 +19,7 @@ if DONE('scal'):
     ex = {}
     for k, tag in TAG.items():
         ms = sorted(m for (kk, m) in S_ if kk == k)
-        with open('latex/data/scal_%s.dat' % tag, 'w') as f:
+        with open(DATA + '/scal_%s.dat' % tag, 'w') as f:
             f.write('n cyc W oc wu setup cycB wuB convB\n')
             for m in ms:
                 t, b = S_[(k, m)]['tw'], S_[(k, m)]['M']; n = m * m
@@ -26,7 +27,7 @@ if DONE('scal'):
         n = np.array(ms, float) ** 2; S = [S_[(k, m)]['tw'] for m in ms]
         ex[tag] = dict(oc=fit(n, [s['oc'] for s in S]), wu=fit(n, [s['W'] * its(s) for s in S]), setup=fit(n, [s['setup'] for s in S]),
                        cyc0=its(S[0]), cyc1=its(S[-1]))
-    with open('latex/data/scal_fit.tex', 'w') as f:
+    with open(DATA + '/scal_fit.tex', 'w') as f:
         for tag, e in ex.items():
             for q, v in e.items(): f.write('\\expandafter\\def\\csname fit%s%s\\endcsname{%s}\n' % (tag, q, ('%.2f' % v) if isinstance(v, float) else v))
     print('exponents:'); [print(' ', t, {q: round(v, 2) for q, v in e.items()}) for t, e in ex.items()]
@@ -37,10 +38,10 @@ if DONE('rates'):
     B = {key(o): o for o in map(json.loads, open('results_' + PFX + '_m128.jsonl'))}
     ORD = ['RS', 'RSd', 'AIR', 'SA', 'UA', 'PW']
     keys = sorted(B, key=lambda k: (ORD.index(k[2]), k[0], k[1]))
-    with open('latex/data/rates.dat', 'w') as f:
+    with open(DATA + '/rates.dat', 'w') as f:
         f.write('idx meth rhoE rhoB rhoT wuE wuB wuT convE convB convT\n')
         for i, k in enumerate(keys, 1):
             e, b, t = B[k]['E'], B[k]['M'], B[k]['tw']; r = lambda s: min(max(s['rho'], 1e-4), 1.0)
             f.write('%d %d %.4g %.4g %.4g %.1f %.1f %.1f %d %d %d\n' % (i, ORD.index(k[2]), r(e), r(b), r(t), e['W'] * its(e), b['W'] * its(b), t['W'] * its(t), conv(e), conv(b), conv(t)))
-    print(open('latex/data/rates.dat').read())
+    print(open(DATA + '/rates.dat').read())
     for i, k in enumerate(keys, 1): print(i, k, 'tol', B[k]['tw']['auto']['tol'], 'rho tw %.3g M %.3g E %.3g' % (B[k]['tw']['rho'], B[k]['M']['rho'], B[k]['E']['rho']))

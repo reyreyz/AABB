@@ -11,6 +11,7 @@ import sys, os, json, time, numpy as np, scipy.sparse as sp
 assert os.environ.get('RBCYCLE') == 'tpt', 'set RBCYCLE=tpt'
 import ml_twin as MT, ml_twin_run as R
 import rbamg_section_data_tags as TG_
+import os as _os; DATA = _os.environ.get('RBDATA') or ('latex/data_pair' if _os.environ.get('RBPFX') == 'pair' else 'latex/data')   # exact-pairing data kept apart
 
 key = lambda o: (o['fam'], o['prob'], o['method'])
 
@@ -66,7 +67,7 @@ if __name__ == '__main__':
             L = max(len(v[0]) for v in out.values()); cols = []
             for q in ('tw', 'E', 'M'):
                 w, e = out[q]; cols += [np.r_[w, [np.nan] * (L - len(w))], np.r_[e, [np.nan] * (L - len(e))]]
-            with open('latex/data/hist_%s.dat' % tag, 'w') as f:
+            with open(DATA + '/hist_%s.dat' % tag, 'w') as f:
                 cyc = "T_b T_f C T'_f^2 (AIR: C T'_f); B = matched pyamg T_b T_f C T_f^2 (AIR: default)" if MT.TPT == 'theory' else "T' C T; B = matched pyamg (T C T)"
                 f.write("# %s %s %s n=%d; cycle %s; auto tol=%g\nwtw etw wE eE wB eB\n" % (meth, fam, name, A.shape[0], cyc, info['tol']))
                 for row in zip(*cols): f.write(' '.join('nan' if not np.isfinite(v) else '%.6g' % v for v in row) + '\n')

@@ -3,6 +3,7 @@ Writes latex/data/stg_table.tex: per pair the multilevel cycles and work to 1e-8
 factors (flowed / matched).  Non-convergence within the cycle cap is printed as a dash."""
 import json, numpy as np
 import os; PFX = os.environ.get('RBPFX', 'tpt')   # 'thy': theory rerun, 'pair': exact pairing (RBPAIR=ff)
+import os as _os; DATA = _os.environ.get('RBDATA') or ('latex/data_pair' if _os.environ.get('RBPFX') == 'pair' else 'latex/data')   # exact-pairing data kept apart
 TG = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_' + PFX + '_tg_m64.jsonl')) if d['fam'][:2] in ('F6', 'F7')}
 ML = {(d['fam'], d['prob'], d['method']): d for d in map(json.loads, open('results_' + PFX + '_stg_m128.jsonl'))}
 NAME = {'adv cfl1': r'advection, CFL 1', 'adv cfl4': r'advection, CFL 4', 'diff cfl1': r'diffusion, CFL 1', 'rgg': 'random geometric', 'delaunay': 'Delaunay'}
@@ -26,9 +27,9 @@ rows = rows[:-1]
 hdr = (r'\begin{tabular}{@{}llrrrrrr@{}}\toprule' '\n'
        r' & & \multicolumn{4}{c}{V-cycle, $n=128^2$} & \multicolumn{2}{c}{two-level factor, $n=64^2$}\\\cmidrule(lr){3-6}\cmidrule(lr){7-8}' '\n'
        r'problem & method & cycles & WU & WU matched & WU shipped & flowed & matched\\\midrule')
-open('latex/data/stg_table.tex', 'w').write(hdr + '\n' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}' + '\n')
+open(DATA + '/stg_table.tex', 'w').write(hdr + '\n' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}' + '\n')
 for fam, st in stats.items():
     r = np.array(st['rM'])
     print(fam, 'pairs', st['n'], 'V work wins vs matched', st['wM'], 'vs shipped', st['wE'], 'nonconv T/M/E', st['ncT'], st['ncM'], st['ncE'],
           'median ratio M/T (both conv) %.2f geo %.2f (%d)' % (np.median(r), np.exp(np.log(r).mean()), len(r)), 'two-level factor wins', st['tgw'])
-print(open('latex/data/stg_table.tex').read())
+print(open(DATA + '/stg_table.tex').read())

@@ -1,0 +1,12 @@
+\begin{tabular}{@{}l rrr rrr@{}}\toprule
+ & \multicolumn{3}{c}{2D, $n=64^2$, 144 pairs} & \multicolumn{3}{c}{3D, $n=16^3$, 66 pairs}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7} & \multicolumn{2}{c}{median factor} & cycles & \multicolumn{2}{c}{median factor} & cycles\\
+rung & all & hard & hard & all & hard & hard\\\midrule
+pyamg (as shipped) & 0.388 & 0.717 & 48 & 0.432 & 0.725 & 46\\
+matched pyamg ($T_bT_f\,C\,T_f^2$) & 0.460 & 0.691 & 44 & 0.393 & 0.711 & 43\\
+ideal transfers, twin of Jacobi ($\mathcal F$-relaxation) & 0.249 & 0.481 & 22 & 0.292 & 0.647 & 36\\
+ideal transfers, twin of Gauss--Seidel & 0.051 & 0.190 & 10 & 0.063 & 0.311 & 12\\
+ideal transfers, twin of line-block Gauss--Seidel & 0.002 & 0.038 & 6 & 0.022 & 0.144 & 8\\
+ideal transfers, $T_bT_f\,C\,T_f'^2$ & 0.009 & 0.061 & 6 & 0.050 & 0.149 & 10\\
+truncated transfers, $T_bT_f\,C\,T_f'^2$ & 0.039 & 0.137 & 9 & 0.072 & 0.190 & 10\\
+\bottomrule\end{tabular}

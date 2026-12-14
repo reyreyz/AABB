@@ -5,6 +5,7 @@ cycle (results_tpt_tg_*).  2D: families F1-F5 (space-time F6 and graph F7 are re
 Median factor over all pairs and over the hard pairs (pyamg as shipped >= 0.2), median cycles to 1e-8 over the hard pairs."""
 import json, glob, numpy as np
 import os; PFX = os.environ.get('RBPFX', 'tpt')   # 'thy': theory rerun, 'pair': exact pairing (RBPAIR=ff)
+import os as _os; DATA = _os.environ.get('RBDATA') or ('latex/data_pair' if _os.environ.get('RBPFX') == 'pair' else 'latex/data')   # exact-pairing data kept apart
 def L(p): return {(d['fam'], d['prob'], d['method']): d for f in glob.glob(p) for d in map(json.loads, open(f)) if 'err' not in d and 'errE' not in d}
 RUNG = [('E', 'pyamg (as shipped)'), ('M', r'matched pyamg ($T_f$, $C$, $T_b$)'), ('jac', r'ideal transfers, twin of Jacobi ($\mathcal F$-relaxation)'),
         ('pgs', r'ideal transfers, twin of Gauss--Seidel'), ('lgs', r'ideal transfers, twin of line-block Gauss--Seidel'),
@@ -33,4 +34,4 @@ for r, name in RUNG:
     c = [rows[i][3][r] for i in (0, 1)]
     T.append(name + ' & ' + ' & '.join('%.3f & %.3f & %s' % (x[0], x[1], fmt(x[3])) for x in c) + r'\\')
 T.append(r'\bottomrule\end{tabular}')
-open('latex/data/ladder_table.tex', 'w').write('\n'.join(T) + '\n'); print('\n'.join(T))
+open(DATA + '/ladder_table.tex', 'w').write('\n'.join(T) + '\n'); print('\n'.join(T))
