@@ -19,7 +19,7 @@
 \pgfplotsset{rbstyle/.style={width=6.4cm,height=4.6cm,tick label style={font=\scriptsize},label style={font=\small},
   title style={font=\small},grid=major,major grid style={draw=black!8},axis line style={draw=black!55},tick style={draw=black!55},
   every axis plot/.append style={line width=0.9pt,mark size=1.6pt},unbounded coords=jump,legend style={font=\scriptsize,draw=none,fill=none}}}
-
+\input{data_pair/scal_fit.tex}
 \providecommand{\vv}[1]{\boldsymbol{#1}}
 \newcommand{\fit}[2]{\csname fit#1#2\endcsname}
 
@@ -28,7 +28,7 @@
 \section*{Exact-pairing rerun of the experiments of \S\,rbamg: results only}
 Ours $T_bT_f\,C\,T_f'^2$, matched \textsc{pyamg} $T_bT_f\,C\,T_f^2$, with the same sweep $T$ on $A$: line-block Gauss--Seidel ordered
 $\mathcal F$ first, whose $\mathcal F$-lines are the lines of $A_Q=Q^{\top}AQ$, so that $\bar QT_fQ=\bar QT'_fQ=I-L_Q^{-1}A_Q$.
-AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 4 of 6 steps are done, the others are marked pending.
+AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 5 of 6 steps are done, the others are marked pending.
 The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it uses complement sweeps and the flow only, with no sweep on $A$.
 
 \begin{figure}[H]\centering
@@ -92,7 +92,39 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 \caption{Two-level size study: factor, cycles and work to $10^{-8}$ against $n$; solid ours $T_bT_f\,C\,T_f'^2$ (truncated), dashed matched $T_bT_f\,C\,T_f^2$ (same $T$).}\label{fig:rb:tg}\label{fig:rb:tg}
 \end{figure}
 
-\paragraph{Figure scaling (scal).} \textbf{Pending}: step \texttt{scal} still running or queued.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.7cm,vertical sep=1.55cm},rbstyle,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
+\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
+  legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{data_pair/scal_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{data_pair/scal_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{data_pair/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{data_pair/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{data_pair/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{data_pair/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{data_pair/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=x] table[x=n,y=cyc]{data_pair/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=+] table[x=n,y=cyc]{data_pair/scal_ualogn.dat}; \addlegendentry{UA lognormal}
+  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data_pair/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
+\nextgroupplot[ylabel={work units to $10^{-8}$},title={(b) solve work to $10^{-8}$},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data_pair/scal_\t.dat};}\tmp}
+\nextgroupplot[ylabel={operator complexity},title={(c) operator complexity},ymin=1,ymax=6.5]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{data_pair/scal_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ylabel={setup time / $n$ [ms]},title={(d) setup time per unknown}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=setup]{data_pair/scal_\t.dat};}\tmp}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbscal}
+\caption{Multilevel scaling, ten problems, $n=32^2,\dots,256^2$: (a) cycles, (b) work units to $10^{-8}$, (c) operator complexity, (d) setup time per unknown.}\label{fig:rb:scaling}\label{fig:rb:scaling}
+\end{figure}
 
 \paragraph{Figure hist (hist).} \textbf{Pending}: step \texttt{hist} still running or queued.
 
