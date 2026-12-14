@@ -1,7 +1,9 @@
-"""Bug check of the overnight configuration (env RBCYCLE=tpt, RBTPT=fb, RBAIRPOST=none): the executed cycles against the
+"""Bug check (env RBCYCLE=tpt, RBTPT=fb or theory, RBAIRPOST=none): the executed cycles against the
 propagators written from their definitions, as dense matrices on small problems (two levels, exact coarse solve).
-  ours    : E = T_b (I - P A_c^{-1} R A) T'_f      (AIR: E = (I - P A_c^{-1} R A) T'_f)
-  matched : E = T_b (I - P_E A_E^{-1} R_E A) T_f   (AIR: pyamg default, E = F F C Jacobi (I - P_E A_E^{-1} R_E A))
+  RBTPT=fb     ours    : E = T_b (I - P A_c^{-1} R A) T'_f          (AIR: E = (I - P A_c^{-1} R A) T'_f)
+               matched : E = T_b (I - P_E A_E^{-1} R_E A) T_f       (AIR: pyamg default, E = F F C Jacobi (I - P_E A_E^{-1} R_E A))
+  RBTPT=theory ours    : E = T_b T_f (I - P A_c^{-1} R A) T'_f^2   (AIR: as above)
+               matched : E = T_b T_f (I - P_E A_E^{-1} R_E A) T_f^2 (AIR: as above)
   T'_f = I - Q (D_B + L_B)^{-1} Q^T A on Q^T A Q,  T_f = I - (D_B + L_B)^{-1} A,  T_b = I - (D_B + U_B)^{-1} A
 (D_B, L_B, U_B: block parts of the line splitting, in line order).  Also: line solver 'f'/'b' against dense block triangles,
 and the work count W against a hand count."""
@@ -29,8 +31,9 @@ for fam, name, meth in [('F1 aniso', 'eps1e-04 th0.39', 'RS'), ('F3 convdiff', '
     T = MT.TwinML(A, meth, max_levels=2, local=True, afilt=0.0); lv = T.L[0]
     E = emap(T.cycle, n); P, Rr, Q = lv['P'].toarray(), lv['R'].toarray(), lv['Q'].toarray()
     Cc = I - P @ np.linalg.solve(Rr @ Ad @ P, Rr @ Ad)
-    Fq, _ = blocks(Q.T @ Ad @ Q); Tq = I - Q @ Fq @ Q.T @ Ad; _, Bb = blocks(A); Tb = I - Bb @ Ad
-    Eref = (Cc @ Tq) if meth == 'AIR' else (Tb @ Cc @ Tq)
+    Fq, _ = blocks(Q.T @ Ad @ Q); Tq = I - Q @ Fq @ Q.T @ Ad; Fa, Bb = blocks(A); Tb = I - Bb @ Ad; Tf = I - Fa @ Ad
+    THY = MT.TPT == 'theory'
+    Eref = (Cc @ Tq) if meth == 'AIR' else ((Tb @ Tf @ Cc @ Tq @ Tq) if THY else (Tb @ Cc @ Tq))
     e_ours = np.abs(E - Eref).max() / max(np.abs(Eref).max(), 1)
     # matched baseline, two levels
     ml = TG.ml_E(A, meth); ml, W = MT.ml_matched(A, meth, ml=ml); Em = emap(MT.pyamg_cycle(ml), n)
@@ -39,7 +42,7 @@ for fam, name, meth in [('F1 aniso', 'eps1e-04 th0.39', 'RS'), ('F3 convdiff', '
         Cm = ml.levels[0].splitting.astype(bool); D = np.diag(Ad); J = lambda rows: I - np.diag(np.where(rows, 1 / D, 0)) @ Ad
         Emref = J(Cm) @ J(~Cm) @ J(~Cm) @ CE
     else:
-        Ff, _ = blocks(A); Emref = Tb @ CE @ (I - Ff @ Ad)
+        Emref = (Tb @ Tf @ CE @ Tf @ Tf) if THY else (Tb @ CE @ Tf)
     e_m = np.abs(Em - Emref).max() / max(np.abs(Emref).max(), 1)
     # pre / post lists as configured
     cfg = (lv['pre'], lv['post'])

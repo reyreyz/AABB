@@ -43,7 +43,8 @@ def hist(cyc, A, W, xs, maxit=200, tol=1e-10):
 if __name__ == '__main__':
     job, part, nparts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     if job in ('scal', 'rates', 'stg'):
-        out = os.environ.get('RBOUT') or {'scal': 'results_tpt_scaling.jsonl', 'rates': 'results_tpt_m128.jsonl', 'stg': 'results_tpt_stg_m128.jsonl'}[job]
+        PFX = os.environ.get('RBPFX', 'tpt')     # 'thy' for the theory-consistent rerun (RBTPT=theory)
+        out = os.environ.get('RBOUT') or {'scal': 'results_%s_scaling.jsonl', 'rates': 'results_%s_m128.jsonl', 'stg': 'results_%s_stg_m128.jsonl'}[job] % PFX
         if job == 'scal': jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG]
         elif job == 'rates': jobs = [(key(o), 128) for o in map(json.loads, open('results_ml_twin_m128.jsonl'))]
         else: jobs = [((f, nm, meth), 128) for f in ('F6 spacetime', 'F7 graph') for nm in R.G[f] for meth in ('RS', 'RSd', 'AIR', 'SA', 'UA', 'PW')]
@@ -66,6 +67,7 @@ if __name__ == '__main__':
             for q in ('tw', 'E', 'M'):
                 w, e = out[q]; cols += [np.r_[w, [np.nan] * (L - len(w))], np.r_[e, [np.nan] * (L - len(e))]]
             with open('latex/data/hist_%s.dat' % tag, 'w') as f:
-                f.write("# %s %s %s n=%d; cycle T' C T; B = matched pyamg (T C T); auto tol=%g\nwtw etw wE eE wB eB\n" % (meth, fam, name, A.shape[0], info['tol']))
+                cyc = "T_b T_f C T'_f^2 (AIR: C T'_f); B = matched pyamg T_b T_f C T_f^2 (AIR: default)" if MT.TPT == 'theory' else "T' C T; B = matched pyamg (T C T)"
+                f.write("# %s %s %s n=%d; cycle %s; auto tol=%g\nwtw etw wE eE wB eB\n" % (meth, fam, name, A.shape[0], cyc, info['tol']))
                 for row in zip(*cols): f.write(' '.join('nan' if not np.isfinite(v) else '%.6g' % v for v in row) + '\n')
             print('hist', tag, 'tol', info['tol'], 'lens', [len(v[0]) for v in out.values()], flush=True)

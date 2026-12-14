@@ -26,6 +26,8 @@ import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, 
 # 'tpt' = one sweep per side (propagators, rightmost first; T, T' line-block GS on A, on Q^T A Q).  env RBTPT:
 #         'fb' (default): T_b C T'_f for RS, RSd, SA, UA, PW; AIR: env RBAIRPOST 'none' -> C T'_f, 'fc' -> fc_jacobi after T'_f.
 #         'analog': SPD T_b C T'_f, nonsymmetric T_b C T'_b, AIR T_C C T'_f.
+#         'theory': T_b T_f C T'_f^2 (two CR sweeps before, forward then backward sweep on A after); AIR: C T'_f.
+#                   Matched baseline: T_b T_f C T_f^2 on pyamg's hierarchy; AIR: pyamg's default.
 #         Matched baseline (ml_matched): pyamg's hierarchy with T_f C T_b; AIR: pyamg's default (no pre, F, F, C Jacobi after).
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
 CYCLE = os.environ.get('RBCYCLE', 'hybrid'); TPT = os.environ.get('RBTPT', 'fb'); AIRPOST = os.environ.get('RBAIRPOST', 'fc'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
@@ -273,6 +275,10 @@ class TwinML:
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
             if CYCLE == 'tpt':          # one sweep per side: the one-sweep analogs of the hybrid cycle (inner sweep before, outer after)
+                if TPT == 'theory':     # theory-consistent pre-smoothing: T_b T_f C T'_f^2 (two CR sweeps before, alternating sweeps on A after);
+                    if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], []                  # AIR: C T'_f (the talk's rule)
+                    else: lv['pre'], lv['post'] = [('q', 'f')] * 2, [('a', 'f'), ('a', 'b')]
+                    continue
                 if TPT == 'analog':     # per-type analogs: SPD T_b C T'_f, nonsymmetric T_b C T'_b, AIR T_C C T'_f
                     if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], [('C', 'f')]
                     elif lv['sym']: lv['pre'], lv['post'] = [('q', 'f')], [('a', 'b')]
@@ -454,6 +460,12 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
             Cm = lev.splitting.astype(bool); W += 2 * rn[~Cm].sum() + rn[Cm].sum()
         else:
             ap = line_solver(A_)
+            if TPT == 'theory':                  # matched to T_b T_f C T'_f^2: T_b T_f C T_f^2 on pyamg's hierarchy
+                def f(_, x, b, A_=A_, ap=ap):
+                    for _k in range(2): x += ap(b - A_ @ x, 'f')
+                def g(_, x, b, A_=A_, ap=ap):
+                    for d in ('f', 'b'): x += ap(b - A_ @ x, d)
+                lev.presmoother = f; lev.postsmoother = g; W += 4 * sweep_cost(A_, ap); continue
             def f(_, x, b, A_=A_, ap=ap): x += ap(b - A_ @ x, 'f')
             def g(_, x, b, A_=A_, ap=ap): x += ap(b - A_ @ x, 'b')
             lev.presmoother = f; lev.postsmoother = g; W += 2 * sweep_cost(A_, ap)

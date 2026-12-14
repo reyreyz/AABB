@@ -44,7 +44,8 @@ if __name__ == '__main__':
     if job == 'ladder':
         jobs = [(f, l, me, 16 if f.startswith(('F8', 'F9')) else 64) for f in PP.FAMILIES for l, g, kw in PP.FAMILIES[f] for me in TG.METHODS]
     else: jobs = [(f, l, me, m) for m in (32, 64, 128) for f, l, me in SCAL]
-    outf = lambda m: 'results_tpt_tg_scaling.jsonl' if job == 'scal' else ('results_tpt_tg_m16_3d.jsonl' if m == 16 else 'results_tpt_tg_m64.jsonl')
+    PFX = os.environ.get('RBPFX', 'tpt')     # 'thy' for the theory-consistent rerun (RBTPT=theory)
+    outf = lambda m: 'results_%s_tg_scaling.jsonl' % PFX if job == 'scal' else ('results_%s_tg_m16_3d.jsonl' % PFX if m == 16 else 'results_%s_tg_m64.jsonl' % PFX)
     done = set()
     for f_ in {outf(j[3]) for j in jobs}:
         if os.path.exists(f_): done |= {(d['fam'], d['prob'], d['method'], d['m']) for d in map(json.loads, open(f_))}
