@@ -136,8 +136,8 @@ This is the semi-Markovian propagator, here reached with the Markovian cycle bec
 spectral radius of the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$ to the power $k$, and it no longer depends on the transfers.
 
 \emph{Step 4: choosing $M_{\mathit{ff}}$.} The twin depends on the baseline's relaxation only through $M_{\mathit{ff}}$, a relaxation for the
-$n_f\times n_f$ matrix $Q^{\top}AQ$. Table~\ref{tab:rb:ladder} follows the steps on all 240 problem--method pairs, with two sweeps before and two
-after the coarse correction on every rung. The twin of Jacobi (the paper's F-relaxation) improves the median factor only modestly, and 16 (2D) and 11
+$n_f\times n_f$ matrix $Q^{\top}AQ$. Table~\ref{tab:rb:ladder} follows the steps on the 144 problem--method pairs in 2D and the 66 in 3D, with
+two twin sweeps before and two after the coarse correction on the rungs of steps 3 and 4. The twin of Jacobi (the paper's F-relaxation) improves the median factor only modestly, and 16 (2D) and 11
 (3D) pairs do not converge within 1000 cycles. The twin of Gauss--Seidel (ordered $\mathcal F$ first; \textsc{pyamg} sweeps in natural order, whose
 twin is different) and then line-block Gauss--Seidel, where the blocks follow the strong couplings of $Q^{\top}AQ$ that point sweeps cannot resolve
 (anisotropy, convection), give most of the gain, exactly as~\eqref{eq:rb:Ep} predicts. Lines are chains of mutually strong connections (a coupling
@@ -146,24 +146,22 @@ solves; a chain block also contains the couplings between its non-consecutive po
 
 \begin{table}[H]\centering\small
 \input{data/ladder_table.tex}
-\caption{From the baseline to the flowed method, one change per row, two-level with an exact coarse solve. ``All'': every problem--method pair (174
-in 2D, 66 in 3D); ``hard'': pyamg factor $\ge0.2$ (95 and 39 pairs). Cycles: measured median number to reduce the residual by $10^{-8}$ from a zero
-initial guess (random exact solution). Rows 2--4 use the complement of the baseline with the twin sweeps~\eqref{eq:rb:twin} only, so their factor is the CR factor.
-The final rule adds the $\sqrt{\text{diagonal}}$-weighted complement for symmetric aggregation and sweeps on $A$; with ideal transfers it
-improves aggregation and is worse than row~4 for the $\mathcal C/\mathcal F$ methods (\S\ref{sec:rb:Eprime}, ``Relaxation as used''); the last row uses the
+\caption{From the baseline to the flowed method, two-level with an exact coarse solve. ``All'': every problem--method pair;
+``hard'': factor of pyamg as shipped $\ge0.2$ (82 pairs in 2D, 39 in 3D). Cycles: measured median number to reduce the residual by $10^{-8}$ from a
+zero initial guess (random exact solution), non-convergence within 1000 cycles counted as infinite. Rows 3--5 use the ideal transfers with the
+twin sweeps~\eqref{eq:rb:twin} only, two before and two after the coarse correction, so their factor is the CR factor. The last two rows use the
+cycle of the method, one complement sweep $T'_f$ before and one sweep $T_b$ on $A$ after (AIR: no sweep after), with the ideal and with the
 truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
 \end{table}
 
-\paragraph{Relaxation as used.} Two changes adapt the twin to the method as used. For symmetric aggregation problems the functional of each aggregate is weighted
-by $\sqrt{\text{diagonal}}$; with ideal transfers this gives a smaller factor than the root complement on 30 of 45 such pairs in 2D and 20 of 27
-in 3D, but it is worse on nonsymmetric convection, which keeps the root complement. And the transfers are truncated (\S\ref{sec:rb:sparse}): then
-$Q^{\top}AP\neq0$, the relaxation no longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. Sweeps on
-$A$ itself are therefore added; they are not part of the twin. Sweeps projected along the truncated $P$, with $I-P\bar P$, are not used, because this oblique projector is not
-$A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: for the aggregation methods in 2D, replacing the complement sweeps by sweeps
-on $A$ is worse on 55 and better on 11 of 87 pairs (median factor $0.104\to0.160$). With ideal transfers the sweeps on $A$ help aggregation but not the $\mathcal C/\mathcal F$ methods. Median factor over the hard
-pairs, twin sweeps only $\to$ final rule: aggregation $0.116\to0.024$ in 2D and $0.303\to0.049$ in 3D (this step also brings the weighted
-complement); RS and RSd $0.004\to0.013$ and $0.032\to0.048$; AIR, whose final rule uses post-relaxation with a C-relaxation instead,
-$0.000\to0.020$ and $0.000\to0.011$. A sweep on $A$ is kept, after the coarse correction, because the transfers in use are truncated.
+\paragraph{Relaxation as used.} The transfers in use are truncated (\S\ref{sec:rb:sparse}): then $Q^{\top}AP\neq0$, the relaxation no
+longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. A sweep on $A$ itself is therefore added
+after the coarse correction; it is not part of the twin. Sweeps projected along the truncated $P$, with $I-P\bar P$, are not used, because this
+oblique projector is not $A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: the matched baseline of
+Table~\ref{tab:rb:ladder} uses them on both sides with the baseline transfers. To keep the cost of a cycle that of the baseline, the method uses
+one sweep on each side instead of the two twin sweeps on each side of rows 3--5. Its factor is then about $\rho(K)$ instead of $\rho(K)^4$:
+over the hard pairs the median rises from $0.038$ to $0.215$ in 2D and from $0.144$ to $0.277$ in 3D with the ideal transfers, and the truncation
+adds little ($0.277$ and $0.320$).
 The cycle has one sweep on each side of the coarse correction:
 \[
 E_{\mathrm{TG}}=T_b\,\bigl(I-P\,A_\sigma^{-1}RA\bigr)\,T'_f,\qquad T'_f=I-Q\,(D_B+L_B)^{-1}Q^{\top}A,\qquad T_b=I-(D_B+U_B)^{-1}A,
@@ -202,7 +200,9 @@ both places.
 After each step every column $p^i_\tau$ is truncated: outside the root rows, entries smaller than the drop tolerance times the column's largest
 magnitude are set to zero. Each row is then rescaled so that $P_\tau$ applied to $\bar P$ of the constant vector keeps its value before truncation.
 This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and, otherwise, its transpose is obtained by the same flow applied to
-$A^{\top}$, whose fixed point is $\widehat R^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}).
+$A^{\top}$, whose fixed point is $\widehat R^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}). The truncation rules are our own: only the column test, which drops the entries below a fraction of the column's largest
+magnitude, is that of \textsc{pyamg}'s \texttt{filter\_matrix\_columns}; the protection of the root rows, the row rescaling, the step counts and drop
+tolerances, and the path filter of the coarse operator below are not taken from \textsc{pyamg}.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{@{}llllp{6.4cm}@{}}\toprule
@@ -250,33 +250,44 @@ first acceptable hierarchy and can miss a less filtered one that needs fewer cyc
 
 \subsection{Multilevel extension}\label{sec:rb:ml}
 \subsubsection{Two-level method}\label{sec:rb:tg}
-Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve: the baseline is the
-\textsc{pyamg} hierarchy with two levels, and the flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
-Table~\ref{tab:rb:rule} and the relaxation described under ``Relaxation as used'' in~\S\ref{sec:rb:Eprime}. By step~3 of the derivation,
-with the ideal transfers and the twin sweeps alone the convergence factor is that of compatible relaxation on $Q^{\top}AQ$, independent of $n$
-whenever the line-block sweeps resolve the strong couplings of the complement. Step~3 does not apply to the truncated method compared here: its
-factor is not a CR factor and can grow with $n$. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its relaxation
-leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the baseline factor tends
-to 1 as $n$ grows. Over 174 problem--method pairs in 2D ($n=64^2$) and 66 in 3D ($n=16^3$), the flowed method has the smaller factor on 163 and 65
-pairs. Its median factor is $0.035$ in 2D, against $0.335$ for pyamg and $0.144$ for pyamg-best. Of the 11 losses against pyamg-best with a factor above
-$10^{-2}$ in 2D, seven come from the truncation alone (the ideal transfers win). On SA convection--diffusion ($\varepsilon=10^{-2}$) the ideal
-transfers lose as well ($0.060$ against $0.045$), and on grid-aligned anisotropy at $\varepsilon=10^{-4}$ under SA, UA and PW they tie ($0.0039$).
-The largest loss is grid-aligned anisotropy at $\varepsilon=10^{-2}$ under SA and UA ($0.32$ against $0.12$ and $0.15$). In 3D two of the three
-such losses come from the truncation and one is a tie.
+Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve. The baseline is
+the matched \textsc{pyamg} two-level method: \textsc{pyamg}'s hierarchy with two levels and one sweep $T_f$ before and one sweep $T_b$ after the
+coarse correction (AIR: \textsc{pyamg}'s default relaxation). The flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
+Table~\ref{tab:rb:rule} and the cycle $T_b\,(I-PA_\sigma^{-1}RA)\,T'_f$ of~\S\ref{sec:rb:Eprime}. By step~3 of the derivation, with the ideal
+transfers and the twin sweeps alone the convergence factor is that of compatible relaxation on $Q^{\top}AQ$, independent of $n$ whenever the
+line-block sweeps resolve the strong couplings of the complement. Step~3 does not apply to the truncated method compared here: its factor is not a
+CR factor and can grow with $n$. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its
+relaxation leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the
+baseline factor tends to 1 as $n$ grows.
 
-Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The pyamg factors grow towards 1, and between $32^2$ and $128^2$ its
-measured cycle counts grow from 12 to 27 on RS heat flux, from 8 to 34 on AIR anisotropy, from 75 to 191 on PW anisotropy and from 71 to 583 on
-RS recirculation; on the checkerboard SA does not reach $10^{-8}$ within 1000 cycles at any size. At $n=128^2$ the flowed factors are smaller by
-factors of 5 to 200, and the flowed method needs 4 to 190 times fewer cycles. The flowed factors are not independent of $n$: between $32^2$ and $128^2$ they grow from $5.1\cdot10^{-4}$ to $4.8\cdot10^{-3}$ on RS
-recirculation, from $0.054$ to $0.083$ on RS heat flux and from $0.12$ to $0.16$ on PW anisotropy, stay at $0.03$ on AIR anisotropy and vary between
-$0.11$ and $0.23$ on the checkerboard. They stay far enough below the baseline's that the cycle counts change little: the flowed method needs
-between 3 and 9 cycles, the count changes by at most one on four pairs
-over the whole range, and on the checkerboard it falls from 9 to 7. A flowed cycle costs more, 4.7--7.7 work units against 4.1--6.3 for pyamg, because its transfers and
-coarse operator are denser; both costs are nearly constant in $n$. The work to $10^{-8}$ therefore follows the cycle counts: for the flowed method it
-stays at 20, 46, 24, 49 and 45 work units at $n=128^2$ (within 25\% of its value at $32^2$), while for pyamg it grows from 33--434 to 141--3586.
-At $n=128^2$ the flowed method needs 3.4 (RS heat flux), 5.9 (AIR anisotropy), 23 (PW anisotropy) and 176 (RS recirculation) times less work,
-and the ratio grows with $n$; it is 1.4--23 at $n=32^2$. Over all 240 pairs, among those with a pyamg factor $\ge0.2$ the flowed method needs less
-measured work on 92 of 95 (2D) and 38 of 39 (3D), by a median factor of 3.4 and 2.8.
+Over the 144 problem--method pairs in 2D ($n=64^2$) and the 66 in 3D ($n=16^3$), the flowed method has the smaller factor on 122 and 64 pairs.
+Its median factor is $0.137$ in 2D, against $0.377$ for matched \textsc{pyamg} and $0.385$ for \textsc{pyamg} as shipped, and $0.128$ in 3D, against
+$0.401$ and $0.432$. It reaches $10^{-8}$ within 1000 cycles on every pair; matched \textsc{pyamg} does not on two pairs in 2D and two in 3D. The
+gain depends on the method: in 2D the median factor is $0.005$ against $0.200$ for RS and RSd, $10^{-4}$ against $0.10$ for AIR, $0.31$ against
+$0.71$ for UA and $0.26$ against $0.61$ for PW, but only $0.31$ against $0.38$ for SA. Of the 16 losses in 2D with a factor above $10^{-2}$, seven
+come from the truncation alone (the ideal transfers win). The other nine are lost with the ideal transfers as well: grid-aligned anisotropy at
+$\varepsilon=10^{-4}$ under RS, RSd, SA and UA ($0.13$--$0.14$ against $0.11$), constant wind at $\varepsilon=10^{-2}$ under SA ($0.31$ against $0.21$) and at
+$10^{-4}$ under SA, UA and PW ($0.02$ against $0.006$--$0.01$), and UA stagnation ($0.062$ against $0.057$). The largest losses, both from the truncation, are grid-aligned
+anisotropy at $\varepsilon=10^{-2}$ under SA and UA ($0.43$ against $0.31$ and $0.34$; ideal $0.20$) and PW on the checkerboard of contrast $10^6$
+($0.78$ against $0.61$; ideal $0.41$). In 3D the
+one such loss is AIR on helical convection ($0.074$ against $0.027$).
+
+A flowed cycle costs more, a median of 5.0 work units against 3.7 on the hard pairs, because its transfers and coarse operator are denser. Among the
+82 hard pairs in 2D (factor of \textsc{pyamg} as shipped $\ge0.2$) the flowed method needs less measured work to $10^{-8}$ on 68, by a median factor of
+2.2, and in 3D on 37 of 39, by 1.6. Over all pairs it needs less work on 110 of 144 and 60 of 66. Where it needs more work, it is mostly
+an aggregation method on convection or transport, where the flowed cycle costs 1.4--2 times more and the cycle counts are similar, or grid-aligned
+anisotropy.
+
+Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The matched \textsc{pyamg} factors grow towards 1, and between $32^2$ and
+$128^2$ its measured cycle counts grow from 15 to 31 on RS heat flux, from 9 to 45 on AIR anisotropy, from 68 to 258 on PW anisotropy and from 148
+to more than 1000 on RS recirculation (484 at $64^2$); on the checkerboard SA does not reach $10^{-8}$ within 1000 cycles at any size. The flowed
+factors are not independent of $n$: between $32^2$ and $128^2$ they grow from $0.033$ to $0.064$ on RS recirculation, from $0.21$ to $0.25$ on RS heat
+flux and from $0.22$ to $0.25$ on PW anisotropy, stay at $0.011$--$0.014$ on AIR anisotropy, and grow from $0.45$ to $0.64$ on the checkerboard. On the
+first four they stay far enough below the baseline's that the cycle counts change by at most one (5 to 12 cycles); on the checkerboard they grow
+from 21 to 49. A flowed cycle costs 3.7--5.4 work units, a matched \textsc{pyamg} cycle 3.5--4.3; both are nearly constant in $n$. The work to
+$10^{-8}$ therefore follows the cycle counts: for the flowed method it is 31, 60, 19 and 51 work units at $n=128^2$ on the first four pairs (within
+30\% of its value at $32^2$) and 245 on the checkerboard. At $n=128^2$ the flowed method needs 2.0 (RS heat flux), 9.8 (AIR anisotropy), 17 (PW
+anisotropy) and more than 130 (RS recirculation) times less work, and the ratio grows with $n$; it is 1.1--26 at $n=32^2$.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -305,11 +316,11 @@ measured work on 92 of 95 (2D) and 38 of 39 (3D), by a median factor of 3.4 and 
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbtg}
-\caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against pyamg as shipped (dashed). (a) Asymptotic
+\caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against matched pyamg ($T_f$, $C$, $T_b$; dashed). (a) Asymptotic
 convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
 solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000. (c) Work to $10^{-8}$: the measured cycles times the work per
-cycle in work units (sweeps, each counted as one, plus one residual plus the nonzeros of $P$, $R$ and $A_\sigma$ relative to those of $A$); the
-non-convergent SA runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+cycle in work units (multiply--adds of the sweeps, the residual, $P$, $R$ and $A_\sigma$ relative to the nonzeros of $A$); the
+non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 \end{figure}
 
 \subsubsection{Interpolation powers against sweeps}\label{sec:rb:budget}
@@ -359,7 +370,8 @@ factor 1.6 of the best. At $s+k=8$ the best split is $(2,6)$ or $(4,4)$. Putting
 factors of 5 (SA anisotropy) to $3\cdot10^4$ (SA constant wind).
 \item \textbf{Truncation.} The truncation adds a floor that does not depend on $k$: 0.033, 0.017 and 0.013 on the anisotropic and recirculating
 pairs. By $s=3$ the factor is within 1.5 of this floor. Beyond it, neither flow steps nor complement sweeps help. This is why the rule of Table~\ref{tab:rb:rule}
-uses two to four flow steps, and why sweeps on $A$ are added to act on the part of the error that leaves the range of $Q$.
+uses one to four flow steps. The floor comes from the part of the error that the truncated transfers leave outside the range of $Q$, where
+complement sweeps do not act; the sweep $T_b$ on $A$ after the coarse correction (\S\ref{sec:rb:Eprime}) is there for this part.
 \end{itemize}
 Two kinds of pair are not in the figure.
 \begin{itemize}
