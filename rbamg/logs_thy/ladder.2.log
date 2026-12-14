@@ -50,3 +50,6 @@ ladder jump3d 1e4 AIR 16 {'rhoE': 0.156, 'cycE': 10, 'rhoM': 0.156, 'cycM': 10, 
 ladder helical3d 1e-6 RS 16 {'rhoE': 0.0454, 'cycE': 6, 'rhoM': 0.0147, 'cycM': 5, 'rho_sp': 0.0027, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 1} 2s
 ladder helical3d 1e-6 UA 16 {'rhoE': 0.6781, 'cycE': 35, 'rhoM': 0.5438, 'cycM': 23, 'rho_sp': 0.0795, 'cyc_sp': 7, 'rho_id': 0.0977, 'cyc_id': 7} 5s
 ladder poisson3d AIR 16 {'rhoE': 0.0, 'cycE': 1, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d rot 1e-3 RS 16 {'rhoE': 0.5794, 'cycE': 29, 'rhoM': 0.4224, 'cycM': 19, 'rho_sp': 0.1975, 'cyc_sp': 10, 'rho_id': 0.0636, 'cyc_id': 6} 14s
+ladder aniso3d rot 1e-3 UA 16 {'rhoE': 0.7597, 'cycE': 56, 'rhoM': 0.5941, 'cycM': 30, 'rho_sp': 0.4293, 'cyc_sp': 19, 'rho_id': 0.4177, 'cyc_id': 17} 3s
+ladder aniso3d rot 1e-5 AIR 16 {'rhoE': 0.225, 'cycE': 12, 'rhoM': 0.225, 'cycM': 12, 'rho_sp': 0.1221, 'cyc_sp': 10, 'rho_id': 0.0874, 'cyc_id': 10} 6s

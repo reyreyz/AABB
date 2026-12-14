@@ -44,3 +44,6 @@ ladder delaunay RSd 64 {'rhoE': 0.3377, 'cycE': 14, 'rhoM': 0.2828, 'cycM': 12, 
 ladder delaunay PW 64 {'rhoE': 0.4786, 'cycE': 21, 'rhoM': 0.4161, 'cycM': 18, 'rho_sp': 0.0768, 'cyc_sp': 6, 'rho_id': 0.0976, 'cyc_id': 7} 7s
 ladder aniso3d z 1e-2 SA 16 {'rhoE': 0.7608, 'cycE': 55, 'rhoM': 0.7561, 'cycM': 54, 'rho_sp': 0.1916, 'cyc_sp': 9, 'rho_id': 0.2371, 'cyc_id': 11} 4s
 ladder aniso3d z 1e-4 RSd 16 {'rhoE': 0.0432, 'cycE': 6, 'rhoM': 0.029, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d z 1e-4 PW 16 {'rhoE': 0.4334, 'cycE': 19, 'rhoM': 0.4332, 'cycM': 19, 'rho_sp': 0.0214, 'cyc_sp': 5, 'rho_id': 0.015, 'cyc_id': 4} 8s
+ladder aniso3d yz 1e-3 SA 16 {'rhoE': 0.8428, 'cycE': 97, 'rhoM': 0.0, 'cycM': 2, 'rho_sp': 0.0001, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 5s
+ladder jump3d 1e4 RSd 16 {'rhoE': 0.05, 'cycE': 6, 'rhoM': 0.0206, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 1} 2s

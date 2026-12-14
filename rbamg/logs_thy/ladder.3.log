@@ -46,3 +46,7 @@ ladder aniso3d z 1e-2 PW 16 {'rhoE': 0.4303, 'cycE': 18, 'rhoM': 0.4303, 'cycM':
 ladder aniso3d z 1e-4 SA 16 {'rhoE': 0.8316, 'cycE': 81, 'rhoM': 0.8268, 'cycM': 80, 'rho_sp': 0.2038, 'cyc_sp': 10, 'rho_id': 0.2405, 'cyc_id': 11} 4s
 ladder aniso3d yz 1e-3 RSd 16 {'rhoE': 0.0449, 'cycE': 6, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 2s
 ladder aniso3d yz 1e-3 PW 16 {'rhoE': 0.6493, 'cycE': 38, 'rhoM': 0.0, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 3s
+ladder jump3d 1e4 SA 16 {'rhoE': 0.9959, 'cycE': None, 'rhoM': 0.9959, 'cycM': None, 'rho_sp': 0.211, 'cyc_sp': 11, 'rho_id': 0.2616, 'cyc_id': 11} 6s
+ladder helical3d 1e-6 RSd 16 {'rhoE': 0.0454, 'cycE': 6, 'rhoM': 0.0148, 'cycM': 5, 'rho_sp': 0.0027, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder helical3d 1e-6 PW 16 {'rhoE': 0.4253, 'cycE': 17, 'rhoM': 0.3775, 'cycM': 14, 'rho_sp': 0.0398, 'cyc_sp': 6, 'rho_id': 0.0468, 'cyc_id': 5} 8s
+ladder poisson3d SA 16 {'rhoE': 0.1669, 'cycE': 9, 'rhoM': 0.1476, 'cycM': 9, 'rho_sp': 0.101, 'cyc_sp': 7, 'rho_id': 0.1524, 'cyc_id': 8} 4s
