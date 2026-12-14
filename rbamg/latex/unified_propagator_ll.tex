@@ -2,6 +2,7 @@
 \usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
 \usepackage{amsmath,amssymb,lmodern}
 \usepackage[T1]{fontenc}
+\usepackage{array}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\vv}[1]{\boldsymbol{#1}}
 \newcommand{\Ah}{\widehat{A}}
@@ -497,4 +498,96 @@ at $N=k$, where the coarse matrix is nearly singular). The spectral radius is $0
 $0.049$, $0.032$, $7.6\cdot10^{-3}$ at $N=4,7,10$; and $1.1\cdot10^{-3}$, $4.1\cdot10^{-5}$, $4.1\cdot10^{-10}$ at $N=20,30,60$, against
 $\rho(\bar QTQ)^N=4.7\cdot10^{-4}$, $1.0\cdot10^{-5}$, $1.0\cdot10^{-10}$. Within each block of $k$ powers it is not monotone: it is
 $0.61$ at $N=5$. Script \texttt{rbamg/closure\_ladder\_check.py}.}
+\section{The unified propagator}
+All schemes of \S\S2--6 are obtained by assigning a role to every term of every sum, separately in the interpolation and in the coarse
+equation, and by choosing a number of sweeps. This section collects them in one formula.
+
+\paragraph{The terms.} Let $X$ stand for $I$ (the interpolation) or $C$ (the coarse equation), and let each equation have a depth
+\[
+N_X=J_Xk+r_X,\qquad J_X\ge0,\quad 1\le r_X\le k .
+\]
+By the argument leading to \eqref{eq:DeltaN}, the $\mathcal F$ components of the error satisfy, exactly and for every depth,
+\begin{equation}\label{eq:expN}
+\vv e^{(k)}_\phi=\sum_{m<N_X}(\bar QTQ)^m\bar QTP\,\vv e^{(k-1-\ell)}_\sigma
++\sum_{jk<N_X}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)+(\bar QTQ)^{N_X}\vv e^{(k-r_X)}_\phi ,
+\end{equation}
+with $\ell=m\bmod k$; for $N_X=k$ the memory terms are the $P^{(\ell)}$, $\ell=1,\dots,k$, and the last term is the compatible-relaxation
+term. Equation $X$ uses $\vv e^{(k)}=P\vv e^{(k)}_\sigma+Q\vv e^{(k)}_\phi$ with \eqref{eq:expN}: the interpolation gives the correction, and
+the coarse equation is $R\Ah\vv e^{(k)}=\widehat{\vv r}^{(k)}_\sigma$. The term $P\vv e^{(k)}_\sigma$ is always implicit. Every other term
+receives a role:
+\begin{itemize}
+\item memory term $m<N_X$: \emph{implicit} ($m\in\mathcal I_X$, evaluated with the current $\vv\epsilon^{(k)}_\sigma$ and entering the
+operator), \emph{lagged} ($m\in\mathcal L_X$, evaluated with $\bar P\vv\epsilon_{j-1}$ on the right-hand side), or \emph{dropped}
+($m\in\mathcal D_X$);
+\item closure term $j$ ($jk<N_X$): \emph{included} or \emph{dropped} ($j\in\mathcal D^{\mathrm{cl}}_X$); it is known data and enters only
+the right-hand side;
+\item remainder $(\bar QTQ)^{N_X}\vv e^{(k-r_X)}_\phi$: \emph{implicit} (closed with the current correction, as in \S3), \emph{lagged}
+(evaluated with $\bar Q\vv\epsilon_{j-1}$), or \emph{dropped}.
+\end{itemize}
+In every term the earlier values are shifted to the latest ones by \eqref{eq:shift}, and at the first step, $j=0$, the lagged terms are
+omitted.
+
+\paragraph{The operators.} For each $X$ put $S_X=Q(\bar QTQ)^{N_X}\bar Q$, $c_X=1$ if the remainder is implicit and $0$ otherwise, and
+\begin{equation}\label{eq:Uops}
+\begin{aligned}
+P_X&=P+Q\sum_{m\in\mathcal I_X}(\bar QTQ)^m\bar QTP,\\
+L_X&=Q\sum_{m\in\mathcal L_X}(\bar QTQ)^m\bar QTP\,\bar P+[S_X]_{\mathrm{lag}},\\
+L^0_X&=Q\sum_{m\in\mathcal L_X}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+[S_XT^{k-r_X}]_{\mathrm{lag}},\\
+D_X&=Q\sum_{m\in\mathcal D_X}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}\\
+&\quad+Q\sum_{j\in\mathcal D^{\mathrm{cl}}_X}(\bar QTQ)^{jk}\bar Q(I-T^k)+[S_XT^{k-r_X}]_{\mathrm{drop}},
+\end{aligned}
+\end{equation}
+where the bracketed terms are present only if the remainder has the role indicated. With the coarse correction
+$\Pi=P_I(R\Ah P_C)^{-1}R\Ah$, put
+\begin{equation}\label{eq:UF}
+\begin{aligned}
+F&=I-c_IS_I+c_C\,\Pi S_C,& N&=F^{-1}\bigl(L_I-\Pi L_C\bigr),\\
+B&=F^{-1}\bigl(D_I-\Pi D_C\bigr),& E_0&=B+F^{-1}\bigl(L^0_I-\Pi L^0_C\bigr).
+\end{aligned}
+\end{equation}
+
+\paragraph{The propagator.} By \eqref{eq:sameerr}, the error committed in each term is as follows:
+\begin{itemize}
+\item an implicit memory term contributes the current coarse error, multiplied by its operator;
+\item a lagged term contributes $L_X$ applied to the previous error $\vv e_{j-1}$;
+\item a dropped term contributes the full term, $D_X$;
+\item an implicit remainder contributes $S_X$ applied to the current error $\vv e_j$.
+\end{itemize}
+Subtracting the scheme from \eqref{eq:expN} in each equation and eliminating the coarse error as in \S2 and \S3 gives
+$F\vv e_j=(L_I-\Pi L_C)\vv e_{j-1}+(D_I-\Pi D_C)$, with $\vv e_0=E_0$. Hence, after $J$ sweeps,
+\begin{equation}\label{eq:Eunified}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=N^JE_0+\sum_{i=0}^{J-1}N^iB=E_\infty+N^J\bigl(E_0-E_\infty\bigr),\qquad E_\infty=(I-N)^{-1}B .\;}
+\end{equation}
+The formula requires $R\Ah P_C$ and $F$ to be invertible; $E_\infty$ also requires $1\notin\sigma(N)$. It vanishes after $J$ sweeps for
+every $P$, $Q$, $R$ and $T$ when nothing is dropped and nothing is lagged ($B=0$, $L_X=0$), and in the limit $J\to\infty$ when nothing is
+dropped and $\rho(N)<1$. The roles of the implicit and lagged terms affect only $F$ and $N$, i.e.\ the rate, while the dropped terms
+alone fix the limit.
+
+\paragraph{The parameters.} If, in each equation, the memory terms are taken in order, with the first $a_X$ implicit, the next $b_X$
+lagged and the remaining $N_X-a_X-b_X$ dropped, and the first $q_X$ closure terms included, then the method is fixed by the integers
+\[
+(a_I,b_I,N_I,q_I;\ a_C,b_C,N_C,q_C;\ J),
+\]
+together with the role of the remainder in each equation, i.e.\ one of three choices per equation. Arbitrary subsets in place of the first $a_X$ and the next $b_X$
+terms, and weights in place of $0$ and $1$ (\S2), enter \eqref{eq:Uops} in the same way. The schemes of the earlier sections are:\footnote{Script \texttt{rbamg/unified\_propagator\_general\_check.py}. For 60 random configurations in each of two examples (random sets of
+roles, depths $N_X\le8$ chosen independently in the two equations, random closure terms, all three roles of the remainder, $J\le3$),
+\eqref{eq:Eunified} agrees with the scheme run from the iterates to $1.7\cdot10^{-11}$ (relative) for a random basis and to
+$9\cdot10^{-16}$ for a near-identity basis with $R=P^T$. It reproduces \eqref{eq:Ediscarded} to $2\cdot10^{-13}$ and \eqref{eq:EN} to
+$10^{-11}$.}
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+scheme & $N_X$ & memory terms & remainder & $J$\\\hline
+Markovian & $k$ & all dropped & dropped & $0$\\
+non-Markovian & $k$ & all implicit & dropped & $0$\\
+semi-Markovian & $k$ & $I$: implicit; $C$: dropped & dropped & $0$\\
+truncated memory \eqref{eq:E} & $k$ & implicit or dropped & dropped & $0$\\
+closure \eqref{eq:Eclosed}, \eqref{eq:Ediscarded} & $k$ & implicit or dropped & implicit or dropped & $0$\\
+closure sweeps \eqref{eq:EJ} & $k$ & implicit or dropped & lagged & $J$\\
+lagged terms \eqref{eq:Elag} & $k$ & implicit, lagged or dropped & lagged or dropped & $J$\\
+truncated series \eqref{eq:Eseries} & $N_X$ & implicit or dropped & dropped & $0$\\
+power ladder \eqref{eq:EN} & $N$ & all implicit, closure included & dropped & $0$\\
+complete scheme & any & implicit or lagged & implicit or lagged & $\infty$ if lagged\\
+\end{tabular}
+\end{center}
 \end{document}

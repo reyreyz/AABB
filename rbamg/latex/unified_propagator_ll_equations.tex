@@ -2,6 +2,7 @@
 \usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
 \usepackage{amsmath,amssymb,lmodern}
 \usepackage[T1]{fontenc}
+\usepackage{array}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\vv}[1]{\boldsymbol{#1}}
 \newcommand{\Ah}{\widehat{A}}
@@ -263,4 +264,73 @@ N=Jk+r,\qquad J\ge0,\quad 1\le r\le k
 \begin{equation}\label{eq:EN}
 \boxed{\;\vv e^{(k)}_{\mathrm{TG}}[N]=\Bigl(I-P_N\bigl(R\Ah P_N\bigr)^{-1}R\Ah\Bigr)\,Q(\bar QTQ)^N\bar Q\,T^{k-r}.\;}
 \end{equation}
+
+\section{The unified propagator}
+
+
+\paragraph{The terms.}
+
+
+\[
+N_X=J_Xk+r_X,\qquad J_X\ge0,\quad 1\le r_X\le k .
+\]
+
+\begin{equation}\label{eq:expN}
+\vv e^{(k)}_\phi=\sum_{m<N_X}(\bar QTQ)^m\bar QTP\,\vv e^{(k-1-\ell)}_\sigma
++\sum_{jk<N_X}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)+(\bar QTQ)^{N_X}\vv e^{(k-r_X)}_\phi ,
+\end{equation}
+
+
+\paragraph{The operators.}
+
+
+\begin{equation}\label{eq:Uops}
+\begin{aligned}
+P_X&=P+Q\sum_{m\in\mathcal I_X}(\bar QTQ)^m\bar QTP,\\
+L_X&=Q\sum_{m\in\mathcal L_X}(\bar QTQ)^m\bar QTP\,\bar P+[S_X]_{\mathrm{lag}},\\
+L^0_X&=Q\sum_{m\in\mathcal L_X}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+[S_XT^{k-r_X}]_{\mathrm{lag}},\\
+D_X&=Q\sum_{m\in\mathcal D_X}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}\\
+&\quad+Q\sum_{j\in\mathcal D^{\mathrm{cl}}_X}(\bar QTQ)^{jk}\bar Q(I-T^k)+[S_XT^{k-r_X}]_{\mathrm{drop}},
+\end{aligned}
+\end{equation}
+
+\begin{equation}\label{eq:UF}
+\begin{aligned}
+F&=I-c_IS_I+c_C\,\Pi S_C,& N&=F^{-1}\bigl(L_I-\Pi L_C\bigr),\\
+B&=F^{-1}\bigl(D_I-\Pi D_C\bigr),& E_0&=B+F^{-1}\bigl(L^0_I-\Pi L^0_C\bigr).
+\end{aligned}
+\end{equation}
+
+
+\paragraph{The propagator.}
+
+
+\begin{equation}\label{eq:Eunified}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=N^JE_0+\sum_{i=0}^{J-1}N^iB=E_\infty+N^J\bigl(E_0-E_\infty\bigr),\qquad E_\infty=(I-N)^{-1}B .\;}
+\end{equation}
+
+
+\paragraph{The parameters.}
+
+
+\[
+(a_I,b_I,N_I,q_I;\ a_C,b_C,N_C,q_C;\ J),
+\]
+
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+scheme & $N_X$ & memory terms & remainder & $J$\\\hline
+Markovian & $k$ & all dropped & dropped & $0$\\
+non-Markovian & $k$ & all implicit & dropped & $0$\\
+semi-Markovian & $k$ & $I$: implicit; $C$: dropped & dropped & $0$\\
+truncated memory \eqref{eq:E} & $k$ & implicit or dropped & dropped & $0$\\
+closure \eqref{eq:Eclosed}, \eqref{eq:Ediscarded} & $k$ & implicit or dropped & implicit or dropped & $0$\\
+closure sweeps \eqref{eq:EJ} & $k$ & implicit or dropped & lagged & $J$\\
+lagged terms \eqref{eq:Elag} & $k$ & implicit, lagged or dropped & lagged or dropped & $J$\\
+truncated series \eqref{eq:Eseries} & $N_X$ & implicit or dropped & dropped & $0$\\
+power ladder \eqref{eq:EN} & $N$ & all implicit, closure included & dropped & $0$\\
+complete scheme & any & implicit or lagged & implicit or lagged & $\infty$ if lagged\\
+\end{tabular}
+\end{center}
 \end{document}
