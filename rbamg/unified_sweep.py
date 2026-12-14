@@ -86,26 +86,46 @@ def configs(k):
     }
 
 
-def run(m=9, ks=(1, 2, 3)):
+def depth(c):
+    """Number of powers of Qbar T Q that equation c applies to a vector (Horner): 0 if it uses only P e_sig."""
+    used = [m + 1 for m, ro in enumerate(c['mem']) if ro != 'drop']
+    if c['cr'] == 'lag' or any(c['clos']): used.append(c['N'])
+    return max(used, default=0)
+
+
+def work(cI, cC, k, J):
+    """Fine-level work units per cycle: k sweeps + 1 residual, and per pass (J+1 passes) one WU per power of
+    Qbar T Q applied in each equation plus one for the correction; coarse solve not counted. None if the CR
+    remainder is implicit (needs a fine-size coupled solve)."""
+    if cI['cr'] == 'impl' or cC['cr'] == 'impl':
+        return None
+    return k + 1 + (J + 1) * (depth(cI) + depth(cC)) + J
+
+
+def run(m=9, ks=(1, 2, 3), Rmodes=('PT',)):
     out = []
     for pname, As in problems(m).items():
         A = As.toarray(); n = A.shape[0]
         for k in ks:
             P, Q, Pb, Qb = basis(As, k)
-            for sname, M in smoothers(A).items():
+            for Rmode in Rmodes:
+              Rm = P.T if Rmode == 'PT' else Pb
+              for sname, M in smoothers(A).items():
                 Mi = np.linalg.inv(M); Ah = Mi @ A; T = np.eye(n) - Ah
-                d = dict(n=n, nc=P.shape[1], k=k, A=A, Mi=Mi, Ah=Ah, T=T, P=P, Q=Q, Pb=Pb, Qb=Qb, R=P.T)
+                d = dict(n=n, nc=P.shape[1], k=k, A=A, Mi=Mi, Ah=Ah, T=T, P=P, Q=Q, Pb=Pb, Qb=Qb, R=Rm)
                 K = Qb @ T @ Q
-                row = dict(problem=pname, k=k, smoother=sname, n=n, nc=P.shape[1], rhoT=rho(T), rhoTk=rho(mp(T, k)),
+                row = dict(problem=pname, k=k, smoother=sname, R=Rmode, n=n, nc=P.shape[1], rhoT=rho(T), rhoTk=rho(mp(T, k)),
                            rhoK=rho(K), rhoKk=rho(mp(K, k)))
                 for cname, (cI, cC, kind) in configs(k).items():
                     try:
                         if kind == 'direct':
                             E = formula(d, cI, cC, 0)[0]; row[cname] = rho(E)
+                            row['W:' + cname] = work(cI, cC, k, 0)
                         else:
                             E1, Nm, B, E0 = formula(d, cI, cC, 1); E3 = formula(d, cI, cC, 3)[0]
                             Einf = np.linalg.solve(np.eye(n) - Nm, B)
-                            row[cname] = dict(rhoN=rho(Nm), E1=rho(E1), E3=rho(E3), Einf=rho(Einf))
+                            row[cname] = dict(rhoN=rho(Nm), E0=rho(E0), E1=rho(E1), E3=rho(E3), Einf=rho(Einf),
+                                              W0=work(cI, cC, k, 0), W1=work(cI, cC, k, 1), W3=work(cI, cC, k, 3))
                     except np.linalg.LinAlgError:
                         row[cname] = None
                 out.append(row)
@@ -115,4 +135,5 @@ def run(m=9, ks=(1, 2, 3)):
 
 if __name__ == '__main__':
     m = int(sys.argv[1]) if len(sys.argv) > 1 else 9
-    run(m)
+    Rmodes = tuple(sys.argv[2].split(',')) if len(sys.argv) > 2 else ('PT',)
+    run(m, Rmodes=Rmodes)
