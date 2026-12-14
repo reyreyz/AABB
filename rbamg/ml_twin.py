@@ -31,15 +31,17 @@ import os, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, pyamg, 
 #         Matched baseline (ml_matched): pyamg's hierarchy with T_f C T_b; AIR: pyamg's default (no pre, F, F, C Jacobi after).
 # env RBFMODE: coarse filter mode used by twin_auto ('path' as before, or 'galerkin').
 CYCLE = os.environ.get('RBCYCLE', 'hybrid'); TPT = os.environ.get('RBTPT', 'fb'); AIRPOST = os.environ.get('RBAIRPOST', 'fc'); FMODE_AUTO = os.environ.get('RBFMODE', 'path')
+PAIR = os.environ.get('RBPAIR', '')   # 'ff': T on A ordered F first with the F-lines of A_Q (paired_solver), ours and matched
 import twogrid as TG, twogrid_blk as TB, emap_q as EQ
 warnings.filterwarnings('ignore')
 csr = sp.csr_matrix
 
 
 # ------------------------------------------------------------------ line-block GS helpers
-def line_solver(M, theta=0.5, cap=128):
-    """returns apply(r, d): block-lower ('f') / block-upper ('b') solve of the strength-line splitting of M"""
-    M = csr(M); lab = TB.strong_labels(M, theta, cap); perm = np.argsort(lab, kind='stable')
+def line_solver(M, theta=0.5, cap=128, lab=None):
+    """returns apply(r, d): block-lower ('f') / block-upper ('b') solve of the strength-line splitting of M
+    (lab given: these line labels, blocks ordered by label, instead of the strength lines of M)"""
+    M = csr(M); lab = TB.strong_labels(M, theta, cap) if lab is None else np.asarray(lab); perm = np.argsort(lab, kind='stable')
     _, LB, UB = EQ.block_parts(M[perm][:, perm], lab[perm])
     ll = spla.splu(sp.csc_matrix(LB), permc_spec='NATURAL'); lu = spla.splu(sp.csc_matrix(UB), permc_spec='NATURAL')
     def apply(r, d):
@@ -52,6 +54,20 @@ def line_solver(M, theta=0.5, cap=128):
     apply.cost_eff = M.nnz - D.nnz + fd.L.nnz + fd.U.nnz - n
     apply.diag_nnz = D.nnz
     return apply
+
+
+def paired_solver(A, Q, theta=0.5, cap=128):
+    """line-block GS on A paired exactly with the complement sweep on A_Q = Q^T A Q (RBPAIR=ff).  Q has one nonzero per
+    column (unit vectors, possibly scaled), at the F rows.  Order F first, the F-lines are the strength lines of A_Q (the
+    lines of line_solver(A_Q)), the C-lines are those of A_cc.  M = block-lower part of A in this order is block lower
+    triangular in [F; C], so Q^T M^{-1} = L_Q^{-1} Q^T (up to the diagonal scaling of Q) and
+        Qbar T_f Q = I - L_Q^{-1} A_Q,
+    the CR operator of T'_f = I - Q L_Q^{-1} Q^T A: T'_f is the twin of this T_f."""
+    A = csr(A); n = A.shape[0]; Qc = sp.csc_matrix(Q); assert np.all(np.diff(Qc.indptr) == 1)
+    F = Qc.indices; C = np.setdiff1d(np.arange(n), F)
+    labF = TB.strong_labels(csr(Q.T @ A @ Q), theta, cap); lab = np.empty(n, int); lab[F] = labF
+    if len(C): lab[C] = TB.strong_labels(A[C][:, C], theta, cap) + labF.max() + 1
+    return line_solver(A, theta, cap, lab=lab)
 
 
 def sweep_cost(A, ap, Q=None, rows=None):
@@ -269,7 +285,7 @@ class TwinML:
             A = Ac; B = lv['Bc'] if lv['Bc'] is not None else np.ones(A.shape[0])
         self.Acoarse = A; self.lu = spla.splu(sp.csc_matrix(A))
         for lv in self.L:                                          # smoothers
-            A_ = lv['A']; lv['sa'] = line_solver(A_); lv['sq'] = line_solver(lv['AQ'])
+            A_ = lv['A']; lv['sa'] = paired_solver(A_, lv['Q']) if PAIR == 'ff' else line_solver(A_); lv['sq'] = line_solver(lv['AQ'])
             if meth == 'AIR':
                 C = lv['C']; lv['sc'] = line_solver(A_[C][:, C]); lv['pre'] = []; lv['post'] = [('q', 'f'), ('q', 'f'), ('C', 'f')]
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
@@ -449,6 +465,12 @@ def measure(cyc, A, it=120, tol=1e-8, maxit=200, seed=1):
     return rho, its
 
 
+def level_Q(A_, meth, lev):
+    """Q of one pyamg level (unit vectors at its F points / non-root points), as complement_B builds it"""
+    class _V: levels = [lev]
+    return complement_B(csr(A_), meth, _V, np.ones(A_.shape[0]))[0]
+
+
 def ml_matched(A, meth, max_coarse=50, ml=None):
     """matched baseline for CYCLE 'tpt': pyamg's own hierarchy with T_f before and T_b after the coarse correction,
     T = one line-block GS sweep on A, forward / backward (RS, RSd, SA, UA, PW); AIR: pyamg's default (no pre, fc_jacobi after).
@@ -459,7 +481,7 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
         if meth == 'AIR':
             Cm = lev.splitting.astype(bool); W += 2 * rn[~Cm].sum() + rn[Cm].sum()
         else:
-            ap = line_solver(A_)
+            ap = paired_solver(A_, level_Q(A_, meth, lev)) if PAIR == 'ff' else line_solver(A_)
             if TPT == 'theory':                  # matched to T_b T_f C T'_f^2: T_b T_f C T_f^2 on pyamg's hierarchy
                 def f(_, x, b, A_=A_, ap=ap):
                     for _k in range(2): x += ap(b - A_ @ x, 'f')

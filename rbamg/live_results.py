@@ -3,6 +3,8 @@ Writes rbamg/live/results_live.html: one section per step, with status, the numb
 usage: python live_results.py"""
 import json, os, glob, math, html, statistics as st, datetime
 import numpy as np
+PFX = os.environ.get('RBPFX', 'thy'); OUT = 'live/results_live.html' if PFX == 'thy' else 'live/results_live_%s.html' % PFX
+TITLE = 'Theory rerun results' if PFX == 'thy' else 'Exact-pairing rerun results'
 from rbamg_section_data_tags import TAG
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 CAP = 200; key = lambda o: (o['fam'], o['prob'], o['method'])
@@ -27,7 +29,7 @@ def name(fam, prob):
     elif f == 'F7': p = 'graph ' + p
     elif f in ('F8', 'F9'): p = '3D ' + p
     return p
-done = lambda s: os.path.exists('logs_thy/%s.done' % s)
+done = lambda s: os.path.exists('logs_'+PFX+'/%s.done' % s)
 def status(step, n, N):
     if done(step): return '<span class="st ok">done</span>'
     if n == 0: return '<span class="st q">queued</span>'
@@ -37,7 +39,7 @@ cyc = lambda s: '%d' % s['its'] if conv(s) else '&gt;200'
 S = []   # sections
 
 # ---------------------------------------------------------------- 1. rates (24 pairs, 128^2)
-R = L('results_thy_m128.jsonl'); R = [d for d in R if 'err' not in d.get('tw', {})]
+R = L('results_'+PFX+'_m128.jsonl'); R = [d for d in R if 'err' not in d.get('tw', {})]
 body = ''
 if R:
     rt = [min(d['tw']['rho'], 1) for d in R]; rm = [min(d['M']['rho'], 1) for d in R]; re_ = [min(d['E']['rho'], 1) for d in R]
@@ -61,8 +63,8 @@ if R:
 S.append(('rates', 'V-cycle convergence factor and work, 24 promoted pairs, n = 128²', status('rates', len(R), 24), body))
 
 # ---------------------------------------------------------------- 2. two-level ladder (rho only)
-N2 = {key(d): d for d in L('results_thy_tg_m64.jsonl') if 'err' not in d and 'errE' not in d}
-N3 = {key(d): d for d in L('results_thy_tg_m16_3d.jsonl') if 'err' not in d and 'errE' not in d}
+N2 = {key(d): d for d in L('results_'+PFX+'_tg_m64.jsonl') if 'err' not in d and 'errE' not in d}
+N3 = {key(d): d for d in L('results_'+PFX+'_tg_m16_3d.jsonl') if 'err' not in d and 'errE' not in d}
 OLD2 = {key(d): d for d in L('results_twogrid_ladder_m64_p*.jsonl')}; OLD3 = {key(d): d for d in L('results_twogrid_ladder_m16_3d.jsonl')}
 RUNG = [('E', 'pyamg (as shipped)'), ('M', 'matched pyamg (T_b T_f C T_f²)'), ('jac', 'ideal transfers, twin of Jacobi (F-relaxation)'),
         ('pgs', 'ideal transfers, twin of Gauss–Seidel'), ('lgs', 'ideal transfers, twin of line-block Gauss–Seidel'),
@@ -93,7 +95,7 @@ if n2 or n3:
 S.append(('ladder', 'Two-level ladder: median spectral radius, 2D and 3D', status('ladder', len(N2) + len(N3), 240), body))
 
 # ---------------------------------------------------------------- 3. space-time and graph
-G = {key(d): d for d in L('results_thy_stg_m128.jsonl')}
+G = {key(d): d for d in L('results_'+PFX+'_stg_m128.jsonl')}
 body = ''
 if G:
     rows = ''
@@ -108,7 +110,7 @@ if G:
 S.append(('stg', 'Space-time and graph problems: V-cycle at 128², two-level ρ at 64²', status('stg', len(G), 30), body))
 
 # ---------------------------------------------------------------- 4. two-level size study (rho vs n)
-Z = L('results_thy_tg_scaling.jsonl'); body = ''
+Z = L('results_'+PFX+'_tg_scaling.jsonl'); body = ''
 if Z:
     by = {}
     for d in Z: by.setdefault((d['fam'], d['prob'], d['method']), {})[d['m']] = d
@@ -121,7 +123,7 @@ if Z:
 S.append(('tgscal', 'Two-level size study: spectral radius against n', status('tgscal', len(Z), 15), body))
 
 # ---------------------------------------------------------------- 5. scaling 32^2 .. 256^2
-C = {(key(d), d['m']): d for d in L('results_thy_scaling.jsonl') if 'err' not in d.get('tw', {})}; body = ''
+C = {(key(d), d['m']): d for d in L('results_'+PFX+'_scaling.jsonl') if 'err' not in d.get('tw', {})}; body = ''
 if C:
     rows = ''; fits = []
     for k, tag in TAG.items():
@@ -160,7 +162,7 @@ ndone = sum(done(s) for s, *_ in S)
 now = datetime.datetime.now().strftime('%H:%M')
 nav = ''.join('<a href="#%s">%s %s</a>' % (s, '●' if done(s) else '○', s) for s, *_ in S)
 secs = ''.join('<section id="%s" class="band"><div class="hd"><h2>%s</h2>%s</div>%s</section>' % (s, html.escape(t), stt, b or '<p class="note">No results yet.</p>') for s, t, stt, b in S)
-page = '''<title>Theory rerun results</title>
+page = '''<title>@TITLE@</title>
 <meta name="claude:search" content="Live results page for a rerun of the numerical experiments of an algebraic multigrid paper section. Shows, step by step as computations finish, convergence factors, work units, two-level spectral radii and scaling exponents in tables, with LaTeX snippets to paste. Plain report layout with status markers per step.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -202,9 +204,9 @@ pre{overflow-x:auto;background:light-dark(#f4f4f4,#1a1a1a);padding:10px;font-siz
 summary{cursor:pointer;font-size:15px;margin:8px 0}
 @media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}}
 </style>
-<header class="band"><h1>Theory rerun results</h1>
+<header class="band"><h1>@TITLE@</h1>
 <p class="sub">Ours: T_b T_f C T′_f² (AIR: C T′_f) · matched pyamg: T_b T_f C T_f² (AIR: pyamg default) · @ND@ of @NS@ steps done · updated @NOW@ UTC</p>
 <nav>@NAV@</nav></header>
 @SECS@
 '''.replace('@ND@', str(ndone)).replace('@NS@', str(len(S))).replace('@NOW@', now).replace('@NAV@', nav).replace('@SECS@', secs)
-os.makedirs('live', exist_ok=True); open('live/results_live.html', 'w').write(page); print('written', ndone, 'of', len(S), 'steps done')
+os.makedirs('live', exist_ok=True); open(OUT, 'w').write(page.replace('@TITLE@', TITLE)); print('written', ndone, 'of', len(S), 'steps done')
