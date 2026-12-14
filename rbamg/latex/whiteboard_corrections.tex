@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Ah}{\widehat{A}}
+\newcommand{\CR}{Q(\bar QTQ)^k\bar Q}
+\newcommand{\Tc}{\mathcal T}
+\title{Corrections to the whiteboard derivation of the two-level propagator}
+\author{}\date{14 December 2026}
+\begin{document}\maketitle
+
+\noindent
+\textbf{Summary.} The expansion, the shift relations, the coarse equation and the telescoping on the board are correct. The one false
+step is the conjecture
+\[
+\Tc_\sigma\overset{?}{=}\CR
+\]
+for the bracket $\Tc_\sigma$ of the boxed propagator. In fact $\Tc_\sigma=\CR+P'\bar PT^k$ (\S3). The extra term lies in the range of
+$P'$ and is removed by the coarse correction, so the propagator is still the non-Markovian one (\S4). Three smaller slips are listed in
+\S6. Below, $T_\phi$ and $T_\sigma$ denote the numbers of memory terms kept in the interpolation and in the coarse equation, and the
+bracket that the board also calls $T_\sigma$ is written $\Tc_{T_\sigma}$.
+
+\section{The relations used (all correct on the board)}
+With $\vv e^{(j)}=T^j\vv e^{(0)}$, $\vv e^{(j)}_\sigma=\bar P\vv e^{(j)}$, $\vv e^{(j)}_\phi=\bar Q\vv e^{(j)}$:
+\begin{align}
+T^k&=P\bar PT^k+Q\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\bar P\,T^{k-\ell-1}+\CR, \label{eq:id}\\
+\vv e^{(k-\ell-1)}_\sigma&=\vv e^{(k)}_\sigma-\bar P\bigl(T^k-T^{k-\ell-1}\bigr)\vv e^{(0)}, \label{eq:shift}\\
+\vv e^{(k)}_\phi&=\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\,\vv e^{(k-\ell-1)}_\sigma+(\bar QTQ)^k\bar Q\vv e^{(0)}, \label{eq:interp}\\
+R\Ah\sum_{\ell=0}^{k}P^{(\ell)}\vv e^{(k-\ell)}_\sigma&=\widehat{\vv r}^{(k)}_\sigma-R\Ah\,\CR\,\vv e^{(0)},\qquad
+\widehat{\vv r}^{(k)}_\sigma=R\Ah T^k\vv e^{(0)}. \label{eq:coarse}
+\end{align}
+In \eqref{eq:coarse}, $P^{(0)}=P$ and $P^{(\ell)}=Q(\bar QTQ)^{\ell-1}\bar QTP$ for $\ell\ge1$.
+
+\section{The scheme and its propagator (the box, corrected)}
+For $m=0,\dots,k$ write
+\[
+P_m=P+Q\sum_{\ell=0}^{m-1}(\bar QTQ)^\ell\bar QTP,\qquad
+\Tc_m=T^k+Q\sum_{\ell=0}^{m-1}(\bar QTQ)^\ell\bar QTP\bar P\bigl(T^k-T^{k-\ell-1}\bigr),
+\]
+so that $P_k=P'$. The scheme keeps $T_\sigma$ memory terms in the coarse equation and drops the compatible-relaxation term. With
+\eqref{eq:shift} its coarse equation is
+$R\Ah P_{T_\sigma}\vv\epsilon^{(k)}_\sigma=R\Ah\,\Tc_{T_\sigma}\vv e^{(0)}$. It keeps $T_\phi$ terms in the interpolation:
+$\vv\epsilon^{(k)}=P_{T_\phi}\vv\epsilon^{(k)}_\sigma-(\Tc_{T_\phi}-T^k)\vv e^{(0)}$. Hence, with $A_\sigma=R\Ah P_{T_\sigma}$,
+\begin{equation}\label{eq:box}
+\boxed{\;E=\Tc_{T_\phi}-P_{T_\phi}A_\sigma^{-1}R\Ah\,\Tc_{T_\sigma}.\;}
+\end{equation}
+This is the board's box with two corrections. The upper limits are $T_\phi-1$ outside the coarse correction and $T_\sigma-1$ inside it, not $k-1$
+in both. The last term is $+Q\bigl[\sum(\bar QTQ)^\ell\bar QTP\bar P(\cdots)\bigr]$, with one $Q$ and not two. The relation on the board for
+$T_\phi>T_\sigma$,
+\[
+\Tc_{T_\phi}=\Tc_{T_\sigma}+Q\sum_{\ell=T_\sigma}^{T_\phi-1}(\bar QTQ)^\ell\bar QTP\bar P(T^k-T^{k-\ell-1}),
+\]
+is correct.
+
+\section{What the bracket really is (the error)}
+Split the sum in $\Tc_m$ into its $T^k$ part and its $T^{k-\ell-1}$ part:
+\begin{align*}
+Q\sum_{\ell=0}^{m-1}(\bar QTQ)^\ell\bar QTP\bar PT^k&=(P_m-P)\bar PT^k,\\
+-Q\sum_{\ell=0}^{m-1}(\bar QTQ)^\ell\bar QTP\bar PT^{k-\ell-1}&\overset{\eqref{eq:id}}{=}-\bigl(T^k-P\bar PT^k-\CR\bigr)+D_m ,
+\end{align*}
+where
+\[
+D_m=Q\sum_{\ell=m}^{k-1}(\bar QTQ)^\ell\bar QTP\bar PT^{k-\ell-1}
+\]
+collects the memory terms that are discarded. Adding $T^k$ and both parts gives
+\begin{equation}\label{eq:T}
+\boxed{\;\Tc_m=\CR+P_m\bar PT^k+D_m .\;}
+\end{equation}
+For $m=k$ nothing is discarded, $D_k=0$, and
+\[
+\Tc_k=\CR+P'\bar PT^k\neq\CR .
+\]
+\emph{This is the error on the board:} $\Tc_\sigma\overset{?}{=}\CR$ omits $P'\bar PT^k$.
+
+The telescoping on the board, which uses $P\bar P=I-Q\bar Q$, is correct. It gives
+\[
+\Tc_k-T^k=Q\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QT^{k+1}-Q\sum_{\ell=1}^{k}(\bar QTQ)^\ell\bar QT^k-Q\bar QT^k+\CR .
+\]
+The first three terms do not cancel, because the power of $T$ is fixed ($k+1$ or $k$) while the power of $\bar QTQ$ runs. Together with
+$T^k$ they add up to exactly the missing term:
+\[
+T^k-Q\bar QT^k+Q\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bigl[\bar QT^{k+1}-(\bar QTQ)\bar QT^k\bigr]
+=P\bar PT^k+Q\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP\bar PT^k=P'\bar PT^k .
+\]
+
+\section{Why the propagator is nevertheless correct}
+Substitute \eqref{eq:T} into \eqref{eq:box}. Since $A_\sigma=R\Ah P_{T_\sigma}$, the terms $P_{T_\phi}\bar PT^k$ cancel:
+\[
+P_{T_\phi}\bar PT^k-P_{T_\phi}A_\sigma^{-1}R\Ah P_{T_\sigma}\bar PT^k=0 .
+\]
+Therefore
+\begin{equation}\label{eq:E}
+\boxed{\;E=D_{T_\phi}+\CR-P_{T_\phi}A_\sigma^{-1}R\Ah\bigl(D_{T_\sigma}+\CR\bigr).\;}
+\end{equation}
+This is the propagator of truncated memory: the discarded terms, outside and inside the coarse correction. Special cases:
+\begin{itemize}
+\item $T_\phi=T_\sigma=k$: $D=0$ and $E=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)\CR$, the non-Markovian propagator. The term $P'\bar PT^k$ is
+in the range of $P'$, and $I-P'(R\Ah P')^{-1}R\Ah$ annihilates it.
+\item $T_\phi=T_\sigma=0$: $D_0+\CR=T^k-P\bar PT^k$, and $E=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k$, the Markovian propagator. The board's
+``$E_{TG}=E_{TG}$'' is correct.
+\item $T_\phi\neq T_\sigma$: the cancellation of $P\bar PT^k$ terms in \eqref{eq:E} still holds, because it uses only $A_\sigma=R\Ah P_{T_\sigma}$.
+The propagator, however, is not of the form $(I-\text{coarse correction})\cdot X$ for a single $X$.
+\end{itemize}
+
+\section{Numerical check}
+Script \texttt{rbamg/whiteboard\_check.py}: nonsymmetric $A$, $n=12$, $n_c=4$, $k=3$, Gauss--Seidel $T$, random $P$, $Q$, $R$.
+\begin{center}
+\begin{tabular}{lc}
+quantity & max.\ entry\\\hline
+$\Tc_k-\CR$ & $1.4\cdot10^{-2}$ (not zero)\\
+$\Tc_k-\CR-P'\bar PT^k$ & $1\cdot10^{-17}$\\
+telescoped form $-$ memory sum & $1\cdot10^{-17}$\\
+$(I-P'A_\sigma^{-1}R\Ah)(\Tc_k-\CR)$ & $2\cdot10^{-17}$\\
+\eqref{eq:box} $-$ \eqref{eq:E}, $(T_\phi,T_\sigma)=(0,0),(3,3),(2,1),(1,3),(3,0)$ & $\le4\cdot10^{-17}$\\
+scheme from the iterates $-$ \eqref{eq:E}, same cases & $\le3\cdot10^{-15}$
+\end{tabular}
+\end{center}
+
+\section{Smaller slips}
+\begin{enumerate}
+\item In the box, $+Q\bigl[\sum Q(\bar QTQ)^\ell\cdots\bigr]$ has one $Q$ too many.
+\item $P^{(\ell)}$ appears as $(\bar QTQ)^\ell\bar QTP$ (lower left) and as $(\bar QTQ)^{\ell-1}\bar QTP$ (bottom). In
+$\sum_{\ell=0}^{k}P^{(\ell)}\bar P(T^k-T^{k-\ell})$ it must be
+$P^{(\ell)}=Q(\bar QTQ)^{\ell-1}\bar QTP$, with a leading $Q$ and the power $\ell-1$.
+Equivalently, keep the power $\ell$ and use $\bar P(T^k-T^{k-\ell-1})$ with $\ell=0,\dots,k-1$, as in the interpolation.
+\item In the faded line on the right, the compatible-relaxation term appears with a plus sign. In \eqref{eq:coarse} it is
+$-R\Ah\,\CR\,\vv e^{(0)}$ on the right-hand side, and $+R\Ah\,\CR\,\vv e^{(0)}$ only after it is moved to the left. That part of the board is
+hard to read; check the sign there.
+\end{enumerate}
+\end{document}
