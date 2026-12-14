@@ -77,7 +77,7 @@ All commands run from `rbamg/`. The machine has 4 cores, and heavy jobs must use
 ## 4. Do NOT
 
 - Do not touch `latex/data/` or `latex/sec_rbamg_standalone.pdf`. They are the old version and must stay as they are, restored to commit 46e5734. The exact-pairing data lives only in `latex/data_pair/`.
-- Do not rewrite the text of `sec_rbamg.tex`; the author is writing it.
+- Do not edit `sec_rbamg.tex`. If the user asks you to write the new results into LaTeX, follow `rbamg/HANDOFF_writing_style.md`: new files `sec_rbamg_new.tex` and `sec_rbamg_new_standalone.tex`, in the paper's style.
 - Do not run extra studies: no ‖E^p‖ curves, no power-ladder or expansion-term studies, no other cycle variants. Only the six steps above.
 - Do not run `run_theory_all.sh` or `run_theory_rest.sh`. Those were the previous (non-paired) theory run, `results_thy_*`.
 - `logs_cmp/results_tg_symtwin_m64.jsonl` is an abandoned partial test. Do not use it.
