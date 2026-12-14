@@ -20,10 +20,10 @@ if DONE('scal'):
     for k, tag in TAG.items():
         ms = sorted(m for (kk, m) in S_ if kk == k)
         with open(DATA + '/scal_%s.dat' % tag, 'w') as f:
-            f.write('n cyc W oc wu setup cycB wuB convB\n')
+            f.write('n cyc W oc wu setup cycB wuB convB ocB\n')
             for m in ms:
                 t, b = S_[(k, m)]['tw'], S_[(k, m)]['M']; n = m * m
-                f.write('%d %d %.3f %.3f %.2f %.4f %d %.2f %d\n' % (n, its(t), t['W'], t['oc'], t['W'] * its(t), t['setup'] / n * 1e3, its(b), b['W'] * its(b), conv(b)))
+                f.write('%d %d %.3f %.3f %.2f %.4f %d %.2f %d %.3f\n' % (n, its(t), t['W'], t['oc'], t['W'] * its(t), t['setup'] / n * 1e3, its(b), b['W'] * its(b), conv(b), b['oc']))
         n = np.array(ms, float) ** 2; S = [S_[(k, m)]['tw'] for m in ms]
         ex[tag] = dict(oc=fit(n, [s['oc'] for s in S]), wu=fit(n, [s['W'] * its(s) for s in S]), setup=fit(n, [s['setup'] for s in S]),
                        cyc0=its(S[0]), cyc1=its(S[-1]))
