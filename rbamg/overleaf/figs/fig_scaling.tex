@@ -4,24 +4,24 @@
   xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
 \nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
   legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
-  \addplot[cInk,mark=*] table[x=n,y=cyc]{data/scal_rspois.dat}; \addlegendentry{RS Poisson}
-  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{data/scal_pwpois.dat}; \addlegendentry{PW Poisson}
-  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{data/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
-  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{data/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
-  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{data/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
-  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{data/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
-  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{data/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
-  \addplot[cGreen,mark=x] table[x=n,y=cyc]{data/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
-  \addplot[cViolet,mark=+] table[x=n,y=cyc]{data/scal_ualogn.dat}; \addlegendentry{UA lognormal}
-  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{Plot data/extra files/scal_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{Plot data/extra files/scal_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{Plot data/extra files/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{Plot data/extra files/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{Plot data/extra files/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{Plot data/extra files/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{Plot data/extra files/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=x] table[x=n,y=cyc]{Plot data/extra files/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=+] table[x=n,y=cyc]{Plot data/extra files/scal_ualogn.dat}; \addlegendentry{UA lognormal}
+  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{Plot data/extra files/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
 \nextgroupplot[ylabel={operator complexity},title={(b) operator complexity},ymin=1,ymax=6.5]
   \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
     airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{data/scal_\t.dat};}\tmp}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{Plot data/extra files/scal_\t.dat};}\tmp}
 \nextgroupplot[ylabel={work units to $10^{-8}$},title={(c) solve work to $10^{-8}$},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
   \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
     airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data/scal_\t.dat};}\tmp}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{Plot data/extra files/scal_\t.dat};}\tmp}
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbscal}
