@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -987,7 +987,50 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 197.
 
-[4] [5] [6] (./data/budget_fig.tex
+[4] [5]
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 346: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+PGFPlots: reading {data_pair/tg_rsrecirc.dat}
+PGFPlots: reading {data_pair/tg_rsheat.dat}
+PGFPlots: reading {data_pair/tg_airaniso.dat}
+PGFPlots: reading {data_pair/tg_sachk.dat}
+PGFPlots: reading {data_pair/tg_pwaniso.dat}
+ [6] (./data/budget_fig.tex
 Package pgfplots info on input line 10: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 
@@ -1158,7 +1201,7 @@ PGFPlots: reading {data/budget_sachk.dat}
 PGFPlots: reading {data/budget_sarecirc.dat}
 PGFPlots: reading {data/budget_saconst.dat}
 PGFPlots: reading {data/budget_satransp.dat}
-) [7]
+) [7] [8]
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
@@ -1169,7 +1212,8 @@ ode=log unsupported (yet).
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data_pair/rates.dat}
- [8] (./data_pair/stg_table.tex) [9]) [10] (./sec_rbamg_new_standalone.aux)
+ [9] (./data_pair/stg_table.tex)) [10] [11]
+(./sec_rbamg_new_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1179,13 +1223,13 @@ d.
 (rerunfilecheck)             Checksum: EFE2B79FEBE2DE59874F81F25DBA59C4;2093.
  ) 
 Here is how much of TeX's memory you used:
- 33966 strings out of 476182
- 790869 string characters out of 5795594
- 1994975 words of memory out of 5000000
- 55324 multiletter control sequences out of 15000+600000
+ 33997 strings out of 476182
+ 791525 string characters out of 5795594
+ 2002975 words of memory out of 5000000
+ 55343 multiletter control sequences out of 15000+600000
  689840 words of font info for 112 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 102i,19n,107p,9999b,2578s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,19n,107p,9999b,2577s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
@@ -1208,10 +1252,10 @@ xmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmt
 t10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt8.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmtt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/symbols/msbm10.pfb>
-Output written on sec_rbamg_new_standalone.pdf (10 pages, 574858 bytes).
+Output written on sec_rbamg_new_standalone.pdf (11 pages, 584762 bytes).
 PDF statistics:
- 384 PDF objects out of 1000 (max. 8388607)
- 293 compressed objects within 3 object streams
- 50 named destinations out of 1000 (max. 500000)
+ 389 PDF objects out of 1000 (max. 8388607)
+ 297 compressed objects within 3 object streams
+ 52 named destinations out of 1000 (max. 500000)
  101 words of extra memory for PDF output out of 10000 (max. 10000000)
 
