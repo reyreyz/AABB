@@ -279,6 +279,43 @@ $(I-\Pi)P'\bar PT^k$ are below $3\cdot10^{-14}$. In this example compatible rela
 non-Markovian factor is $0.45$ and the complete scheme is exact; with all memory terms and the closure in the interpolation only, or in the
 coarse equation only, the spectral radius is $1.02$ and $0.98$.}
 
+\paragraph{From dropping to closing the compatible-relaxation term.} Between the two extremes, discarding the term $\CR$ and closing it,
+lies a family of schemes with an index. Let the retained memory terms be fixed, the same closure index be used in both places, and write
+\begin{equation}\label{eq:BM}
+B=D_I-\Pi D_C\big|_{c_I=c_C=1},\qquad M=(I-\Pi)\,\CR ,
+\end{equation}
+so that $B$ collects the discarded memory terms and $M$ is the non-Markovian propagator of the retained ones (with all memory terms retained,
+$B=0$ and $M$ is the propagator of \S4).
+
+\emph{A continuous index.} Formula \eqref{eq:Ediscarded} holds for any numbers $c_I$ and $c_C$, since nothing in its derivation uses that
+they are $0$ or $1$. Retaining the closure with weight $\theta$ in both places, $c_I=c_C=\theta$, gives
+\begin{equation}\label{eq:Etheta}
+\vv e^{(k)}_{\mathrm{TG}}(\theta)=\bigl[I-\theta M\bigr]^{-1}\bigl(B+(1-\theta)M\bigr),
+\end{equation}
+which is \eqref{eq:E} at $\theta=0$ and \eqref{eq:Eclosed} at $\theta=1$. With all memory terms retained it is
+$(1-\theta)[I-\theta M]^{-1}M$, whose eigenvalues are $(1-\theta)\mu/(1-\theta\mu)$ for the eigenvalues $\mu$ of $M$; they pass from $\mu$ to
+$0$ as $\theta$ goes from $0$ to $1$.
+
+\emph{A discrete index.} Instead of solving for $\vv\epsilon^{(0)}_\phi$ implicitly, the closure may be applied $J$ times by substitution. At
+$J=0$ the term $\CR$ is discarded; at step $j\ge1$ the scheme is solved again with $\vv\epsilon^{(0)}_\phi$ in that term taken from the
+previous correction, $\vv\epsilon^{(0)}_\phi=\bar Q\vv\epsilon^{(k)}_{j-1}+\vv x^{(k)}_\phi-\vv x^{(0)}_\phi$. By \eqref{eq:sameerr} the
+error committed in the closure at step $j$ is $\bar Q$ times the error of step $j-1$, and the elimination of \S2 gives the recursion
+$\vv e_{j}=B+M\vv e_{j-1}$, $\vv e_0=B+M$. Hence
+\begin{equation}\label{eq:EJ}
+\vv e^{(k)}_{\mathrm{TG}}[J]=\sum_{j=0}^{J}M^jB+M^{J+1}=\vv e^{(k)}_{\mathrm{TG}}[\infty]+M^{J+1}\bigl(I-\vv e^{(k)}_{\mathrm{TG}}[\infty]\bigr),
+\end{equation}
+where $\vv e^{(k)}_{\mathrm{TG}}[\infty]=(I-M)^{-1}B$ is \eqref{eq:Eclosed}. Each step costs one more coarse solve with the same coarse matrix
+and no further relaxation. The index $J$ is the number of terms of the Neumann series of the first factor of \eqref{eq:Eclosed} that are kept;
+the sequence converges to the closed scheme if and only if $\rho(M)<1$, at the rate $\rho(M)$. With all memory terms retained,
+$\vv e^{(k)}_{\mathrm{TG}}[J]=M^{J+1}$: $J$ closure steps give the non-Markovian propagator to the power $J+1$, and $J=\infty$ the complete
+scheme. The implicit closure $\theta=1$ reaches zero whenever $1$ is not an eigenvalue of $M$, also when $\rho(M)>1$ and the substitutions
+diverge.\footnote{Both \eqref{eq:Etheta} and \eqref{eq:EJ} agree with an implementation from the iterates to within $10^{-12}$ (relative)
+in the example of the previous footnote (script \texttt{rbamg/closure\_index\_check.py}). With all memory terms retained, $\rho(M)=21$: the
+substitutions diverge, while $\rho$ of \eqref{eq:Etheta} is $21$, $2.0$, $0.40$ and $0$ at $\theta=0$, $0.3$, $0.7$, $1$. With
+$\Sp=\{0,1\}$ and $\Spp=\{0,2\}$, $\rho(M)=0.56$ and $\max|\vv e[J]-\vv e[\infty]|$ is $0.38$, $0.12$ and $6.5\cdot10^{-3}$ at $J=3$, $5$,
+$10$; here closing the term does not help: $\rho$ of \eqref{eq:Etheta} rises from $0.25$ at $\theta=0$ to $0.39$ at $\theta=1$, and with
+only $\ell=0$ retained from $0.014$ to $0.26$. Closing the compatible-relaxation term pays only together with the memory terms it closes.}
+
 \section{Truncation of the complete expansion}
 The schemes considered so far discard the compatible-relaxation term or restore it as a whole. A more general family is obtained by starting
 from the complete scheme, whose propagator vanishes, and retaining only some of the terms of the expansion on which it rests. Substituting the
