@@ -1,0 +1,56 @@
+poisson|GS|Markov                             rho=0.224 |E|=2.89 peak=2.89@p=1 max|E^p|/rho^p=459.18
+poisson|GS|nonMarkov                          rho=0.0609 |E|=3.36 peak=3.36@p=1 max|E^p|/rho^p=1271.58
+poisson|GS|half mem                           rho=5.93e-09 |E|=3.99 peak=3.99@p=1 max|E^p|/rho^p=673257763.0
+poisson|GS|half mem+clos                      rho=0.0693 |E|=0.52 peak=0.52@p=1 max|E^p|/rho^p=713.74
+poisson|GS|ladder N=2k                        rho=0.00309 |E|=0.324 peak=0.324@p=1 max|E^p|/rho^p=1257.7
+poisson|GS|CR lag (5.13)                      rho=0.00371 |E|=0.402 peak=0.402@p=1 max|E^p|/rho^p=1277.62
+poisson|GS|all lag (defect)                   rho=0.0503 |E|=0.908 peak=0.908@p=1 max|E^p|/rho^p=459.18
+poisson|Jac1.2|Markov                         rho=1.43 |E|=97.7 peak=9.8e+07@p=40 max|E^p|/rho^p=68.57
+poisson|Jac1.2|nonMarkov                      rho=1.3 |E|=67.1 peak=1.97e+06@p=40 max|E^p|/rho^p=51.55
+poisson|Jac1.2|half mem                       rho=16.1 |E|=1.05e+03 peak=4.77e+12@p=9 max|E^p|/rho^p=65.47
+poisson|Jac1.2|half mem+clos                  rho=18.9 |E|=34.6 peak=1.08e+13@p=10 max|E^p|/rho^p=1.83
+poisson|Jac1.2|ladder N=2k                    rho=1.56 |E|=80.3 peak=2.61e+09@p=40 max|E^p|/rho^p=51.55
+poisson|Jac1.2|CR lag (5.13)                  rho=1.69 |E|=87.4 peak=7.5e+10@p=40 max|E^p|/rho^p=51.55
+poisson|Jac1.2|all lag (defect)               rho=2.03 |E|=139 peak=1.99e+12@p=34 max|E^p|/rho^p=68.57
+rot-aniso|GS|Markov                           rho=0.496 |E|=5.51 peak=5.51@p=1 max|E^p|/rho^p=11.11
+rot-aniso|GS|nonMarkov                        rho=0.3 |E|=5.09 peak=5.09@p=1 max|E^p|/rho^p=224.77
+rot-aniso|GS|half mem                         rho=0.338 |E|=5.61 peak=5.61@p=1 max|E^p|/rho^p=16.59
+rot-aniso|GS|half mem+clos                    rho=0.341 |E|=0.843 peak=0.843@p=1 max|E^p|/rho^p=3.42
+rot-aniso|GS|ladder N=2k                      rho=0.0871 |E|=0.539 peak=0.539@p=1 max|E^p|/rho^p=201.36
+rot-aniso|GS|CR lag (5.13)                    rho=0.0902 |E|=0.714 peak=0.714@p=1 max|E^p|/rho^p=224.77
+rot-aniso|GS|all lag (defect)                 rho=0.246 |E|=2.44 peak=2.44@p=1 max|E^p|/rho^p=9.94
+rot-aniso|Jac1.2|Markov                       rho=2.89 |E|=156 peak=1.16e+12@p=24 max|E^p|/rho^p=53.99
+rot-aniso|Jac1.2|nonMarkov                    rho=10.2 |E|=527 peak=7.41e+12@p=11 max|E^p|/rho^p=71.71
+rot-aniso|Jac1.2|half mem                     rho=2.89 |E|=969 peak=1.18e+12@p=21 max|E^p|/rho^p=482.49
+rot-aniso|Jac1.2|half mem+clos                rho=29.7 |E|=224 peak=2.99e+12@p=8 max|E^p|/rho^p=7.53
+rot-aniso|Jac1.2|ladder N=2k                  rho=61.2 |E|=1.3e+03 peak=1.01e+12@p=6 max|E^p|/rho^p=21.28
+rot-aniso|Jac1.2|CR lag (5.13)                rho=104 |E|=7.47e+03 peak=7.58e+13@p=6 max|E^p|/rho^p=71.71
+rot-aniso|Jac1.2|all lag (defect)             rho=8.34 |E|=306 peak=1.16e+12@p=12 max|E^p|/rho^p=36.7
+convdiff|GS|Markov                            rho=0.128 |E|=0.184 peak=0.184@p=1 max|E^p|/rho^p=1.82
+convdiff|GS|nonMarkov                         rho=0.0186 |E|=0.127 peak=0.127@p=1 max|E^p|/rho^p=8.28
+convdiff|GS|half mem                          rho=1.99e-10 |E|=0.148 peak=0.148@p=1 max|E^p|/rho^p=741251883.87
+convdiff|GS|half mem+clos                     rho=0.0193 |E|=0.0388 peak=0.0388@p=1 max|E^p|/rho^p=2.74
+convdiff|GS|ladder N=2k                       rho=0.000306 |E|=0.00217 peak=0.00217@p=1 max|E^p|/rho^p=8.34
+convdiff|GS|CR lag (5.13)                     rho=0.000344 |E|=0.00244 peak=0.00244@p=1 max|E^p|/rho^p=8.36
+convdiff|GS|all lag (defect)                  rho=0.0165 |E|=0.0242 peak=0.0242@p=1 max|E^p|/rho^p=1.82
+convdiff|Jac1.2|Markov                        rho=1.09 |E|=41.7 peak=1.45e+05@p=40 max|E^p|/rho^p=4937.31
+convdiff|Jac1.2|nonMarkov                     rho=1.08 |E|=29.1 peak=7.64e+04@p=40 max|E^p|/rho^p=3161.5
+convdiff|Jac1.2|half mem                      rho=1.7 |E|=3.03e+03 peak=1.41e+12@p=33 max|E^p|/rho^p=37038.58
+convdiff|Jac1.2|half mem+clos                 rho=325 |E|=4.61e+06 peak=1.52e+14@p=4 max|E^p|/rho^p=14197.3
+convdiff|Jac1.2|ladder N=2k                   rho=1.17 |E|=35.2 peak=2.65e+06@p=40 max|E^p|/rho^p=5538.73
+convdiff|Jac1.2|CR lag (5.13)                 rho=1.17 |E|=37.6 peak=3.28e+06@p=40 max|E^p|/rho^p=5621.85
+convdiff|Jac1.2|all lag (defect)              rho=1.18 |E|=57.7 peak=6.82e+06@p=40 max|E^p|/rho^p=7890.59
+recirc|GS|Markov                              rho=0.241 |E|=3.64 peak=3.64@p=1 max|E^p|/rho^p=16431.96
+recirc|GS|nonMarkov                           rho=0.0446 |E|=4.85 peak=4.85@p=1 max|E^p|/rho^p=135454.51
+recirc|GS|half mem                            rho=0.0341 |E|=6.91 peak=6.91@p=1 max|E^p|/rho^p=24994.06
+recirc|GS|half mem+clos                       rho=0.0498 |E|=1.69 peak=1.69@p=1 max|E^p|/rho^p=151009.79
+recirc|GS|ladder N=2k                         rho=0.00168 |E|=1.07 peak=1.07@p=1 max|E^p|/rho^p=133240.6
+recirc|GS|CR lag (5.13)                       rho=0.00199 |E|=1.49 peak=1.49@p=1 max|E^p|/rho^p=133502.38
+recirc|GS|all lag (defect)                    rho=0.0582 |E|=1.73 peak=1.73@p=1 max|E^p|/rho^p=16428.99
+recirc|Jac1.2|Markov                          rho=1.31 |E|=64.4 peak=7.5e+06@p=40 max|E^p|/rho^p=145.16
+recirc|Jac1.2|nonMarkov                       rho=1.24 |E|=44.4 peak=6.75e+05@p=40 max|E^p|/rho^p=107.59
+recirc|Jac1.2|half mem                        rho=2.91 |E|=7.44e+03 peak=1.18e+12@p=18 max|E^p|/rho^p=7123.64
+recirc|Jac1.2|half mem+clos                   rho=3.21 |E|=3.09e+03 peak=3.53e+12@p=19 max|E^p|/rho^p=961.99
+recirc|Jac1.2|ladder N=2k                     rho=1.47 |E|=53.2 peak=5.46e+08@p=40 max|E^p|/rho^p=113.05
+recirc|Jac1.2|CR lag (5.13)                   rho=1.55 |E|=57.7 peak=4e+09@p=40 max|E^p|/rho^p=110.34
+recirc|Jac1.2|all lag (defect)                rho=1.72 |E|=91.1 peak=3.6e+11@p=40 max|E^p|/rho^p=145.16
