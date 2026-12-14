@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  14 DEC 2026 00:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  14 DEC 2026 01:24
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -148,27 +148,37 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@lastruleclass=\count279
 \@thisrulewidth=\dimen170
 )
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty
+Package: array 2023/10/16 v2.5g Tabular extension package (FMi)
+\col@sep=\dimen171
+\ar@mcellbox=\box53
+\extrarowheight=\dimen172
+\NC@list=\toks24
+\extratabsurround=\skip53
+\backup@length=\skip54
+\ar@cellbox=\box54
+)
 (/usr/share/texlive/texmf-dist/tex/latex/float/float.sty
 Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \c@float@type=\count280
-\float@exts=\toks24
-\float@box=\box53
-\@float@everytoks=\toks25
-\@floatcapt=\box54
+\float@exts=\toks25
+\float@box=\box55
+\@float@everytoks=\toks26
+\@floatcapt=\box56
 )
 (/usr/share/texlive/texmf-dist/tex/latex/caption/caption.sty
 Package: caption 2023/08/05 v3.6o Customizing captions (AR)
 
 (/usr/share/texlive/texmf-dist/tex/latex/caption/caption3.sty
 Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
-\caption@tempdima=\dimen171
-\captionmargin=\dimen172
-\caption@leftmargin=\dimen173
-\caption@rightmargin=\dimen174
-\caption@width=\dimen175
-\caption@indent=\dimen176
-\caption@parindent=\dimen177
-\caption@hangindent=\dimen178
+\caption@tempdima=\dimen173
+\captionmargin=\dimen174
+\caption@leftmargin=\dimen175
+\caption@rightmargin=\dimen176
+\caption@width=\dimen177
+\caption@indent=\dimen178
+\caption@parindent=\dimen179
+\caption@hangindent=\dimen180
 Package caption Info: Standard document class detected.
 )
 \c@caption@flags=\count281
@@ -244,12 +254,12 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 (/usr/share/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
 (/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex
-\pgfutil@everybye=\toks26
-\pgfutil@tempdima=\dimen179
-\pgfutil@tempdimb=\dimen180
+\pgfutil@everybye=\toks27
+\pgfutil@tempdima=\dimen181
+\pgfutil@tempdimb=\dimen182
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def
-\pgfutil@abb=\box55
+\pgfutil@abb=\box57
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex)
@@ -272,40 +282,40 @@ File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 107.
 )
-\Gin@req@height=\dimen181
-\Gin@req@width=\dimen182
+\Gin@req@height=\dimen183
+\Gin@req@width=\dimen184
 )
 (/usr/share/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex
 Package: pgfsys 2023-01-15 v3.1.10 (3.1.10)
 
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex
-\pgfkeys@pathtoks=\toks27
-\pgfkeys@temptoks=\toks28
+\pgfkeys@pathtoks=\toks28
+\pgfkeys@temptoks=\toks29
 
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered
 .code.tex
-\pgfkeys@tmptoks=\toks29
+\pgfkeys@tmptoks=\toks30
 ))
-\pgf@x=\dimen183
-\pgf@y=\dimen184
-\pgf@xa=\dimen185
-\pgf@ya=\dimen186
-\pgf@xb=\dimen187
-\pgf@yb=\dimen188
-\pgf@xc=\dimen189
-\pgf@yc=\dimen190
-\pgf@xd=\dimen191
-\pgf@yd=\dimen192
+\pgf@x=\dimen185
+\pgf@y=\dimen186
+\pgf@xa=\dimen187
+\pgf@ya=\dimen188
+\pgf@xb=\dimen189
+\pgf@yb=\dimen190
+\pgf@xc=\dimen191
+\pgf@yc=\dimen192
+\pgf@xd=\dimen193
+\pgf@yd=\dimen194
 \w@pgf@writea=\write3
 \r@pgf@reada=\read2
 \c@pgf@counta=\count283
 \c@pgf@countb=\count284
 \c@pgf@countc=\count285
 \c@pgf@countd=\count286
-\t@pgf@toka=\toks30
-\t@pgf@tokb=\toks31
-\t@pgf@tokc=\toks32
+\t@pgf@toka=\toks31
+\t@pgf@tokb=\toks32
+\t@pgf@tokc=\toks33
 \pgf@sys@id@count=\count287
  (/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg
 File: pgf.cfg 2023-01-15 v3.1.10 (3.1.10)
@@ -334,12 +344,12 @@ Package: pgfcore 2023-01-15 v3.1.10 (3.1.10)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex
-\pgfmath@dimen=\dimen193
+\pgfmath@dimen=\dimen195
 \pgfmath@count=\count290
-\pgfmath@box=\box56
-\pgfmath@toks=\toks33
-\pgfmath@stack@operand=\toks34
-\pgfmath@stack@operation=\toks35
+\pgfmath@box=\box58
+\pgfmath@toks=\toks34
+\pgfmath@stack@operand=\toks35
+\pgfmath@stack@operation=\toks36
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code
@@ -366,52 +376,52 @@ thmetics.code.tex)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.te
 x
 File: pgfcorepoints.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgf@picminx=\dimen194
-\pgf@picmaxx=\dimen195
-\pgf@picminy=\dimen196
-\pgf@picmaxy=\dimen197
-\pgf@pathminx=\dimen198
-\pgf@pathmaxx=\dimen199
-\pgf@pathminy=\dimen256
-\pgf@pathmaxy=\dimen257
-\pgf@xx=\dimen258
-\pgf@xy=\dimen259
-\pgf@yx=\dimen260
-\pgf@yy=\dimen261
-\pgf@zx=\dimen262
-\pgf@zy=\dimen263
+\pgf@picminx=\dimen196
+\pgf@picmaxx=\dimen197
+\pgf@picminy=\dimen198
+\pgf@picmaxy=\dimen199
+\pgf@pathminx=\dimen256
+\pgf@pathmaxx=\dimen257
+\pgf@pathminy=\dimen258
+\pgf@pathmaxy=\dimen259
+\pgf@xx=\dimen260
+\pgf@xy=\dimen261
+\pgf@yx=\dimen262
+\pgf@yy=\dimen263
+\pgf@zx=\dimen264
+\pgf@zy=\dimen265
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.
 code.tex
 File: pgfcorepathconstruct.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgf@path@lastx=\dimen264
-\pgf@path@lasty=\dimen265
+\pgf@path@lastx=\dimen266
+\pgf@path@lasty=\dimen267
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code
 .tex
 File: pgfcorepathusage.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgf@shorten@end@additional=\dimen266
-\pgf@shorten@start@additional=\dimen267
+\pgf@shorten@end@additional=\dimen268
+\pgf@shorten@start@additional=\dimen269
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.te
 x
 File: pgfcorescopes.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgfpic=\box57
-\pgf@hbox=\box58
-\pgf@layerbox@main=\box59
+\pgfpic=\box59
+\pgf@hbox=\box60
+\pgf@layerbox@main=\box61
 \pgf@picture@serial@count=\count292
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.c
 ode.tex
 File: pgfcoregraphicstate.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgflinewidth=\dimen268
+\pgflinewidth=\dimen270
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformation
 s.code.tex
 File: pgfcoretransformations.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgf@pt@x=\dimen269
-\pgf@pt@y=\dimen270
-\pgf@pt@temp=\dimen271
+\pgf@pt@x=\dimen271
+\pgf@pt@y=\dimen272
+\pgf@pt@temp=\dimen273
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex
 File: pgfcorequick.code.tex 2023-01-15 v3.1.10 (3.1.10)
@@ -427,11 +437,11 @@ File: pgfcorepathprocessing.code.tex 2023-01-15 v3.1.10 (3.1.10)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.te
 x
 File: pgfcorearrows.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgfarrowsep=\dimen272
+\pgfarrowsep=\dimen274
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex
 File: pgfcoreshade.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgf@max=\dimen273
+\pgf@max=\dimen275
 \pgf@sys@shading@range@num=\count293
 \pgf@shadingcount=\count294
 )
@@ -441,7 +451,7 @@ File: pgfcoreimage.code.tex 2023-01-15 v3.1.10 (3.1.10)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.
 tex
 File: pgfcoreexternal.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgfexternal@startupbox=\box60
+\pgfexternal@startupbox=\box62
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.te
 x
@@ -460,15 +470,15 @@ File: pgfcorerdf.code.tex 2023-01-15 v3.1.10 (3.1.10)
 )))
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex
 File: pgfmoduleshapes.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgfnodeparttextbox=\box61
+\pgfnodeparttextbox=\box63
 ) (/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex
 File: pgfmoduleplot.code.tex 2023-01-15 v3.1.10 (3.1.10)
 )
 (/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65
 .sty
 Package: pgfcomp-version-0-65 2023-01-15 v3.1.10 (3.1.10)
-\pgf@nodesepstart=\dimen274
-\pgf@nodesepend=\dimen275
+\pgf@nodesepstart=\dimen276
+\pgf@nodesepend=\dimen277
 )
 (/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18
 .sty
@@ -480,10 +490,10 @@ Package: pgfcomp-version-1-18 2023-01-15 v3.1.10 (3.1.10)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex))
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex
 Package: pgffor 2023-01-15 v3.1.10 (3.1.10)
-\pgffor@iter=\dimen276
-\pgffor@skip=\dimen277
-\pgffor@stack=\toks36
-\pgffor@toks=\toks37
+\pgffor@iter=\dimen278
+\pgffor@skip=\dimen279
+\pgffor@stack=\toks37
+\pgffor@toks=\toks38
 ))
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex
 Package: tikz 2023-01-15 v3.1.10 (3.1.10)
@@ -492,20 +502,20 @@ Package: tikz 2023-01-15 v3.1.10 (3.1.10)
 .code.tex
 File: pgflibraryplothandlers.code.tex 2023-01-15 v3.1.10 (3.1.10)
 \pgf@plot@mark@count=\count295
-\pgfplotmarksize=\dimen278
+\pgfplotmarksize=\dimen280
 )
-\tikz@lastx=\dimen279
-\tikz@lasty=\dimen280
-\tikz@lastxsaved=\dimen281
-\tikz@lastysaved=\dimen282
-\tikz@lastmovetox=\dimen283
-\tikz@lastmovetoy=\dimen284
-\tikzleveldistance=\dimen285
-\tikzsiblingdistance=\dimen286
-\tikz@figbox=\box62
-\tikz@figbox@bg=\box63
-\tikz@tempbox=\box64
-\tikz@tempbox@bg=\box65
+\tikz@lastx=\dimen281
+\tikz@lasty=\dimen282
+\tikz@lastxsaved=\dimen283
+\tikz@lastysaved=\dimen284
+\tikz@lastmovetox=\dimen285
+\tikz@lastmovetoy=\dimen286
+\tikzleveldistance=\dimen287
+\tikzsiblingdistance=\dimen288
+\tikz@figbox=\box64
+\tikz@figbox@bg=\box65
+\tikz@tempbox=\box66
+\tikz@tempbox@bg=\box67
 \tikztreelevel=\count296
 \tikznumberofchildren=\count297
 \tikznumberofcurrentchild=\count298
@@ -526,20 +536,20 @@ File: tikzlibrarytopaths.code.tex 2023-01-15 v3.1.10 (3.1.10)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.
 code.tex
 File: pgflibraryarrows.meta.code.tex 2023-01-15 v3.1.10 (3.1.10)
-\pgfarrowinset=\dimen287
-\pgfarrowlength=\dimen288
-\pgfarrowwidth=\dimen289
-\pgfarrowlinewidth=\dimen290
+\pgfarrowinset=\dimen289
+\pgfarrowlength=\dimen290
+\pgfarrowwidth=\dimen291
+\pgfarrowlinewidth=\dimen292
 ) (/usr/share/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex)
 Package: pgfplots 2021/05/15 v1.18.1 Data Visualization (1.18.1)
 
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex
-\t@pgfplots@toka=\toks38
-\t@pgfplots@tokb=\toks39
-\t@pgfplots@tokc=\toks40
-\pgfplots@tmpa=\dimen291
+\t@pgfplots@toka=\toks39
+\t@pgfplots@tokb=\toks40
+\t@pgfplots@tokc=\toks41
+\pgfplots@tmpa=\dimen293
 \c@pgfplots@coordindex=\count304
 \c@pgfplots@scanlineindex=\count305
 
@@ -552,9 +562,9 @@ gfsupp_loader.code.tex
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex
 )
 Package pgfplots: loading complementary utilities for your pgf version...
-\t@pgf@toka=\toks41
-\t@pgf@tokb=\toks42
-\t@pgf@tokc=\toks43
+\t@pgf@toka=\toks42
+\t@pgf@tokb=\toks43
+\t@pgf@tokc=\toks44
 
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldp
 gfsupp_pgfutil-common-lists.tex))
@@ -572,7 +582,7 @@ x.code.tex)
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshare
 d.code.tex
 \c@pgfplotstable@counta=\count307
-\t@pgfplotstable@a=\toks44
+\t@pgfplotstable@a=\toks45
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque
 .code.tex)
@@ -611,16 +621,16 @@ e.tex)
 zlibrarydecorations.code.tex
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduledecorations.cod
 e.tex
-\pgfdecoratedcompleteddistance=\dimen292
-\pgfdecoratedremainingdistance=\dimen293
-\pgfdecoratedinputsegmentcompleteddistance=\dimen294
-\pgfdecoratedinputsegmentremainingdistance=\dimen295
-\pgf@decorate@distancetomove=\dimen296
+\pgfdecoratedcompleteddistance=\dimen294
+\pgfdecoratedremainingdistance=\dimen295
+\pgfdecoratedinputsegmentcompleteddistance=\dimen296
+\pgfdecoratedinputsegmentremainingdistance=\dimen297
+\pgf@decorate@distancetomove=\dimen298
 \pgf@decorate@repeatstate=\count309
-\pgfdecorationsegmentamplitude=\dimen297
-\pgfdecorationsegmentlength=\dimen298
+\pgfdecorationsegmentamplitude=\dimen299
+\pgfdecorationsegmentlength=\dimen300
 )
-\tikz@lib@dec@box=\box66
+\tikz@lib@dec@box=\box68
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
 zlibrarydecorations.pathmorphing.code.tex
@@ -633,12 +643,12 @@ decorations.pathreplacing.code.tex))
 (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.co
 ntourlua.code.tex)
 \pgfplots@numplots=\count310
-\pgfplots@xmin@reg=\dimen299
-\pgfplots@xmax@reg=\dimen300
-\pgfplots@ymin@reg=\dimen301
-\pgfplots@ymax@reg=\dimen302
-\pgfplots@zmin@reg=\dimen303
-\pgfplots@zmax@reg=\dimen304
+\pgfplots@xmin@reg=\dimen301
+\pgfplots@xmax@reg=\dimen302
+\pgfplots@ymin@reg=\dimen303
+\pgfplots@ymax@reg=\dimen304
+\pgfplots@zmin@reg=\dimen305
+\pgfplots@zmax@reg=\dimen306
 )
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
 zlibraryplotmarks.code.tex
@@ -708,7 +718,7 @@ Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
 Package: etoolbox 2020/10/05 v2.5k e-TeX tools for LaTeX (JAW)
 \etb@tempcnta=\count315
 )
-\@linkdim=\dimen305
+\@linkdim=\dimen307
 \Hy@linkcounter=\count316
 \Hy@pagecounter=\count317
 
@@ -741,7 +751,7 @@ Package hyperref Info: Bookmarks ON on input line 4446.
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4784.
-\XeTeXLinkMargin=\dimen306
+\XeTeXLinkMargin=\dimen308
 
 (/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
@@ -751,8 +761,8 @@ Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
 \Fld@menulength=\count320
-\Field@Width=\dimen307
-\Fld@charsize=\dimen308
+\Field@Width=\dimen309
+\Fld@charsize=\dimen310
 Package hyperref Info: Hyper figures OFF on input line 6063.
 Package hyperref Info: Link nesting OFF on input line 6068.
 Package hyperref Info: Hyper index ON on input line 6071.
@@ -791,12 +801,12 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 85.
 )
-\Hy@SectionHShift=\skip53
+\Hy@SectionHShift=\skip55
 )
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count326
-\l__pdf_internal_box=\box67
+\l__pdf_internal_box=\box69
 )
 (./sec_rbamg_standalone.aux)
 \openout1 = `sec_rbamg_standalone.aux'.
@@ -860,16 +870,16 @@ Package caption Info: End \AtBeginDocument code.
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count327
-\scratchdimen=\dimen309
-\scratchbox=\box68
+\scratchdimen=\dimen311
+\scratchbox=\box70
 \nofMPsegments=\count328
 \nofMParguments=\count329
-\everyMPshowfont=\toks45
+\everyMPshowfont=\toks46
 \MPscratchCnt=\count330
-\MPscratchDim=\dimen310
+\MPscratchDim=\dimen312
 \MPnumerator=\count331
 \makeMPintoPDFobject=\count332
-\everyMPtoPDFconversion=\toks46
+\everyMPtoPDFconversion=\toks47
 ) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -936,19 +946,11 @@ LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 2
 (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-
-LaTeX Warning: Reference `sec:rb:stg' on page 1 undefined on input line 26.
-
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <9> on input line 29.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <6> on input line 29.
-
-Overfull \hbox (29.93446pt too wide) in paragraph at lines 29--47
- [][] 
- []
-
-[1
+ [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
@@ -956,8 +958,7 @@ re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
 lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 6
 9.
-
-(/usr/share/texmf/tex/latex/lm/ts1lmr.fd
+ (/usr/share/texmf/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [2{/usr/share/texmf/fonts/enc/dvips/lm/lm-ts1.enc}] (./data/ladder_table.tex)
  [3]
@@ -1017,7 +1018,7 @@ PGFPlots: reading {data/tg_rsheat.dat}
 PGFPlots: reading {data/tg_airaniso.dat}
 PGFPlots: reading {data/tg_sachk.dat}
 PGFPlots: reading {data/tg_pwaniso.dat}
- [6] (./data/budget_fig.tex
+ [6] [7] (./data/budget_fig.tex
 Package pgfplots info on input line 10: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 
@@ -1188,14 +1189,14 @@ PGFPlots: reading {data/budget_sachk.dat}
 PGFPlots: reading {data/budget_sarecirc.dat}
 PGFPlots: reading {data/budget_saconst.dat}
 PGFPlots: reading {data/budget_satransp.dat}
-) [7]
+)
 Underfull \hbox (badness 8189) in paragraph at lines 413--413
 [][][]\T1/lmr/m/n/8 Scripts \T1/lmtt/m/n/8 rbamg/twogrid_terms.py\T1/lmr/m/n/8 
 , \T1/lmtt/m/n/8 rbamg/twogrid_terms_check.py \T1/lmr/m/n/8 and \T1/lmtt/m/n/8 
 rbamg/twogrid_terms_summary.py\T1/lmr/m/n/8 ; re-sults in
  []
 
-(./data/terms_fig.tex
+[8] (./data/terms_fig.tex
 Package pgfplots info on input line 9: Using 'lua backend=false' for axis: ymod
 e=log unsupported (yet).
 PGFPlots: reading {data/tgterms_2d.dat}
@@ -1222,7 +1223,7 @@ PGFPlots: reading {data/tgterms_2d.dat}
 PGFPlots: reading {data/tgterms_2d.dat}
 PGFPlots: reading {data/tgterms_3d.dat}
 PGFPlots: reading {data/tgterms_3d.dat}
-) [8] (./data/mlterms_fig.tex
+) [9] (./data/mlterms_fig.tex
 Package pgfplots info on input line 11: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {data/mlterms_rspois.dat}
@@ -1287,8 +1288,8 @@ PGFPlots: reading {data/mlterms_airaniso.dat}
 PGFPlots: reading {data/mlterms_saaniso.dat}
 PGFPlots: reading {data/mlterms_ualogn.dat}
 PGFPlots: reading {data/mlterms_pwrecirc.dat}
-) [9] [10]
-Underfull \hbox (badness 10000) in paragraph at lines 485--485
+) [10]
+Underfull \hbox (badness 10000) in paragraph at lines 486--486
 [][][]\T1/lmr/m/n/8 Scripts \T1/lmtt/m/n/8 rbamg/ex1_terms.py\T1/lmr/m/n/8 , \T
 1/lmtt/m/n/8 rbamg/ex1_terms_summary.py\T1/lmr/m/n/8 , \T1/lmtt/m/n/8 rbamg/ex1
 _terms_filter_check.py\T1/lmr/m/n/8 ; re-sults in
@@ -1422,23 +1423,9 @@ PGFPlots: reading {data/whyfl_ml.dat}
 PGFPlots: reading {data/whyfl_ml.dat}
 PGFPlots: reading {data/whyfl_ml.dat}
 ) [13] [14]
-Package pgfplots info on input line 651: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 652: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 651: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data/scal_rspois.dat}
-PGFPlots: reading {data/scal_pwpois.dat}
-PGFPlots: reading {data/scal_rsrecirc.dat}
-PGFPlots: reading {data/scal_rsaniso.dat}
-PGFPlots: reading {data/scal_rsdheat.dat}
-PGFPlots: reading {data/scal_airchk.dat}
-PGFPlots: reading {data/scal_airaniso.dat}
-PGFPlots: reading {data/scal_saaniso.dat}
-PGFPlots: reading {data/scal_ualogn.dat}
-PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 662: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 662: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 652: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1450,7 +1437,9 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 666: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 663: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 663: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1462,9 +1451,21 @@ PGFPlots: reading {data/scal_airaniso.dat}
 PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
-Package pgfplots info on input line 670: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 667: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 670: Using 'lua backend=false' for axis: ym
+PGFPlots: reading {data/scal_rspois.dat}
+PGFPlots: reading {data/scal_pwpois.dat}
+PGFPlots: reading {data/scal_rsrecirc.dat}
+PGFPlots: reading {data/scal_rsaniso.dat}
+PGFPlots: reading {data/scal_rsdheat.dat}
+PGFPlots: reading {data/scal_airchk.dat}
+PGFPlots: reading {data/scal_airaniso.dat}
+PGFPlots: reading {data/scal_saaniso.dat}
+PGFPlots: reading {data/scal_ualogn.dat}
+PGFPlots: reading {data/scal_pwrecirc.dat}
+Package pgfplots info on input line 671: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 671: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/scal_rspois.dat}
 PGFPlots: reading {data/scal_pwpois.dat}
@@ -1477,68 +1478,67 @@ PGFPlots: reading {data/scal_saaniso.dat}
 PGFPlots: reading {data/scal_ualogn.dat}
 PGFPlots: reading {data/scal_pwrecirc.dat}
  [15]
-Package pgfplots info on input line 700: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 701: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 700: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 701: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
-Package pgfplots info on input line 705: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 706: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-Package pgfplots info on input line 705: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 706: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/rates.dat}
  [16]
-Package pgfplots info on input line 731: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 732: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsrecirc.dat}
 PGFPlots: reading {data/hist_rsrecirc.dat}
 PGFPlots: reading {data/hist_rsrecirc.dat}
-Package pgfplots info on input line 735: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 736: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_rsaniso.dat}
 PGFPlots: reading {data/hist_rsaniso.dat}
 PGFPlots: reading {data/hist_rsaniso.dat}
-Package pgfplots info on input line 739: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 740: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_airchk.dat}
 PGFPlots: reading {data/hist_airchk.dat}
 PGFPlots: reading {data/hist_airchk.dat}
-Package pgfplots info on input line 743: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 744: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_saaniso.dat}
 PGFPlots: reading {data/hist_saaniso.dat}
 PGFPlots: reading {data/hist_saaniso.dat}
-Package pgfplots info on input line 747: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 748: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
 PGFPlots: reading {data/hist_ualogn.dat}
-Package pgfplots info on input line 751: Using 'lua backend=false' for axis: ym
+Package pgfplots info on input line 752: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
 PGFPlots: reading {data/hist_pwrecirc.dat}
-) [17] [18]
-(./sec_rbamg_standalone.aux)
+ [17]
+Underfull \hbox (badness 10000) in paragraph at lines 780--780
+[][][]\T1/lmr/m/n/8 Scripts \T1/lmtt/m/n/8 rbamg/ml_tpt_run.py \T1/lmr/m/n/8 (j
+ob \T1/lmtt/m/n/8 stg\T1/lmr/m/n/8 ), \T1/lmtt/m/n/8 rbamg/tg_tpt.py \T1/lmr/m/
+n/8 and \T1/lmtt/m/n/8 rbamg/stg_summary_tpt.py\T1/lmr/m/n/8 ; re-sults in
+ []
+
+(./data/stg_table.tex) [18]) [19] (./sec_rbamg_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
-
-
-LaTeX Warning: There were undefined references.
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
 Package rerunfilecheck Info: File `sec_rbamg_standalone.out' has not changed.
-(rerunfilecheck)             Checksum: 576B51B18EFF4610EE8877356FF971F3;2256.
+(rerunfilecheck)             Checksum: 0D4BD5D8EB1D0BA44C9D9FE75029A320;2468.
  ) 
 Here is how much of TeX's memory you used:
- 34257 strings out of 476106
- 798034 string characters out of 5793932
- 2019975 words of memory out of 5000000
- 55475 multiletter control sequences out of 15000+600000
+ 34335 strings out of 476106
+ 799200 string characters out of 5793932
+ 2012975 words of memory out of 5000000
+ 55541 multiletter control sequences out of 15000+600000
  689840 words of font info for 112 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  102i,19n,107p,15956b,2579s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1563,10 +1563,10 @@ c/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/te
 xmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lm
 tt8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb></usr/share/texlive/t
 exmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on sec_rbamg_standalone.pdf (18 pages, 699794 bytes).
+Output written on sec_rbamg_standalone.pdf (19 pages, 707838 bytes).
 PDF statistics:
- 455 PDF objects out of 1000 (max. 8388607)
- 356 compressed objects within 4 object streams
- 83 named destinations out of 1000 (max. 500000)
- 101 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 472 PDF objects out of 1000 (max. 8388607)
+ 372 compressed objects within 4 object streams
+ 89 named destinations out of 1000 (max. 500000)
+ 109 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -26,7 +26,7 @@ node to node; the remaining families are assembled directly. Diffusion gives sym
 give nonsymmetric ones. Two further families, space-time discretisations and graph Laplacians, are treated separately in~\S\ref{sec:rb:stg}.
 
 \begin{table}[H]\centering\small
-\begin{tabular}{@{}lp{6.0cm}ll@{}}\toprule
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.7cm}l@{}}\toprule
 family & operator & discretisation & source\\\midrule
 \multicolumn{4}{@{}l}{\emph{two dimensions}, $n=m^2$}\\
 anisotropic diffusion & $-\nabla\!\cdot\!(K\nabla u)$, $K=G_\theta\,\mathrm{diag}(1,\varepsilon)\,G_\theta^{\top}$ & bilinear FE, 9-point & \textsc{pyamg} gallery\\
@@ -391,7 +391,7 @@ relative to the CR factor $\rho(K)^k$; dashed: $1.5$, so a curve meets it at $s_
 \end{figure}
 
 \subsubsection{Adding terms of the expansion: all pairs and the V-cycle}\label{sec:rb:terms}
-\paragraph{Two levels, every pair.} We now add the terms of~\eqref{eq:rb:complete} block by block on all 240 problem--method pairs. Take the
+\paragraph{Two levels, every pair.} We now add the terms of~\eqref{eq:rb:complete} block by block on the 144 problem--method pairs in 2D and the 66 in 3D. Take the
 basis $[P_0\ \ Q]$ and the complement sweep $T=I-QM_{\mathit{ff}}Q^{\top}A$, with $M_{\mathit{ff}}$ forward line-block Gauss--Seidel on
 $A_Q=Q^{\top}AQ$. Then $K=I-M_{\mathit{ff}}A_Q$, and $k=2$ steps make one block. Write
 \[
@@ -417,58 +417,59 @@ Fig.~\ref{fig:rb:terms} summarizes the factors.
 \input{data/terms_fig.tex}
 \caption{Two-level factor as blocks of the complete expansion are added (untruncated transfers), against the number $a$ of blocks kept ($a=0$: no
 term, two complement sweeps with the baseline transfers). (a), (b): median factor over all pairs and over the hard pairs (pyamg factor $\ge0.2$;
-2D: 93, 3D: 39), with the flowed restriction (solid) and the baseline restriction $R_0$ (dashed); dotted: median $\rho(K)^{2a}$ ($\rho(K)^2$ at
+2D: 80, 3D: 39), with the flowed restriction (solid) and the baseline restriction $R_0$ (dashed); dotted: median $\rho(K)^{2a}$ ($\rho(K)^2$ at
 $a=0$); dash-dotted: pyamg as shipped. (c) share of pairs with a smaller factor than pyamg; (d) pairs with factor $\ge1$; solid: flowed $R$, dashed: $R_0$.}\label{fig:rb:terms}
 \end{figure}
 
 \begin{itemize}
-\item \textbf{No term.} Complement sweeps with the baseline transfers ($a=0$) are worse than pyamg: median 0.75 in 2D against 0.24. The sweeps
+\item \textbf{No term.} Complement sweeps with the baseline transfers ($a=0$) are worse than pyamg: median 0.76 in 2D against 0.29. The sweeps
 alone do nothing for the coarse error that the baseline interpolation misses.
-\item \textbf{Each block buys $\rho(K)^2$.} With the flowed restriction the median factor falls from 0.061 ($a=1$) to $3.1\cdot10^{-3}$,
-$1.4\cdot10^{-4}$ and $7.4\cdot10^{-6}$ in 2D. On the hard pairs it falls from 0.29 to 0.066, 0.017 and 0.0043, and in 3D from 0.41 to 0.14,
-0.048 and 0.017. The median ratio $\rho(E_a)/\rho(K)^{2a}$ is 1.13 at $a=1$ and 1.00--1.09 from $a=2$ on: the factor is that of compatible
-relaxation, as~\eqref{eq:rb:Xsk} predicts for $s=k$. The number of pairs that beat pyamg rises from 123 to 159 of 174 in 2D and from 47 to 65
+\item \textbf{Each block buys $\rho(K)^2$.} With the flowed restriction the median factor falls from 0.051 ($a=1$) to $2.2\cdot10^{-3}$,
+$1.0\cdot10^{-4}$ and $4.1\cdot10^{-6}$ in 2D. On the hard pairs it falls from 0.27 to 0.057, 0.012 and 0.0027, and in 3D from 0.41 to 0.14,
+0.048 and 0.017. The median ratio $\rho(E_a)/\rho(K)^{2a}$ is 1.14 at $a=1$ and 1.00--1.09 from $a=2$ on: the factor is that of compatible
+relaxation, as~\eqref{eq:rb:Xsk} predicts for $s=k$. The number of pairs that beat pyamg rises from 111 to 138 of 144 in 2D and from 47 to 65
 of 66 in 3D.
-\item \textbf{The restriction must carry the terms too.} With $R_0$ the factor is 1.4--1.55 times larger, and 9, 5, 3 and 2 pairs diverge in 2D
-for $a=1,\dots,4$ (6, 3, 0, 0 in 3D). For example, RS on grid-aligned anisotropy ($\varepsilon=10^{-2}$) gives 11.6 at $a=1$ and 0.13 at $a=2$. With the flowed restriction
-no pair diverges.
-\item \textbf{The 15 pairs not won in 2D at $a=4$.}
-\begin{itemize}
-\item Six are ties at machine precision on space--time and transport problems.
-\item On four more, pyamg is already nearly exact ($\le4\cdot10^{-4}$).
-\item Five are contrast-$10^6$ problems under aggregation (factor 0.66--1.0), where the untruncated partial sums do not keep the constant vector
-interpolated, as for the SA checkerboard above.
-\end{itemize}
+\item \textbf{The restriction must carry the terms too.} With $R_0$ the factor is 1.4--1.6 times $\rho(K)^{2a}$ instead of 1.0--1.14, and 7, 5, 3
+and 2 pairs diverge in 2D for $a=1,\dots,4$ (6, 3, 0, 0 in 3D). For example, RS on grid-aligned anisotropy ($\varepsilon=10^{-2}$) gives 11.6 at
+$a=1$ and 0.13 at $a=2$. With the flowed restriction no pair diverges.
+\item \textbf{The six pairs not won in 2D at $a=4$.} One is a tie at machine precision (AIR on curved transport). Five are contrast-$10^6$
+problems under aggregation (factor 0.66--1.0), where the untruncated partial sums do not keep the constant vector interpolated, as for the SA
+checkerboard above.
 \end{itemize}
 
 \paragraph{The V-cycle.} In the multilevel method the same blocks are added by multiplying, on every level, the flow steps of the rule and the
-number of complement sweeps by $a$. A second variant multiplies only the sweeps, which the budget law favours. The truncation, the automatic
-filter and the sweeps on $A$ are unchanged. Fig.~\ref{fig:rb:mlterms} gives the cycles and the work for the ten scaling problems at $n=128^2$.
+number of complement sweeps before the coarse correction by $a$. A second variant multiplies only the sweeps, which the budget law favours. The truncation, the automatic
+filter and the sweep $T_b$ on $A$ after the coarse correction are unchanged. Fig.~\ref{fig:rb:mlterms} gives the cycles and the work for the ten scaling problems at $n=128^2$.
 
 \begin{figure}[H]\centering
 \input{data/mlterms_fig.tex}
 \caption{Multilevel flowed method at $n=128^2$ as blocks of terms are added: work units (top) and cycles (bottom) to $10^{-8}$ against $a$ ($a=1$: the fixed rule). Left: only the
-sweeps multiplied by $a$; right: flow steps and sweeps. Right of the gray line: the best pyamg variant (default, line-block or forward Gauss--Seidel
-relaxation); RS recirculation, RS anisotropy, AIR checker and UA lognormal do not converge within 200 cycles there and are plotted at the work of
-200 cycles. Script \texttt{rbamg/ml\_terms\_run.py}, results in
-\texttt{rbamg/results\_mlterms\_m128.jsonl}.}\label{fig:rb:mlterms}
+sweeps multiplied by $a$; right: flow steps and sweeps. Right of the gray line: matched pyamg ($T_f$, $C$, $T_b$; AIR: \textsc{pyamg}'s default); all
+problems except RS Poisson, AIR anisotropy and PW recirculation do not converge within 200 cycles there and are plotted at the work of 200 cycles. Script
+\texttt{rbamg/ml\_terms\_run.py}, results in \texttt{rbamg/results\_mlterms\_tpt\_m128.jsonl}.}\label{fig:rb:mlterms}
 \end{figure}
 
-The two-level gain does not carry over.
+With one complement sweep in the rule, a second one still pays a little; beyond that the two-level gain does not carry over.
 \begin{itemize}
-\item \textbf{The factor barely moves.} The V-cycle factor changes little with $a$: RS anisotropy $0.061\to0.040$, SA anisotropy
-$0.45\to0.25$, UA lognormal $0.29\to0.17$, and on three problems (RS and PW recirculation, AIR anisotropy) it gets slightly worse. The two-level factor keeps falling (RS recirculation $4.8\cdot10^{-3}$ at
-the same size, against 0.054 for the V-cycle); the V-cycle is held by a part that does not depend on $a$, the filter of $A_\sigma$, the truncation
-or the coarse levels, depending on the problem (see ``Why further terms stop paying'' below).
-\item \textbf{The cycles fall little.} They fall from 18 to 11 on SA anisotropy and from 12 to 8 on UA lognormal. On seven problems they change by at most one, PW recirculation included (6 to 7). On AIR checker they rise from 6 to 12--13 when the flow steps are multiplied.
-\item \textbf{The work rises.} The work per cycle grows with every sweep, so the solve work grows. With twice the sweeps the median ratio to
-the rule is 1.18 (0.97--1.50), with three times 1.56; doubling flow steps and sweeps gives 1.24 (up to 2.64), tripling 1.51.
-\item \textbf{Flow steps beyond the rule change nothing.} With the truncation they give the same transfers on the RS problems, so ``both'' and
-``sweeps'' coincide there. On AIR checker they change the filter selected and double the work.
-\item \textbf{Only two problems break even.} SA anisotropy and UA lognormal break even with twice the sweeps (126 and 119 against 129 and 119\,WU).
+\item \textbf{The factor falls once.} With twice the complement sweeps the V-cycle factor falls on seven problems, e.g.\ RS Poisson
+$0.128\to0.049$, RSd heat flux $0.256\to0.112$, AIR checker $0.31\to0.16$, UA lognormal $0.47\to0.33$, SA anisotropy $0.62\to0.50$. With three times it
+falls further mainly on SA anisotropy, UA lognormal, RSd heat flux and PW Poisson, and on three problems (RS and PW recirculation, AIR anisotropy) it is
+worse than with the rule. The V-cycle is held by a part that does not depend on $a$, the truncation or the coarse levels, depending on the problem
+(see ``Why further terms stop paying'' below); on RS recirculation the two-level factor with the truncated transfers is already $0.064$ at this
+size, against $0.098$ for the V-cycle.
+\item \textbf{The cycles fall little.} They fall from 31 to 17--22 on SA anisotropy, from 20 to 12--15 on UA lognormal, from 15 to 11 on AIR
+checker from 11 to 7--8 on RSd heat flux and from 10 to 7--8 on RS anisotropy; on four problems they change by at most two, and on PW recirculation
+they rise from 9 to 11--12.
+\item \textbf{The work stays flat or rises.} Each sweep adds to the work per cycle. With twice the sweeps the median ratio to the rule is 0.95
+(0.87--1.48), and six of the ten problems need up to 13\% less work; with three times it is 1.17 (0.89--1.89). Doubling flow steps and sweeps gives
+1.01 (0.76--1.48), tripling 1.18.
+\item \textbf{Flow steps beyond the rule change little.} With the truncation they give nearly the same transfers, so ``both'' and ``sweeps''
+agree to within one cycle on nine problems. RSd heat flux gains (71 against 81 work units with $a=2$); on UA lognormal more flow steps lose
+(157 against 124).
 \end{itemize}
-In the V-cycle the first block, the rule, is therefore the cheapest. Further terms of the expansion pay at two levels, where each block
-multiplies the factor by $\rho(K)^2$, but not in the V-cycle, where the filter of $A_\sigma$, the truncation and the coarse levels add parts that further terms do not reduce.
+In the V-cycle the rule and the rule with a second complement sweep cost about the same; further blocks of the expansion pay at two levels, where
+each block multiplies the factor by $\rho(K)^2$, but not in the V-cycle, where the truncation and the coarse levels add parts that further terms do
+not reduce.
 
 \paragraph{Upwind transport with injection.} The same question for the injection method of the numerical examples (relaxation-built
 interpolation, injection restriction, F-relaxation) on five first-order upwind problems on $(-1,1)^2$: stagnation $\mathbf b=(x,-y)$ and curved
@@ -759,3 +760,43 @@ so, $10^{-8}$ is reached after 238 work units, where the matched baseline stands
 Matched pyamg: \textsc{pyamg}'s hierarchy with one forward line-block Gauss--Seidel sweep before and one backward sweep after the coarse
 correction (AIR: \textsc{pyamg}'s default); flowed: $T'_f$, flowed coarse correction, $T_b$ (AIR: no sweep after).}\label{fig:rb:hist}
 \end{figure}
+
+\subsection{Space-time and graph problems}\label{sec:rb:stg}
+Two families are kept apart from the comparison above because their structure differs from that of a discretised elliptic or convective
+operator on a grid.
+\begin{itemize}
+\item \emph{Space-time}: all-at-once implicit Euler with $m$ time steps for a periodic one-dimensional problem with $m$ points, $n=m^2$,
+\[
+A=I_m\otimes B-S\otimes I_m,\qquad B=I+\mathrm{CFL}\cdot D,
+\]
+with $S$ the lower shift and $D$ the upwind first difference (advection, CFL 1 and 4) or the second difference (diffusion, CFL 1). $A$ is block
+lower bidiagonal: a forward Gauss--Seidel sweep in time order is close to a direct solve.
+\item \emph{Graph}: the Laplacian of a random geometric graph (radius $\sqrt{8/(\pi n)}$, about eight neighbours) or of the Delaunay graph of $n$
+uniform random points in the unit square, with $10^{-2}$ times the mean degree added to the diagonal. There is no grid and no geometric
+direction.
+\end{itemize}
+The methods, rules and baselines are those of the previous sections, unchanged. Table~\ref{tab:rb:stg} gives the V-cycle at $n=128^2$ and the
+two-level factor at $n=64^2$.\footnote{Scripts \texttt{rbamg/ml\_tpt\_run.py} (job \texttt{stg}), \texttt{rbamg/tg\_tpt.py} and
+\texttt{rbamg/stg\_summary\_tpt.py}; results in \texttt{rbamg/results\_tpt\_stg\_m128.jsonl} and \texttt{rbamg/results\_tpt\_tg\_m64.jsonl}.}
+
+\begin{table}[H]\centering\small
+\input{data/stg_table.tex}
+\caption{Space-time and graph problems. V-cycle: cycles of the flowed method and work units to $10^{-8}$ for the flowed method, matched
+\textsc{pyamg} ($T_f$, $C$, $T_b$; AIR: \textsc{pyamg}'s default) and \textsc{pyamg} as shipped; a dash marks no convergence within 200 cycles.
+Two-level: convergence factor with an exact coarse solve, flowed method and matched \textsc{pyamg}.}\label{tab:rb:stg}
+\end{table}
+
+\paragraph{Graph Laplacians.} The flowed method behaves as on the grid problems. At two levels it has the smaller factor on 10 of the 12
+pairs (median $0.29$ against $0.54$). In the V-cycle it needs less work than matched \textsc{pyamg} on 11 of 12 pairs, by a median factor of
+1.3, and less than \textsc{pyamg} as shipped on 9. The largest gain is PW (62 against 221 work units on the random geometric graph, 78 against 168
+on the Delaunay graph). The one loss is AIR on the random geometric graph (191 against 88 work units; two-level factor $0.72$ against $0.33$).
+
+\paragraph{Space-time.} Here the flowed method does not pay. For RS and RSd the flowed method is nearly exact at two levels
+(matched \textsc{pyamg}: $0$--$0.15$), and in the V-cycle
+the flowed method needs 51--101 work units, against 62--93 for matched \textsc{pyamg} and 35--100 as shipped. For AIR it needs 68--195 against
+46--198. For the aggregation methods on advection it is much worse: SA and UA at CFL 1 need 234 work units against 16--28, PW at CFL 4 does not
+converge, and the two-level factors are $0.36$--$0.83$ against $0$--$0.71$. Of the 18 pairs the flowed method needs less work than matched
+\textsc{pyamg} on 8 and than \textsc{pyamg} as shipped on 6; on diffusion in time it wins under UA and SA, where both \textsc{pyamg} variants
+diverge or need 512 work units. A plausible reason, not verified here, is the triangular structure: the forward sweeps of the baselines already propagate the error along
+time, and the complement sweep of the flowed method acts only on $Q^{\top}AQ$, whose blocks for aggregates spanning several time steps no longer
+follow the time order.

@@ -1,10 +1,11 @@
-"""Summary of twogrid_terms.py: latex/data/terms_table.tex and printed statistics."""
+"""Summary of twogrid_terms.py: latex/data/terms_table.tex and printed statistics.  2D: families F1-F5 (F6, F7 reported separately)."""
 import json, glob, numpy as np
 AS = ('1', '2', '3', '4')
 
 
 def load(pat):
     D = [json.loads(l) for f in sorted(glob.glob(pat)) for l in open(f)]
+    D = [d for d in D if d.get('fam', 'F1')[:2] not in ('F6', 'F7')]     # space-time and graph: separate section
     return [d for d in D if 'err' not in d], [d for d in D if 'err' in d]
 
 

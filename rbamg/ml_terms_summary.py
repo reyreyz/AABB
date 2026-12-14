@@ -67,8 +67,8 @@ def write_pgf():
             if pyamg:
                 s += f"  \\addplot[{c},mark={m},only marks,forget plot] table[x=a,y=pyamg]{{data/mlterms_{tag}.dat}};\n"
         return s
-    wu = r"ymode=log,ymin=40,ymax=3000,ytick={50,100,200,500,1000,2000},yticklabels={50,100,200,500,1000,2000},xtick={1,2,3,4},xticklabels={1,2,3,pyamg},xmin=0.8,xmax=4.3"
-    cy = r"ymin=0,ymax=20,ytick={0,5,10,15,20},xtick={1,2,3},xmin=0.8,xmax=3.2"
+    wu = r"ymode=log,ymin=40,ymax=3000,ytick={50,100,200,500,1000,2000},yticklabels={50,100,200,500,1000,2000},xtick={1,2,3,4},xticklabels={1,2,3,matched},xmin=0.8,xmax=4.3"
+    cy = r"ymin=0,ymax=35,ytick={0,10,20,30},xtick={1,2,3},xmin=0.8,xmax=3.2"
     fig = pre + r"""\begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.6cm,vertical sep=1.5cm},termstyle]
 \nextgroupplot[title={(a) sweeps $\times a$},ylabel={work units to $10^{-8}$},""" + wu + r""",
