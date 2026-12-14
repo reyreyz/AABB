@@ -1,0 +1,27 @@
+% fig_hist
+\begin{figure}[htb]\centering
+\includegraphics[width=\linewidth]{fig_hist.pdf}
+\caption{Relative error $\|x^*-x^{(k)}\|_2/\|x^*\|_2$ against accumulated work, $n=256^2$; one work unit is as many multiply--adds as $A$ has
+nonzeros, setup not included. Problems: (a) recirculating convection--diffusion, $\varepsilon=10^{-4}$; (b) rotated anisotropic diffusion,
+$\varepsilon=10^{-4}$, $\theta=\pi/8$; (c) checkerboard coefficients, contrast $10^2$; (d) rotated anisotropic diffusion, $\varepsilon=10^{-2}$,
+$\theta=\pi/8$; (e) lognormal coefficients, contrast $10^2$; (f) recirculating convection--diffusion, $\varepsilon=1$. Matched pyamg:
+$T_bT_f\,C\,T_f^2$ with the shared line-block Gauss--Seidel sweep $T$; flowed: $T_bT_f\,C\,T_f'^2$ (AIR: $C\,T'_f$ against \textsc{pyamg}'s
+default).}\label{fig:rb:hist}
+\end{figure}
+
+% fig_tg
+\begin{figure}[htb]\centering
+\includegraphics[width=\linewidth]{fig_tg.pdf}
+\caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against matched pyamg ($T_bT_f\,C\,T_f^2$, same $T$; dashed). (a) Asymptotic
+convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
+solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000. (c) Work to $10^{-8}$: the measured cycles times the work per
+cycle in work units (multiply--adds of the sweeps, the residual, $P$, $R$ and $A_\sigma$ relative to the nonzeros of $A$); the
+non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+\end{figure}
+
+% fig_scaling
+\begin{figure}[htb]\centering
+\includegraphics[width=\linewidth]{fig_scaling.pdf}
+\caption{Multilevel flowed method for $n=32^2,\dots,256^2$. Linear complexity requires (a), (b) and (c) to be flat and (d) to be constant. Work units
+are relative to the nonzeros of $A$, so a flat (b) means total solve work proportional to $n$.}\label{fig:rb:scaling}
+\end{figure}
