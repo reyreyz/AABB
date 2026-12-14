@@ -316,6 +316,58 @@ $\Sp=\{0,1\}$ and $\Spp=\{0,2\}$, $\rho(M)=0.56$ and $\max|\vv e[J]-\vv e[\infty
 $10$; here closing the term does not help: $\rho$ of \eqref{eq:Etheta} rises from $0.25$ at $\theta=0$ to $0.39$ at $\theta=1$, and with
 only $\ell=0$ retained from $0.014$ to $0.26$. Closing the compatible-relaxation term pays only together with the memory terms it closes.}
 
+\paragraph{Implicit, lagged and dropped terms.} The substitution that defines $J$ can be applied to the memory terms as well. Every term of
+\eqref{eq:Tk}, i.e.\ each memory term $P^{(\ell)}\vv e^{(k-\ell)}_\sigma$ and the term $\CR\,\vv e^{(0)}$, is then given one of three roles,
+separately in the interpolation and in the coarse equation:
+\begin{itemize}
+\item \emph{implicit}: it enters the operator, $P_I=\sum_{\ell\in\mathcal I_I}P^{(\ell)}$ in the interpolation and
+$A_\sigma=R\Ah\sum_{\ell\in\mathcal I_C}P^{(\ell)}$ in the coarse equation (only memory terms; $\ell=0$ is always implicit in the coarse
+equation);
+\item \emph{lagged}: it is moved to the right-hand side and evaluated with the previous correction $\vv\epsilon_{j-1}$, i.e.\ with
+$\vv\epsilon^{(k)}_\sigma=\bar P\vv\epsilon_{j-1}$ and $\vv\epsilon^{(k)}_\phi=\bar Q\vv\epsilon_{j-1}$, shifted by \eqref{eq:shift};
+\item \emph{dropped}: it is omitted.
+\end{itemize}
+At step $j=0$ the lagged terms are omitted as well. By \eqref{eq:sameerr} the error committed in a lagged term is $P^{(\ell)}\bar P$, or
+$\CR$, applied to the error of the previous step. Let $\mathcal L_X$ and $\mathcal D_X$ ($X=I,C$) be the lagged and dropped sets, and put
+\[
+L_X=\sum_{\ell\in\mathcal L_X}P^{(\ell)}\bar P+\bigl[\CR\bigr]_{\mathcal L_X},\qquad
+D_X=\sum_{\ell\in\mathcal D_X}P^{(\ell)}\bar PT^{k-\ell}+\bigl[\CR\bigr]_{\mathcal D_X},
+\]
+where $[\,\cdot\,]_{\mathcal S}$ means that the term is present only if the compatible-relaxation term is in $\mathcal S$. Put also
+$\Pi=P_IA_\sigma^{-1}R\Ah$. The elimination of \S2 then gives the recursion
+$\vv e_j=N\vv e_{j-1}+B$, with
+\begin{equation}\label{eq:NB}
+N=L_I-\Pi L_C,\qquad B=D_I-\Pi D_C,
+\end{equation}
+and with $\vv e_0=E_0$ the propagator \eqref{eq:Ediscarded} of the scheme in which the lagged terms are discarded. Hence
+\begin{equation}\label{eq:Elag}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}[J]=N^JE_0+\sum_{i=0}^{J-1}N^iB=E_\infty+N^J\bigl(E_0-E_\infty\bigr),\qquad E_\infty=(I-N)^{-1}B .\;}
+\end{equation}
+Four consequences follow.
+\begin{itemize}
+\item The limit $E_\infty$ depends only on what is dropped. It is zero exactly when nothing is dropped ($B=0$), whatever the split between
+implicit and lagged terms.
+\item The split between implicit and lagged terms decides only the rate, $\rho(N)$. Moving a term from the operator to the right-hand side
+does not change the fixed point.
+\item The index $J$ of \eqref{eq:EJ} is the special case in which the memory terms are implicit or dropped and only the
+compatible-relaxation term is lagged: then $N=M$, $E_0=B+M$, and \eqref{eq:Elag} reduces to \eqref{eq:EJ}.
+\item At the other extreme, only $\ell=0$ is implicit and all other terms are lagged. The coarse matrix is then the Markovian $R\Ah P$, and
+$E_0=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k$ is the Markovian propagator. Since $\sum_{\ell\ge1}P^{(\ell)}=P'-P$ and the factor annihilates $P$,
+\[
+\begin{aligned}
+N&=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)\bigl(P'\bar P+\CR\bigr),\\
+\vv e^{(k)}_{\mathrm{TG}}[J]&=N^J\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
+\end{aligned}
+\]
+The complete scheme is thus reached by a defect correction that uses only the Markovian coarse matrix, provided $\rho(N)<1$; neither
+$\rho(\bar QTQ)<1$ nor the convergence of the non-Markovian scheme is required.\footnote{Script \texttt{rbamg/lagged\_terms\_check.py}: \eqref{eq:Elag} agrees with the scheme run from the iterates to $10^{-13}$
+(relative) for all splits tried. In the example of \eqref{eq:Etheta} ($\rho((\bar QTQ)^3)=0.32$), keeping all memory terms implicit and
+lagging the compatible-relaxation term gives $\rho(N)=21$, and the iteration diverges. Making only $\ell=0$ implicit and lagging the rest
+gives $\rho(N)=0.68$ and $\rho(E_J)=1.4\cdot10^{-2}$, $1.9\cdot10^{-3}$, $5.7\cdot10^{-6}$, $1.1\cdot10^{-12}$ at $J=0,5,20,60$. Dropping
+$\ell=3$ instead stalls at $\rho(E_\infty)=0.63$. In a near-identity basis with $R=P^T$ ($\rho((\bar QTQ)^3)=0.03$), $\rho(N)$ is $0.024$
+with all memory implicit and $0.14$ with only $\ell=0$ implicit, and dropping one term stalls at $6\cdot10^{-3}$.}
+\end{itemize}
+
 \section{Truncation of the complete expansion}
 The schemes considered so far discard the compatible-relaxation term or restore it as a whole. A more general family is obtained by starting
 from the complete scheme, whose propagator vanishes, and retaining only some of the terms of the expansion on which it rests. Substituting the

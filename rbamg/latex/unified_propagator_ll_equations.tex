@@ -175,6 +175,30 @@ B=D_I-\Pi D_C\big|_{c_I=c_C=1},\qquad M=(I-\Pi)\,\CR ,
 \vv e^{(k)}_{\mathrm{TG}}[J]=\sum_{j=0}^{J}M^jB+M^{J+1}=\vv e^{(k)}_{\mathrm{TG}}[\infty]+M^{J+1}\bigl(I-\vv e^{(k)}_{\mathrm{TG}}[\infty]\bigr),
 \end{equation}
 
+
+\paragraph{Implicit, lagged and dropped terms.}
+
+
+\[
+L_X=\sum_{\ell\in\mathcal L_X}P^{(\ell)}\bar P+\bigl[\CR\bigr]_{\mathcal L_X},\qquad
+D_X=\sum_{\ell\in\mathcal D_X}P^{(\ell)}\bar PT^{k-\ell}+\bigl[\CR\bigr]_{\mathcal D_X},
+\]
+
+\begin{equation}\label{eq:NB}
+N=L_I-\Pi L_C,\qquad B=D_I-\Pi D_C,
+\end{equation}
+
+\begin{equation}\label{eq:Elag}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}[J]=N^JE_0+\sum_{i=0}^{J-1}N^iB=E_\infty+N^J\bigl(E_0-E_\infty\bigr),\qquad E_\infty=(I-N)^{-1}B .\;}
+\end{equation}
+
+\[
+\begin{aligned}
+N&=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)\bigl(P'\bar P+\CR\bigr),\\
+\vv e^{(k)}_{\mathrm{TG}}[J]&=N^J\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
+\end{aligned}
+\]
+
 \section{Truncation of the complete expansion}
 
 \begin{equation}\label{eq:fullseries}
