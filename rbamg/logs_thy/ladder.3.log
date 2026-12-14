@@ -2,3 +2,47 @@ ladder eps1e+00 th0.00 SA 64 {'rhoE': 0.1225, 'cycE': 8, 'rhoM': 0.0878, 'cycM':
 ladder eps1e-02 th0.00 RSd 64 {'rhoE': 0.9792, 'cycE': 920, 'rhoM': 0.4107, 'cycM': 16, 'rho_sp': 0.145, 'cyc_sp': 8, 'rho_id': 0.0091, 'cyc_id': 4} 9s
 ladder eps1e-02 th0.00 PW 64 {'rhoE': 0.7394, 'cycE': 53, 'rhoM': 0.2962, 'cycM': 12, 'rho_sp': 0.0189, 'cyc_sp': 5, 'rho_id': 0.0078, 'cyc_id': 4} 2s
 ladder eps1e-02 th0.39 SA 64 {'rhoE': 0.8876, 'cycE': 126, 'rhoM': 0.8056, 'cycM': 64, 'rho_sp': 0.1776, 'cyc_sp': 9, 'rho_id': 0.0685, 'cyc_id': 7} 4s
+ladder eps1e-02 th0.79 RSd 64 {'rhoE': 0.236, 'cycE': 12, 'rhoM': 0.2217, 'cycM': 11, 'rho_sp': 0.013, 'cyc_sp': 4, 'rho_id': 0.0024, 'cyc_id': 3} 11s
+ladder eps1e-02 th0.79 PW 64 {'rhoE': 0.9355, 'cycE': 209, 'rhoM': 0.9044, 'cycM': 148, 'rho_sp': 0.2626, 'cyc_sp': 12, 'rho_id': 0.0105, 'cyc_id': 4} 8s
+ladder eps1e-04 th0.00 SA 64 {'rhoE': 0.9911, 'cycE': None, 'rhoM': 0.0088, 'cycM': 4, 'rho_sp': 0.0425, 'cyc_sp': 6, 'rho_id': 0.0092, 'cyc_id': 4} 4s
+ladder eps1e-04 th0.39 RSd 64 {'rhoE': 0.9691, 'cycE': 507, 'rhoM': 0.9225, 'cycM': 181, 'rho_sp': 0.058, 'cyc_sp': 6, 'rho_id': 0.0162, 'cyc_id': 5} 11s
+ladder eps1e-04 th0.39 PW 64 {'rhoE': 0.9491, 'cycE': 345, 'rhoM': 0.9066, 'cycM': 141, 'rho_sp': 0.2793, 'cyc_sp': 12, 'rho_id': 0.0104, 'cyc_id': 4} 2s
+ladder eps1e-04 th0.79 SA 64 {'rhoE': 0.718, 'cycE': 45, 'rhoM': 0.6849, 'cycM': 39, 'rho_sp': 0.5658, 'cyc_sp': 27, 'rho_id': 0.3286, 'cyc_id': 14} 4s
+ladder checker c1e+02 RSd 64 {'rhoE': 0.0652, 'cycE': 7, 'rhoM': 0.0264, 'cycM': 6, 'rho_sp': 0.007, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder checker c1e+02 PW 64 {'rhoE': 0.5523, 'cycE': 28, 'rhoM': 0.5509, 'cycM': 28, 'rho_sp': 0.2121, 'cyc_sp': 12, 'rho_id': 0.24, 'cyc_id': 12} 6s
+ladder checker c1e+06 SA 64 {'rhoE': 0.9999, 'cycE': None, 'rhoM': 0.9998, 'cycM': None, 'rho_sp': 0.4164, 'cyc_sp': 23, 'rho_id': 0.1669, 'cyc_id': 9} 5s
+ladder layers c1e+02 RSd 64 {'rhoE': 0.0467, 'cycE': 6, 'rhoM': 0.028, 'cycM': 6, 'rho_sp': 0.0012, 'cyc_sp': 4, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder layers c1e+02 PW 64 {'rhoE': 0.5953, 'cycE': 32, 'rhoM': 0.5916, 'cycM': 31, 'rho_sp': 0.217, 'cyc_sp': 11, 'rho_id': 0.2263, 'cyc_id': 11} 6s
+ladder layers c1e+06 SA 64 {'rhoE': 0.2681, 'cycE': 13, 'rhoM': 0.2536, 'cycM': 12, 'rho_sp': 0.0909, 'cyc_sp': 7, 'rho_id': 0.0977, 'cyc_id': 8} 5s
+ladder lognormal c1e+02 RSd 64 {'rhoE': 0.0449, 'cycE': 6, 'rhoM': 0.0306, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder lognormal c1e+02 PW 64 {'rhoE': 0.6676, 'cycE': 43, 'rhoM': 0.6787, 'cycM': 41, 'rho_sp': 0.0861, 'cyc_sp': 7, 'rho_id': 0.0861, 'cyc_id': 7} 7s
+ladder lognormal c1e+06 SA 64 {'rhoE': 0.1613, 'cycE': 10, 'rhoM': 0.1489, 'cycM': 9, 'rho_sp': 0.0815, 'cyc_sp': 8, 'rho_id': 0.0714, 'cyc_id': 7} 4s
+ladder const eps1e+00 RSd 64 {'rhoE': 0.0447, 'cycE': 6, 'rhoM': 0.0325, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder const eps1e+00 PW 64 {'rhoE': 0.4819, 'cycE': 22, 'rhoM': 0.4815, 'cycM': 22, 'rho_sp': 0.0372, 'cyc_sp': 5, 'rho_id': 0.0159, 'cyc_id': 5} 8s
+ladder const eps1e-02 SA 64 {'rhoE': 0.056, 'cycE': 8, 'rhoM': 0.0616, 'cycM': 7, 'rho_sp': 0.0505, 'cyc_sp': 6, 'rho_id': 0.0754, 'cyc_id': 7} 5s
+ladder const eps1e-04 RSd 64 {'rhoE': 0.0001, 'cycE': 4, 'rhoM': 0.0, 'cycM': 3, 'rho_sp': 0.0001, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder const eps1e-04 PW 64 {'rhoE': 0.0002, 'cycE': 3, 'rhoM': 0.0, 'cycM': 3, 'rho_sp': 0.0002, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 4} 8s
+ladder recirc eps1e+00 SA 64 {'rhoE': 0.1492, 'cycE': 9, 'rhoM': 0.1173, 'cycM': 8, 'rho_sp': 0.0484, 'cyc_sp': 6, 'rho_id': 0.0768, 'cyc_id': 7} 5s
+ladder recirc eps1e-02 RSd 64 {'rhoE': 0.0377, 'cycE': 6, 'rhoM': 0.0551, 'cycM': 6, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder recirc eps1e-02 PW 64 {'rhoE': 0.539, 'cycE': 24, 'rhoM': 0.5361, 'cycM': 23, 'rho_sp': 0.0628, 'cyc_sp': 7, 'rho_id': 0.0702, 'cyc_id': 6} 8s
+ladder recirc eps1e-04 SA 64 {'rhoE': 0.3695, 'cycE': 16, 'rhoM': 0.3711, 'cycM': 16, 'rho_sp': 0.0965, 'cyc_sp': 8, 'rho_id': 0.1225, 'cyc_id': 9} 6s
+ladder curved RSd 64 {'rhoE': 0.0, 'cycE': 8, 'rhoM': 0.0, 'cycM': 8, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 3} 1s
+ladder curved PW 64 {'rhoE': 0.0075, 'cycE': 10, 'rhoM': 0.0016, 'cycM': 9, 'rho_sp': 0.0, 'cyc_sp': 7, 'rho_id': 0.0, 'cyc_id': 7} 2s
+ladder stagnation SA 64 {'rhoE': 0.045, 'cycE': 8, 'rhoM': 0.0088, 'cycM': 10, 'rho_sp': 0.0013, 'cyc_sp': 7, 'rho_id': 0.0002, 'cyc_id': 5} 4s
+ladder jump RSd 64 {'rhoE': 0.0002, 'cycE': 11, 'rhoM': 0.0077, 'cycM': 13, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder jump PW 64 {'rhoE': 0.0, 'cycE': 10, 'rhoM': 0.0001, 'cycM': 14, 'rho_sp': 0.0, 'cyc_sp': 8, 'rho_id': 0.0, 'cyc_id': 8} 2s
+ladder eps1e-03 SA 64 {'rhoE': 0.803, 'cycE': 79, 'rhoM': 0.6818, 'cycM': 39, 'rho_sp': 0.2225, 'cyc_sp': 11, 'rho_id': 0.2268, 'cyc_id': 11} 6s
+ladder eps1e-06 RSd 64 {'rhoE': 0.8654, 'cycE': 104, 'rhoM': 0.8013, 'cycM': 69, 'rho_sp': 0.0544, 'cyc_sp': 6, 'rho_id': 0.0498, 'cyc_id': 6} 13s
+ladder eps1e-06 PW 64 {'rhoE': 0.8678, 'cycE': 112, 'rhoM': 0.7869, 'cycM': 63, 'rho_sp': 0.1615, 'cyc_sp': 9, 'rho_id': 0.116, 'cyc_id': 7} 9s
+ladder adv cfl1 SA 64 {'rhoE': 0.0, 'cycE': 2, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 2} 3s
+ladder adv cfl4 RSd 64 {'rhoE': 0.0, 'cycE': 5, 'rhoM': 0.0, 'cycM': 4, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder adv cfl4 PW 64 {'rhoE': 0.0, 'cycE': 6, 'rhoM': 0.0, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 5, 'rho_id': 0.0, 'cyc_id': 2} 2s
+ladder diff cfl1 SA 64 {'rhoE': 0.1201, 'cycE': 9, 'rhoM': 0.0749, 'cycM': 7, 'rho_sp': 0.0495, 'cyc_sp': 7, 'rho_id': 0.0426, 'cyc_id': 6} 3s
+ladder rgg RSd 64 {'rhoE': 0.4073, 'cycE': 16, 'rhoM': 0.3832, 'cycM': 15, 'rho_sp': 0.0785, 'cyc_sp': 7, 'rho_id': 0.1418, 'cyc_id': 8} 5s
+ladder rgg PW 64 {'rhoE': 0.5973, 'cycE': 29, 'rhoM': 0.5711, 'cycM': 26, 'rho_sp': 0.0571, 'cyc_sp': 6, 'rho_id': 0.0854, 'cyc_id': 7} 7s
+ladder delaunay SA 64 {'rhoE': 0.395, 'cycE': 17, 'rhoM': 0.325, 'cycM': 14, 'rho_sp': 0.2793, 'cyc_sp': 12, 'rho_id': 0.3694, 'cyc_id': 16} 3s
+ladder aniso3d z 1e-2 RSd 16 {'rhoE': 0.043, 'cycE': 6, 'rhoM': 0.0289, 'cycM': 6, 'rho_sp': 0.0026, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d z 1e-2 PW 16 {'rhoE': 0.4303, 'cycE': 18, 'rhoM': 0.4303, 'cycM': 18, 'rho_sp': 0.0185, 'cyc_sp': 5, 'rho_id': 0.0152, 'cyc_id': 4} 8s
+ladder aniso3d z 1e-4 SA 16 {'rhoE': 0.8316, 'cycE': 81, 'rhoM': 0.8268, 'cycM': 80, 'rho_sp': 0.2038, 'cyc_sp': 10, 'rho_id': 0.2405, 'cyc_id': 11} 4s
+ladder aniso3d yz 1e-3 RSd 16 {'rhoE': 0.0449, 'cycE': 6, 'rhoM': 0.0, 'cycM': 1, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder aniso3d yz 1e-3 PW 16 {'rhoE': 0.6493, 'cycE': 38, 'rhoM': 0.0, 'cycM': 2, 'rho_sp': 0.0, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 3s
