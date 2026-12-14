@@ -1,4 +1,5 @@
 \begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.5cm},rbstyle,width=5.0cm,height=4.4cm,xmode=log,xlabel={$n$},
   xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
@@ -34,6 +35,7 @@
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbscal}
+\end{tabular}}
 \caption{Multilevel relaxation-based method (solid) and the pyamg baseline with the same relaxation $T$ (dashed) for $n=32^2,\dots,256^2$: (a) cycles to reduce the residual by $10^{-8}$,
 (b) operator complexity, (c) work units to reduce the residual by $10^{-8}$. Work units are relative to the nonzeros of $A$, so a flat curve in (c) means total solve work proportional to $n$. pyamg runs are capped at 200 cycles; points at 200 did not converge.}\label{fig:rb:scaling:pyamg}
 \end{figure}
