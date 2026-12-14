@@ -271,16 +271,8 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 10.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2]
-Overfull \hbox (33.68599pt too wide) in paragraph at lines 122--127
-[]$\OML/cmm/m/it/10.95 P[]$ \OT1/cmr/m/n/10.95 ap-pears as $([]\OML/cmm/m/it/10
-.95 TQ\OT1/cmr/m/n/10.95 )[][]\OML/cmm/m/it/10.95 TP$ \OT1/cmr/m/n/10.95 at low
-er left, but as $([]\OML/cmm/m/it/10.95 TQ\OT1/cmr/m/n/10.95 )[][]\OML/cmm/m/it
-/10.95 TP$ \OT1/cmr/m/n/10.95 at the bot-tom. In $[][] \OML/cmm/m/it/10.95 P[][
-]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 T[] \OMS/cmsy/m/n/10.95 ^^@
- []
-
-[3] (./whiteboard_corrections.aux)
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] (./whiteboard_corr
+ections.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -309,7 +301,7 @@ pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></
 usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/sha
 re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/tex
 live/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on whiteboard_corrections.pdf (3 pages, 176717 bytes).
+Output written on whiteboard_corrections.pdf (3 pages, 176741 bytes).
 PDF statistics:
  95 PDF objects out of 1000 (max. 8388607)
  57 compressed objects within 1 object stream
