@@ -28,10 +28,29 @@
 \section*{Exact-pairing rerun of the experiments of \S\,rbamg: results only}
 Ours $T_bT_f\,C\,T_f'^2$, matched \textsc{pyamg} $T_bT_f\,C\,T_f^2$, with the same sweep $T$ on $A$: line-block Gauss--Seidel ordered
 $\mathcal F$ first, whose $\mathcal F$-lines are the lines of $A_Q=Q^{\top}AQ$, so that $\bar QT_fQ=\bar QT'_fQ=I-L_Q^{-1}A_Q$.
-AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 0 of 6 steps are done, the others are marked pending.
+AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 1 of 6 steps are done, the others are marked pending.
 The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it uses complement sweeps and the flow only, with no sweep on $A$.
 
-\paragraph{Figure rates (rates).} \textbf{Pending}: step \texttt{rates} still running or queued.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
+\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={factor, matched pyamg},ylabel={factor, multilevel flowed},
+  title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
+  legend style={at={(0.03,0.97)},anchor=north west},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
+  3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=0.4:1.05,samples=2,forget plot] {x};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=rhoB,y=rhoT,meta=meth]{data_pair/rates.dat};
+  \legend{RS,RSd,AIR,SA,UA,PW}
+\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={work units to $10^{-8}$, matched pyamg},ylabel={work units to $10^{-8}$, multilevel flowed},
+  title={(b) work},xtick={100,300,1000,3000},xticklabels={100,300,1000,3000},ytick={50,100,300,1000,3000},yticklabels={50,100,300,1000,3000},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=50:3000,samples=2] {x}; \addplot[cGray,dotted,line width=.8pt,mark=none,domain=500:3000,samples=2] {x/10};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=south] at (axis cs:160,160) {equal};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=north] at (axis cs:800,80) {$\times\frac1{10}$};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=wuB,y=wuT,meta=meth]{data_pair/rates.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{V-cycle, 24 promoted pairs, $n=128^2$. Ours: $T_bT_f\,C\,T_f'^2$ (AIR: $C\,T'_f$); matched: $T_bT_f\,C\,T_f^2$ with the same $T$ (AIR: \textsc{pyamg} default). (a) convergence factor, (b) work units to $10^{-8}$, ours against matched.}\label{fig:rb:rates}\label{fig:rb:rates}
+\end{figure}
 
 \paragraph{Table ladder (ladder).} \textbf{Pending}: step \texttt{ladder} still running or queued.
 
@@ -72,13 +91,13 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 
 \texttt{\textbackslash rbRatesRatioMedB} & \csname rbRatesRatioMedB\endcsname\\
 
-\texttt{\textbackslash rbRatesRatioMedE} & \csname rbRatesRatioMedE\endcsname\\
-
 \texttt{\textbackslash rbRatesRatioGmB} & \csname rbRatesRatioGmB\endcsname\\
 
-\texttt{\textbackslash rbRatesRatioGmE} & \csname rbRatesRatioGmE\endcsname\\
-
 \texttt{\textbackslash rbRatesWinsB} & \csname rbRatesWinsB\endcsname\\
+
+\texttt{\textbackslash rbRatesRatioMedE} & \csname rbRatesRatioMedE\endcsname\\
+
+\texttt{\textbackslash rbRatesRatioGmE} & \csname rbRatesRatioGmE\endcsname\\
 
 \texttt{\textbackslash rbRatesWinsE} & \csname rbRatesWinsE\endcsname\\
 

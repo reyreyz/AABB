@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1158,7 +1158,18 @@ PGFPlots: reading {data/budget_sachk.dat}
 PGFPlots: reading {data/budget_sarecirc.dat}
 PGFPlots: reading {data/budget_saconst.dat}
 PGFPlots: reading {data/budget_satransp.dat}
-) [7] [8]) [9] (./sec_rbamg_new_standalone.aux)
+) [7]
+Package pgfplots info on input line 563: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/rates.dat}
+Package pgfplots info on input line 563: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/rates.dat}
+ [8]) [9] (./sec_rbamg_new_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1168,13 +1179,13 @@ d.
 (rerunfilecheck)             Checksum: EFE2B79FEBE2DE59874F81F25DBA59C4;2093.
  ) 
 Here is how much of TeX's memory you used:
- 33880 strings out of 476182
- 788566 string characters out of 5795594
+ 33955 strings out of 476182
+ 790545 string characters out of 5795594
  1994975 words of memory out of 5000000
- 55245 multiletter control sequences out of 15000+600000
+ 55318 multiletter control sequences out of 15000+600000
  695819 words of font info for 114 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 102i,16n,107p,9999b,2423s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,19n,107p,9999b,2578s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
@@ -1197,7 +1208,7 @@ xmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmt
 t10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt8.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmtt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/symbols/msbm10.pfb>
-Output written on sec_rbamg_new_standalone.pdf (9 pages, 561430 bytes).
+Output written on sec_rbamg_new_standalone.pdf (9 pages, 571156 bytes).
 PDF statistics:
  374 PDF objects out of 1000 (max. 8388607)
  287 compressed objects within 3 object streams

@@ -1,21 +1,21 @@
 102 macros
-  rbRatesNpairs None
-  rbRatesMedT None
-  rbRatesMedB None
-  rbRatesMedE None
-  rbRatesSmallerB None
-  rbRatesNonconvT None
-  rbRatesNonconvB None
-  rbRatesNonconvE None
-  rbRatesWUcycT None
-  rbRatesWUcycB None
-  rbRatesWUcycE None
-  rbRatesRatioMedB None
-  rbRatesRatioMedE None
-  rbRatesRatioGmB None
-  rbRatesRatioGmE None
-  rbRatesWinsB None
-  rbRatesWinsE None
+  rbRatesNpairs 24
+  rbRatesMedT 0.198
+  rbRatesMedB 0.919
+  rbRatesMedE 0.937
+  rbRatesSmallerB 24
+  rbRatesNonconvT 1
+  rbRatesNonconvB 11
+  rbRatesNonconvE 13
+  rbRatesWUcycT 11.6
+  rbRatesWUcycB 8.2
+  rbRatesWUcycE 8.2
+  rbRatesRatioMedB 0.127
+  rbRatesRatioGmB 0.131
+  rbRatesWinsB 23
+  rbRatesRatioMedE 0.104
+  rbRatesRatioGmE 0.128
+  rbRatesWinsE 22
   rbLadTwoN None
   rbLadTwoHard None
   rbLadTwoDivSp None
