@@ -2,6 +2,20 @@
 
 Repository `reyreyz/AABB`, branch `ccr-77ba07c6-oj46p7`, directory `rbamg/`. Everything below is committed on that branch.
 
+## 0. First, before doing anything: get the repository and ask the user
+
+1. **Check that you can reach the repository.** Look for `reyreyz/AABB` with branch `ccr-77ba07c6-oj46p7`, either already in your workspace or reachable through GitHub. If you can reach it, clone or fetch that branch and check it out: `git fetch origin ccr-77ba07c6-oj46p7 && git checkout ccr-77ba07c6-oj46p7`. Then work in `rbamg/`.
+2. **If you cannot reach it, stop and ask the user to connect it.** Do not try to rebuild anything from this note alone. Ways to connect it:
+   - in Claude Code on the web (claude.ai/code), start the session with the GitHub repository `reyreyz/AABB` selected;
+   - or connect GitHub to Claude, and install the Claude GitHub app on the repository if it isn't installed;
+   - or, on a local machine, `git clone` the repository and check out the branch.
+3. **Once you have the repository, ask the user before starting.** Tell them in a few lines:
+   - what you are about to run: step 1 of §3, which finishes the two-level size study, then runs the multilevel scaling and the histories;
+   - that it takes roughly an hour on 4 cores;
+   - that you will then build the PDF.
+   
+   Start only after the user says yes. If they want something different, follow them.
+
 ## 1. What this is
 
 We are rerunning the numerical experiments of `rbamg/latex/sec_rbamg.tex`. Only the cycle configuration changes; the experiments themselves stay exactly as in the paper. The new configuration is called *exact pairing*.
