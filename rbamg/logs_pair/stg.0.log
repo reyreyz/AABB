@@ -3,3 +3,6 @@ stg ('F6 spacetime', 'adv cfl1', 'UA') 128 {'tw': (0.0423, 7), 'M': (0.107, 44),
 stg ('F6 spacetime', 'adv cfl4', 'AIR') 128 {'tw': (0.1001, 16), 'M': (0.0002, 9), 'E': (0.0002, 9)}
 stg ('F6 spacetime', 'diff cfl1', 'RS') 128 {'tw': (0.0007, 6), 'M': (0.2977, 15), 'E': (0.0363, 7)}
 stg ('F6 spacetime', 'diff cfl1', 'UA') 128 {'tw': (0.063, 7), 'M': (1.134, None), 'E': (0.946, None)}
+stg ('F7 graph', 'rgg', 'AIR') 128 {'tw': (0.7162, 42), 'M': (0.379, 15), 'E': (0.379, 15)}
+stg ('F7 graph', 'delaunay', 'RS') 128 {'tw': (0.0437, 5), 'M': (0.2563, 12), 'E': (0.3553, 15)}
+stg ('F7 graph', 'delaunay', 'UA') 128 {'tw': (0.2817, 12), 'M': (0.6169, 30), 'E': (0.7128, 42)}

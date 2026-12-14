@@ -28,7 +28,7 @@
 \section*{Exact-pairing rerun of the experiments of \S\,rbamg: results only}
 Ours $T_bT_f\,C\,T_f'^2$, matched \textsc{pyamg} $T_bT_f\,C\,T_f^2$, with the same sweep $T$ on $A$: line-block Gauss--Seidel ordered
 $\mathcal F$ first, whose $\mathcal F$-lines are the lines of $A_Q=Q^{\top}AQ$, so that $\bar QT_fQ=\bar QT'_fQ=I-L_Q^{-1}A_Q$.
-AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 2 of 6 steps are done, the others are marked pending.
+AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 3 of 6 steps are done, the others are marked pending.
 The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it uses complement sweeps and the flow only, with no sweep on $A$.
 
 \begin{figure}[H]\centering
@@ -57,7 +57,10 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 \caption{Two-level ladder, exact coarse solve. ``Hard'': factor of \textsc{pyamg} as shipped $\ge0.2$. Rows 3--5: ideal transfers, twin sweeps only (independent of the pairing; same runs as before). Last two rows: the cycle $T_bT_f\,C\,T_f'^2$ with ideal and truncated transfers.}\label{tab:rb:ladder}\label{tab:rb:ladder}
 \end{table}
 
-\paragraph{Table stg (stg).} \textbf{Pending}: step \texttt{stg} still running or queued.
+\begin{table}[H]\centering\small
+\input{data_pair/stg_table.tex}
+\caption{Space-time and graph problems. V-cycle at $n=128^2$ (cycles and WU to $10^{-8}$; ours, matched with the same $T$, as shipped) and two-level factor at $n=64^2$.}\label{tab:rb:stg}\label{tab:rb:stg}
+\end{table}
 
 \paragraph{Figure tg (tgscal).} \textbf{Pending}: step \texttt{tgscal} still running or queued.
 

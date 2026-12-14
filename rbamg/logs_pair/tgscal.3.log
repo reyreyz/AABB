@@ -1,0 +1,2 @@
+scal checker c1e+06 SA 32 {'rhoE': 0.9997, 'cycE': None, 'rhoM': 0.9997, 'cycM': None, 'rho_sp': 0.2529, 'cyc_sp': 14, 'rho_id': 0.1665, 'cyc_id': 9} 1s
+scal eps1e-02 th0.39 AIR 64 {'rhoE': 0.417, 'cycE': 18, 'rhoM': 0.417, 'cycM': 18, 'rho_sp': 0.0129, 'cyc_sp': 5, 'rho_id': 0.0, 'cyc_id': 1} 2s

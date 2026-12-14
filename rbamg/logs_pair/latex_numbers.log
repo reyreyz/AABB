@@ -64,14 +64,14 @@
   rbLadThreeNonconvM 4
   rbLadThreeNonconvid 0
   rbLadThreeNonconvsp 0
-  rbStgSTN None
-  rbStgSTWinsB None
-  rbStgSTWinsE None
-  rbStgSTNonconvT None
-  rbStgGrN None
-  rbStgGrWinsB None
-  rbStgGrWinsE None
-  rbStgGrNonconvT None
+  rbStgSTN 18
+  rbStgSTWinsB 15
+  rbStgSTWinsE 5
+  rbStgSTNonconvT 0
+  rbStgGrN 12
+  rbStgGrWinsB 10
+  rbStgGrWinsE 11
+  rbStgGrNonconvT 0
   rbScalWUmin None
   rbScalWUmax None
   rbScalNonconvB None
