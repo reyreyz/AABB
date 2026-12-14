@@ -39,6 +39,7 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 for lab, (step, cap) in CAP.items():
     kind, a, b = env(lab)
     ok = DONE(step) and (step != 'stg' or DONE('ladder'))
+    a = a.replace(r'\addlegendentry{matched pyamg ($T_f$, $C$, $T_b$)}', r'\addlegendentry{matched pyamg ($T_bT_f\,C\,T_f^2$)}')   # old cycle in a legend
     if ok: out.append((a.replace('{data/', '{data_pair/').replace('data/', 'data_pair/') + r'\caption{%s}\label{%s}' % (cap, lab) + b).replace(r'\begin{%s}[H]' % kind, r'\begin{%s}[H]' % kind))
     else: out.append(r'\paragraph{%s (%s).} \textbf{Pending}: step \texttt{%s} still running or queued.' % (lab.replace('fig:rb:', 'Figure ').replace('tab:rb:', 'Table '), step, step))
 out.append(r'\section*{Number macros (\texttt{data\_pair/run\_numbers.tex})}')
