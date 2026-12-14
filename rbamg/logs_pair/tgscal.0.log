@@ -1,3 +1,4 @@
 scal recirc eps1e-04 RS 32 {'rhoE': 0.8661, 'cycE': 108, 'rhoM': 1.2126, 'cycM': None, 'rho_sp': 0.0012, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 2} 1s
 scal eps1e-02 th0.39 PW 32 {'rhoE': 0.8543, 'cycE': 98, 'rhoM': 0.8355, 'cycM': 86, 'rho_sp': 0.1395, 'cyc_sp': 8, 'rho_id': 0.0068, 'cyc_id': 4} 1s
 scal checker c1e+06 SA 64 {'rhoE': 0.9999, 'cycE': None, 'rhoM': 0.9998, 'cycM': None, 'rho_sp': 0.4145, 'cyc_sp': 22, 'rho_id': 0.1373, 'cyc_id': 8} 11s
+scal eps1e-02 th0.39 AIR 128 {'rhoE': 0.7353, 'cycE': 45, 'rhoM': 0.7353, 'cycM': 45, 'rho_sp': 0.0142, 'cyc_sp': 5, 'rho_id': 0.0, 'cyc_id': 1} 35s
