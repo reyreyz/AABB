@@ -1,0 +1,38 @@
+F6 spacetime pairs 18 V work wins vs matched 15 vs shipped 5 nonconv T/M/E 0 6 3 median ratio M/T (both conv) 1.56 geo 1.49 (12) two-level factor wins 14
+F7 graph pairs 12 V work wins vs matched 10 vs shipped 11 nonconv T/M/E 0 0 0 median ratio M/T (both conv) 1.70 geo 1.50 (12) two-level factor wins 9
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+ & & \multicolumn{4}{c}{V-cycle, $n=128^2$} & \multicolumn{2}{c}{two-level factor, $n=64^2$}\\\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+problem & method & cycles & WU & WU matched & WU shipped & flowed & matched\\\midrule
+advection, CFL 1 & RS & 3 & 45 & -- & 35 & 0.00 & 0.30\\
+ & RSd & 3 & 45 & -- & 35 & 0.00 & 0.30\\
+ & AIR & 8 & 68 & 46 & 46 & 0.00 & 0.00\\
+ & SA & 7 & 129 & 328 & 21 & 0.02 & 0.09\\
+ & UA & 7 & 129 & 356 & 16 & 0.02 & 0.10\\
+ & PW & 9 & 195 & 136 & 23 & 0.02 & 0.07\\
+advection, CFL 4 & RS & 5 & 70 & -- & 59 & 0.00 & 1.47\\
+ & RSd & 5 & 70 & -- & 59 & 0.00 & 1.47\\
+ & AIR & 16 & 178 & 162 & 162 & 0.00 & 0.00\\
+ & SA & 18 & 345 & -- & -- & 0.39 & 0.37\\
+ & UA & 18 & 345 & 841 & 40 & 0.39 & 0.78\\
+ & PW & 9 & 135 & 151 & 45 & 0.01 & 0.31\\
+diffusion, CFL 1 & RS & 6 & 111 & 214 & 100 & 0.00 & 0.24\\
+ & RSd & 6 & 111 & 225 & 98 & 0.00 & 0.24\\
+ & AIR & 17 & 195 & 198 & 198 & 0.00 & 0.00\\
+ & SA & 7 & 94 & 301 & -- & 0.06 & 0.12\\
+ & UA & 7 & 94 & -- & -- & 0.06 & 0.48\\
+ & PW & 7 & 124 & 146 & 132 & 0.00 & 0.03\\
+\midrule
+random geometric & RS & 6 & 50 & 93 & 113 & 0.06 & 0.31\\
+ & RSd & 6 & 50 & 99 & 125 & 0.07 & 0.38\\
+ & AIR & 42 & 191 & 88 & 88 & 0.72 & 0.33\\
+ & SA & 21 & 135 & 152 & 176 & 0.41 & 0.55\\
+ & UA & 21 & 135 & 206 & 256 & 0.41 & 0.68\\
+ & PW & 7 & 60 & 185 & 257 & 0.09 & 0.57\\
+Delaunay & RS & 5 & 56 & 94 & 117 & 0.05 & 0.27\\
+ & RSd & 5 & 56 & 95 & 118 & 0.04 & 0.27\\
+ & AIR & 13 & 89 & 126 & 126 & 0.30 & 0.21\\
+ & SA & 12 & 92 & 90 & 110 & 0.31 & 0.31\\
+ & UA & 12 & 92 & 177 & 246 & 0.31 & 0.56\\
+ & PW & 8 & 87 & 163 & 212 & 0.10 & 0.42\\
+\bottomrule\end{tabular}
+
