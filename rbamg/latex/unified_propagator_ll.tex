@@ -394,4 +394,55 @@ implementation that works from the iterates (script \texttt{rbamg/series\_propag
 $\rho(\bar QTQ)=0.68$); the differences are below $2\cdot10^{-13}$, except $7\cdot10^{-12}$ for the non-Markovian case, whose coarse matrix is
 nearly singular in that random example. For such an arbitrary basis and $R$ the spectral radius does not decrease monotonically as more
 powers are retained; only the full sum is guaranteed to give zero.}
+
+\paragraph{Closure by powers of $\bar QTQ$.} The family \eqref{eq:Eseries} contains a one-parameter ladder that runs from the Markovian scheme,
+through the non-Markovian one, to the complete scheme. Its parameter $N$ is the number of powers of $\bar QTQ$ retained. Retain, in both places,
+the memory powers $m<N$ of \eqref{eq:QTk} and the closure terms with $jk<N$, and write
+\[
+N=Jk+r,\qquad J\ge0,\quad 1\le r\le k
+\]
+($N=0$ is taken as $J=r=0$). The omitted terms then add up to a single power. To see this, substitute
+$\bar Q=\bar QT^k+\bar Q(I-T^k)$ into the compatible-relaxation term of the finite identity
+$\bar QT^k=\sum_{m<k}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-m}+(\bar QTQ)^k\bar Q$, and repeat $J$ times. This gives the exact identity
+\[
+\bar QT^k=\sum_{m<Jk}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+\sum_{j=1}^{J}(\bar QTQ)^{jk}\bar Q(I-T^k)+(\bar QTQ)^{Jk}\bar QT^k .
+\]
+The same finite identity over $r$ steps,
+\[
+\bar QT^k=\sum_{m<r}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-m}+(\bar QTQ)^r\bar QT^{k-r},
+\]
+expands the last term. It adds the memory powers $Jk\le m<N$, and leaves
+\begin{equation}\label{eq:DeltaN}
+\Delta_N=(\bar QTQ)^N\,\bar Q\,T^{k-r}.
+\end{equation}
+No series is involved, so \eqref{eq:DeltaN} holds without any convergence assumption. With $P_N=P+Q\sum_{m<N}(\bar QTQ)^m\bar QTP$,
+\eqref{eq:Eseries} becomes
+\begin{equation}\label{eq:EN}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}[N]=\Bigl(I-P_N\bigl(R\Ah P_N\bigr)^{-1}R\Ah\Bigr)\,Q(\bar QTQ)^N\bar Q\,T^{k-r}.\;}
+\end{equation}
+The rungs of the ladder are:
+\begin{itemize}
+\item $N=0$: $P_0=P$ and $Q\bar QT^k$; since the coarse-correction factor annihilates $P\bar PT^k$, this is the Markovian
+propagator \eqref{eq:markovform} with $G_{\mathrm{eff}}=T^k$.
+\item $1\le N<k$: the memory terms $\ell\le N$ in both places and no compatible-relaxation term, \eqref{eq:E}.
+\item $N=k$ ($J=0$, $r=k$): $P_k=P'$, and \eqref{eq:EN} is the non-Markovian propagator of the paper,
+$\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)\CR$.
+\item $N=k+m$, $m\ge1$: the closure with $m$ further powers. Each further power adds one memory term to $P_N$. Every $k$-th power,
+$N=jk+1$, also adds the closure term $(\bar QTQ)^{jk}(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi)$, which enters only the right-hand side.
+\item $N\to\infty$: $P_N$ tends to the ideal interpolation, and $\vv e^{(k)}_{\mathrm{TG}}[N]\to0$ if compatible relaxation converges,
+$\rho(\bar QTQ)<1$.
+\end{itemize}
+The non-zero eigenvalues of \eqref{eq:EN} are those of the $n_f\times n_f$ matrix $(\bar QTQ)^N\bar QT^{k-r}(I-P_N(R\Ah P_N)^{-1}R\Ah)Q$.
+Its norm is at most $\|(\bar QTQ)^N\|$ times a factor that stays bounded as long as $R\Ah P_N$ stays well conditioned. The ladder therefore
+converges to the complete scheme at the rate of compatible relaxation.
+
+The ladder differs from the closure index $J$ of \S5 \eqref{eq:EJ}. There the memory is held at $k$ terms, and the closure substitutions
+multiply the non-Markovian propagator, $M^{J+1}$. Here the memory grows together with the closure, and the remainder is always one power
+$(\bar QTQ)^N$. If $\rho(\bar QTQ)\ge1$, the ladder does not reach zero; only the implicit closure \eqref{eq:Eclosed}, which sums the series
+in closed form, does.\footnote{Checked in the example of the previous footnote ($\rho(\bar QTQ)=0.68$, $k=3$). \eqref{eq:EN} agrees with
+\eqref{eq:Eseries} for the corresponding subsets to $10^{-12}$, and with the scheme run from the iterates to $10^{-13}$ ($5\cdot10^{-12}$
+at $N=k$, where the coarse matrix is nearly singular). The spectral radius is $0.014$, $0.26$, $0.43$ for $N=0,1,2$; $21$ at $N=k=3$;
+$0.049$, $0.032$, $7.6\cdot10^{-3}$ at $N=4,7,10$; and $1.1\cdot10^{-3}$, $4.1\cdot10^{-5}$, $4.1\cdot10^{-10}$ at $N=20,30,60$, against
+$\rho(\bar QTQ)^N=4.7\cdot10^{-4}$, $1.0\cdot10^{-5}$, $1.0\cdot10^{-10}$. Within each block of $k$ powers it is not monotone: it is
+$0.61$ at $N=5$. Script \texttt{rbamg/closure\_ladder\_check.py}.}
 \end{document}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  14 DEC 2026 11:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  14 DEC 2026 15:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -428,10 +428,10 @@ Package rerunfilecheck Info: File `unified_propagator_ll_equations.out' has not
 (rerunfilecheck)             Checksum: AA4A3C3A2456C60246E8A8F6C592230D;1053.
  ) 
 Here is how much of TeX's memory you used:
- 9640 strings out of 476106
- 145457 string characters out of 5793932
+ 9645 strings out of 476106
+ 145511 string characters out of 5793932
  1959975 words of memory out of 5000000
- 31484 multiletter control sequences out of 15000+600000
+ 31486 multiletter control sequences out of 15000+600000
  599092 words of font info for 67 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  75i,13n,79p,326b,453s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -443,10 +443,10 @@ e/texmf/fonts/type1/public/lm/lmmib10.pfb></usr/share/texmf/fonts/type1/public/
 lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf
 /fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7
 .pfb>
-Output written on unified_propagator_ll_equations.pdf (3 pages, 149648 bytes).
+Output written on unified_propagator_ll_equations.pdf (3 pages, 152893 bytes).
 PDF statistics:
- 158 PDF objects out of 1000 (max. 8388607)
- 128 compressed objects within 2 object streams
- 48 named destinations out of 1000 (max. 500000)
+ 162 PDF objects out of 1000 (max. 8388607)
+ 132 compressed objects within 2 object streams
+ 51 named destinations out of 1000 (max. 500000)
  49 words of extra memory for PDF output out of 10000 (max. 10000000)
 
