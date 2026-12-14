@@ -28,6 +28,19 @@
 \def\rbLadTwoMedsp{0.039}
 \def\rbLadTwoHardMedsp{0.137}
 \def\rbLadTwoDivSp{0}
+\def\rbLadTwoMedjac{0.249}
+\def\rbLadTwoHardMedjac{0.481}
+\def\rbLadTwoNonconvjac{16}
+\def\rbLadTwoMedpgs{0.051}
+\def\rbLadTwoHardMedpgs{0.190}
+\def\rbLadTwoNonconvpgs{0}
+\def\rbLadTwoMedlgs{0.002}
+\def\rbLadTwoHardMedlgs{0.038}
+\def\rbLadTwoNonconvlgs{0}
+\def\rbLadTwoNonconvE{6}
+\def\rbLadTwoNonconvM{6}
+\def\rbLadTwoNonconvid{0}
+\def\rbLadTwoNonconvsp{0}
 \def\rbLadThreeN{66}
 \def\rbLadThreeHard{39}
 \def\rbLadThreeMedE{0.432}
@@ -39,6 +52,19 @@
 \def\rbLadThreeMedsp{0.072}
 \def\rbLadThreeHardMedsp{0.190}
 \def\rbLadThreeDivSp{0}
+\def\rbLadThreeMedjac{0.292}
+\def\rbLadThreeHardMedjac{0.647}
+\def\rbLadThreeNonconvjac{11}
+\def\rbLadThreeMedpgs{0.063}
+\def\rbLadThreeHardMedpgs{0.311}
+\def\rbLadThreeNonconvpgs{0}
+\def\rbLadThreeMedlgs{0.022}
+\def\rbLadThreeHardMedlgs{0.144}
+\def\rbLadThreeNonconvlgs{0}
+\def\rbLadThreeNonconvE{2}
+\def\rbLadThreeNonconvM{4}
+\def\rbLadThreeNonconvid{0}
+\def\rbLadThreeNonconvsp{0}
 \def\rbStgSTN{18}
 \def\rbStgSTWinsB{15}
 \def\rbStgSTWinsE{5}
@@ -76,3 +102,7 @@
 \def\rbHistUalognWUTen{\rbTBD}
 \def\rbHistUalognErrE{\rbTBD}
 \def\rbHistUalognErrB{\rbTBD}
+\providecommand{\rbIfDone}[3]{\ifcsname rbDone#1\endcsname #2\else #3\fi}
+\expandafter\def\csname rbDonerates\endcsname{}
+\expandafter\def\csname rbDoneladder\endcsname{}
+\expandafter\def\csname rbDonestg\endcsname{}

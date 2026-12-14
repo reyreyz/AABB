@@ -1,4 +1,4 @@
-76 macros
+102 macros
   rbRatesNpairs 24
   rbRatesMedT 0.198
   rbRatesMedB 0.919
@@ -27,6 +27,19 @@
   rbLadTwoMedsp 0.039
   rbLadTwoHardMedsp 0.137
   rbLadTwoDivSp 0
+  rbLadTwoMedjac 0.249
+  rbLadTwoHardMedjac 0.481
+  rbLadTwoNonconvjac 16
+  rbLadTwoMedpgs 0.051
+  rbLadTwoHardMedpgs 0.190
+  rbLadTwoNonconvpgs 0
+  rbLadTwoMedlgs 0.002
+  rbLadTwoHardMedlgs 0.038
+  rbLadTwoNonconvlgs 0
+  rbLadTwoNonconvE 6
+  rbLadTwoNonconvM 6
+  rbLadTwoNonconvid 0
+  rbLadTwoNonconvsp 0
   rbLadThreeN 66
   rbLadThreeHard 39
   rbLadThreeMedE 0.432
@@ -38,6 +51,19 @@
   rbLadThreeMedsp 0.072
   rbLadThreeHardMedsp 0.190
   rbLadThreeDivSp 0
+  rbLadThreeMedjac 0.292
+  rbLadThreeHardMedjac 0.647
+  rbLadThreeNonconvjac 11
+  rbLadThreeMedpgs 0.063
+  rbLadThreeHardMedpgs 0.311
+  rbLadThreeNonconvpgs 0
+  rbLadThreeMedlgs 0.022
+  rbLadThreeHardMedlgs 0.144
+  rbLadThreeNonconvlgs 0
+  rbLadThreeNonconvE 2
+  rbLadThreeNonconvM 4
+  rbLadThreeNonconvid 0
+  rbLadThreeNonconvsp 0
   rbStgSTN 18
   rbStgSTWinsB 15
   rbStgSTWinsE 5

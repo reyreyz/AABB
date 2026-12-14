@@ -9,4 +9,6 @@ cd "$(dirname "$0")"; export RBPFX=pair RBDATA=latex/data_pair; D=logs_pair; mkd
 python3 run_numbers.py > $D/latex_numbers.log 2>&1
 python3 make_pair_doc.py
 cd latex && for i in 1 2; do pdflatex -interaction=nonstopmode -halt-on-error sec_rbamg_pair_standalone.tex > /dev/null 2>&1; done
+# paper version of the section in the exact-pairing configuration (sec_rbamg_new.tex reads data_pair/), if it exists
+[ -f sec_rbamg_new_standalone.tex ] && for i in 1 2; do pdflatex -interaction=nonstopmode sec_rbamg_new_standalone.tex > /dev/null 2>&1; done
 grep -A3 "^!" sec_rbamg_pair_standalone.log | head -8; ls -la sec_rbamg_pair_standalone.pdf | awk '{print $5, $6, $7, $8}'

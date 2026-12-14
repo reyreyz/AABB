@@ -1,0 +1,654 @@
+% ---------------------------------------------------------------------------------------------------------------
+%  pyamg methods with flowed transfer operators: problems, construction, approximations, multilevel extension, numerics.
+%  Notation: symbols of the main paper; the problem definitions also use standard PDE notation (K, kappa, b, theta, c, m).
+%  Exact-pairing version (RBPAIR=ff): every number comes from latex/data_pair/ (written by rbamg/live_latex.sh from results_pair_*),
+%  except Fig. rb:budget, which was not rerun and reads latex/data/budget_*.  Requires pgfplots (groupplots), booktabs, amsmath.
+% ---------------------------------------------------------------------------------------------------------------
+\definecolor{cBlue}{HTML}{257DE0}\definecolor{cOrange}{HTML}{F47230}\definecolor{cAqua}{HTML}{00B894}
+\definecolor{cYellow}{HTML}{F2A600}\definecolor{cMagenta}{HTML}{EE7FAC}\definecolor{cGreen}{HTML}{008A17}
+\definecolor{cViolet}{HTML}{6A4CE2}\definecolor{cRed}{HTML}{EC4647}\definecolor{cGray}{HTML}{8C8C8C}\definecolor{cInk}{HTML}{191919}
+\pgfplotsset{rbstyle/.style={width=6.4cm,height=4.6cm,tick label style={font=\scriptsize},label style={font=\small},
+  title style={font=\small},grid=major,major grid style={draw=black!8},axis line style={draw=black!55},tick style={draw=black!55},
+  every axis plot/.append style={line width=0.9pt,mark size=1.6pt},unbounded coords=jump,legend style={font=\scriptsize,draw=none,fill=none}}}
+\input{data_pair/run_numbers.tex}
+\IfFileExists{data_pair/scal_fit.tex}{\input{data_pair/scal_fit.tex}}{}
+\providecommand{\rbPending}[1]{\par\medskip\noindent\fbox{\parbox{.96\linewidth}{\small\textbf{Pending:} #1}}\par\medskip}
+\providecommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\fit}[2]{\ifcsname fit#1#2\endcsname\csname fit#1#2\endcsname\else\rbTBD\fi}
+
+\section{Algebraic multigrid methods with flowed transfer operators}\label{sec:rbamg}
+
+\subsection{Problems}\label{sec:rb:problems}
+All operators are sparse matrices $A\in\mathbb R^{n\times n}$ from scalar boundary-value problems with homogeneous Dirichlet data. The
+two-dimensional problems for $u(x,y)$ are posed on a square with an $m\times m$ grid, $n=m^2$; the square is the unit square, except for the
+transport problems, which are posed on $\Omega=(-1,1)^2$. The three-dimensional problems are posed on the unit cube with an $m\times m\times m$
+grid, $n=m^3$. Seven families are used (Table~\ref{tab:rb:problems}): five in 2D and two in 3D. Only the anisotropic diffusion family, which
+contains the Poisson problem ($\varepsilon=1$), is taken from the \textsc{pyamg} gallery as it stands (\texttt{diffusion\_stencil\_2d} assembled by
+\texttt{stencil\_grid}). The heat-flux operator uses the same \textsc{pyamg} stencil routine pointwise, with a rotation angle that varies from
+node to node; the remaining families are assembled directly. Diffusion gives symmetric positive definite (SPD) operators; convection and transport
+give nonsymmetric ones. Two further families, space-time discretisations and graph Laplacians, are treated separately in~\S\ref{sec:rb:stg}.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.7cm}l@{}}\toprule
+family & operator & discretisation & source\\\midrule
+\multicolumn{4}{@{}l}{\emph{two dimensions}, $n=m^2$}\\
+anisotropic diffusion & $-\nabla\!\cdot\!(K\nabla u)$, $K=G_\theta\,\mathrm{diag}(1,\varepsilon)\,G_\theta^{\top}$ & bilinear FE, 9-point & \textsc{pyamg} gallery\\
+jump coefficients & $-\nabla\!\cdot\!(\kappa\nabla u)$, $\kappa$: checkerboard / layers / lognormal & cell-centred FV, 5-point & own\\
+convection--diffusion & $-\varepsilon\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b$ constant or recirculating & upwind FD, 5-point & own\\
+transport & $\mathbf b\cdot\nabla u$ with $\mathbf b=(1+y/2,\ \tfrac12\sin\pi x)$ (curved) or $(x,-y)$ (stagnation); $-10^{-6}\Delta u+\mathbf b\cdot\nabla u$ with $\mathbf b=(\operatorname{sign}y,\,0.3)$ (jump) & upwind FD, 5-point & own\\
+heat flux & $-\nabla\!\cdot\!(K\nabla u)$, $K=\varepsilon I+(1-\varepsilon)\,\mathbf b\mathbf b^{\top}$, circular $\mathbf b$ & FD, 9-point, per node & \textsc{pyamg} stencil\\\midrule
+\multicolumn{4}{@{}l}{\emph{three dimensions}, $n=m^3$}\\
+3D & $-\nabla\!\cdot\!(K\nabla u)$: Poisson; $K=\mathrm{diag}(1,1,\varepsilon)$, $\varepsilon\in\{10^{-2},10^{-4}\}$; $\mathrm{diag}(1,10^{-3},10^{-3})$; checkerboard $\kappa$, contrast $10^4$; helical $K$ (diagonal part) & cell-centred FV, 7-point & own\\
+3D hard & $-\nabla\!\cdot\!(K\nabla u)$, $K=G\,\mathrm{diag}(1,\varepsilon,\varepsilon)G^{\top}$ rotated off all axes, $\varepsilon\in\{10^{-3},10^{-5}\}$; field-aligned helical $K=\mathbf b\mathbf b^{\top}+10^{-6}(I-\mathbf b\mathbf b^{\top})$; $-10^{-4}\Delta u+\mathbf b\cdot\nabla u$, $\mathbf b$ recirculating in $(x,y)$, with or without a lift $0.3$ in $z$ & trilinear FE, 27-point; upwind FD, 7-point & own\\\bottomrule
+\end{tabular}
+\caption{Problem families. $G_\theta$ is the rotation by $\theta$. Anisotropy $\varepsilon\in\{1,10^{-2},10^{-4}\}$, angle $\theta\in\{0,\pi/8,\pi/4\}$
+(written $\theta=0.39$, $0.79$); contrast $c=\max\kappa/\min\kappa\in\{10^2,10^6\}$: a checkerboard of $8\times8$ blocks, ten horizontal layers, or a
+lognormal field with correlation length $1/16$, $\kappa=\exp(g\ln c/4)$ with $g$ a standardised Gaussian field, so that $c$ is the ratio over $\pm2$
+standard deviations; one field on a $1024^2$ reference grid is sampled at the cell centres for every $m$, and its realised $\max\kappa/\min\kappa$ for
+$c=10^2$ is $\approx530$. Recirculating wind $\mathbf b=(4x(x-1)(1-2y),\,-4y(y-1)(1-2x))$; constant wind $\mathbf b=(\cos30^\circ,\sin30^\circ)$.
+The curved and stagnation transport problems have no diffusion. In 3D the checkerboard has $4\times4\times4$ blocks and the helical field winds
+around the $z$-axis.}
+\label{tab:rb:problems}
+\end{table}
+
+\subsection{The baseline methods}\label{sec:rb:E}
+The baselines are the six algebraic multigrid methods of \textsc{pyamg}: classical Ruge--St\"uben coarsening with standard (RS) or direct
+(RSd) interpolation, approximate ideal restriction (AIR), and smoothed (SA), unsmoothed (UA) and pairwise (PW) aggregation, each with its
+default parameters. The two-level setup on $A$ gives a prolongation $P\in\mathbb R^{n\times n_c}$, a restriction $R$ ($R=P^{\top}$ except for
+AIR), the coarse operator $A_\sigma=RAP$ and a pre- and a post-relaxation. The two-level error propagator is
+\begin{equation}\label{eq:rb:E}
+E_{\mathrm{TG}}=T\,\bigl(I-PA_\sigma^{-1}RA\bigr)\,T,
+\end{equation}
+where $T$ stands for the error propagator of the respective relaxation. In the paper's form, with $\widehat A=MA$, the coarse correction is
+$I-P(R\widehat AP)^{-1}R\widehat A$; with $R=\widehat RM^{-1}$ it is $I-P(\widehat RAP)^{-1}\widehat RA$, and the baseline's
+restriction plays the role of $\widehat R$. The convergence factor is the spectral radius of $E_{\mathrm{TG}}$. The $\mathcal C/\mathcal F$ methods (RS, RSd, AIR) select a set $\mathcal C$ of $n_c$ coarse points. The
+aggregation methods (SA, UA, PW) partition the points into $n_c$ aggregates and build from the constant vector the tentative prolongation
+$P_0$, which is constant on each aggregate and normalised; SA smooths $P_0$ once with damped Jacobi, UA and PW use $P_0$ itself.
+
+\subsection{The flowed method}\label{sec:rb:Eprime}
+The flowed method keeps everything of the baseline that defines the coarse space and replaces the transfers and the relaxation by those of
+its Markovian twin.
+\begin{itemize}
+\item $\bar P\in\mathbb R^{n_c\times n}$ is the coarse functional of the baseline: injection at the $\mathcal C$ points for the
+$\mathcal C/\mathcal F$ methods and, for aggregation, the constant-weighted value at a root point of each aggregate.
+\item $Q\in\mathbb R^{n\times n_f}$ is a sparse basis with $\bar PQ=0$: unit vectors at the $\mathcal F$ points ($Q=Q_0$), or unit vectors at
+the non-root points of each aggregate.
+\item The start $P_0$, with $\bar PP_0=I$, comes from the baseline: for the $\mathcal C/\mathcal F$ methods $P_0$ is its $P$; for aggregation
+$P_0$ is the tentative prolongation.
+\end{itemize}
+
+\paragraph{Derivation from the baseline.} The flowed method is the Markovian twin of the paper's non-Markovian scheme for the baseline's own
+relaxation. The analysis uses a fixed basis $[P\ \ Q]$ in which $P$ consists of the coarse-point unit vectors (for aggregation, the tentative
+prolongation on its root rows). Then $\bar PP=I$, the dual block of $Q$ is $\bar Q=Q^{\top}$, and $\mathcal Q=I-P\bar P=QQ^{\top}$. The start $P_0$
+differs from this $P$ only in the range of $Q$.
+
+\emph{Step 1: the baseline as a truncation.} Let $T=I-\widehat A$, $\widehat A=MA$, be the baseline's relaxation (Gauss--Seidel on $A$),
+$K=\bar QTQ$ the compatible-relaxation (CR) operator and $W=\bar QTP$ the coupling. After $k$ steps the $\mathcal F$-part of the error is given
+exactly by the complete expansion
+\begin{equation}\label{eq:rb:complete}
+\bar QT^k=\sum_{m=0}^{\infty}K^mW\,\bar PT^{k-1-(m\bmod k)}+\sum_{j=1}^{\infty}K^{jk}\,\bar Q\bigl(I-T^k\bigr).
+\end{equation}
+The memory terms (first sum) act on stored differences of coarse values, and the closure terms (second sum) on the stored difference of
+$\mathcal F$-values. A two-level scheme keeps some terms in the interpolation and some in the coarse equation. Keeping all of them is block
+elimination and converges in one cycle; keeping none is the Markovian cycle. The baseline is the empty truncation with its own $P$ and $R$. Classical
+interpolation approximates $Q^{\top}AP=0$ and AIR's restriction approximates $RAQ=0$, but neither restores the omitted terms.
+
+\emph{Step 2: the optimum at fixed cost is the Markovian twin.} Group the terms in blocks. Block $j$ consists of the memory terms with
+$jk\le m<(j+1)k$ and, for $j\ge1$, the closure term of power $jk$. Keeping the first $a$ blocks in both places leaves the omitted part
+$K^{ak}\bar Q$, and the propagator is that of the paper's non-Markovian scheme with $ak$ steps. This is also the propagator of a Markovian cycle:
+$ak$ projected sweeps $\vv{x}\leftarrow\vv{x}+Q\bar QM\vv{r}$, followed by the coarse correction with the interpolation
+\[
+P'=P-Q\sum_{\ell=0}^{ak-1}K^{\ell}\,\bar Q\widehat AP .
+\]
+Measured in applications of $K$, this block truncation is the best choice of terms at fixed cost, up to small factors. Its Markovian form
+needs no history and is cheaper still: on five model problems with a Ruge--St\"uben basis, the twin with as many projected sweeps as the truncated
+scheme spends on applications of $K$ had the smaller factor in 18 of 20 comparisons. The flowed method is this twin; below we write $k$ for $ak$.
+A projected sweep leaves $\bar P\vv{e}$ unchanged and acts on $\bar Q\vv{e}$ as $T$ does, so $k$ of them map $\vv{e}$ to
+$P'\bar P\vv{e}+QK^k\bar Q\vv{e}$, and the coarse correction with $P'$ removes the first term. For Gauss--Seidel ordered $\mathcal F$
+first, $M$ is block lower triangular, so $Q^{\top}M=M_{\mathit{ff}}Q^{\top}$ with $M_{\mathit{ff}}$ Gauss--Seidel on $Q^{\top}AQ$. The twin sweep is
+therefore the \emph{complement sweep}
+\begin{equation}\label{eq:rb:twin}
+\vv{x}^{(\ell+1)}=\vv{x}^{(\ell)}+QM_{\mathit{ff}}Q^{\top}\vv{r}^{(\ell)},\qquad \bar QTQ=Q^{\top}TQ=I-M_{\mathit{ff}}Q^{\top}AQ,
+\end{equation}
+the $\mathcal F$-block of the baseline's relaxation. For Jacobi, $M_{\mathit{ff}}=D_{\mathit{ff}}^{-1}$, it is the paper's F-relaxation. As
+$k\to\infty$, $\sum_\ell(\bar QTQ)^\ell=(M_{\mathit{ff}}Q^{\top}AQ)^{-1}$ and $\bar Q\widehat AP=M_{\mathit{ff}}Q^{\top}AP$ for the twin sweep, so
+$M_{\mathit{ff}}$ cancels. Written with $A$ ($R\widehat A=\widehat RA$), the noise vanishes if and only if $\widehat RAQ=0$. The limits are the
+\emph{ideal transfers}
+\begin{equation}\label{eq:rb:limitA}
+\widetilde P=\bigl(I-Q(Q^{\top}AQ)^{-1}Q^{\top}A\bigr)P_0,\qquad
+\widehat R=\widehat R_0\bigl(I-AQ(Q^{\top}AQ)^{-1}Q^{\top}\bigr),
+\end{equation}
+with $Q^{\top}A\widetilde P=0$ and $\widehat RAQ=0$. $P_0$ may replace $P$ because the projector vanishes on the range of $Q$; $\widetilde P$ depends on
+the start only through $\bar PP_0=I$. The start restriction $\widehat R_0$ is the baseline's $R$ for the $\mathcal C/\mathcal F$ methods and
+$P_0^{\top}$ for aggregation. For the $\mathcal C/\mathcal F$ methods $\widetilde P=[I;\,W_{\text{ideal}}]$ with
+$W_{\text{ideal}}=-A_{\mathit{ff}}^{-1}A_{\mathit{fc}}$, and $\widehat R=[I\ \ {-A_{\mathit{cf}}A_{\mathit{ff}}^{-1}}]$ is the standard ideal
+restriction. For SPD $A$ and $\widehat R_0=P_0^{\top}$, $\widehat R=\widetilde P^{\top}$, and each column $p^i$ of $\widetilde P$ has minimal energy
+$\|p^i\|_{A}$ among all prolongations with the same coarse values. Below, $R$ denotes $\widehat R$, the restriction applied to residuals of $A$, so
+that $A_\sigma=RA\widetilde P$.
+
+\emph{Step 3: only compatible relaxation is left.} With the twin sweep~\eqref{eq:rb:twin}, $T=I-QM_{\mathit{ff}}Q^{\top}A$, and the
+transfers~\eqref{eq:rb:limitA},
+\[
+T\widetilde P=\widetilde P-QM_{\mathit{ff}}Q^{\top}A\widetilde P=\widetilde P,\qquad TQ=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr),
+\]
+so in the basis $[\widetilde P\ \ Q]$ both the relaxation and the coarse correction are block diagonal, and $k$ sweeps give
+\begin{equation}\label{eq:rb:Ep}
+E_{\mathrm{TG}}\widetilde P=0,\qquad E_{\mathrm{TG}}Q=Q\bigl(I-M_{\mathit{ff}}Q^{\top}AQ\bigr)^{k}.
+\end{equation}
+This is the semi-Markovian propagator, here reached with the Markovian cycle because no memory term is dropped. The convergence factor is the
+spectral radius of the CR operator $I-M_{\mathit{ff}}Q^{\top}AQ$ to the power $k$, and it no longer depends on the transfers.
+
+\emph{Step 4: choosing $M_{\mathit{ff}}$.} The twin depends on the baseline's relaxation only through $M_{\mathit{ff}}$, a relaxation for the
+$n_f\times n_f$ matrix $Q^{\top}AQ$. Table~\ref{tab:rb:ladder} follows the steps on the \rbLadTwoN{} problem--method pairs in 2D and the \rbLadThreeN{} in 3D, with
+two twin sweeps before and two after the coarse correction on the rungs of steps 3 and 4. The twin of Jacobi (the paper's F-relaxation) improves the median factor only modestly, and \rbLadTwoNonconvjac{} (2D) and \rbLadThreeNonconvjac{}
+(3D) pairs do not converge within 1000 cycles. The twin of Gauss--Seidel (ordered $\mathcal F$ first; \textsc{pyamg} sweeps in natural order, whose
+twin is different) and then line-block Gauss--Seidel, where the blocks follow the strong couplings of $Q^{\top}AQ$ that point sweeps cannot resolve
+(anisotropy, convection), give most of the gain, exactly as~\eqref{eq:rb:Ep} predicts. Lines are chains of mutually strong connections (a coupling
+is strong if it is at least half of the largest off-diagonal magnitude of its row; at most two per point), so a sweep is a sequence of small banded
+solves; a chain block also contains the couplings between its non-consecutive points.
+
+\begin{table}[H]\centering\small
+\input{data_pair/ladder_table.tex}
+\caption{From the baseline to the flowed method, two-level with an exact coarse solve. ``All'': every problem--method pair;
+``hard'': factor of pyamg as shipped $\ge0.2$ (\rbLadTwoHard{} pairs in 2D, \rbLadThreeHard{} in 3D). Cycles: measured median number to reduce the residual by $10^{-8}$ from a
+zero initial guess (random exact solution), non-convergence within 1000 cycles counted as infinite. Rows 3--5 use the ideal transfers with the
+twin sweeps~\eqref{eq:rb:twin} only, two before and two after the coarse correction, so their factor is the CR factor. Row 2 is the matched baseline
+$T_bT_f\,(I-PA_\sigma^{-1}RA)\,T_f^2$ on \textsc{pyamg}'s two-level hierarchy, with the shared relaxation $T$ of~\S\ref{sec:rb:Eprime}. The last two
+rows use the cycle of the method, two complement sweeps $T'_f$ before and the sweeps $T_f$ and $T_b$ on $A$ after (AIR: one complement sweep
+before and no sweep after), with the ideal and with the truncated transfers of~\S\ref{sec:rb:sparse}.}\label{tab:rb:ladder}
+\end{table}
+
+\paragraph{Relaxation as used.} The transfers in use are truncated (\S\ref{sec:rb:sparse}): then $Q^{\top}AP\neq0$, the relaxation no
+longer fixes $P$, and part of the error leaves the range of $Q$, where complement sweeps cannot reach it. Sweeps on $A$ itself are therefore added
+after the coarse correction; they are not part of the twin. Sweeps projected along the truncated $P$, with $I-P\bar P$, are not used, because this
+oblique projector is not $A$-stable once $P\neq\widetilde P$. Sweeps on $A$ alone are not enough: the matched baseline of
+Table~\ref{tab:rb:ladder} uses them on both sides with the baseline transfers. The method keeps the two twin sweeps before the coarse correction
+of rows 3--5 and replaces the two after it by two sweeps on $A$. Over the hard pairs the median factor is then $\rbLadTwoHardMedid$ in 2D and
+$\rbLadThreeHardMedid$ in 3D with the ideal transfers, against $\rbLadTwoHardMedlgs$ and $\rbLadThreeHardMedlgs$ with the twin sweeps alone,
+and $\rbLadTwoHardMedsp$ and $\rbLadThreeHardMedsp$ with the truncated transfers.
+The cycle has two complement sweeps before the coarse correction and two sweeps on $A$ after it:
+\[
+E_{\mathrm{TG}}=T_bT_f\,\bigl(I-P\,A_\sigma^{-1}RA\bigr)\,T_f'^2,\qquad T'_f=I-Q\,L_Q^{-1}Q^{\top}A,\qquad T_f=I-(D_B+L_B)^{-1}A,\qquad T_b=I-(D_B+U_B)^{-1}A,
+\]
+with the rightmost factor acting first.
+\begin{itemize}
+\item Before it, two forward complement sweeps $T'_f$: forward line-block Gauss--Seidel on $A_Q=Q^{\top}AQ$, with $L_Q$ the block lower part of
+$A_Q$ in line order, diagonal blocks included (compatible relaxation; with the ideal $\widetilde P$, $T'_f=\widetilde P\bar P+Q(\bar QT'_fQ)\bar Q$).
+\item After it, one forward and one backward line-block Gauss--Seidel sweep on $A$, first $T_f$ and then $T_b$, with $D_B$, $L_B$, $U_B$ the block
+diagonal, lower and upper parts of $A$ in the order of the shared relaxation below. They act on the part of the error that the truncation leaves
+outside the range of $Q$.
+\item AIR: $E_{\mathrm{TG}}=(I-P\,A_\sigma^{-1}RA)\,T'_f$, one complement sweep and no relaxation after the coarse correction. Its transfers take one
+flow step, and one sweep matches it, as in the injection method of the numerical examples.
+\end{itemize}
+
+\paragraph{The shared relaxation.} Both cycles use the same sweep $T$ on $A$: line-block Gauss--Seidel with the points ordered
+$\mathcal F$ first, the lines on the $\mathcal F$ block taken from $Q^{\top}AQ$ and those on the $\mathcal C$ block from $A_{\mathit{cc}}$. Its
+splitting $M$ is block lower triangular in $[\mathcal F;\mathcal C]$, so $Q^{\top}M=M_{\mathit{ff}}Q^{\top}$ with $M_{\mathit{ff}}=L_Q^{-1}$, and
+\[
+\bar QT_fQ=I-L_Q^{-1}Q^{\top}AQ=\bar QT'_fQ .
+\]
+The complement sweep is therefore exactly the twin~\eqref{eq:rb:twin} of the baseline's own $T_f$.\footnote{Script
+\texttt{rbamg/check\_pair.py} (environment \texttt{RBPAIR=ff}): on 12 problem--method pairs at $m=16$ the two sides agree to $4.4\cdot10^{-16}$,
+and the $\mathcal F$ points of the matched baseline's finest level are those of the flowed method.} The matched \textsc{pyamg} baseline runs
+$T_bT_f\,(I-PA_\sigma^{-1}RA)\,T_f^2$ with \textsc{pyamg}'s own $P$, $R$ and Galerkin coarse operator. The two cycles differ only in the two sweeps
+before the coarse correction, $T_f'^2$ in place of $T_f^2$, and in the transfers.
+
+\subsection{Truncation, sparsification and the $\mathcal O(n)$ setup}\label{sec:rb:sparse}
+The ideal transfers~\eqref{eq:rb:limitA} are dense. They are replaced by a few steps of the flow equation with $k=1$. In terms of
+$\widehat A$, with the stationary dual $P_\tau^\dagger=\bar P$ and $\mathcal Q_\tau=I-P_\tau\bar P$, so that $\mathcal Q_\tau P_\tau=0$,
+\[
+P_{\tau+1}=\sum_{\ell=0}^{1}(\mathcal Q_\tau T)^\ell P_\tau=P_\tau+\mathcal Q_\tau(I-\widehat A)P_\tau=P_\tau-\mathcal Q_\tau\widehat AP_\tau.
+\]
+The relaxation used in the flow is the twin sweep~\eqref{eq:rb:twin}, $\widehat A=QM_{\mathit{ff}}Q^{\top}A$ with $M_{\mathit{ff}}$ a symmetric line-block
+Gauss--Seidel sweep on $Q^{\top}AQ$. Since $\mathcal Q_\tau Q=Q$, this simplifies to
+\begin{equation}\label{eq:rb:flow}
+P_{\tau+1}=P_\tau-QM_{\mathit{ff}}Q^{\top}AP_\tau,
+\end{equation}
+started from $P_0$. Its fixed points satisfy $Q^{\top}AP=0$, so the fixed point is $\widetilde P$ of~\eqref{eq:rb:limitA}.
+Without truncation, $s$ steps give
+\begin{equation}\label{eq:rb:Ps}
+P_s=P_0-Q\sum_{m=0}^{s-1}K^m M_{\mathit{ff}}Q^{\top}AP_0,\qquad K=I-M_{\mathit{ff}}Q^{\top}AQ ,
+\end{equation}
+so a flow step adds one memory power to the interpolation. The same flow on $A^{\top}$ adds one power to the coarse equation through the
+effective restriction. The transfers of $s$ flow steps are thus the truncation of~\eqref{eq:rb:complete} that keeps the memory powers $m<s$ in
+both places.
+After each step every column $p^i_\tau$ is truncated: outside the root rows, entries smaller than the drop tolerance times the column's largest
+magnitude are set to zero. Each row is then rescaled so that $P_\tau$ applied to $\bar P$ of the constant vector keeps its value before truncation.
+This keeps the near kernel exactly interpolated on the rows of the start operator. $R$ is $P^{\top}$ for symmetric $A$ and, otherwise, its transpose is obtained by the same flow applied to
+$A^{\top}$, whose fixed point is $\widehat R^{\top}$ of~\eqref{eq:rb:limitA}. One fixed rule per method is used for all problems (Table~\ref{tab:rb:rule}). The truncation rules are our own: only the column test, which drops the entries below a fraction of the column's largest
+magnitude, is that of \textsc{pyamg}'s \texttt{filter\_matrix\_columns}; the protection of the root rows, the row rescaling, the step counts and drop
+tolerances, and the path filter of the coarse operator below are not taken from \textsc{pyamg}.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llllp{6.4cm}@{}}\toprule
+method & start $P_0$ & flow steps & drop & restriction\\\midrule
+RS, RSd & baseline $P$ & 2 & 0.02 & $P^{\top}$; nonsymmetric: flow on $A^{\top}$, 2 steps, drop 0.01\\
+SA, UA, PW & tentative & 4 & 0.05 & $P^{\top}$; nonsymmetric: flow on $A^{\top}$, 4 steps, drop 0.01\\
+AIR & baseline $P$ & 1 & 0.05 & flow of the baseline $R^{\top}$, 1 step, drop 0.01; each row keeps at least as many nonzeros as the baseline row\\\bottomrule
+\end{tabular}
+\caption{Truncation rule. The rule depends on the method only; it is not adapted to the problem.}\label{tab:rb:rule}
+\end{table}
+
+The columns of~\eqref{eq:rb:flow} are independent, and a column decays geometrically away from its root. The flow is therefore evaluated
+locally. The columns are grouped by breadth-first search into clusters of about 48 columns with neighbouring roots. For each cluster the
+iteration is carried out on the subdomain of points within a given number of graph steps of the roots (graph of $|A|+|A^{\top}|$), with zero
+values outside. The radius starts at 4 and is doubled while any column keeps, on the outermost ring, a value larger than $0.1$ times the drop
+tolerance times its maximum. The local result thus agrees with the global one to within the truncation. For a bounded radius the cost is
+$\mathcal O(1)$ per column, and the setup is $\mathcal O(n)$.
+
+What remains is the coarse operator $A_\sigma=RAP$. On coarse levels it fills in from level to level, and the operator complexity grows with $n$.
+After each product, an off-diagonal entry $a_{ij}$ is removed when $|a_{ij}|$ is below $\tau$ times the smaller of the largest off-diagonal
+magnitudes of rows $i$ and $j$; $\mathcal O_i$ denotes the removed columns of row $i$. An entry must therefore be small in both of its rows. A
+threshold relative to the geometric mean of the two rows would remove, next to a coefficient jump of contrast $10^6$, the largest coupling of the row.
+
+Lumping the removed entries into the diagonal destroys definiteness. A coupling $a_{ij}<0$ contributes $|a_{ij}|$ times the positive semidefinite
+rank-one matrix of the difference of the $i$-th and $j$-th unit vectors, and removing it lowers the energy. On symmetric levels the coupling is
+instead moved onto a path through a retained common neighbour $\ell$. For the difference vectors $\vv{x}$ of the edge $(i,\ell)$ and $\vv{y}$ of the
+edge $(\ell,j)$,
+\begin{equation}\label{eq:rb:path}
+(\vv{x}+\vv{y})(\vv{x}+\vv{y})^{\top}\preceq\Bigl(1+\frac{|a_{i\ell}|}{|a_{\ell j}|}\Bigr)\vv{x}\vv{x}^{\top}+\Bigl(1+\frac{|a_{\ell j}|}{|a_{i\ell}|}\Bigr)\vv{y}\vv{y}^{\top},
+\end{equation}
+so increasing the couplings $(i,\ell)$ and $(\ell,j)$ by $|a_{ij}|$ times these two factors gives a filtered operator that is $\succeq$ the
+unfiltered $A_\sigma$ and has the same action on the constant vector. A positive entry $a_{ij}$ is added to $a_{ii}$ and $a_{jj}$, which again only
+increases the operator. Hence the filtered coarse correction is a contraction in the $A$-norm and cannot amplify the error. On nonsymmetric levels
+$\sum_{j\in\mathcal O_i}a_{ij}$ is distributed over the strong couplings of row $i$ (at least a quarter of the row's largest off-diagonal magnitude)
+in proportion to their magnitudes, which keeps the row sums. Weights proportional to the signed entries would be unbounded when strong couplings of
+both signs nearly cancel.
+
+No single $\tau$ suits all problems: on strongly anisotropic and AIR problems the removed couplings carry precisely the modes the coarse grid has to
+correct. $\tau$ is therefore chosen during setup. For $\tau=0.005$ and then $\tau=0.001$ the coarse hierarchy is built and its convergence factor is
+estimated from fifteen cycles on a random error, as the error-norm ratio between cycles 15 and 5 to the power $1/10$. The first hierarchy with an
+estimate $\le0.3$ is accepted. Otherwise the unfiltered hierarchy is built as well, and the candidate with the least estimated work to $10^{-8}$ is
+kept. The finest level is shared by all candidates, so the additional cost is at most two coarse hierarchies and 45 cycles. The rule stops at the
+first acceptable hierarchy and can miss a less filtered one that needs fewer cycles.
+
+\subsection{Multilevel extension}\label{sec:rb:ml}
+\subsubsection{Two-level method}\label{sec:rb:tg}
+Before the recursion, the flowed method is compared with its baseline as a two-level method with an exact coarse solve. The baseline is
+the matched \textsc{pyamg} two-level method: \textsc{pyamg}'s hierarchy with two levels, two sweeps $T_f$ before and the sweeps $T_f$ and $T_b$
+after the coarse correction, with the shared relaxation of~\S\ref{sec:rb:Eprime} (AIR: \textsc{pyamg}'s default relaxation). The flowed method uses the same $\bar P$, $Q$ and $P_0$, the truncated transfers of
+Table~\ref{tab:rb:rule} and the cycle $T_bT_f\,(I-PA_\sigma^{-1}RA)\,T_f'^2$ of~\S\ref{sec:rb:Eprime}. By step~3 of the derivation, with the ideal
+transfers and the twin sweeps alone the convergence factor is that of compatible relaxation on $Q^{\top}AQ$, independent of $n$ whenever the
+line-block sweeps resolve the strong couplings of the complement. Step~3 does not apply to the truncated method compared here: its factor is not a
+CR factor and can grow with $n$. The baseline factor, in contrast, is set by how well its own interpolation fits the smooth error that its
+relaxation leaves. Where the two do not match, as for rotated anisotropy, recirculating flow and coefficient jumps under aggregation, the
+baseline factor tends to 1 as $n$ grows.
+
+\rbPending{\textbf{Two-level comparison} over all pairs ($n=64^2$ and $16^3$): counts, medians, split by method, losses, work. To be rewritten.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% Over the 144 problem--method pairs in 2D ($n=64^2$) and the 66 in 3D ($n=16^3$), the flowed method has the smaller factor on 122 and 64 pairs.
+% Its median factor is $0.137$ in 2D, against $0.377$ for matched \textsc{pyamg} and $0.385$ for \textsc{pyamg} as shipped, and $0.128$ in 3D, against
+% $0.401$ and $0.432$. It reaches $10^{-8}$ within 1000 cycles on every pair; matched \textsc{pyamg} does not on two pairs in 2D and two in 3D. The
+% gain depends on the method: in 2D the median factor is $0.005$ against $0.200$ for RS and RSd, $10^{-4}$ against $0.10$ for AIR, $0.31$ against
+% $0.71$ for UA and $0.26$ against $0.61$ for PW, but only $0.31$ against $0.38$ for SA. Of the 16 losses in 2D with a factor above $10^{-2}$, seven
+% come from the truncation alone (the ideal transfers win). The other nine are lost with the ideal transfers as well: grid-aligned anisotropy at
+% $\varepsilon=10^{-4}$ under RS, RSd, SA and UA ($0.13$--$0.14$ against $0.11$), constant wind at $\varepsilon=10^{-2}$ under SA ($0.31$ against $0.21$) and at
+% $10^{-4}$ under SA, UA and PW ($0.02$ against $0.006$--$0.01$), and UA stagnation ($0.062$ against $0.057$). The largest losses, both from the truncation, are grid-aligned
+% anisotropy at $\varepsilon=10^{-2}$ under SA and UA ($0.43$ against $0.31$ and $0.34$; ideal $0.20$) and PW on the checkerboard of contrast $10^6$
+% ($0.78$ against $0.61$; ideal $0.41$). In 3D the
+% one such loss is AIR on helical convection ($0.074$ against $0.027$).
+% 
+% A flowed cycle costs more, a median of 5.0 work units against 3.7 on the hard pairs, because its transfers and coarse operator are denser. Among the
+% 82 hard pairs in 2D (factor of \textsc{pyamg} as shipped $\ge0.2$) the flowed method needs less measured work to $10^{-8}$ on 68, by a median factor of
+% 2.2, and in 3D on 37 of 39, by 1.6. Over all pairs it needs less work on 110 of 144 and 60 of 66. Where it needs more work, it is mostly
+% an aggregation method on convection or transport, where the flowed cycle costs 1.4--2 times more and the cycle counts are similar, or grid-aligned
+% anisotropy.
+% 
+
+\rbPending{\textbf{Five hard pairs} from $n=32^2$ to $128^2$ (Fig.~\ref{fig:rb:tg}); waits for step \texttt{tgscal}.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% Figure~\ref{fig:rb:tg} follows five hard pairs from $n=32^2$ to $128^2$. The matched \textsc{pyamg} factors grow towards 1, and between $32^2$ and
+% $128^2$ its measured cycle counts grow from 15 to 31 on RS heat flux, from 9 to 45 on AIR anisotropy, from 68 to 258 on PW anisotropy and from 148
+% to more than 1000 on RS recirculation (484 at $64^2$); on the checkerboard SA does not reach $10^{-8}$ within 1000 cycles at any size. The flowed
+% factors are not independent of $n$: between $32^2$ and $128^2$ they grow from $0.033$ to $0.064$ on RS recirculation, from $0.21$ to $0.25$ on RS heat
+% flux and from $0.22$ to $0.25$ on PW anisotropy, stay at $0.011$--$0.014$ on AIR anisotropy, and grow from $0.45$ to $0.64$ on the checkerboard. On the
+% first four they stay far enough below the baseline's that the cycle counts change by at most one (5 to 12 cycles); on the checkerboard they grow
+% from 21 to 49. A flowed cycle costs 3.7--5.4 work units, a matched \textsc{pyamg} cycle 3.5--4.3; both are nearly constant in $n$. The work to
+% $10^{-8}$ therefore follows the cycle counts: for the flowed method it is 31, 60, 19 and 51 work units at $n=128^2$ on the first four pairs (within
+% 30\% of its value at $32^2$) and 245 on the checkerboard. At $n=128^2$ the flowed method needs 2.0 (RS heat flux), 9.8 (AIR anisotropy), 17 (PW
+% anisotropy) and more than 130 (RS recirculation) times less work, and the ratio grows with $n$; it is 1.1--26 at $n=32^2$.
+
+
+\rbIfDone{tgscal}{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.8cm},rbstyle,width=5.0cm,height=4.6cm,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384},xticklabels={$32^2$,$64^2$,$128^2$},xmin=900,xmax=19000]
+\nextgroupplot[ymode=log,ymin=1e-4,ymax=1.5,ylabel={two-level convergence factor},title={(a) convergence factor},ytick={1e-4,1e-3,1e-2,1e-1,1},
+  legend to name=rbtg,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue,mark=square*] table[x=n,y=rhoF]{data_pair/tg_rsrecirc.dat}; \addlegendentry{RS, recirc.\ $\varepsilon=10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=rhoF]{data_pair/tg_rsheat.dat}; \addlegendentry{RS, heat flux $\varepsilon=10^{-6}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=rhoF]{data_pair/tg_airaniso.dat}; \addlegendentry{AIR, aniso.\ $10^{-2}$, angle $0.39$}
+  \addplot[cMagenta,mark=pentagon*] table[x=n,y=rhoF]{data_pair/tg_sachk.dat}; \addlegendentry{SA, checker contrast $10^6$}
+  \addplot[cGreen,mark=*] table[x=n,y=rhoF]{data_pair/tg_pwaniso.dat}; \addlegendentry{PW, aniso.\ $10^{-2}$, angle $0.39$}
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
+    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m,forget plot] table[x=n,y=rhoB]{data_pair/tg_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ymin=2,ymax=1000,ylabel={cycles to $10^{-8}$},title={(b) cycles},ytick={2,5,10,20,50,100,200,500,1000},
+  yticklabels={2,5,10,20,50,100,200,500,$\ge$1000}]
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square*,rsheat/cAqua/diamond*,airaniso/cOrange/triangle*,sachk/cMagenta/pentagon*,pwaniso/cGreen/*}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=cycF]{data_pair/tg_\t.dat};}\tmp}
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
+    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=cycB]{data_pair/tg_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ymin=10,ymax=10000,ylabel={work units to $10^{-8}$},title={(c) work},ytick={10,100,1000,10000}]
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square*,rsheat/cAqua/diamond*,airaniso/cOrange/triangle*,sachk/cMagenta/pentagon*,pwaniso/cGreen/*}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wuF]{data_pair/tg_\t.dat};}\tmp}
+  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
+    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=wuB]{data_pair/tg_\t.dat};}\tmp}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbtg}
+\caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against matched pyamg ($T_bT_f\,C\,T_f^2$, same $T$; dashed). (a) Asymptotic
+convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
+solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000. (c) Work to $10^{-8}$: the measured cycles times the work per
+cycle in work units (multiply--adds of the sweeps, the residual, $P$, $R$ and $A_\sigma$ relative to the nonzeros of $A$); the
+non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+\end{figure}}{\rbPending{\refstepcounter{figure}\label{fig:rb:tg}Figure~\thefigure{} (rb:tg): step \texttt{tgscal} still running.}}
+
+\subsubsection{Interpolation powers against sweeps}\label{sec:rb:budget}
+The flowed method spends applications of the CR operator in two places: $s$ flow steps put the memory powers $m<s$ into the transfers
+\eqref{eq:rb:Ps}, and $k$ complement sweeps per cycle apply $K^k$ to the error. We now ask how a budget $s+k$ should be divided between them.
+
+\paragraph{The propagator.} Take $A$ SPD, $R=P_s^{\top}$, the flow without truncation, and $k$ symmetric complement steps before the coarse
+correction; let $M_{\mathit{ff}}$ in~\eqref{eq:rb:Ps} denote that step. Write
+\[
+A_Q=Q^{\top}AQ,\qquad \widehat W=-A_Q^{-1}Q^{\top}AP_0 .
+\]
+Since $\sum_{m\ge0}K^mM_{\mathit{ff}}=A_Q^{-1}$, the flow~\eqref{eq:rb:Ps} differs from the ideal interpolation by the omitted powers:
+\[
+P_s=\widetilde P-QK^s\widehat W,\qquad Q^{\top}AP_s=-A_QK^s\widehat W .
+\]
+In the basis $[\widetilde P\;Q]$ the complement sweep is block diagonal, $T\widetilde P=\widetilde P$ and $TQ=QK$, so
+$T^k=\widetilde P\bar P+QK^k\bar Q$, where $\bar Q$ is the dual block of $Q$ in this basis. Write $\Pi_s$ for the Galerkin coarse correction
+with $P_s$. It annihilates $P_s$, so $(I-\Pi_s)\widetilde P=(I-\Pi_s)QK^s\widehat W$, and
+\[
+E(s,k)=(I-\Pi_s)\,Q\bigl(K^s\widehat W\bar P+K^k\bar Q\bigr).
+\]
+Its non-zero eigenvalues are those of the $n_f\times n_f$ matrix obtained by moving $(I-\Pi_s)Q$ to the right. With $\bar PQ=0$, $\bar QQ=I$,
+$\bar PP_s=I$ and $\bar QP_s=-K^s\widehat W$, this matrix is
+\begin{equation}\label{eq:rb:Xsk}
+X(s,k)=K^k+\bigl(I-K^k\bigr)K^s\,C\,K^{s\top}A_Q,\qquad C=\widehat W\bigl(P_s^{\top}AP_s\bigr)^{-1}\widehat W^{\top}.
+\end{equation}
+Three consequences follow.
+\begin{itemize}
+\item For $s\to\infty$, or for any restriction with $RAQ=0$, the second term vanishes and $\rho(E)=\rho(K)^k$, as in step~3.
+\item The defect of the transfers enters twice, once through $P_s$ and once through $R=P_s^{\top}$. Hence $\rho(E)=\rho(K)^k+O(\|K^s\|^2)$. About
+$s\approx k/2$ flow steps reach the CR factor, and at a fixed budget $s+k$ the sweeps should receive the larger share.
+\item For nonsymmetric $A$ with the flow of $R^{\top}$ on $A^{\top}$, the factor $K^{s\top}$ becomes the $s$-th power of the CR operator of
+$A^{\top}$, and the conclusions are the same.
+\end{itemize}
+Formula~\eqref{eq:rb:Xsk} reproduces the measured factor of the cycle to four digits.\footnote{Script \texttt{rbamg/budget\_formula\_check.py}:
+grid-aligned anisotropy and checkerboard, RS and SA, $n=16^2$, five $(s,k)$ pairs each.}
+
+\paragraph{Measurements.} This study uses complement sweeps and the flow only, with no sweep on $A$, so it does not depend on the shared
+relaxation of~\S\ref{sec:rb:Eprime} and was not repeated with it. Fig.~\ref{fig:rb:budget} gives the two-level factor on the grid $s\in\{0,1,2,3,4,6,8\}$,
+$k\in\{1,2,3,4,6\}$ at $n=32^2$, with the flow both untruncated and truncated by the rule of Table~\ref{tab:rb:rule}
+(script \texttt{rbamg/budget\_study.py}).
+\begin{itemize}
+\item \textbf{Ideal transfers.} The factor is $\rho(K)^k$ in every case.
+\item \textbf{Flow steps needed.} The smallest $s$ that reaches $1.5\rho(K)^k$ is 1--3 for $k=2$, 2--4 for $k=4$ and 3--6 for $k=6$, about $k/2$ as
+predicted. The nonsymmetric transport problem needs one or two steps more.
+\item \textbf{Fixed budget.} At $s+k=6$ the split $(2,4)$ is the best on four of the five convergent pairs, and on the fifth it is within a
+factor 1.6 of the best. At $s+k=8$ the best split is $(2,6)$ or $(4,4)$. Putting the budget into flow steps, $(6,2)$, is always the worst, by
+factors of 5 (SA anisotropy) to $3\cdot10^4$ (SA constant wind).
+\item \textbf{Truncation.} The truncation adds a floor that does not depend on $k$: 0.033, 0.017 and 0.013 on the anisotropic and recirculating
+pairs. By $s=3$ the factor is within 1.5 of this floor. Beyond it, neither flow steps nor complement sweeps help. This is why the rule of Table~\ref{tab:rb:rule}
+uses one to four flow steps. The floor comes from the part of the error that the truncated transfers leave outside the range of $Q$, where
+complement sweeps do not act; the sweeps $T_f$ and $T_b$ on $A$ after the coarse correction (\S\ref{sec:rb:Eprime}) is there for this part.
+\end{itemize}
+Two kinds of pair are not in the figure.
+\begin{itemize}
+\item On the checkerboard, recirculating, constant-wind and transport problems under RS, the line-block complement sweep is exact
+($\rho(K)<10^{-10}$), so one flow step reaches the ideal factor.
+\item The SA checkerboard with contrast $10^6$ is the exception to the law. The constant $C$ in~\eqref{eq:rb:Xsk} grows with the contrast, and the
+untruncated flow does not converge for $s\le8$. The truncated flow converges from $s=6$ on (0.021 at $k=6$), because its row rescaling keeps the
+constant exactly interpolated, which no partial sum of~\eqref{eq:rb:Ps} does.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\input{data/budget_fig.tex}% Fig. rb:budget: not rerun, independent of the cycle configuration (old data, read only)
+\caption{Two-level factor of the flowed method against the number $s$ of flow steps (memory powers in the transfers) and the number $k$ of
+symmetric complement steps before the coarse correction, $n=32^2$, on the pairs with $\rho(K)>10^{-3}$. (a)--(c): untruncated flow, factor
+relative to the CR factor $\rho(K)^k$; dashed: $1.5$, so a curve meets it at $s_{\min}$. (d), (e): untruncated flow at a fixed budget $s+k$ ($s=0$: no flow step, baseline transfers).
+(f): truncated flow at $k=6$, and right of the gray line the baseline as shipped.}\label{fig:rb:budget}
+\end{figure}
+
+\subsubsection{Recursion}
+The construction is applied recursively, starting from $A$ and the constant vector. On each level the two-level setup of the baseline is run on the
+current operator (\textsc{pyamg} with two levels); $\bar P$, $Q$, $P_0$ and the sparse transfers $P$, $R$ are formed as above; the next level's
+operator is $A_\sigma=RAP$, filtered with the chosen $\tau$; and the next level's near-kernel vector is $\bar P$ applied to the current one. The
+recursion stops at 50 unknowns or fewer, where a sparse LU factorisation is used. The V-cycle applies on each level the relaxation
+of~\S\ref{sec:rb:Eprime} (``Relaxation as used'') with that level's operator and complement (Fig.~\ref{fig:rb:scheme}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,scale=.9,every node/.style={scale=.9},
+  lev/.style={draw=black!60,rounded corners=2pt,minimum width=2.6cm,minimum height=.62cm,fill=white},
+  ar/.style={-{Stealth[length=2mm]},draw=black!60,line width=.6pt}]
+  \node[lev] (a0) at (0,0) {finest: $A$, constant vector};
+  \node[lev] (a1) at (0,-1.35) {level 1: $A_\sigma$};
+  \node[lev] (a2) at (0,-2.7) {level 2: $A_\sigma$};
+  \node (dots) at (0,-3.65) {$\vdots$};
+  \node[lev] (aL) at (0,-4.55) {coarsest, $\le50$ unknowns: LU};
+  \foreach \u/\v in {a0/a1,a1/a2} {\draw[ar] (\u.south) -- (\v.north);}
+  \draw[ar] (a2.south) -- (dots.north); \draw[ar] (dots.south) -- (aL.north);
+  \node[align=left,anchor=west] at (2.4,-.67) {baseline setup $\to$ $\bar P$, $Q$, $P_0$;\ \ flow \eqref{eq:rb:flow} $\to P$, $R$;\\ next level: filtered $RAP$};
+  \node[align=left,anchor=west] at (2.4,-2.02) {relaxation on each level: line-block GS\\ on the level's $A$ and on $Q^{\top}AQ$};
+  \node[align=left,anchor=west,text=black!70] at (2.4,-3.37) {$\tau\in\{0.005,\,0.001,\,0\}$ chosen once by the estimated factor (\S\ref{sec:rb:sparse})};
+  \begin{scope}[shift={(11.9,-.2)},x=.55cm,y=.55cm]
+    \foreach \i/\y in {0/0,1/-2,2/-4,3/-6} {\fill[cBlue] (\i,\y) circle (2.4pt); \fill[cBlue] (8-\i,\y) circle (2.4pt);}
+    \draw[cBlue,line width=.8pt] (0,0) -- (1,-2) -- (2,-4) -- (3,-6) -- (4,-8) -- (5,-6) -- (6,-4) -- (7,-2) -- (8,0);
+    \fill[cInk] (4,-8) circle (2.6pt); \node[font=\scriptsize,below] at (4,-8.2) {LU};
+    \node[font=\scriptsize,above] at (0,.2) {pre}; \node[font=\scriptsize,above] at (8,.2) {post};
+  \end{scope}
+\end{tikzpicture}
+\caption{Multilevel flowed method: recursive setup (left) and V-cycle (right). Each level reuses the coarse space of the baseline; the transfers,
+the relaxation and the coarse operators are those of the flowed method.}\label{fig:rb:scheme}
+\end{figure}
+
+Costs are measured in work units; one work unit is as many multiply--adds as the finest $A$ has nonzeros. A V-cycle costs, summed over all levels
+but the coarsest, the nonzeros of the level's operator (one residual), of $P$ and of $R$, plus the cost of every sweep; the coarsest level adds the
+nonzeros of its operator. A sweep is counted as an in-place block Gauss--Seidel step over the blocks of the swept matrix: its nonzeros, minus those of
+its block diagonal, plus those of a fill-reducing LU factorisation of the block diagonal, minus the number of swept rows. For chains this is about the
+nonzeros of the swept matrix. For a complement sweep the swept matrix is $Q^{\top}AQ$, with the couplings of the swept rows to the other rows added; for
+AIR the C-relaxation is counted the same way on $A_{\mathit{cc}}$. Point Gauss--Seidel and Jacobi sweeps cost the nonzeros of the swept rows.
+
+The baselines are counted in the same way. Multilevel pyamg is the full \textsc{pyamg} hierarchy with its default relaxation (as shipped).
+The matched baseline is the same \textsc{pyamg} hierarchy, with its own $P$, $R$ and Galerkin coarse operators, run with the relaxation of the
+flowed cycle: two forward line-block Gauss--Seidel sweeps $T_f$ on $A$ before and $T_f$, then $T_b$, after the coarse correction, where on each level
+$T$ is the shared relaxation of~\S\ref{sec:rb:Eprime} built from the $\mathcal F$ points (for aggregation, the non-root points) of that
+\textsc{pyamg} level; for AIR it is \textsc{pyamg}'s default, no pre-relaxation and $\mathcal F$, $\mathcal F$, $\mathcal C$ Jacobi sweeps after.
+Apart from AIR, the two cycles then differ only in what the theory changes: $T_f'^2$ in place of $T_f^2$, and the flowed transfers and filtered
+coarse operators in place of \textsc{pyamg}'s. The setup is
+not counted in work units and is reported separately as time.
+
+\subsection{Numerical results}\label{sec:rb:num}
+All runs use the configuration of \S\S\ref{sec:rb:sparse}--\ref{sec:rb:ml}: local flow, automatic filter, a single fixed rule per method.
+The convergence factor is the asymptotic factor of the V-cycle error propagator, obtained by power iteration. Iteration counts refer to the
+reduction of the residual by $10^{-8}$ from a zero initial guess.
+
+\rbPending{\textbf{Linear complexity.} Ten problems, $n=32^2,\dots,256^2$ (Fig.~\ref{fig:rb:scaling}); waits for step \texttt{scal}.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% \paragraph{Linear complexity.} Ten problems, two Poisson problems and eight of the hardest pairs, were solved for $n=32^2,\dots,256^2$
+% (Fig.~\ref{fig:rb:scaling}). The number of cycles grows by at most two between $32^2$ and $256^2$ on five problems: Poisson (RS
+% \fit{rspois}{cyc0} to \fit{rspois}{cyc1}, PW \fit{pwpois}{cyc0} to \fit{pwpois}{cyc1}), RSd heat flux (\fit{rsdheat}{cyc0} to
+% \fit{rsdheat}{cyc1}), UA lognormal (\fit{ualogn}{cyc0} to \fit{ualogn}{cyc1}) and PW recirculation (\fit{pwrecirc}{cyc0} to
+% \fit{pwrecirc}{cyc1}). It grows on the other five: from \fit{rsrecirc}{cyc0} to \fit{rsrecirc}{cyc1} on RS recirculation, from
+% \fit{rsaniso}{cyc0} to \fit{rsaniso}{cyc1} on RS anisotropy, from \fit{airchk}{cyc0} to \fit{airchk}{cyc1} on checkerboard AIR, from
+% \fit{airaniso}{cyc0} to \fit{airaniso}{cyc1} on AIR anisotropy and from \fit{saaniso}{cyc0} to \fit{saaniso}{cyc1} on SA anisotropy. Fitting
+% a power of $n$ to the work needed for $10^{-8}$ gives growth exponents $\le0.07$ on the five, and between \fit{airaniso}{wu} (AIR anisotropy)
+% and \fit{rsrecirc}{wu} (RS recirculation) on the others. Where the filter is accepted, the operator complexity is bounded (exponent $\le0.05$).
+% On RS anisotropy and on checkerboard AIR the selector chooses the unfiltered hierarchy at the larger $n$; this lets the fill grow (exponents
+% \fit{rsaniso}{oc} and \fit{airchk}{oc}). The setup time per unknown (Fig.~\ref{fig:rb:scaling}d) grows like $n^{0.03\text{--}0.13}$ on eight
+% problems, i.e.\ the setup is linear up to logarithmic factors, and like $n^{0.23}$ and $n^{0.33}$ on RS and AIR anisotropy. The matched
+% \textsc{pyamg} baseline needs about as many cycles as the flowed method on RS Poisson (10 against 9 at $256^2$) and, with its cheaper cycle,
+% less work (47 against 70 work units); on the other nine problems its cycle count grows with $n$, and at $n=256^2$ it does not reach $10^{-8}$
+% within 200 cycles on any of them.
+
+
+\rbIfDone{scal}{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.7cm,vertical sep=1.55cm},rbstyle,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
+\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
+  legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{data_pair/scal_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{data_pair/scal_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{data_pair/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{data_pair/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
+  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{data_pair/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{data_pair/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{data_pair/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=x] table[x=n,y=cyc]{data_pair/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=+] table[x=n,y=cyc]{data_pair/scal_ualogn.dat}; \addlegendentry{UA lognormal}
+  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data_pair/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
+\nextgroupplot[ylabel={work units to $10^{-8}$},title={(b) solve work to $10^{-8}$},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data_pair/scal_\t.dat};}\tmp}
+\nextgroupplot[ylabel={operator complexity},title={(c) operator complexity},ymin=1,ymax=6.5]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{data_pair/scal_\t.dat};}\tmp}
+\nextgroupplot[ymode=log,ylabel={setup time / $n$ [ms]},title={(d) setup time per unknown}]
+  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
+    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
+    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=setup]{data_pair/scal_\t.dat};}\tmp}
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbscal}
+\caption{Multilevel flowed method for $n=32^2,\dots,256^2$. Linear complexity requires (a), (b) and (c) to be flat and (d) to be constant. Work units
+are relative to the nonzeros of $A$, so a flat (b) means total solve work proportional to $n$.}\label{fig:rb:scaling}
+\end{figure}}{\rbPending{\refstepcounter{figure}\label{fig:rb:scaling}Figure~\thefigure{} (rb:scaling): step \texttt{scal} still running.}}
+
+\rbPending{\textbf{Convergence factor} and \textbf{Work} (Fig.~\ref{fig:rb:rates}, $n=128^2$). Next block to be rewritten.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% \paragraph{Convergence factor.} The 24 problem--method pairs with the largest two-level gain (four per method) were compared at $n=128^2$
+% (Fig.~\ref{fig:rb:rates}a). The flowed method has the smaller factor in all 24 cases. The median factor falls from $0.94$ for the matched
+% baseline (and for \textsc{pyamg} as shipped) to $0.32$; on the 22 pairs where both converge asymptotically, the number of digits gained per
+% cycle rises by a median factor of 21. The matched baseline fails to reach $10^{-8}$ within 200 cycles on 14 problems, \textsc{pyamg} as
+% shipped on 13 and the flowed method on one, SA on the $10^6$ checkerboard (factor $0.999$), where no method converges.
+% 
+% \paragraph{Work.} In work units the gain is smaller, because a flowed cycle is more expensive: line relaxation on two operators and denser
+% transfers, a median of $8.4$ against $5.8$ work units per cycle for the matched baseline at $n=128^2$ ($8.2$ for \textsc{pyamg} as shipped).
+% The flowed method needs less work for $10^{-8}$ on 22 of 24 problems (Fig.~\ref{fig:rb:rates}b): the matched baseline needs a median of $6.4$
+% times as much (geometric mean $5.6$). Of the two others, SA on the $10^6$ checkerboard converges with neither method, and on UA transport
+% both need 35 cycles: the flowed factor is smaller ($0.26$ against $0.62$), but its error decays slowly at first, and its cycle costs more. Where the
+% baseline does not converge, its work is counted at 200 cycles and the ratio is a lower bound.
+
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
+\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={factor, matched pyamg},ylabel={factor, multilevel flowed},
+  title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
+  legend style={at={(0.03,0.97)},anchor=north west},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
+  3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=0.4:1.05,samples=2,forget plot] {x};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=rhoB,y=rhoT,meta=meth]{data_pair/rates.dat};
+  \legend{RS,RSd,AIR,SA,UA,PW}
+\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={work units to $10^{-8}$, matched pyamg},ylabel={work units to $10^{-8}$, multilevel flowed},
+  title={(b) work},xtick={100,300,1000,3000},xticklabels={100,300,1000,3000},ytick={50,100,300,1000,3000},yticklabels={50,100,300,1000,3000},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
+  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=50:3000,samples=2] {x}; \addplot[cGray,dotted,line width=.8pt,mark=none,domain=500:3000,samples=2] {x/10};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=south] at (axis cs:160,160) {equal};
+  \node[font=\scriptsize,text=black!60,rotate=45,anchor=north] at (axis cs:800,80) {$\times\frac1{10}$};
+  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=wuB,y=wuT,meta=meth]{data_pair/rates.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The 24 promoted problems at $n=128^2$. (a) Asymptotic factors; factors $\ge1$ are drawn at 1, factors below $10^{-4}$ at $10^{-4}$. (b) Work for a
+residual reduction of $10^{-8}$; methods that do not converge within 200 cycles are counted at 200 cycles. Baseline: the matched
+\textsc{pyamg} cycle ($T_bT_f\,C\,T_f^2$ with the shared $T$; AIR: \textsc{pyamg}'s default).
+Points below the dashed line favour the flowed method. Colour: $\mathcal C/\mathcal F$ (blue), AIR (orange), aggregation (aqua).}\label{fig:rb:rates}
+\end{figure}
+
+\rbPending{\textbf{Error against work} ($n=256^2$, Fig.~\ref{fig:rb:hist}); waits for step \texttt{hist}.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% \paragraph{Error against work.} Figure~\ref{fig:rb:hist} shows the relative error in the Euclidean norm (random exact solution, right-hand side
+% $A$ times it, zero initial guess) against the accumulated work at $n=256^2$. After a short transient the curves are straight; their slopes are the
+% convergence factors per work unit. The flowed method reaches $10^{-10}$ after 144--311 work units on all six problems. After 1000 work units (or
+% 200 cycles, where these cost less; the matched curves end there) the \textsc{pyamg} cycles stand between $5\cdot10^{-3}$ and $1.5\cdot10^{-6}$,
+% and on the AIR checkerboard both diverge (there the two baseline curves coincide, the matched baseline being \textsc{pyamg}'s default for AIR).
+% The most expensive flowed cycle, 18 work units on RS anisotropy, comes from the unfiltered coarse operators chosen there by the selector; even
+% so, $10^{-8}$ is reached after 238 work units, where the matched baseline stands at $1.1\cdot10^{-3}$ after 1000.
+
+
+\rbIfDone{hist}{%
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.55cm,vertical sep=1.75cm,y descriptions at=edge left},rbstyle,width=5.4cm,height=4.4cm,
+  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,250,500,750,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={relative error},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+  every axis plot/.append style={mark=none,line width=1.1pt}]
+\nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{multilevel flowed}
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{multilevel pyamg (as shipped)}
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{matched pyamg ($T_bT_f\,C\,T_f^2$)}
+\nextgroupplot[title={RS, aniso.\ $10^{-4}$, angle $0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_rsaniso.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_rsaniso.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_rsaniso.dat};
+\nextgroupplot[title={AIR, checker contrast $10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_airchk.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_airchk.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_airchk.dat};
+\nextgroupplot[title={SA, aniso.\ $10^{-2}$, angle $0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_saaniso.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_saaniso.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_saaniso.dat};
+\nextgroupplot[title={UA, lognormal contrast $10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_ualogn.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_ualogn.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_ualogn.dat};
+\nextgroupplot[title={PW, recirc.\ $\varepsilon=1$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
+  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
+  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbhist}
+\caption{Relative error against accumulated work, $n=256^2$. One work unit is as many multiply--adds as $A$ has nonzeros; the setup is not included.
+Matched pyamg: \textsc{pyamg}'s hierarchy with two forward line-block Gauss--Seidel sweeps $T_f$ before and $T_f$, then $T_b$, after the coarse
+correction, with the shared $T$ (AIR: \textsc{pyamg}'s default); flowed: $T_f'^2$, flowed coarse correction, $T_f$, $T_b$ (AIR: $T'_f$ and no sweep after).}\label{fig:rb:hist}
+\end{figure}}{\rbPending{\refstepcounter{figure}\label{fig:rb:hist}Figure~\thefigure{} (rb:hist): step \texttt{hist} still running.}}
+
+\subsection{Space-time and graph problems}\label{sec:rb:stg}
+Two families are kept apart from the comparison above because their structure differs from that of a discretised elliptic or convective
+operator on a grid.
+\begin{itemize}
+\item \emph{Space-time}: all-at-once implicit Euler with $m$ time steps for a periodic one-dimensional problem with $m$ points, $n=m^2$,
+\[
+A=I_m\otimes B-S\otimes I_m,\qquad B=I+\mathrm{CFL}\cdot D,
+\]
+with $S$ the lower shift and $D$ the upwind first difference (advection, CFL 1 and 4) or the second difference (diffusion, CFL 1). $A$ is block
+lower bidiagonal: a forward Gauss--Seidel sweep in time order is close to a direct solve.
+\item \emph{Graph}: the Laplacian of a random geometric graph (radius $\sqrt{8/(\pi n)}$, about eight neighbours) or of the Delaunay graph of $n$
+uniform random points in the unit square, with $10^{-2}$ times the mean degree added to the diagonal. There is no grid and no geometric
+direction.
+\end{itemize}
+The methods, rules and baselines are those of the previous sections, unchanged. Table~\ref{tab:rb:stg} gives the V-cycle at $n=128^2$ and the
+two-level factor at $n=64^2$.\footnote{Scripts \texttt{rbamg/ml\_tpt\_run.py} (job \texttt{stg}), \texttt{rbamg/tg\_tpt.py} and
+\texttt{rbamg/stg\_summary\_tpt.py}, environment \texttt{RBPAIR=ff}; results in \texttt{rbamg/results\_pair\_stg\_m128.jsonl} and
+\texttt{rbamg/results\_pair\_tg\_m64.jsonl}.}
+
+\begin{table}[H]\centering\small
+\input{data_pair/stg_table.tex}
+\caption{Space-time and graph problems. V-cycle: cycles of the flowed method and work units to $10^{-8}$ for the flowed method, matched
+\textsc{pyamg} ($T_bT_f\,C\,T_f^2$ with the shared $T$; AIR: \textsc{pyamg}'s default) and \textsc{pyamg} as shipped; a dash marks no convergence within 200 cycles.
+Two-level: convergence factor with an exact coarse solve, flowed method and matched \textsc{pyamg}.}\label{tab:rb:stg}
+\end{table}
+
+\rbPending{\textbf{Graph Laplacians} and \textbf{Space-time} (Table~\ref{tab:rb:stg}). To be rewritten.}
+% OLD TEXT (old configuration, numbers not valid; rewrite from data_pair macros):
+% \paragraph{Graph Laplacians.} The flowed method behaves as on the grid problems. At two levels it has the smaller factor on 10 of the 12
+% pairs (median $0.29$ against $0.54$). In the V-cycle it needs less work than matched \textsc{pyamg} on 11 of 12 pairs, by a median factor of
+% 1.3, and less than \textsc{pyamg} as shipped on 9. The largest gain is PW (62 against 221 work units on the random geometric graph, 78 against 168
+% on the Delaunay graph). The one loss is AIR on the random geometric graph (191 against 88 work units; two-level factor $0.72$ against $0.33$).
+% 
+% \paragraph{Space-time.} Here the flowed method does not pay. For RS and RSd the flowed method is nearly exact at two levels
+% (matched \textsc{pyamg}: $0$--$0.15$), and in the V-cycle
+% the flowed method needs 51--101 work units, against 62--93 for matched \textsc{pyamg} and 35--100 as shipped. For AIR it needs 68--195 against
+% 46--198. For the aggregation methods on advection it is much worse: SA and UA at CFL 1 need 234 work units against 16--28, PW at CFL 4 does not
+% converge, and the two-level factors are $0.36$--$0.83$ against $0$--$0.71$. Of the 18 pairs the flowed method needs less work than matched
+% \textsc{pyamg} on 8 and than \textsc{pyamg} as shipped on 6; on diffusion in time it wins under UA and SA, where both \textsc{pyamg} variants
+% diverge or need 512 work units. A plausible reason, not verified here, is the triangular structure: the forward sweeps of the baselines already propagate the error along
+% time, and the complement sweep of the flowed method acts only on $Q^{\top}AQ$, whose blocks for aggregates spanning several time steps no longer
+% follow the time order.
+% 
