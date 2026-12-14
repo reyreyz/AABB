@@ -1,7 +1,7 @@
 """Summary of why_terms_ex1.py / why_terms_flowed.py -> results_why_terms.md and latex/data/why_*.tex tables."""
 import json
 e = lambda v: '%.1e' % v if v is not None else '--'
-F = [json.loads(l) for l in open('results_why_flowed_m32.jsonl')]
+F = [json.loads(l) for l in open('results_why_flowed_tpt_m32.jsonl')]
 X = [json.loads(l) for l in open('results_why_ex1_m48.jsonl')]
 NAME = {('eps1e+00 th0.00', 'RS'): 'RS Poisson', ('eps1e+00 th0.00', 'PW'): 'PW Poisson', ('recirc eps1e-04', 'RS'): 'RS recirc. 1e-4',
         ('eps1e-04 th0.39', 'RS'): 'RS aniso. 1e-4', ('eps1e-03', 'RSd'): 'RSd heat flux', ('checker c1e+02', 'AIR'): 'AIR checker 1e2',

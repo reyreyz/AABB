@@ -1,6 +1,6 @@
 """pgfplots data and figure for the study of why further expansion terms stop paying.
 
-Reads results_why_ex1_m48.jsonl and results_why_flowed_m32.jsonl (from why_terms_ex1.py and why_terms_flowed.py) and writes
+Reads results_why_ex1_m48.jsonl and results_why_flowed_tpt_m32.jsonl (from why_terms_ex1.py and why_terms_flowed.py) and writes
 latex/data/whyterms_*.dat and latex/data/whyterms_fig.tex.
 
 Notation (the paper's): the two-level propagator with interpolation P' and k sweeps splits exactly as
@@ -54,7 +54,7 @@ def write_ex1():
 
 
 def write_flowed():
-    recs = {(r['fam'], r['prob'], r['method']): r for r in load('results_why_flowed_m32.jsonl')}
+    recs = {(r['fam'], r['prob'], r['method']): r for r in load('results_why_flowed_tpt_m32.jsonl')}
     for key, tag, _ in PAIRS:
         r = recs[key]
         k2 = {t['s']: t for t in r['two'] if t['ladder'] == 'k2' and t['R'] == 'flow'}

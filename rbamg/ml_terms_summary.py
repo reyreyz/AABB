@@ -1,4 +1,4 @@
-"""latex/data/mlterms_table.tex from results_mlterms_m128.jsonl (ml_terms_run.py); pyamg-best from latex/data/scal_<tag>.dat (n = 128^2)."""
+"""latex/data/mlterms_table.tex from results_mlterms_tpt_m128.jsonl (ml_terms_run.py, RBCYCLE=tpt); matched pyamg from latex/data/scal_<tag>.dat (n = 128^2)."""
 import json, glob
 from rbamg_section_data_tags import TAG
 V = ('rule', 'sweeps2', 'sweeps3', 'both2', 'both3')
@@ -6,7 +6,7 @@ NAME = {'rspois': 'RS Poisson', 'pwpois': 'PW Poisson', 'rsrecirc': r'RS recirc.
         'rsdheat': 'RSd heat flux', 'airchk': r'AIR checker $10^2$', 'airaniso': r'AIR aniso.\ $10^{-4}$', 'saaniso': r'SA aniso.\ $10^{-2}$',
         'ualogn': 'UA lognormal', 'pwrecirc': r'PW recirc.\ $1$'}
 D = {}
-for f in sorted(glob.glob('results_mlterms_m128*.jsonl')):
+for f in sorted(glob.glob('results_mlterms_tpt_m128.jsonl')):
     for l in open(f):
         d = json.loads(l); D[(d['fam'], d['prob'], d['method'], d['variant'])] = d
 rows, ratios = [], {v: [] for v in V}
@@ -25,7 +25,7 @@ for key, tag in TAG.items():
     rows.append(' & '.join(cells) + r'\\')
 with open('latex/data/mlterms_table.tex', 'w') as f:
     f.write(r'\begin{tabular}{@{}l l llll l@{}}\toprule' '\n'
-            r'& rule ($a=1$) & \multicolumn{2}{c}{sweeps $\times a$} & \multicolumn{2}{c}{flow steps and sweeps $\times a$} & pyamg-best\\'
+            r'& rule ($a=1$) & \multicolumn{2}{c}{sweeps $\times a$} & \multicolumn{2}{c}{flow steps and sweeps $\times a$} & matched pyamg\\'
             r'\cmidrule(lr){3-4}\cmidrule(lr){5-6}' '\n'
             r'problem & cyc / WU/cyc / WU & $a=2$ & $a=3$ & $a=2$ & $a=3$ & WU\\\midrule' '\n' + '\n'.join(rows) + '\n' r'\bottomrule\end{tabular}' '\n')
 print('\n'.join(rows))

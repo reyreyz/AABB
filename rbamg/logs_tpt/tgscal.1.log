@@ -1,3 +1,0 @@
-scal eps1e-06 RS 32 {'rhoE': 0.3059, 'cycE': 14, 'rhoM': 0.3334, 'cycM': 15, 'rho_sp': 0.2084, 'cyc_sp': 10, 'rho_id': 0.2093, 'cyc_id': 10} 1s
-scal recirc eps1e-04 RS 64 {'rhoE': 0.9602, 'cycE': 325, 'rhoM': 0.9724, 'cycM': 484, 'rho_sp': 0.0432, 'cyc_sp': 7, 'rho_id': 0.0255, 'cyc_id': 6} 2s
-scal eps1e-02 th0.39 PW 64 {'rhoE': 0.9214, 'cycE': 183, 'rhoM': 0.8941, 'cycM': 135, 'rho_sp': 0.2414, 'cyc_sp': 12, 'rho_id': 0.1269, 'cyc_id': 9} 2s
