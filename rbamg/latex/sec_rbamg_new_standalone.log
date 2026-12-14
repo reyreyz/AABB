@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -898,7 +898,7 @@ Package hyperref Info: Link coloring OFF on input line 9.
 \openout4 = `sec_rbamg_new_standalone.out'.
 
 
-(./sec_rbamg_new.tex (./data_pair/run_numbers.tex)
+(./sec_rbamg_new.tex (./data_pair/run_numbers.tex) (./data_pair/scal_fit.tex)
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 2
 2.
 
@@ -1202,6 +1202,60 @@ PGFPlots: reading {data/budget_sarecirc.dat}
 PGFPlots: reading {data/budget_saconst.dat}
 PGFPlots: reading {data/budget_satransp.dat}
 ) [7] [8]
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 522: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
@@ -1212,7 +1266,7 @@ ode=log unsupported (yet).
 Package pgfplots info on input line 563: Using 'lua backend=false' for axis: ym
 ode=log unsupported (yet).
 PGFPlots: reading {data_pair/rates.dat}
- [9] (./data_pair/stg_table.tex)) [10] [11]
+ [9] (./data_pair/stg_table.tex) [10]) [11]
 (./sec_rbamg_new_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
@@ -1223,13 +1277,13 @@ d.
 (rerunfilecheck)             Checksum: EFE2B79FEBE2DE59874F81F25DBA59C4;2093.
  ) 
 Here is how much of TeX's memory you used:
- 33997 strings out of 476182
- 791525 string characters out of 5795594
+ 34104 strings out of 476182
+ 793416 string characters out of 5795594
  2002975 words of memory out of 5000000
- 55343 multiletter control sequences out of 15000+600000
+ 55426 multiletter control sequences out of 15000+600000
  689840 words of font info for 112 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 102i,19n,107p,9999b,2577s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,19n,107p,15960b,2579s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
@@ -1252,10 +1306,10 @@ xmf/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmt
 t10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt8.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmtt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/symbols/msbm10.pfb>
-Output written on sec_rbamg_new_standalone.pdf (11 pages, 584762 bytes).
+Output written on sec_rbamg_new_standalone.pdf (11 pages, 596328 bytes).
 PDF statistics:
- 389 PDF objects out of 1000 (max. 8388607)
- 297 compressed objects within 3 object streams
- 52 named destinations out of 1000 (max. 500000)
+ 390 PDF objects out of 1000 (max. 8388607)
+ 298 compressed objects within 3 object streams
+ 53 named destinations out of 1000 (max. 500000)
  101 words of extra memory for PDF output out of 10000 (max. 10000000)
 

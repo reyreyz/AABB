@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -840,6 +840,9 @@ LaTeX Warning: Label `tab:rb:stg' multiply defined.
 
 LaTeX Warning: Label `fig:rb:tg' multiply defined.
 
+
+LaTeX Warning: Label `fig:rb:scaling' multiply defined.
+
 )
 \openout1 = `sec_rbamg_pair_standalone.aux'.
 
@@ -934,10 +937,11 @@ Package hyperref Info: Link coloring OFF on input line 9.
 \@outlinefile=\write4
 \openout4 = `sec_rbamg_pair_standalone.out'.
 
+
+(./data_pair/scal_fit.tex)
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 2
 9.
-
-(/usr/share/texmf/tex/latex/lm/ot1lmr.fd
+ (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 2
@@ -1039,16 +1043,71 @@ PGFPlots: reading {data_pair/tg_rsheat.dat}
 PGFPlots: reading {data_pair/tg_airaniso.dat}
 PGFPlots: reading {data_pair/tg_sachk.dat}
 PGFPlots: reading {data_pair/tg_pwaniso.dat}
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 9
-5.
+Package pgfplots info on input line 100: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 100: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 111: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 111: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 115: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
+Package pgfplots info on input line 119: Using 'lua backend=false' for axis: xm
+ode=log unsupported (yet).
+Package pgfplots info on input line 119: Using 'lua backend=false' for axis: ym
+ode=log unsupported (yet).
+PGFPlots: reading {data_pair/scal_rspois.dat}
+PGFPlots: reading {data_pair/scal_pwpois.dat}
+PGFPlots: reading {data_pair/scal_rsrecirc.dat}
+PGFPlots: reading {data_pair/scal_rsaniso.dat}
+PGFPlots: reading {data_pair/scal_rsdheat.dat}
+PGFPlots: reading {data_pair/scal_airchk.dat}
+PGFPlots: reading {data_pair/scal_airaniso.dat}
+PGFPlots: reading {data_pair/scal_saaniso.dat}
+PGFPlots: reading {data_pair/scal_ualogn.dat}
+PGFPlots: reading {data_pair/scal_pwrecirc.dat}
 
-(/usr/share/texmf/tex/latex/lm/t1lmtt.fd
+[2]
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
+29.
+ (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [2]
+)
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 99.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 131.
  (./data_pair/run_numbers.tex)
-[3] [4] (./sec_rbamg_pair_standalone.aux)
+[3] [4] [5] (./sec_rbamg_pair_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1062,13 +1121,13 @@ ed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 33733 strings out of 476182
- 786526 string characters out of 5795594
- 1982975 words of memory out of 5000000
- 55165 multiletter control sequences out of 15000+600000
+ 33878 strings out of 476182
+ 789229 string characters out of 5795594
+ 2009975 words of memory out of 5000000
+ 55285 multiletter control sequences out of 15000+600000
  605542 words of font info for 73 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 102i,19n,107p,8557b,2593s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,19n,107p,15961b,2593s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx9.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/p
@@ -1082,10 +1141,10 @@ hare/texmf/fonts/type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public
 /lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/tex
 mf/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk
 10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on sec_rbamg_pair_standalone.pdf (4 pages, 346984 bytes).
+Output written on sec_rbamg_pair_standalone.pdf (5 pages, 359285 bytes).
 PDF statistics:
- 155 PDF objects out of 1000 (max. 8388607)
- 104 compressed objects within 2 object streams
- 15 named destinations out of 1000 (max. 500000)
+ 160 PDF objects out of 1000 (max. 8388607)
+ 108 compressed objects within 2 object streams
+ 17 named destinations out of 1000 (max. 500000)
  13 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -72,11 +72,11 @@
   rbStgGrWinsB 10
   rbStgGrWinsE 11
   rbStgGrNonconvT 0
-  rbScalWUmin None
-  rbScalWUmax None
-  rbScalNonconvB None
-  rbScalNonconvE None
-  rbScalN None
+  rbScalWUmin 59
+  rbScalWUmax 225
+  rbScalNonconvB 9
+  rbScalNonconvE 9
+  rbScalN 10
   rbHistAirchkWUEight None
   rbHistAirchkWUTen None
   rbHistAirchkErrE None
