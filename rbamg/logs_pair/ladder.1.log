@@ -1,3 +1,4 @@
 ladder eps1e+00 th0.00 RSd 64 {'rhoE': 0.054, 'cycE': 6, 'rhoM': 0.0416, 'cycM': 5, 'rho_sp': 0.0113, 'cyc_sp': 4, 'rho_id': 0.0186, 'cyc_id': 5} 9s
 ladder eps1e+00 th0.00 PW 64 {'rhoE': 0.6293, 'cycE': 33, 'rhoM': 0.6218, 'cycM': 33, 'rho_sp': 0.0275, 'cyc_sp': 5, 'rho_id': 0.0352, 'cyc_id': 5} 8s
 ladder eps1e-02 th0.00 SA 64 {'rhoE': 0.9389, 'cycE': 251, 'rhoM': 0.5764, 'cycM': 28, 'rho_sp': 0.8362, 'cyc_sp': 85, 'rho_id': 0.0126, 'cyc_id': 4} 5s
+ladder eps1e-02 th0.39 RSd 64 {'rhoE': 0.9468, 'cycE': 277, 'rhoM': 0.9412, 'cycM': 251, 'rho_sp': 0.2417, 'cyc_sp': 11, 'rho_id': 0.0027, 'cyc_id': 3} 13s
