@@ -1,0 +1,5 @@
+rates ('F1 aniso', 'eps1e-04 th0.39', 'RSd') 128 {'tw': (0.0917, 7), 'M': (0.9737, None), 'E': (0.9858, None)}
+rates ('F2 jump', 'layers c1e+02', 'AIR') 128 {'tw': (0.3339, 17), 'M': (0.8153, 77), 'E': (0.8153, 77)}
+rates ('F3 convdiff', 'recirc eps1e-04', 'RSd') 128 {'tw': (0.0694, 6), 'M': (0.9896, None), 'E': (0.9696, None)}
+rates ('F2 jump', 'checker c1e+02', 'SA') 128 {'tw': (0.261, 12), 'M': (0.8506, 88), 'E': (0.879, 151)}
+rates ('F2 jump', 'checker c1e+02', 'UA') 128 {'tw': (0.261, 12), 'M': (0.9858, None), 'E': (0.9902, None)}

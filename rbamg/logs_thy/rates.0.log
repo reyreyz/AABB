@@ -1,0 +1,4 @@
+rates ('F1 aniso', 'eps1e-04 th0.79', 'RS') 128 {'tw': (0.3003, 12), 'M': (0.5595, 25), 'E': (0.6487, 33)}
+rates ('F3 convdiff', 'recirc eps1e-04', 'RS') 128 {'tw': (0.0696, 6), 'M': (0.9899, None), 'E': (0.9728, None)}
+rates ('F1 aniso', 'eps1e-02 th0.39', 'SA') 128 {'tw': (0.4121, 17), 'M': (0.8894, 130), 'E': (0.9327, None)}
+rates ('F2 jump', 'checker c1e+02', 'AIR') 128 {'tw': (0.3116, 15), 'M': (0.944, None), 'E': (0.944, None)}
