@@ -2,3 +2,11 @@ RS eps1e+00 th0.00 {'ff_sp': 0.0241, 'fb_sp': 0.0185, 'ff_id': 0.0334, 'fb_id': 
 PW eps1e+00 th0.00 {'ff_sp': 0.0232, 'fb_sp': 0.0356, 'ff_id': 0.0441, 'fb_id': 0.0594}
 RS recirc eps1e-04 {'ff_sp': 0.0042, 'fb_sp': 0.004, 'ff_id': 0.0001, 'fb_id': 0.0008}
 RS eps1e-04 th0.39 {'ff_sp': 0.057, 'fb_sp': 0.0701, 'ff_id': 0.0162, 'fb_id': 0.0289}
+RSd eps1e-03 {'ff_sp': 0.054, 'fb_sp': 0.0721, 'ff_id': 0.0494, 'fb_id': 0.0721}
+AIR checker c1e+02 {'ff_sp': 0.0, 'fb_sp': 0.0, 'ff_id': 0.0, 'fb_id': 0.0}
+AIR eps1e-04 th0.39 {'ff_sp': 0.0203, 'fb_sp': 0.0203, 'ff_id': 0.0, 'fb_id': 0.0}
+SA eps1e-02 th0.39 {'ff_sp': 0.1776, 'fb_sp': 0.1992, 'ff_id': 0.0685, 'fb_id': 0.1035}
+UA lognormal c1e+02 {'ff_sp': 0.0648, 'fb_sp': 0.0928, 'ff_id': 0.077, 'fb_id': 0.1189}
+PW recirc eps1e+00 {'ff_sp': 0.0359, 'fb_sp': 0.0281, 'ff_id': 0.0159, 'fb_id': 0.0297}
+SA recirc eps1e-04 {'ff_sp': 0.0965, 'fb_sp': 0.0995, 'ff_id': 0.1225, 'fb_id': 0.144}
+PW recirc eps1e-04 {'ff_sp': 0.0498, 'fb_sp': 0.0268, 'ff_id': 0.0561, 'fb_id': 0.021}
