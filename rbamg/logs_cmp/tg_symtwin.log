@@ -1,0 +1,7 @@
+RS eps1e+00 th0.00 {'ff_sp': 0.0241, 'fb_sp': 0.0185, 'sym1_sp': 0.0383, 'sym2_sp': 0.0947, 'ff_id': 0.0334, 'fb_id': 0.037, 'sym1_id': 0.0295, 'sym2_id': 0.1099}
+PW eps1e+00 th0.00 {'ff_sp': 0.0232, 'fb_sp': 0.0356, 'sym1_sp': 0.0388, 'sym2_sp': 0.091, 'ff_id': 0.0441, 'fb_id': 0.0594, 'sym1_id': 0.0538, 'sym2_id': 0.1095}
+RS recirc eps1e-04 {'ff_sp': 0.0042, 'fb_sp': 0.004, 'sym1_sp': 0.2644, 'sym2_sp': 0.3763, 'ff_id': 0.0001, 'fb_id': 0.0008, 'sym1_id': 0.2369, 'sym2_id': 0.3472}
+RS eps1e-04 th0.39 {'ff_sp': 0.057, 'fb_sp': 0.0701, 'sym1_sp': 0.0995, 'sym2_sp': 0.1865, 'ff_id': 0.0162, 'fb_id': 0.0289, 'sym1_id': 0.0952, 'sym2_id': 0.1672}
+RSd eps1e-03 {'ff_sp': 0.054, 'fb_sp': 0.0721, 'sym1_sp': 0.1215, 'sym2_sp': 0.182, 'ff_id': 0.0494, 'fb_id': 0.0721, 'sym1_id': 0.1336, 'sym2_id': 0.1774}
+SA eps1e-02 th0.39 {'ff_sp': 0.1776, 'fb_sp': 0.1992, 'sym1_sp': 0.1269, 'sym2_sp': 0.1404, 'ff_id': 0.0685, 'fb_id': 0.1035, 'sym1_id': 0.1091, 'sym2_id': 0.1483}
+UA lognormal c1e+02 {'ff_sp': 0.0648, 'fb_sp': 0.0928, 'sym1_sp': 0.1308, 'sym2_sp': 0.0763, 'ff_id': 0.077, 'fb_id': 0.1189, 'sym1_id': 0.1342, 'sym2_id': 0.0762}
