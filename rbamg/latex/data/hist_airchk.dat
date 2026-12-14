@@ -1,4 +1,4 @@
-# AIR F2 jump checker c1e+02 n=65536; cycle T' C T; B = matched pyamg (T C T); auto tol=0
+# AIR F2 jump checker c1e+02 n=65536; cycle T_b T_f C T'_f^2 (AIR: C T'_f); B = matched pyamg T_b T_f C T_f^2 (AIR: default); auto tol=0
 wtw etw wE eE wB eB
 0 1 0 1 0 1
 9.04948 4.33075 8.43536 29.6226 8.43536 29.6226
