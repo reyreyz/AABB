@@ -47,3 +47,14 @@ ladder aniso3d z 1e-4 RSd 16 {'rhoE': 0.0432, 'cycE': 6, 'rhoM': 0.029, 'cycM': 
 ladder aniso3d z 1e-4 PW 16 {'rhoE': 0.4334, 'cycE': 19, 'rhoM': 0.4332, 'cycM': 19, 'rho_sp': 0.0214, 'cyc_sp': 5, 'rho_id': 0.015, 'cyc_id': 4} 8s
 ladder aniso3d yz 1e-3 SA 16 {'rhoE': 0.8428, 'cycE': 97, 'rhoM': 0.0, 'cycM': 2, 'rho_sp': 0.0001, 'cyc_sp': 2, 'rho_id': 0.0, 'cyc_id': 1} 5s
 ladder jump3d 1e4 RSd 16 {'rhoE': 0.05, 'cycE': 6, 'rhoM': 0.0206, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 1} 2s
+ladder jump3d 1e4 PW 16 {'rhoE': 0.5953, 'cycE': 29, 'rhoM': 0.5947, 'cycM': 29, 'rho_sp': 0.2201, 'cyc_sp': 12, 'rho_id': 0.4347, 'cyc_id': 18} 9s
+ladder helical3d 1e-6 SA 16 {'rhoE': 0.4964, 'cycE': 19, 'rhoM': 0.2387, 'cycM': 11, 'rho_sp': 0.0795, 'cyc_sp': 7, 'rho_id': 0.0977, 'cyc_id': 7} 5s
+ladder poisson3d RSd 16 {'rhoE': 0.0431, 'cycE': 6, 'rhoM': 0.0297, 'cycM': 5, 'rho_sp': 0.0, 'cyc_sp': 1, 'rho_id': 0.0, 'cyc_id': 1} 1s
+ladder poisson3d PW 16 {'rhoE': 0.332, 'cycE': 14, 'rhoM': 0.3294, 'cycM': 14, 'rho_sp': 0.0711, 'cyc_sp': 6, 'rho_id': 0.0895, 'cyc_id': 7} 7s
+ladder aniso3d rot 1e-3 SA 16 {'rhoE': 0.7255, 'cycE': 48, 'rhoM': 0.5599, 'cycM': 27, 'rho_sp': 0.4293, 'cyc_sp': 19, 'rho_id': 0.4177, 'cyc_id': 17} 3s
+ladder aniso3d rot 1e-5 RSd 16 {'rhoE': 0.7961, 'cycE': 67, 'rhoM': 0.6382, 'cycM': 34, 'rho_sp': 0.1816, 'cyc_sp': 9, 'rho_id': 0.0657, 'cyc_id': 6} 13s
+ladder aniso3d rot 1e-5 PW 16 {'rhoE': 0.7247, 'cycE': 46, 'rhoM': 0.5657, 'cycM': 26, 'rho_sp': 0.214, 'cyc_sp': 11, 'rho_id': 0.0886, 'cyc_id': 7} 11s
+ladder convdiff3d helical 1e-4 SA 16 {'rhoE': 0.0399, 'cycE': 8, 'rhoM': 0.0518, 'cycM': 8, 'rho_sp': 0.0137, 'cyc_sp': 8, 'rho_id': 0.0128, 'cyc_id': 9} 6s
+ladder convdiff3d recirc 1e-4 RSd 16 {'rhoE': 0.5879, 'cycE': 27, 'rhoM': 0.6323, 'cycM': 29, 'rho_sp': 0.0077, 'cyc_sp': 4, 'rho_id': 0.0017, 'cyc_id': 3} 2s
+ladder convdiff3d recirc 1e-4 PW 16 {'rhoE': 0.1336, 'cycE': 9, 'rhoM': 0.1763, 'cycM': 10, 'rho_sp': 0.0127, 'cyc_sp': 5, 'rho_id': 0.0115, 'cyc_id': 5} 9s
+ladder heatflux3d fe 1e-6 SA 16 {'rhoE': 0.8734, 'cycE': 111, 'rhoM': 0.8033, 'cycM': 70, 'rho_sp': 0.7763, 'cyc_sp': 60, 'rho_id': 0.7457, 'cyc_id': 51} 4s
