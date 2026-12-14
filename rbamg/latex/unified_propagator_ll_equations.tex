@@ -1,0 +1,218 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=7in,paperheight=10in,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\vv}[1]{\boldsymbol{#1}}
+\newcommand{\Ah}{\widehat{A}}
+\newcommand{\QQ}{\mathcal{Q}}
+\newcommand{\Sp}{\sideset{}{'}\sum_{\ell}}
+\newcommand{\Spp}{\sideset{}{''}\sum_{\ell}}
+\newcommand{\CR}{Q(\bar QTQ)^k\bar Q}
+\numberwithin{equation}{section}
+\renewcommand{\thesection}{\S\arabic{section}.}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{2.2ex plus .5ex}{1ex}{\normalfont\large\bfseries\centering}}
+\makeatother
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\setlength{\parindent}{1.2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Two-level propagators with truncated memory: equations}
+\end{center}
+\vspace{.6em}
+
+\section{The exact relations}
+
+\begin{equation}\label{eq:nm}
+\vv e^{(k)}=\sum_{\ell=0}^{k}P^{(\ell)}\vv e^{(k-\ell)}_\sigma+Q(\bar QTQ)^k\vv e^{(0)}_\phi,
+\qquad P^{(0)}=P,\quad P^{(\ell)}=Q(\bar QTQ)^{\ell-1}\bar QTP\ \ (\ell\ge1).
+\end{equation}
+
+\begin{equation}\label{eq:Tk}
+T^k=\sum_{\ell=0}^{k}P^{(\ell)}\bar PT^{k-\ell}+\CR .
+\end{equation}
+
+\begin{equation}\label{eq:coarse}
+\sum_{\ell=0}^{k}A^{(\ell)}_\sigma\vv e^{(k-\ell)}_\sigma=\widehat{\vv r}^{(k)}_\sigma+\vv\eta^{(k)},
+\qquad A^{(\ell)}_\sigma=R\Ah P^{(\ell)},\quad \vv\eta^{(k)}=-R\Ah\,\CR\,\vv e^{(0)}.
+\end{equation}
+
+\begin{equation}\label{eq:shift}
+\vv e^{(\ell)}_\sigma=\vv e^{(k)}_\sigma+\vv x^{(k)}_\sigma-\vv x^{(\ell)}_\sigma,\qquad
+\vv e^{(0)}_\phi=\vv e^{(k)}_\phi+\vv x^{(k)}_\phi-\vv x^{(0)}_\phi .
+\end{equation}
+
+\begin{equation}\label{eq:sameerr}
+\vv e^{(\ell)}_\sigma-\vv\epsilon^{(\ell)}_\sigma=\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma,\qquad
+\vv e^{(0)}_\phi-\vv\epsilon^{(0)}_\phi=\vv e^{(k)}_\phi-\vv\epsilon^{(k)}_\phi .
+\end{equation}
+
+\section{Truncation of the memory}
+
+\begin{equation}\label{eq:scheme}
+\Spp A^{(\ell)}_\sigma\vv\epsilon^{(k-\ell)}_\sigma=\widehat{\vv r}^{(k)}_\sigma,\qquad
+\vv\epsilon^{(k)}=\Sp P^{(\ell)}\vv\epsilon^{(k-\ell)}_\sigma ,
+\end{equation}
+
+\begin{equation}\label{eq:interr}
+\vv e^{(k)}-\vv\epsilon^{(k)}=\Bigl(T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}\Bigr)\vv e^{(0)}
++\Bigl(\Sp P^{(\ell)}\Bigr)\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr).
+\end{equation}
+
+\begin{equation}\label{eq:coarseerr}
+R\Ah\Bigl(\Spp P^{(\ell)}\Bigr)\bigl(\vv e^{(k)}_\sigma-\vv\epsilon^{(k)}_\sigma\bigr)
+=-R\Ah\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}\Bigr)\vv e^{(0)} .
+\end{equation}
+
+\begin{equation}\label{eq:E}
+\boxed{\begin{aligned}\vv e^{(k)}_{\mathrm{TG}}={}&T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}\\
+&-\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}\Bigr).\end{aligned}}
+\end{equation}
+
+\section{Closure of the compatible-relaxation term}
+
+\begin{multline}\label{eq:Eclosed}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl[I-\CR+\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah\,\CR\Bigr]^{-1}\\
+\times\Bigl[T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}-\CR\\
+-\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah
+\Bigl(T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}-\CR\Bigr)\Bigr].
+\end{multline}
+
+\section{Particular cases}
+
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P(R\Ah P)^{-1}R\Ah\bigr)T^k .
+\end{equation}
+
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\CR-P'(R\Ah P)^{-1}R\Ah\,\QQ T^k .
+\end{equation}
+
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(R\Ah P')^{-1}R\Ah\bigr)\CR ,
+\end{equation}
+
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\QQ T^k-P(R\Ah P')^{-1}R\Ah\,\CR ,
+\end{equation}
+
+\section{Markovian form}
+
+\begin{equation}\label{eq:Peff}
+P_I=\Sp P^{(\ell)},\qquad P_C=\Spp P^{(\ell)},
+\end{equation}
+
+\begin{equation}\label{eq:Geff}
+G_I=T^k-\Sp P^{(\ell)}\bar P\bigl(T^{k-\ell}-T^k\bigr),\qquad G_C=T^k-\Spp P^{(\ell)}\bar P\bigl(T^{k-\ell}-T^k\bigr).
+\end{equation}
+
+\begin{equation}
+G_I\vv e^{(0)}=\vv e^{(k)}-\Sp P^{(\ell)}\bigl(\vv x^{(k)}_\sigma-\vv x^{(k-\ell)}_\sigma\bigr),
+\end{equation}
+
+\begin{equation}\label{eq:twosmoother}
+\vv e^{(k)}_{\mathrm{TG}}=G_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,G_C .
+\end{equation}
+
+\begin{equation}\label{eq:twosmootherclosed}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl[I-\CR+P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,\CR\Bigr]^{-1}
+\Bigl[G_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,G_C\Bigr],
+\end{equation}
+
+\begin{equation}\label{eq:markovform}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P_{\mathrm{eff}}\bigl(\widehat RAP_{\mathrm{eff}}\bigr)^{-1}\widehat RA\Bigr)\,G_{\mathrm{eff}}\;}
+\end{equation}
+
+\[
+\bigl[I-(I-\Pi)\CR\bigr]^{-1}(I-\Pi)=(I-\Pi)\bigl[I-\CR(I-\Pi)\bigr]^{-1},
+\]
+
+\begin{equation}\label{eq:Geffclosed}
+G_{\mathrm{eff}}\ \to\ \bigl[I-\CR(I-\Pi)\bigr]^{-1}\bigl(G_{\mathrm{eff}}-\CR\bigr).
+\end{equation}
+
+\begin{equation}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl(I-P'(\widehat RAP')^{-1}\widehat RA\bigr)(I-\QQ\Ah)^k,
+\end{equation}
+
+
+\paragraph{When the propagator vanishes.}
+
+
+\begin{equation}\label{eq:discarded}
+\begin{aligned}
+T^k-\Sp P^{(\ell)}\bar PT^{k-\ell}-c_I\,\CR&=\sideset{}{^{\prime c}}\sum_{\ell}P^{(\ell)}\bar PT^{k-\ell}+(1-c_I)\,\CR\equiv D_I,\\
+T^k-\Spp P^{(\ell)}\bar PT^{k-\ell}-c_C\,\CR&=\sideset{}{^{\prime\prime c}}\sum_{\ell}P^{(\ell)}\bar PT^{k-\ell}+(1-c_C)\,\CR\equiv D_C,
+\end{aligned}
+\end{equation}
+
+\[
+\Pi=\Bigl(\Sp P^{(\ell)}\Bigr)\Bigl(R\Ah\Spp P^{(\ell)}\Bigr)^{-1}R\Ah ,
+\]
+
+\begin{equation}\label{eq:Ediscarded}
+\vv e^{(k)}_{\mathrm{TG}}=\bigl[I-c_I\,\CR+c_C\,\Pi\,\CR\bigr]^{-1}\bigl(D_I-\Pi D_C\bigr).
+\end{equation}
+
+\[
+G_{\mathrm{eff}}-\CR=P'\bar PT^k ,
+\]
+
+
+\paragraph{From dropping to closing the compatible-relaxation term.}
+
+
+\begin{equation}\label{eq:BM}
+B=D_I-\Pi D_C\big|_{c_I=c_C=1},\qquad M=(I-\Pi)\,\CR ,
+\end{equation}
+
+\begin{equation}\label{eq:Etheta}
+\vv e^{(k)}_{\mathrm{TG}}(\theta)=\bigl[I-\theta M\bigr]^{-1}\bigl(B+(1-\theta)M\bigr),
+\end{equation}
+
+\begin{equation}\label{eq:EJ}
+\vv e^{(k)}_{\mathrm{TG}}[J]=\sum_{j=0}^{J}M^jB+M^{J+1}=\vv e^{(k)}_{\mathrm{TG}}[\infty]+M^{J+1}\bigl(I-\vv e^{(k)}_{\mathrm{TG}}[\infty]\bigr),
+\end{equation}
+
+\section{Truncation of the complete expansion}
+
+\begin{equation}\label{eq:fullseries}
+\vv e^{(k)}_\phi=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\,\vv e^{(k-1-\ell)}_\sigma
++\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr),
+\end{equation}
+
+\begin{equation}\label{eq:QTk}
+\bar QT^k=\sum_{m=0}^{\infty}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}+\sum_{j=1}^{\infty}(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
+\end{equation}
+
+\begin{equation}\label{eq:ZP}
+Z_I=\sideset{}{'}\sum_{m}(\bar QTQ)^m,\qquad P_I=P+QZ_I\bar QTP=\bigl(I-QZ_I\bar Q\Ah\bigr)P,
+\end{equation}
+
+\begin{equation}\label{eq:Delta}
+\Delta_I=\bar QT^k-\sideset{}{'}\sum_{m}(\bar QTQ)^m\bar QTP\,\bar PT^{k-1-\ell}-\sideset{}{'}\sum_{j}(\bar QTQ)^{jk}\bar Q\bigl(I-T^k\bigr),
+\end{equation}
+
+\begin{equation}\label{eq:Eseries}
+\boxed{\;\vv e^{(k)}_{\mathrm{TG}}=Q\Delta_I-P_I\bigl(\widehat RAP_C\bigr)^{-1}\widehat RA\,Q\Delta_C .\;}
+\end{equation}
+
+\begin{equation}\label{eq:Gseries}
+G_I=P_I\bar PT^k+Q\Delta_I,\qquad G_C=P_C\bar PT^k+Q\Delta_C ,
+\end{equation}
+
+\begin{equation}\label{eq:markovseries}
+\vv e^{(k)}_{\mathrm{TG}}=\Bigl(I-P_{\mathrm{eff}}\bigl(\widehat RAP_{\mathrm{eff}}\bigr)^{-1}\widehat RA\Bigr)G_{\mathrm{eff}},\qquad
+P_{\mathrm{eff}}=\bigl(I-QZ\bar Q\Ah\bigr)P .
+\end{equation}
+
+\begin{equation}\label{eq:Rseries}
+A_\sigma=R\Ah P_C=R_C\Ah P,\qquad R_C=R\bigl(I-\Ah QZ_C\bar Q\bigr),
+\end{equation}
+
+\begin{equation}
+\vv x^{(k)}+Q\Bigl[\sideset{}{'}\sum_{m}(\bar QTQ)^m\bar QTP\bigl(\vv x^{(k)}_\sigma-\vv x^{(k-1-\ell)}_\sigma\bigr)
++\sideset{}{'}\sum_{j}(\bar QTQ)^{jk}\bigl(\vv x^{(k)}_\phi-\vv x^{(0)}_\phi\bigr)\Bigr],
+\end{equation}
+\end{document}
