@@ -1,0 +1,4 @@
+ladder eps1e+00 th0.00 SA 64 {'rhoE': 0.1225, 'cycE': 8, 'rhoM': 0.0774, 'cycM': 7, 'rho_sp': 0.0665, 'cyc_sp': 6, 'rho_id': 0.1185, 'cyc_id': 8} 4s
+ladder eps1e-02 th0.00 RSd 64 {'rhoE': 0.9792, 'cycE': 920, 'rhoM': 0.9734, 'cycM': 622, 'rho_sp': 0.7001, 'cyc_sp': 43, 'rho_id': 0.0156, 'cyc_id': 4} 11s
+ladder eps1e-02 th0.00 PW 64 {'rhoE': 0.7394, 'cycE': 53, 'rhoM': 0.7169, 'cycM': 46, 'rho_sp': 0.0613, 'cyc_sp': 6, 'rho_id': 0.0083, 'cyc_id': 4} 2s
+ladder eps1e-02 th0.39 SA 64 {'rhoE': 0.8876, 'cycE': 126, 'rhoM': 0.8454, 'cycM': 89, 'rho_sp': 0.1851, 'cyc_sp': 10, 'rho_id': 0.0822, 'cyc_id': 7} 5s
