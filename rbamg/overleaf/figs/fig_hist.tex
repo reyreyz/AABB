@@ -3,34 +3,37 @@
 \begin{groupplot}[group style={group size=3 by 2,horizontal sep=.55cm,vertical sep=1.75cm,y descriptions at=edge left},rbstyle,width=5.4cm,height=4.4cm,
   ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,250,500,750,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={relative error},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
   every axis plot/.append style={mark=none,line width=1.1pt}]
-\nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+\nextgroupplot[title={(a) RS, recirculation},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel flowed}
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{multilevel pyamg (as shipped)}
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsrecirc.dat}; \addlegendentry{matched pyamg ($T_bT_f\,C\,T_f^2$)}
-\nextgroupplot[title={RS, aniso.\ $10^{-4}$, angle $0.39$}]
+\nextgroupplot[title={(b) RS, anisotropy}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_rsaniso.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_rsaniso.dat};
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_rsaniso.dat};
-\nextgroupplot[title={AIR, checker contrast $10^2$}]
+\nextgroupplot[title={(c) AIR, checkerboard}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_airchk.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_airchk.dat};
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_airchk.dat};
-\nextgroupplot[title={SA, aniso.\ $10^{-2}$, angle $0.39$}]
+\nextgroupplot[title={(d) SA, anisotropy}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_saaniso.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_saaniso.dat};
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_saaniso.dat};
-\nextgroupplot[title={UA, lognormal contrast $10^2$}]
+\nextgroupplot[title={(e) UA, lognormal}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_ualogn.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_ualogn.dat};
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_ualogn.dat};
-\nextgroupplot[title={PW, recirc.\ $\varepsilon=1$}]
+\nextgroupplot[title={(f) PW, recirculation}]
   \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data/hist_pwrecirc.dat};
   \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data/hist_pwrecirc.dat};
   \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data/hist_pwrecirc.dat};
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbhist}
-\caption{Relative error against accumulated work, $n=256^2$. One work unit is as many multiply--adds as $A$ has nonzeros; the setup is not included.
-Matched pyamg: \textsc{pyamg}'s hierarchy with two forward line-block Gauss--Seidel sweeps $T_f$ before and $T_f$, then $T_b$, after the coarse
-correction, with the shared $T$ (AIR: \textsc{pyamg}'s default); flowed: $T_f'^2$, flowed coarse correction, $T_f$, $T_b$ (AIR: $T'_f$ and no sweep after).}\label{fig:rb:hist}
+\caption{Relative error $\|x^*-x^{(k)}\|_2/\|x^*\|_2$ against accumulated work, $n=256^2$; one work unit is as many multiply--adds as $A$ has
+nonzeros, setup not included. Problems: (a) recirculating convection--diffusion, $\varepsilon=10^{-4}$; (b) rotated anisotropic diffusion,
+$\varepsilon=10^{-4}$, $\theta=\pi/8$; (c) checkerboard coefficients, contrast $10^2$; (d) rotated anisotropic diffusion, $\varepsilon=10^{-2}$,
+$\theta=\pi/8$; (e) lognormal coefficients, contrast $10^2$; (f) recirculating convection--diffusion, $\varepsilon=1$. Matched pyamg:
+$T_bT_f\,C\,T_f^2$ with the shared line-block Gauss--Seidel sweep $T$; flowed: $T_bT_f\,C\,T_f'^2$ (AIR: $C\,T'_f$ against \textsc{pyamg}'s
+default).}\label{fig:rb:hist}
 \end{figure}
