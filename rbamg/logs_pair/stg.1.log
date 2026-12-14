@@ -1,0 +1,1 @@
+stg ('F6 spacetime', 'adv cfl1', 'RSd') 128 {'tw': (0.0, 3), 'M': (0.9617, None), 'E': (0.0, 3)}
