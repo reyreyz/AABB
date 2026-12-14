@@ -19,7 +19,7 @@
 \pgfplotsset{rbstyle/.style={width=6.4cm,height=4.6cm,tick label style={font=\scriptsize},label style={font=\small},
   title style={font=\small},grid=major,major grid style={draw=black!8},axis line style={draw=black!55},tick style={draw=black!55},
   every axis plot/.append style={line width=0.9pt,mark size=1.6pt},unbounded coords=jump,legend style={font=\scriptsize,draw=none,fill=none}}}
-\input{data_pair/scal_fit.tex}
+
 \providecommand{\vv}[1]{\boldsymbol{#1}}
 \newcommand{\fit}[2]{\csname fit#1#2\endcsname}
 
@@ -28,138 +28,20 @@
 \section*{Exact-pairing rerun of the experiments of \S\,rbamg: results only}
 Ours $T_bT_f\,C\,T_f'^2$, matched \textsc{pyamg} $T_bT_f\,C\,T_f^2$, with the same sweep $T$ on $A$: line-block Gauss--Seidel ordered
 $\mathcal F$ first, whose $\mathcal F$-lines are the lines of $A_Q=Q^{\top}AQ$, so that $\bar QT_fQ=\bar QT'_fQ=I-L_Q^{-1}A_Q$.
-AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 6 of 6 steps are done, the others are marked pending.
+AIR: ours $C\,T'_f$, matched = \textsc{pyamg} default. Every number in this document comes from this run; 0 of 6 steps are done, the others are marked pending.
 The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it uses complement sweeps and the flow only, with no sweep on $A$.
 
-\begin{figure}[H]\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.6cm,height=6.2cm]
-\nextgroupplot[xmode=log,ymode=log,xmin=0.4,xmax=1.05,ymin=1e-4,ymax=1.05,xlabel={factor, matched pyamg},ylabel={factor, multilevel flowed},
-  title={(a) convergence factor},xtick={0.4,0.6,0.8,1},xticklabels={0.4,0.6,0.8,1},ytick={1e-4,1e-3,1e-2,1e-1,1},
-  legend style={at={(0.03,0.97)},anchor=north west},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},
-  3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
-  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=0.4:1.05,samples=2,forget plot] {x};
-  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=rhoB,y=rhoT,meta=meth]{data_pair/rates.dat};
-  \legend{RS,RSd,AIR,SA,UA,PW}
-\nextgroupplot[xmode=log,ymode=log,xmin=100,xmax=3000,ymin=50,ymax=3000,xlabel={work units to $10^{-8}$, matched pyamg},ylabel={work units to $10^{-8}$, multilevel flowed},
-  title={(b) work},xtick={100,300,1000,3000},xticklabels={100,300,1000,3000},ytick={50,100,300,1000,3000},yticklabels={50,100,300,1000,3000},scatter/classes={0={mark=square*,cBlue},1={mark=square,cBlue},2={mark=triangle*,cOrange},3={mark=*,cAqua},4={mark=o,cAqua},5={mark=diamond*,cAqua}}]
-  \addplot[cGray,dashed,line width=.6pt,mark=none,domain=50:3000,samples=2] {x}; \addplot[cGray,dotted,line width=.8pt,mark=none,domain=500:3000,samples=2] {x/10};
-  \node[font=\scriptsize,text=black!60,rotate=45,anchor=south] at (axis cs:160,160) {equal};
-  \node[font=\scriptsize,text=black!60,rotate=45,anchor=north] at (axis cs:800,80) {$\times\frac1{10}$};
-  \addplot[scatter,only marks,scatter src=explicit symbolic,mark size=2.2pt] table[x=wuB,y=wuT,meta=meth]{data_pair/rates.dat};
-\end{groupplot}
-\end{tikzpicture}
-\caption{V-cycle, 24 promoted pairs, $n=128^2$. Ours: $T_bT_f\,C\,T_f'^2$ (AIR: $C\,T'_f$); matched: $T_bT_f\,C\,T_f^2$ with the same $T$ (AIR: \textsc{pyamg} default). (a) convergence factor, (b) work units to $10^{-8}$, ours against matched.}\label{fig:rb:rates}\label{fig:rb:rates}
-\end{figure}
+\paragraph{Figure rates (rates).} \textbf{Pending}: step \texttt{rates} still running or queued.
 
-\begin{table}[H]\centering\small
-\input{data_pair/ladder_table.tex}
-\caption{Two-level ladder, exact coarse solve. ``Hard'': factor of \textsc{pyamg} as shipped $\ge0.2$. Rows 3--5: ideal transfers, twin sweeps only (independent of the pairing; same runs as before). Last two rows: the cycle $T_bT_f\,C\,T_f'^2$ with ideal and truncated transfers.}\label{tab:rb:ladder}\label{tab:rb:ladder}
-\end{table}
+\paragraph{Table ladder (ladder).} \textbf{Pending}: step \texttt{ladder} still running or queued.
 
-\begin{table}[H]\centering\small
-\input{data_pair/stg_table.tex}
-\caption{Space-time and graph problems. V-cycle at $n=128^2$ (cycles and WU to $10^{-8}$; ours, matched with the same $T$, as shipped) and two-level factor at $n=64^2$.}\label{tab:rb:stg}\label{tab:rb:stg}
-\end{table}
+\paragraph{Table stg (stg).} \textbf{Pending}: step \texttt{stg} still running or queued.
 
-\begin{figure}[H]\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.8cm},rbstyle,width=5.0cm,height=4.6cm,xmode=log,xlabel={$n$},
-  xtick={1024,4096,16384},xticklabels={$32^2$,$64^2$,$128^2$},xmin=900,xmax=19000]
-\nextgroupplot[ymode=log,ymin=1e-4,ymax=1.5,ylabel={two-level convergence factor},title={(a) convergence factor},ytick={1e-4,1e-3,1e-2,1e-1,1},
-  legend to name=rbtg,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
-  \addplot[cBlue,mark=square*] table[x=n,y=rhoF]{data_pair/tg_rsrecirc.dat}; \addlegendentry{RS, recirc.\ $\varepsilon=10^{-4}$}
-  \addplot[cAqua,mark=diamond*] table[x=n,y=rhoF]{data_pair/tg_rsheat.dat}; \addlegendentry{RS, heat flux $\varepsilon=10^{-6}$}
-  \addplot[cOrange,mark=triangle*] table[x=n,y=rhoF]{data_pair/tg_airaniso.dat}; \addlegendentry{AIR, aniso.\ $10^{-2}$, angle $0.39$}
-  \addplot[cMagenta,mark=pentagon*] table[x=n,y=rhoF]{data_pair/tg_sachk.dat}; \addlegendentry{SA, checker contrast $10^6$}
-  \addplot[cGreen,mark=*] table[x=n,y=rhoF]{data_pair/tg_pwaniso.dat}; \addlegendentry{PW, aniso.\ $10^{-2}$, angle $0.39$}
-  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
-    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m,forget plot] table[x=n,y=rhoB]{data_pair/tg_\t.dat};}\tmp}
-\nextgroupplot[ymode=log,ymin=2,ymax=1000,ylabel={cycles to $10^{-8}$},title={(b) cycles},ytick={2,5,10,20,50,100,200,500,1000},
-  yticklabels={2,5,10,20,50,100,200,500,$\ge$1000}]
-  \foreach \t/\c/\m in {rsrecirc/cBlue/square*,rsheat/cAqua/diamond*,airaniso/cOrange/triangle*,sachk/cMagenta/pentagon*,pwaniso/cGreen/*}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=cycF]{data_pair/tg_\t.dat};}\tmp}
-  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
-    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=cycB]{data_pair/tg_\t.dat};}\tmp}
-\nextgroupplot[ymode=log,ymin=10,ymax=10000,ylabel={work units to $10^{-8}$},title={(c) work},ytick={10,100,1000,10000}]
-  \foreach \t/\c/\m in {rsrecirc/cBlue/square*,rsheat/cAqua/diamond*,airaniso/cOrange/triangle*,sachk/cMagenta/pentagon*,pwaniso/cGreen/*}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wuF]{data_pair/tg_\t.dat};}\tmp}
-  \foreach \t/\c/\m in {rsrecirc/cBlue/square,rsheat/cAqua/diamond,airaniso/cOrange/triangle,sachk/cMagenta/pentagon,pwaniso/cGreen/o}
-    {\edef\tmp{\noexpand\addplot[\c,dashed,mark=\m] table[x=n,y=wuB]{data_pair/tg_\t.dat};}\tmp}
-\end{groupplot}
-\end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{rbtg}
-\caption{Two-level size study: factor, cycles and work to $10^{-8}$ against $n$; solid ours $T_bT_f\,C\,T_f'^2$ (truncated), dashed matched $T_bT_f\,C\,T_f^2$ (same $T$).}\label{fig:rb:tg}\label{fig:rb:tg}
-\end{figure}
+\paragraph{Figure tg (tgscal).} \textbf{Pending}: step \texttt{tgscal} still running or queued.
 
-\begin{figure}[H]\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.7cm,vertical sep=1.55cm},rbstyle,xmode=log,xlabel={$n$},
-  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
-\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=40,ytick={4,10,20,40},yticklabels={4,10,20,40},
-  legend to name=rbscal,legend columns=5,legend style={/tikz/every even column/.append style={column sep=6pt}}]
-  \addplot[cInk,mark=*] table[x=n,y=cyc]{data_pair/scal_rspois.dat}; \addlegendentry{RS Poisson}
-  \addplot[cGray,mark=o,dashed] table[x=n,y=cyc]{data_pair/scal_pwpois.dat}; \addlegendentry{PW Poisson}
-  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{data_pair/scal_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
-  \addplot[cOrange,mark=triangle*] table[x=n,y=cyc]{data_pair/scal_rsaniso.dat}; \addlegendentry{RS aniso.\ $10^{-4}$}
-  \addplot[cAqua,mark=diamond*] table[x=n,y=cyc]{data_pair/scal_rsdheat.dat}; \addlegendentry{RSd heat flux}
-  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{data_pair/scal_airchk.dat}; \addlegendentry{AIR checker $10^2$}
-  \addplot[cMagenta,mark=star] table[x=n,y=cyc]{data_pair/scal_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
-  \addplot[cGreen,mark=x] table[x=n,y=cyc]{data_pair/scal_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
-  \addplot[cViolet,mark=+] table[x=n,y=cyc]{data_pair/scal_ualogn.dat}; \addlegendentry{UA lognormal}
-  \addplot[cRed,mark=Mercedes star] table[x=n,y=cyc]{data_pair/scal_pwrecirc.dat}; \addlegendentry{PW recirc.\ $1$}
-\nextgroupplot[ylabel={work units to $10^{-8}$},title={(b) solve work to $10^{-8}$},ymode=log,ymin=40,ymax=400,ytick={50,100,200,400},yticklabels={50,100,200,400}]
-  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
-    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=wu]{data_pair/scal_\t.dat};}\tmp}
-\nextgroupplot[ylabel={operator complexity},title={(c) operator complexity},ymin=1,ymax=6.5]
-  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
-    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=oc]{data_pair/scal_\t.dat};}\tmp}
-\nextgroupplot[ymode=log,ylabel={setup time / $n$ [ms]},title={(d) setup time per unknown}]
-  \foreach \t/\c/\m in {rspois/cInk/*,pwpois/cGray/o,rsrecirc/cBlue/square*,rsaniso/cOrange/triangle*,rsdheat/cAqua/diamond*,airchk/cYellow/pentagon*,
-    airaniso/cMagenta/star,saaniso/cGreen/x,ualogn/cViolet/+,pwrecirc/cRed/Mercedes star}
-    {\edef\tmp{\noexpand\addplot[\c,mark=\m] table[x=n,y=setup]{data_pair/scal_\t.dat};}\tmp}
-\end{groupplot}
-\end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{rbscal}
-\caption{Multilevel scaling, ten problems, $n=32^2,\dots,256^2$: (a) cycles, (b) work units to $10^{-8}$, (c) operator complexity, (d) setup time per unknown.}\label{fig:rb:scaling}\label{fig:rb:scaling}
-\end{figure}
+\paragraph{Figure scaling (scal).} \textbf{Pending}: step \texttt{scal} still running or queued.
 
-\begin{figure}[H]\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.55cm,vertical sep=1.75cm,y descriptions at=edge left},rbstyle,width=5.4cm,height=4.4cm,
-  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,250,500,750,1000},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={relative error},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
-  every axis plot/.append style={mark=none,line width=1.1pt}]
-\nextgroupplot[title={RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhist,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{multilevel flowed}
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{multilevel pyamg (as shipped)}
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_rsrecirc.dat}; \addlegendentry{matched pyamg ($T_bT_f\,C\,T_f^2$)}
-\nextgroupplot[title={RS, aniso.\ $10^{-4}$, angle $0.39$}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_rsaniso.dat};
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_rsaniso.dat};
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_rsaniso.dat};
-\nextgroupplot[title={AIR, checker contrast $10^2$}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_airchk.dat};
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_airchk.dat};
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_airchk.dat};
-\nextgroupplot[title={SA, aniso.\ $10^{-2}$, angle $0.39$}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_saaniso.dat};
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_saaniso.dat};
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_saaniso.dat};
-\nextgroupplot[title={UA, lognormal contrast $10^2$}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_ualogn.dat};
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_ualogn.dat};
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_ualogn.dat};
-\nextgroupplot[title={PW, recirc.\ $\varepsilon=1$}]
-  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
-  \addplot[cGray,dashed] table[x=wE,y=eE,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
-  \addplot[cOrange] table[x=wB,y=eB,comment chars={\#}]{data_pair/hist_pwrecirc.dat};
-\end{groupplot}
-\end{tikzpicture}\\[2pt]
-\pgfplotslegendfromname{rbhist}
-\caption{Relative error against work units, $n=256^2$: ours $T_bT_f\,C\,T_f'^2$; matched $T_bT_f\,C\,T_f^2$ with the same $T$; \textsc{pyamg} as shipped.}\label{fig:rb:hist}\label{fig:rb:hist}
-\end{figure}
+\paragraph{Figure hist (hist).} \textbf{Pending}: step \texttt{hist} still running or queued.
 
 \section*{Number macros (\texttt{data\_pair/run\_numbers.tex})}
 
@@ -190,13 +72,13 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 
 \texttt{\textbackslash rbRatesRatioMedB} & \csname rbRatesRatioMedB\endcsname\\
 
-\texttt{\textbackslash rbRatesRatioGmB} & \csname rbRatesRatioGmB\endcsname\\
-
-\texttt{\textbackslash rbRatesWinsB} & \csname rbRatesWinsB\endcsname\\
-
 \texttt{\textbackslash rbRatesRatioMedE} & \csname rbRatesRatioMedE\endcsname\\
 
+\texttt{\textbackslash rbRatesRatioGmB} & \csname rbRatesRatioGmB\endcsname\\
+
 \texttt{\textbackslash rbRatesRatioGmE} & \csname rbRatesRatioGmE\endcsname\\
+
+\texttt{\textbackslash rbRatesWinsB} & \csname rbRatesWinsB\endcsname\\
 
 \texttt{\textbackslash rbRatesWinsE} & \csname rbRatesWinsE\endcsname\\
 
@@ -204,41 +86,81 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 
 \texttt{\textbackslash rbLadTwoHard} & \csname rbLadTwoHard\endcsname\\
 
-\texttt{\textbackslash rbLadTwoMedE} & \csname rbLadTwoMedE\endcsname\\
+\texttt{\textbackslash rbLadTwoDivSp} & \csname rbLadTwoDivSp\endcsname\\
 
-\texttt{\textbackslash rbLadTwoHardMedE} & \csname rbLadTwoHardMedE\endcsname\\
+\texttt{\textbackslash rbLadTwoMedE} & \csname rbLadTwoMedE\endcsname\\
 
 \texttt{\textbackslash rbLadTwoMedM} & \csname rbLadTwoMedM\endcsname\\
 
-\texttt{\textbackslash rbLadTwoHardMedM} & \csname rbLadTwoHardMedM\endcsname\\
-
 \texttt{\textbackslash rbLadTwoMedid} & \csname rbLadTwoMedid\endcsname\\
-
-\texttt{\textbackslash rbLadTwoHardMedid} & \csname rbLadTwoHardMedid\endcsname\\
 
 \texttt{\textbackslash rbLadTwoMedsp} & \csname rbLadTwoMedsp\endcsname\\
 
+\texttt{\textbackslash rbLadTwoHardMedE} & \csname rbLadTwoHardMedE\endcsname\\
+
+\texttt{\textbackslash rbLadTwoHardMedM} & \csname rbLadTwoHardMedM\endcsname\\
+
+\texttt{\textbackslash rbLadTwoHardMedid} & \csname rbLadTwoHardMedid\endcsname\\
+
 \texttt{\textbackslash rbLadTwoHardMedsp} & \csname rbLadTwoHardMedsp\endcsname\\
 
-\texttt{\textbackslash rbLadTwoDivSp} & \csname rbLadTwoDivSp\endcsname\\
+\texttt{\textbackslash rbLadThreeN} & \csname rbLadThreeN\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHard} & \csname rbLadThreeHard\endcsname\\
+
+\texttt{\textbackslash rbLadThreeDivSp} & \csname rbLadThreeDivSp\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedE} & \csname rbLadThreeMedE\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedM} & \csname rbLadThreeMedM\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedid} & \csname rbLadThreeMedid\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedsp} & \csname rbLadThreeMedsp\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedE} & \csname rbLadThreeHardMedE\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedM} & \csname rbLadThreeHardMedM\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedid} & \csname rbLadThreeHardMedid\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedsp} & \csname rbLadThreeHardMedsp\endcsname\\
 
 \texttt{\textbackslash rbLadTwoMedjac} & \csname rbLadTwoMedjac\endcsname\\
 
-\texttt{\textbackslash rbLadTwoHardMedjac} & \csname rbLadTwoHardMedjac\endcsname\\
-
-\texttt{\textbackslash rbLadTwoNonconvjac} & \csname rbLadTwoNonconvjac\endcsname\\
-
 \texttt{\textbackslash rbLadTwoMedpgs} & \csname rbLadTwoMedpgs\endcsname\\
-
-\texttt{\textbackslash rbLadTwoHardMedpgs} & \csname rbLadTwoHardMedpgs\endcsname\\
-
-\texttt{\textbackslash rbLadTwoNonconvpgs} & \csname rbLadTwoNonconvpgs\endcsname\\
 
 \texttt{\textbackslash rbLadTwoMedlgs} & \csname rbLadTwoMedlgs\endcsname\\
 
+\texttt{\textbackslash rbLadTwoHardMedjac} & \csname rbLadTwoHardMedjac\endcsname\\
+
+\texttt{\textbackslash rbLadTwoHardMedpgs} & \csname rbLadTwoHardMedpgs\endcsname\\
+
 \texttt{\textbackslash rbLadTwoHardMedlgs} & \csname rbLadTwoHardMedlgs\endcsname\\
 
+\texttt{\textbackslash rbLadTwoNonconvjac} & \csname rbLadTwoNonconvjac\endcsname\\
+
+\texttt{\textbackslash rbLadTwoNonconvpgs} & \csname rbLadTwoNonconvpgs\endcsname\\
+
 \texttt{\textbackslash rbLadTwoNonconvlgs} & \csname rbLadTwoNonconvlgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedjac} & \csname rbLadThreeMedjac\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedpgs} & \csname rbLadThreeMedpgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeMedlgs} & \csname rbLadThreeMedlgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedjac} & \csname rbLadThreeHardMedjac\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedpgs} & \csname rbLadThreeHardMedpgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeHardMedlgs} & \csname rbLadThreeHardMedlgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeNonconvjac} & \csname rbLadThreeNonconvjac\endcsname\\
+
+\texttt{\textbackslash rbLadThreeNonconvpgs} & \csname rbLadThreeNonconvpgs\endcsname\\
+
+\texttt{\textbackslash rbLadThreeNonconvlgs} & \csname rbLadThreeNonconvlgs\endcsname\\
 
 \texttt{\textbackslash rbLadTwoNonconvE} & \csname rbLadTwoNonconvE\endcsname\\
 
@@ -247,46 +169,6 @@ The powers-against-sweeps study (Fig.~rb:budget) is not part of this run: it use
 \texttt{\textbackslash rbLadTwoNonconvid} & \csname rbLadTwoNonconvid\endcsname\\
 
 \texttt{\textbackslash rbLadTwoNonconvsp} & \csname rbLadTwoNonconvsp\endcsname\\
-
-\texttt{\textbackslash rbLadThreeN} & \csname rbLadThreeN\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHard} & \csname rbLadThreeHard\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedE} & \csname rbLadThreeMedE\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedE} & \csname rbLadThreeHardMedE\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedM} & \csname rbLadThreeMedM\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedM} & \csname rbLadThreeHardMedM\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedid} & \csname rbLadThreeMedid\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedid} & \csname rbLadThreeHardMedid\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedsp} & \csname rbLadThreeMedsp\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedsp} & \csname rbLadThreeHardMedsp\endcsname\\
-
-\texttt{\textbackslash rbLadThreeDivSp} & \csname rbLadThreeDivSp\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedjac} & \csname rbLadThreeMedjac\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedjac} & \csname rbLadThreeHardMedjac\endcsname\\
-
-\texttt{\textbackslash rbLadThreeNonconvjac} & \csname rbLadThreeNonconvjac\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedpgs} & \csname rbLadThreeMedpgs\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedpgs} & \csname rbLadThreeHardMedpgs\endcsname\\
-
-\texttt{\textbackslash rbLadThreeNonconvpgs} & \csname rbLadThreeNonconvpgs\endcsname\\
-
-\texttt{\textbackslash rbLadThreeMedlgs} & \csname rbLadThreeMedlgs\endcsname\\
-
-\texttt{\textbackslash rbLadThreeHardMedlgs} & \csname rbLadThreeHardMedlgs\endcsname\\
-
-\texttt{\textbackslash rbLadThreeNonconvlgs} & \csname rbLadThreeNonconvlgs\endcsname\\
 
 \texttt{\textbackslash rbLadThreeNonconvE} & \csname rbLadThreeNonconvE\endcsname\\
 

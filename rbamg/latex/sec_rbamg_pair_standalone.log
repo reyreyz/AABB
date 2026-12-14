@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 19:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -827,26 +827,7 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count331
 \l__pdf_internal_box=\box74
 )
-(./sec_rbamg_pair_standalone.aux
-
-LaTeX Warning: Label `fig:rb:rates' multiply defined.
-
-
-LaTeX Warning: Label `tab:rb:ladder' multiply defined.
-
-
-LaTeX Warning: Label `tab:rb:stg' multiply defined.
-
-
-LaTeX Warning: Label `fig:rb:tg' multiply defined.
-
-
-LaTeX Warning: Label `fig:rb:scaling' multiply defined.
-
-
-LaTeX Warning: Label `fig:rb:hist' multiply defined.
-
-)
+(./sec_rbamg_pair_standalone.aux)
 \openout1 = `sec_rbamg_pair_standalone.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 9.
@@ -940,11 +921,10 @@ Package hyperref Info: Link coloring OFF on input line 9.
 \@outlinefile=\write4
 \openout4 = `sec_rbamg_pair_standalone.out'.
 
-
-(./data_pair/scal_fit.tex)
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 2
 9.
- (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
+
+(/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 2
@@ -983,209 +963,49 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 29.
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Package pgfplots info on input line 40: Using 'lua backend=false' for axis: xmo
-de=log unsupported (yet).
-Package pgfplots info on input line 40: Using 'lua backend=false' for axis: ymo
-de=log unsupported (yet).
-PGFPlots: reading {data_pair/rates.dat}
-Package pgfplots info on input line 45: Using 'lua backend=false' for axis: xmo
-de=log unsupported (yet).
-Package pgfplots info on input line 45: Using 'lua backend=false' for axis: ymo
-de=log unsupported (yet).
-PGFPlots: reading {data_pair/rates.dat}
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 50.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 50.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
+4.
 
-(./data_pair/ladder_table.tex) (./data_pair/stg_table.tex) [1
-
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
-dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
-re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
-lm-rm.enc}]
-Package pgfplots info on input line 70: Using 'lua backend=false' for axis: xmo
-de=log unsupported (yet).
-Package pgfplots info on input line 70: Using 'lua backend=false' for axis: ymo
-de=log unsupported (yet).
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-Package pgfplots info on input line 79: Using 'lua backend=false' for axis: xmo
-de=log unsupported (yet).
-Package pgfplots info on input line 79: Using 'lua backend=false' for axis: ymo
-de=log unsupported (yet).
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-Package pgfplots info on input line 84: Using 'lua backend=false' for axis: xmo
-de=log unsupported (yet).
-Package pgfplots info on input line 84: Using 'lua backend=false' for axis: ymo
-de=log unsupported (yet).
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-PGFPlots: reading {data_pair/tg_rsrecirc.dat}
-PGFPlots: reading {data_pair/tg_rsheat.dat}
-PGFPlots: reading {data_pair/tg_airaniso.dat}
-PGFPlots: reading {data_pair/tg_sachk.dat}
-PGFPlots: reading {data_pair/tg_pwaniso.dat}
-Package pgfplots info on input line 100: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 100: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/scal_rspois.dat}
-PGFPlots: reading {data_pair/scal_pwpois.dat}
-PGFPlots: reading {data_pair/scal_rsrecirc.dat}
-PGFPlots: reading {data_pair/scal_rsaniso.dat}
-PGFPlots: reading {data_pair/scal_rsdheat.dat}
-PGFPlots: reading {data_pair/scal_airchk.dat}
-PGFPlots: reading {data_pair/scal_airaniso.dat}
-PGFPlots: reading {data_pair/scal_saaniso.dat}
-PGFPlots: reading {data_pair/scal_ualogn.dat}
-PGFPlots: reading {data_pair/scal_pwrecirc.dat}
-Package pgfplots info on input line 111: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 111: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/scal_rspois.dat}
-PGFPlots: reading {data_pair/scal_pwpois.dat}
-PGFPlots: reading {data_pair/scal_rsrecirc.dat}
-PGFPlots: reading {data_pair/scal_rsaniso.dat}
-PGFPlots: reading {data_pair/scal_rsdheat.dat}
-PGFPlots: reading {data_pair/scal_airchk.dat}
-PGFPlots: reading {data_pair/scal_airaniso.dat}
-PGFPlots: reading {data_pair/scal_saaniso.dat}
-PGFPlots: reading {data_pair/scal_ualogn.dat}
-PGFPlots: reading {data_pair/scal_pwrecirc.dat}
-Package pgfplots info on input line 115: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/scal_rspois.dat}
-PGFPlots: reading {data_pair/scal_pwpois.dat}
-PGFPlots: reading {data_pair/scal_rsrecirc.dat}
-PGFPlots: reading {data_pair/scal_rsaniso.dat}
-PGFPlots: reading {data_pair/scal_rsdheat.dat}
-PGFPlots: reading {data_pair/scal_airchk.dat}
-PGFPlots: reading {data_pair/scal_airaniso.dat}
-PGFPlots: reading {data_pair/scal_saaniso.dat}
-PGFPlots: reading {data_pair/scal_ualogn.dat}
-PGFPlots: reading {data_pair/scal_pwrecirc.dat}
-Package pgfplots info on input line 119: Using 'lua backend=false' for axis: xm
-ode=log unsupported (yet).
-Package pgfplots info on input line 119: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/scal_rspois.dat}
-PGFPlots: reading {data_pair/scal_pwpois.dat}
-PGFPlots: reading {data_pair/scal_rsrecirc.dat}
-PGFPlots: reading {data_pair/scal_rsaniso.dat}
-PGFPlots: reading {data_pair/scal_rsdheat.dat}
-PGFPlots: reading {data_pair/scal_airchk.dat}
-PGFPlots: reading {data_pair/scal_airaniso.dat}
-PGFPlots: reading {data_pair/scal_saaniso.dat}
-PGFPlots: reading {data_pair/scal_ualogn.dat}
-PGFPlots: reading {data_pair/scal_pwrecirc.dat}
-
-[2]
-Package pgfplots info on input line 134: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_rsrecirc.dat}
-
-
-Package pgfplots Warning: Some input argument (domain restriction) explicitly r
-elies on the log basis of y (which is e). Please verify that this is intended a
-nd set 'log basis y=10' otherwise. This warning will be shown only once per doc
-ument. on input line 135.
-
- [warning /pgfplots/warning/log basis required]
-PGFPlots: reading {data_pair/hist_rsrecirc.dat}
-PGFPlots: reading {data_pair/hist_rsrecirc.dat}
-Package pgfplots info on input line 138: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_rsaniso.dat}
-PGFPlots: reading {data_pair/hist_rsaniso.dat}
-PGFPlots: reading {data_pair/hist_rsaniso.dat}
-Package pgfplots info on input line 142: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_airchk.dat}
-PGFPlots: reading {data_pair/hist_airchk.dat}
-PGFPlots: reading {data_pair/hist_airchk.dat}
-Package pgfplots info on input line 146: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_saaniso.dat}
-PGFPlots: reading {data_pair/hist_saaniso.dat}
-PGFPlots: reading {data_pair/hist_saaniso.dat}
-Package pgfplots info on input line 150: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_ualogn.dat}
-PGFPlots: reading {data_pair/hist_ualogn.dat}
-PGFPlots: reading {data_pair/hist_ualogn.dat}
-Package pgfplots info on input line 154: Using 'lua backend=false' for axis: ym
-ode=log unsupported (yet).
-PGFPlots: reading {data_pair/hist_pwrecirc.dat}
-PGFPlots: reading {data_pair/hist_pwrecirc.dat}
-PGFPlots: reading {data_pair/hist_pwrecirc.dat}
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
-64.
 (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 164.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 46.
  (./data_pair/run_numbers.tex)
-[3] [4] [5] (./sec_rbamg_pair_standalone.aux)
+[1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
+dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/sha
+re/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/
+lm-rm.enc}] [2] [3] (./sec_rbamg_pair_standalone.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
-
-
-LaTeX Warning: There were multiply-defined labels.
-
 Package rerunfilecheck Info: File `sec_rbamg_pair_standalone.out' has not chang
 ed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 33930 strings out of 476182
- 790468 string characters out of 5795594
- 2045975 words of memory out of 5000000
- 55325 multiletter control sequences out of 15000+600000
- 602547 words of font info for 72 fonts, out of 8000000 for 9000
+ 33083 strings out of 476182
+ 769122 string characters out of 5795594
+ 1948975 words of memory out of 5000000
+ 54544 multiletter control sequences out of 15000+600000
+ 585738 words of font info for 59 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 102i,19n,107p,15961b,2593s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/ty
-pe1/public/lm/lmbx9.pfb></usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></u
-sr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/p
-ublic/lm/lmmi5.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi6.pfb></usr/shar
-e/texmf/fonts/type1/public/lm/lmmi7.pfb></usr/share/texmf/fonts/type1/public/lm
-/lmmi9.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/
-fonts/type1/public/lm/lmr5.pfb></usr/share/texmf/fonts/type1/public/lm/lmr6.pfb
-></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1
-/public/lm/lmr9.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/sh
-are/texmf/fonts/type1/public/lm/lmsy5.pfb></usr/share/texmf/fonts/type1/public/
-lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texm
-f/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk1
-0.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb>
-Output written on sec_rbamg_pair_standalone.pdf (5 pages, 364159 bytes).
+ 102i,5n,107p,798b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
+pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></
+usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/
+public/lm/lmmi7.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/sha
+re/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm
+/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf
+/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt1
+0.pfb>
+Output written on sec_rbamg_pair_standalone.pdf (3 pages, 197355 bytes).
 PDF statistics:
- 161 PDF objects out of 1000 (max. 8388607)
- 109 compressed objects within 2 object streams
- 18 named destinations out of 1000 (max. 500000)
+ 98 PDF objects out of 1000 (max. 8388607)
+ 69 compressed objects within 1 object stream
+ 13 named destinations out of 1000 (max. 500000)
  13 words of extra memory for PDF output out of 10000 (max. 10000000)
 
