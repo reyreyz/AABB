@@ -1,1 +1,17 @@
 rates ('F1 aniso', 'eps1e-04 th0.39', 'RS') 128 {'tw': (0.0584, 6), 'M': (0.9396, None), 'E': (0.9453, None)}
+rates ('F5 heatflux', 'eps1e-03', 'RS') 128 {'tw': (0.0801, 6), 'M': (0.7751, 64), 'E': (0.7957, 68)}
+rates ('F2 jump', 'checker c1e+06', 'SA') 128 {'tw': (0.9983, None), 'M': (1.0, None), 'E': (1.0, None)}
+rates ('F1 aniso', 'eps1e-04 th0.39', 'AIR') 128 {'tw': (0.1648, 12), 'M': (0.8898, 127), 'E': (0.8898, 127)}
+Traceback (most recent call last):
+  File "/home/user/aabb/rbamg/ml_tpt_run.py", line 55, in <module>
+    o = run_pair(*k, m); open(out, 'a').write(json.dumps(o) + '\n')
+  File "/home/user/aabb/rbamg/ml_tpt_run.py", line 22, in run_pair
+    g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw)); o = dict(fam=fam, prob=name, method=meth, m=m, n=A.shape[0], nnzA=A.nnz)
+                                              ~^^^^^^^^^
+  File "/home/user/aabb/rbamg/emap_problems.py", line 68, in transport
+    import twin_nontriv as T
+  File "/home/user/aabb/rbamg/twin_nontriv.py", line 26, in <module>
+    import twin_setup_kernels as K
+  File "/home/user/aabb/rbamg/twin_setup_kernels.py", line 5, in <module>
+    from numba import njit
+ModuleNotFoundError: No module named 'numba'
