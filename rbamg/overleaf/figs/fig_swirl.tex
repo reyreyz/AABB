@@ -32,9 +32,10 @@
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{swleg}
 \end{tabular}}
-\caption{Swirl, $\varepsilon=10^{-2}$, bilinear $P$, $R=P^{\top}$, Jacobi ($\omega=0.8$), coarsening until the grid has at most $5^2$ points,
-$n=31^2,47^2,63^2,95^2,127^2,191^2,255^2$. Non-Markovian cycle: $\nu=3$ sweeps with memory on the finest level, truncated $P'$ (0.05) used
-consistently in $A_\sigma$ and $h$; F-relaxation and $A_\sigma$ filtered at $10^{-3}$ below the finest level; $\nu=8$ on grids up to $7^2$.
-Baseline: the same $P$, $R$, coarsening and sweeps ($\nu=3$ Jacobi sweeps before and after on the finest level, $\nu=3$ $\mathcal F$-sweeps below), Galerkin $RAP$. (a) Error history for all $n$, lighter to darker with increasing $n$. (b) Factor per cycle; above the dotted
-line the cycle diverges. (c) Work units per digit of the non-Markovian cycle.}\label{fig:rb:swirl}
+\caption{Recirculating flow, $\varepsilon=10^{-2}$, $n=31^2,47^2,63^2,95^2,127^2,191^2,255^2$: non-Markovian V-cycle (solid) against the
+Markovian baseline (dashed). Both cycles use bilinear $P$, $R=P^{\top}$ and full coarsening down to at most $5^2$ points, $\nu=3$ Jacobi sweeps
+($\omega=0.8$) before and after on the finest level and $\nu=3$ $\mathcal F$-sweeps below it. The baseline uses $A_\sigma=RAP$. The
+non-Markovian cycle uses the history term on the finest level, $P'$ truncated at $0.05$ and used in both $A_\sigma=RAP'$ and $h$, $A_\sigma$
+filtered at $10^{-3}$ below the finest level, and $\nu=8$ on grids up to $7^2$. (a) Relative error against cycles, lighter to darker with
+increasing $n$. (b) Convergence factor per cycle; above the dotted line the cycle diverges. (c) Work units per digit of the non-Markovian cycle.}\label{fig:rb:swirl}
 \end{figure}
