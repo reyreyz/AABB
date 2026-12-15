@@ -1,0 +1,115 @@
+% Cleaner version of Sections 2.4 and 3.1--3.6 (Section 3.7 "Complete" unchanged).
+% Notation as in the paper. Labels are new; adapt them to the manuscript.
+
+\subsection{The unified AMG error propagator}\label{sec:unified}
+Equations~\eqref{eq:interp} and~\eqref{eq:coarse} relate the error at iteration $k$ to the coarse errors of all earlier iterations.
+The earlier coarse errors are known up to the current one. Since $e^{(k)}-e^{(k-\ell)}=x^{(k-\ell)}-x^{(k)}=(T^k-T^{k-\ell})e^{(0)}$,
+\begin{equation}\label{eq:shift}
+e_\sigma^{(k-\ell)}=e_\sigma^{(k)}-\bar P\bigl(T^k-T^{k-\ell}\bigr)e^{(0)},\qquad 0\le\ell\le k .
+\end{equation}
+We call~\eqref{eq:shift} the shift relation. For $0\le\tau,\rho\le k$ we define the truncated effective interpolation and the truncated
+effective relaxation
+\begin{equation}\label{eq:trunc}
+P_\tau=\sum_{\ell=0}^{\tau}P^{(\ell)},\qquad
+T^{(k)}_\rho=T^k+\sum_{\ell=1}^{\rho}P^{(\ell)}\bar P\bigl(T^k-T^{k-\ell}\bigr),
+\end{equation}
+and the noise operator $Q(\bar QTQ)^k\bar Q$. Substituting~\eqref{eq:shift} into~\eqref{eq:interp} and~\eqref{eq:coarse} gives the
+exact pair
+\begin{align}
+e^{(k)}&=P_k\,e_\sigma^{(k)}-\bigl(T^{(k)}_k-T^k\bigr)e^{(0)}+Q(\bar QTQ)^k\bar Q\,e^{(0)},\label{eq:exact-interp}\\
+R\widehat AP_k\,e_\sigma^{(k)}&=R\widehat A\bigl(T^{(k)}_k-Q(\bar QTQ)^k\bar Q\bigr)e^{(0)}.\label{eq:exact-coarse}
+\end{align}
+The operator $P_k$ is the effective interpolation, $T^{(k)}_k$ the effective relaxation, and the last term the noise. Expanding $T^k$ with
+\eqref{eq:interp} and $e_\sigma^{(j)}=\bar PT^je^{(0)}$ shows
+\begin{equation}\label{eq:Tk-identity}
+T^{(k)}_k=P_k\bar PT^k+Q(\bar QTQ)^k\bar Q .
+\end{equation}
+The effective relaxation thus splits into a part in the range of $P_k$, which the coarse equation recovers, and the compatible relaxation
+on $\mathcal F$, which it does not.
+
+Solving~\eqref{eq:exact-coarse} and using~\eqref{eq:exact-interp} recovers $e^{(k)}$ exactly. This is Gaussian elimination in
+disguise and not a practical method. Methods arise from approximating the pair.
+
+\section{Two-grid methods}\label{sec:twogrid}
+
+\subsection{Truncation}
+The noise term depends on the unknown initial error on $\mathcal F$, so every method drops it. Its omission is justified when compatible
+relaxation converges fast. Memory then enters the pair in four places: the interpolation in the update, the interpolation in the coarse
+operator, the relaxation in the update, and the relaxation in the coarse right-hand side. We truncate each sum independently:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\hline
+place & operator & parameter\\\hline
+interpolation in the update & $P_{\tau_f}$ & $\tau_f$\\
+interpolation in the coarse operator & $R\widehat AP_{\tau_c}$ & $\tau_c$\\
+relaxation in the update & $T^{(k)}_{\rho_f}$ & $\rho_f$\\
+relaxation in the coarse right-hand side & $R\widehat AT^{(k)}_{\rho_c}$ & $\rho_c$\\\hline
+\end{tabular}
+\end{center}
+The coarse error is approximated by the solution of
+\begin{equation}\label{eq:trunc-coarse}
+R\widehat AP_{\tau_c}\,\varepsilon_\sigma^{(k)}=R\widehat AT^{(k)}_{\rho_c}e^{(0)},
+\end{equation}
+and the error by $\varepsilon^{(k)}=P_{\tau_f}\varepsilon_\sigma^{(k)}-\bigl(T^{(k)}_{\rho_f}-T^k\bigr)e^{(0)}$. The remaining error
+$e^{(k)}-\varepsilon^{(k)}$ defines the two-grid propagator
+\begin{equation}\label{eq:E-general}
+E=T^{(k)}_{\rho_f}-P_{\tau_f}\bigl(R\widehat AP_{\tau_c}\bigr)^{-1}R\widehat AT^{(k)}_{\rho_c}.
+\end{equation}
+Both right-hand sides are computable. With $d^{(\ell)}=\bar P\bigl(x^{(k)}-x^{(\ell)}\bigr)$, the shift relation gives
+$\bigl(T^{(k)}_\rho-T^k\bigr)e^{(0)}=-\sum_{\ell=1}^{\rho}P^{(\ell)}d^{(k-\ell)}$, and $R\widehat AT^ke^{(0)}=RM r^{(k)}$. The
+memory in the relaxation therefore costs only the history of the coarse values. The memory in the interpolation adds fill to $P_\tau$
+and to $R\widehat AP_\tau$.
+
+\subsection{Matched truncation}
+For $\tau_f=\tau_c=\tau$ and $\rho_f=\rho_c=\rho$, \eqref{eq:E-general} takes the familiar form
+\begin{equation}\label{eq:E-matched}
+E=\Bigl(I-P_\tau\bigl(R\widehat AP_\tau\bigr)^{-1}R\widehat A\Bigr)T^{(k)}_\rho ,
+\end{equation}
+a Petrov--Galerkin coarse correction with interpolation $P_\tau$ applied after the effective relaxation $T^{(k)}_\rho$. Unmatched
+choices leave a remainder. For $\tau_c=\rho_f=\rho_c=k$ and $\tau_f<k$, for example, \eqref{eq:Tk-identity} gives
+$E=\bigl(P_k-P_{\tau_f}\bigr)\bar PT^k+\bigl(I-P_{\tau_f}(R\widehat AP_k)^{-1}R\widehat A\bigr)Q(\bar QTQ)^k\bar Q$.
+
+\paragraph{Markovian.} For $\tau=\rho=0$ we have $P_0=P$ and $T^{(k)}_0=T^k$, and
+\begin{equation}\label{eq:E-markov}
+E=\Bigl(I-P\bigl(R\widehat AP\bigr)^{-1}R\widehat A\Bigr)T^k ,
+\end{equation}
+the Petrov--Galerkin two-grid propagator, expressed in $\widehat A$ as required by the invariance principle. With $\widehat R:=RM$ it is the
+standard form in $A$.
+
+\paragraph{Fully non-Markovian.} For $\tau=\rho=k$, \eqref{eq:Tk-identity} and $\bigl(I-P_k(R\widehat AP_k)^{-1}R\widehat A\bigr)P_k=0$ give
+\begin{equation}\label{eq:E-nm}
+E=\Bigl(I-P'\bigl(R\widehat AP'\bigr)^{-1}R\widehat A\Bigr)Q(\bar QTQ)^k\bar Q,\qquad P':=P_k=P+Q\sum_{\ell=0}^{k-1}(\bar QTQ)^\ell\bar QTP .
+\end{equation}
+Compatible relaxation takes the role of the relaxation. If $\bar QTQ=0$, the method is exact.
+
+\paragraph{Semi-Markovian.} If
+\begin{equation}\label{eq:RAQ}
+R\widehat AQ=0,
+\end{equation}
+then $R\widehat AP_\tau=R\widehat AP$ and $R\widehat AT^{(k)}_\rho=R\widehat AT^k$ for all $\tau,\rho$, since every $P^{(\ell)}$ with
+$\ell\ge1$ lies in the range of $Q$. The coarse equation is then Markovian and exact, $\varepsilon_\sigma^{(k)}=e_\sigma^{(k)}$, and the
+memory remains only in the update. For $\tau=\rho=k$ the propagator is $Q(\bar QTQ)^k\bar Q$; for $\tau=\rho=0$ it is $Q\bar QT^k$.
+Condition~\eqref{eq:RAQ} states that the rows of $R$ and the columns of $Q$ are $\widehat A$-orthogonal; it holds for the ideal
+restriction of subsection~4.1.
+
+\subsection{Implementation}
+Algorithm~\ref{alg:nm} realizes~\eqref{eq:E-matched} for $\tau=\rho=k$. Truncating the sum for $h$ at $\rho$ and the sum for $P'$ at
+$\tau$ gives the other matched methods.
+
+\begin{algorithm}[htb]
+\caption{Non-Markovian two-level cycle}\label{alg:nm}
+\begin{algorithmic}[1]
+\Require $x^{(0)}$, $k\ge1$; $P$, $Q$ with $[\bar P;\bar Q]=[P\ Q]^{-1}$; $R$ with $R\widehat AP'$ nonsingular.
+\For{$\ell=0,\dots,k-1$}
+  \State $x^{(\ell+1)}\gets x^{(\ell)}+M\bigl(b-Ax^{(\ell)}\bigr)$
+\EndFor
+\State $d^{(\ell)}\gets\bar P\bigl(x^{(k)}-x^{(\ell)}\bigr)$ for $\ell=0,\dots,k-1$
+\State $y\gets0$
+\For{$\ell=0,\dots,k-1$}
+  \State $y\gets\bar QTQ\,y+\bar QTP\,d^{(\ell)}$
+\EndFor
+\State $h\gets Qy$ \Comment{$h=\sum_{\ell=1}^{k}P^{(\ell)}d^{(k-\ell)}$}
+\State Solve $R\widehat AP'\,\varepsilon_\sigma^{(k)}=RM\bigl(b-Ax^{(k)}\bigr)-R\widehat Ah$
+\State \Return $x^{(k)}+P'\varepsilon_\sigma^{(k)}+h$
+\end{algorithmic}
+\end{algorithm}
