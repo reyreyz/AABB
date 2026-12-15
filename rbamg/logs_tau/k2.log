@@ -1,0 +1,24 @@
+PW F1 aniso eps1e+00 th0.00 rhoK^k 0.044 kk 0.058 stdE 0.586
+SA F1 aniso eps1e-02 th0.39 rhoK^k 0.167 kk 0.214 stdE 0.783
+AIR F1 aniso eps1e-04 th0.39 rhoK^k 0.000 kk 0.000 stdE 0.241
+RS F1 aniso eps1e-04 th0.39 rhoK^k 0.035 kk 0.417 stdE 0.833
+RSd F1 aniso eps1e-04 th0.39 rhoK^k 0.035 kk 0.417 stdE 0.922
+RS F1 aniso eps1e-04 th0.79 rhoK^k 0.020 kk 0.719 stdE 0.315
+RSd F1 aniso eps1e-04 th0.79 rhoK^k 0.020 kk 0.719 stdE 0.227
+AIR F2 jump checker c1e+02 rhoK^k 0.000 kk 0.000 stdE 0.576
+SA F2 jump checker c1e+02 rhoK^k 0.152 kk 0.456 stdE 0.750
+UA F2 jump checker c1e+02 rhoK^k 0.152 kk 0.456 stdE 0.946
+AIR F2 jump checker c1e+06 rhoK^k 0.000 kk 0.000 stdE 0.581
+SA F2 jump checker c1e+06 rhoK^k 0.158 kk 1.067 stdE 1.000
+AIR F2 jump layers c1e+02 rhoK^k 0.000 kk 0.000 stdE 0.154
+UA F2 jump lognormal c1e+02 rhoK^k 0.079 kk 0.098 stdE 0.656
+PW F3 convdiff const eps1e+00 rhoK^k 0.030 kk 0.055 stdE 0.441
+UA F3 convdiff const eps1e+00 rhoK^k 0.126 kk 0.137 stdE 0.607
+PW F3 convdiff recirc eps1e+00 rhoK^k 0.074 kk 0.093 stdE 0.442
+PW F3 convdiff recirc eps1e-04 rhoK^k 0.947 kk 0.959 stdE 0.981
+RS F3 convdiff recirc eps1e-04 rhoK^k 0.001 kk 0.092 stdE 1.540
+RSd F3 convdiff recirc eps1e-04 rhoK^k 0.001 kk 0.092 stdE 1.540
+SA F3 convdiff recirc eps1e-04 rhoK^k 1.001 kk 1.212 stdE 1.010
+UA F4 transport jump rhoK^k 0.141 kk 0.272 stdE 0.567
+RS F5 heatflux eps1e-03 rhoK^k 0.116 kk 0.377 stdE 0.501
+RSd F5 heatflux eps1e-03 rhoK^k 0.116 kk 0.377 stdE 0.682
