@@ -8,6 +8,8 @@ usage: python swirl_nm.py out.jsonl mode(tg|ml) m variant [nu]"""
 import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spl
 import os
 csr = sp.csr_matrix; OM = 0.8; MC = int(os.environ.get('SWMC', '3'))   # coarsest grid solved directly when m <= MC
+FREL = int(os.environ.get('SWFREL', '99'))   # option 4: levels l >= FREL relax F-points only (x_C fixed => h = 0, P' = swept W)
+OMF = float(os.environ.get('SWOMF', '1.0')); FPOST = int(os.environ.get('SWFPOST', '0')); FFILT = float(os.environ.get('SWFFILT', '0'))
 
 def swirl(m, eps=1e-2):
     h = 1 / (m + 1); R, C, V = [], [], []
@@ -36,13 +38,16 @@ def filt(A, tol):                                      # drop |a_ij| < tol |a_ii
     return csr(csr((A.data[k], (A.row[k], A.col[k])), shape=A.shape) + sp.diags(lump))
 
 class Level:
-    def __init__(s, A, m, var, nu):
+    def __init__(s, A, m, var, nu, lev=0):
         s.A, s.d, s.nu = csr(A), A.diagonal(), nu; P, s.mc = bilinear(m); n, nc = P.shape
+        s.fr = lev >= FREL
         g = np.arange(m); odd = (g % 2 == 1); C2 = np.flatnonzero(np.outer(odd, odd).ravel()); s.C = C2   # C-rows of P are unit rows
         s.F = np.setdiff1d(np.arange(n), C2); s.P, s.R = P, csr(P.T); s.var = var; s.G = []
+        s.w = np.full(n, OM)                                   # sweep weights per point: 0 on C for F-relaxation
+        if s.fr: s.w[:] = OMF; s.w[C2] = 0
         if var == 'usual': s.Pp = P
         else:
-            S = csr(sp.eye(n) - sp.diags(OM / s.d) @ s.A); W = P[s.F]
+            S = csr(sp.eye(n) - sp.diags(s.w / s.d) @ s.A); W = P[s.F]
             Scc, Scf, Sfc, Sff = S[C2][:, C2], S[C2][:, s.F], S[s.F][:, C2], S[s.F][:, s.F]
             K = csr(Sff - W @ Scf); H = csr(Sfc + Sff @ W - W @ Scc - W @ Scf @ W)
             tol = float(var.split(':')[1]) if var.startswith('trunc') else 0.
@@ -52,27 +57,28 @@ class Level:
             s.Q = Q; s.Pp = csr(P + Q @ sum(s.G))
         Ac = csr(s.R @ s.A @ s.Pp)
         s.Ac = filt(Ac, float(var.split(':')[1])) if var.startswith('filt') else Ac
+        if s.fr and FFILT > 0: s.Ac = filt(s.Ac, FFILT)      # safe: no history term on F-relaxed levels
 
     def wu(s):                                         # nnz touched per cycle at this level (coarse solve excluded)
-        return (2 * s.nu + 2) * s.A.nnz + s.R.nnz + s.Pp.nnz + sum(G.nnz for G in s.G) + (s.A.nnz if s.G else 0)
+        return (s.nu + (FPOST if s.fr else s.nu) + 2) * s.A.nnz + s.R.nnz + s.Pp.nnz + sum(G.nnz for G in s.G) + (s.A.nnz if s.G else 0)
 
 def build(A, m, var, nu, mode):
     L = []
     while True:
-        L.append(Level(A, m, var, nu)); A, m = L[-1].Ac, L[-1].mc
+        L.append(Level(A, m, var, nu, len(L))); A, m = L[-1].Ac, L[-1].mc
         if mode == 'tg' or m <= MC: break
     return L, spl.splu(sp.csc_matrix(A))
 
 def cycle(L, lu, l, x, b):
     if l == len(L): return lu.solve(b)
     g = L[l]; hist = [x]
-    for _ in range(g.nu): x = x + OM * (b - g.A @ x) / g.d; hist.append(x)
+    for _ in range(g.nu): x = x + g.w * (b - g.A @ x) / g.d; hist.append(x)
     h = 0
-    if g.G:
+    if g.G and not g.fr:
         y = sum(g.G[g.nu - 1 - i] @ (hist[-1] - hist[i])[g.C] for i in range(g.nu)); h = g.Q @ y
     rc = g.R @ (b - g.A @ (x + h))
     x = x + g.Pp @ cycle(L, lu, l + 1, np.zeros(len(rc)), rc) + h
-    for _ in range(g.nu): x = x + OM * (b - g.A @ x) / g.d
+    for _ in range(FPOST if g.fr else g.nu): x = x + g.w * (b - g.A @ x) / g.d
     return x
 
 if __name__ == '__main__':
@@ -85,6 +91,6 @@ if __name__ == '__main__':
         x = cycle(L, lu, 0, x, b); e.append(np.linalg.norm(x))
         if e[-1] < 1e-13 * e[0] or not e[-1] < 1e10 * e[0]: break
     fac = (e[-1] / e[min(5, len(e) - 2)]) ** (1 / (len(e) - 1 - min(5, len(e) - 2))) if len(e) > 2 else float('nan')
-    o = dict(mode=mode, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
+    o = dict(mode=mode, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
              cycles=len(e) - 1, setup=st, nnzAc_row=L[-1].Ac.nnz / L[-1].Ac.shape[0])
     print(json.dumps(o)); open(out, 'a').write(json.dumps(o) + '\n')
