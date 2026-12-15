@@ -1,0 +1,24 @@
+m 32 PW   F1 aniso     eps1e+00 th0.00    nonMarkov 0.0580  base 0.5864  rho(K)^k 0.0436  |E_alg - E_(3.15)| 2.4e-16
+m 32 SA   F1 aniso     eps1e-02 th0.39    nonMarkov 0.1736  base 0.7831  rho(K)^k 0.1674  |E_alg - E_(3.15)| 2.2e-15
+m 32 AIR  F1 aniso     eps1e-04 th0.39    nonMarkov 0.0000  base 0.2410  rho(K)^k 0.0000  |E_alg - E_(3.15)| 1.0e-15
+m 32 RS   F1 aniso     eps1e-04 th0.39    nonMarkov 0.0267  base 0.8326  rho(K)^k 0.0503  |E_alg - E_(3.15)| 1.6e-15
+m 32 RSd  F1 aniso     eps1e-04 th0.39    nonMarkov 0.2669  base 0.9224  rho(K)^k 0.1241  |E_alg - E_(3.15)| 2.1e-15
+m 32 RS   F1 aniso     eps1e-04 th0.79    nonMarkov 0.0098  base 0.3146  rho(K)^k 0.0101  |E_alg - E_(3.15)| 1.4e-15
+m 32 RSd  F1 aniso     eps1e-04 th0.79    nonMarkov 0.0142  base 0.2272  rho(K)^k 0.0136  |E_alg - E_(3.15)| 8.4e-16
+m 32 AIR  F2 jump      checker c1e+02     nonMarkov 0.0000  base 0.5760  rho(K)^k 0.0000  |E_alg - E_(3.15)| 5.2e-15
+m 32 SA   F2 jump      checker c1e+02     nonMarkov 0.2164  base 0.7497  rho(K)^k 0.1525  |E_alg - E_(3.15)| 5.2e-15
+m 32 UA   F2 jump      checker c1e+02     nonMarkov 0.4548  base 0.9462  rho(K)^k 0.1525  |E_alg - E_(3.15)| 1.2e-14
+m 32 AIR  F2 jump      checker c1e+06     nonMarkov 0.0000  base 0.5813  rho(K)^k 0.0000  |E_alg - E_(3.15)| 6.5e-11
+m 32 SA   F2 jump      checker c1e+06     nonMarkov 1.0185  base 1.0000  rho(K)^k 0.1576  |E_alg - E_(3.15)| 5.0e-11
+m 32 AIR  F2 jump      layers c1e+02      nonMarkov 0.0000  base 0.1536  rho(K)^k 0.0000  |E_alg - E_(3.15)| 9.9e-16
+m 32 UA   F2 jump      lognormal c1e+02   nonMarkov 0.0986  base 0.6565  rho(K)^k 0.0789  |E_alg - E_(3.15)| 1.1e-15
+m 32 PW   F3 convdiff  const eps1e+00     nonMarkov 0.0550  base 0.4410  rho(K)^k 0.0304  |E_alg - E_(3.15)| 5.5e-16
+m 32 UA   F3 convdiff  const eps1e+00     nonMarkov 0.1338  base 0.6067  rho(K)^k 0.1261  |E_alg - E_(3.15)| 3.5e-16
+m 32 PW   F3 convdiff  recirc eps1e+00    nonMarkov 0.0931  base 0.4425  rho(K)^k 0.0743  |E_alg - E_(3.15)| 4.7e-16
+m 32 PW   F3 convdiff  recirc eps1e-04    nonMarkov 0.9588  base 0.9810  rho(K)^k 0.9471  |E_alg - E_(3.15)| 1.4e-15
+m 32 RS   F3 convdiff  recirc eps1e-04    nonMarkov 0.0524  base 1.5398  rho(K)^k 0.0038  |E_alg - E_(3.15)| 1.3e-15
+m 32 RSd  F3 convdiff  recirc eps1e-04    nonMarkov 0.0524  base 1.5398  rho(K)^k 0.0038  |E_alg - E_(3.15)| 1.4e-15
+m 32 SA   F3 convdiff  recirc eps1e-04    nonMarkov 3.7208  base 1.0096  rho(K)^k 1.0010  |E_alg - E_(3.15)| 8.0e-13
+m 32 UA   F4 transport jump               nonMarkov 0.2950  base 0.5669  rho(K)^k 0.1408  |E_alg - E_(3.15)| 3.1e-12
+m 32 RS   F5 heatflux  eps1e-03           nonMarkov 0.1079  base 0.5008  rho(K)^k 0.1043  |E_alg - E_(3.15)| 1.0e-15
+m 32 RSd  F5 heatflux  eps1e-03           nonMarkov 0.1238  base 0.6819  rho(K)^k 0.1055  |E_alg - E_(3.15)| 6.5e-16

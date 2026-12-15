@@ -1,0 +1,10 @@
+m 32 rspois    its   6 conv 1 rho 0.050  WU/cycle 22.8  WU 137  oc 1.86  levels 4  nnz(P')/col 55.5  setup 0.1s
+m 32 pwpois    its   7 conv 1 rho 0.081  WU/cycle 21.5  WU 150  oc 1.84  levels 4  nnz(P')/col 44.9  setup 0.1s
+m 32 rsrecirc  its   1 conv 0 rho 0.000  WU/cycle 43.9  WU 44  oc 3.71  levels 5  nnz(P')/col 19.6  setup 0.1s
+m 32 rsaniso   its  18 conv 1 rho 0.475  WU/cycle 28.5  WU 512  oc 2.39  levels 5  nnz(P')/col 29.7  setup 0.1s
+m 32 rsdheat   its   8 conv 1 rho 0.132  WU/cycle 27.6  WU 221  oc 2.40  levels 4  nnz(P')/col 37.6  setup 0.1s
+m 32 airchk    its  11 conv 1 rho 0.228  WU/cycle 32.0  WU 352  oc 2.72  levels 5  nnz(P')/col 10.3  setup 0.1s
+m 32 airaniso  its   7 conv 1 rho 0.145  WU/cycle 35.9  WU 251  oc 3.10  levels 5  nnz(P')/col 23.1  setup 0.1s
+m 32 saaniso   its  18 conv 1 rho 0.491  WU/cycle 15.3  WU 275  oc 1.27  levels 3  nnz(P')/col 69.7  setup 0.0s
+m 32 ualogn    its  26 conv 1 rho 0.603  WU/cycle 21.3  WU 554  oc 1.69  levels 3  nnz(P')/col 52.7  setup 0.0s
+m 32 pwrecirc  its   8 conv 1 rho 0.131  WU/cycle 26.9  WU 215  oc 2.22  levels 4  nnz(P')/col 36.5  setup 0.1s

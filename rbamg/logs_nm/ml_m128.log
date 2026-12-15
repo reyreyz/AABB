@@ -1,0 +1,5 @@
+m 128 rspois    its   7 conv 1 rho 0.085  WU/cycle 24.8  WU 174  oc 2.00  levels 6  nnz(P')/col 65.2  setup 14.3s
+m 128 pwpois    its  67 conv 1 rho 0.847  WU/cycle 23.0  WU 1540  oc 1.96  levels 6  nnz(P')/col 50.0  setup 11.8s
+m 128 rsrecirc  its   1 conv 0 rho 0.000  WU/cycle 46.0  WU 46  oc 3.94  levels 6  nnz(P')/col 19.7  setup 40.3s
+m 128 rsaniso   its   1 conv 0 rho 0.000  WU/cycle 32.1  WU 32  oc 2.68  levels 7  nnz(P')/col 36.4  setup 42.2s
+m 128 rsdheat   its   7 conv 0 rho 27.091  WU/cycle 30.4  WU 212  oc 2.56  levels 6  nnz(P')/col 39.6  setup 20.0s

@@ -1,0 +1,21 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.0cm,height=5.0cm]
+\nextgroupplot[xmode=log,ymode=log,xmin=1e-4,xmax=20,ymin=1e-4,ymax=20,xlabel={baseline $\rho$},ylabel={non-Markovian $\rho$},
+  title={(a) per pair, $n=32^2$},legend pos=north west]
+  \addplot[cBlue,only marks,mark=*] table[x=base,y=nm,restrict expr to domain={\thisrow{cf}}{1:1}]{Plot data/extra files/nm_tg_scatter_m32.dat}; \addlegendentry{C/F}
+  \addplot[cOrange,only marks,mark=triangle*] table[x=base,y=nm,restrict expr to domain={\thisrow{cf}}{0:0}]{Plot data/extra files/nm_tg_scatter_m32.dat}; \addlegendentry{aggregation}
+  \addplot[cInk,dashed,domain=1e-4:20,samples=2,forget plot] {x};
+\nextgroupplot[xmode=log,xlabel={$n$},ylabel={median $\rho$},title={(b) scaling, 24 pairs},ymin=0,ymax=0.8,
+  xtick={256,576,1024,1600},xticklabels={$16^2$,$24^2$,$32^2$,$40^2$},legend style={at={(0.97,0.45)},anchor=east}]
+  \addplot[cRed,mark=square*] table[x=n,y=base]{Plot data/extra files/nm_tg_scaling.dat}; \addlegendentry{baseline}
+  \addplot[cBlue,mark=*] table[x=n,y=nm]{Plot data/extra files/nm_tg_scaling.dat}; \addlegendentry{non-Markovian}
+  \addplot[cGreen,dashed,mark=none] table[x=n,y=Kk]{Plot data/extra files/nm_tg_scaling.dat}; \addlegendentry{$\rho(K)^k$}
+\end{groupplot}
+\end{tikzpicture}
+\end{tabular}}
+\caption{Explicit non-Markovian two-level cycle (Algorithm~3.1, corrected), dense and exact, $k=2$ sweeps of line-block Gauss--Seidel,
+against the baseline two-grid with \textsc{pyamg}'s $P$, $R$ and the same sweeps. (a) Convergence factor per pair at $n=32^2$; below the
+dashed line the non-Markovian cycle is faster (values below $10^{-4}$ drawn at $10^{-4}$). (b) Median over the 24 pairs against $n$.}\label{fig:rb:nmtg}
+\end{figure}
