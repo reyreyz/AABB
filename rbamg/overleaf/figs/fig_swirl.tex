@@ -1,7 +1,8 @@
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.6cm},rbstyle,width=5.6cm,height=4.8cm]
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.5cm},rbstyle,width=4.8cm,height=4.4cm,
+  tick label style={font=\small},label style={font=\normalsize},title style={font=\normalsize},legend style={font=\normalsize}]
 \nextgroupplot[ymode=log,xlabel={cycle},ylabel={$\|e\|/\|e_0\|$},title={(a) error history},ymin=1e-13,ymax=1e9,xmin=0,xmax=16,
   ytick={1e-12,1e-8,1e-4,1,1e4,1e8},legend to name=swleg,legend columns=2]
   \addplot[cBlue!25,mark=*,mark size=1.1pt,forget plot] table[x=it,y=err]{Plot data/extra files/swirl_hist_nm_m31.dat};
@@ -18,7 +19,7 @@
   \addplot[cGray!75,dashed,mark=diamond*,mark size=1.1pt,forget plot] table[x=it,y=err]{Plot data/extra files/swirl_hist_u3_m127.dat};
   \addplot[cGray!87,dashed,mark=diamond*,mark size=1.1pt,forget plot] table[x=it,y=err]{Plot data/extra files/swirl_hist_u3_m191.dat};
   \addplot[cGray!100,dashed,mark=diamond*,mark size=1.1pt,forget plot] table[x=it,y=err]{Plot data/extra files/swirl_hist_u3_m255.dat};
-  \addlegendimage{cBlue,mark=*} \addlegendentry{non-Markovian ($\nu=3$)}
+  \addlegendimage{cBlue,mark=*} \addlegendentry{non-Markovian}
   \addlegendimage{cGray,dashed,mark=diamond*} \addlegendentry{baseline (divergent)}
 \nextgroupplot[xmode=log,ymode=log,xlabel={$n$},ylabel={factor per cycle},title={(b) convergence factor},ymin=0.1,ymax=300,
   xtick={961,3969,16129,65025},xticklabels={$31^2$,$63^2$,$127^2$,$255^2$},xmin=800,xmax=80000]
