@@ -1,0 +1,77 @@
+% Algorithms for Section 5. Needs \usepackage{algorithm} and \usepackage{algpseudocode} (as for Algorithm 3.1).
+
+The relaxation-based hierarchy is built level by level as in Algorithm~\ref{alg:rb:setup}. With the $\mathcal F$ points ordered first,
+$\bar Q\widehat AQ$ and $\bar Q\widehat AP$ share the factor $L_{\mathit{ff}}^{-1}$, so that the flow~(4.5) for $k\to\infty$ reads
+$P-Q(\bar QAQ)^{-1}\bar QAP$. We replace the inverse by $k$ symmetric line-block Gauss--Seidel sweeps on $\bar QAQ$, started from zero.
+
+\begin{algorithm}[htb]
+\caption{Relaxation-based hierarchy}\label{alg:rb:setup}
+\begin{algorithmic}[1]
+\Require $A$; on every level the \textsc{pyamg} splitting into $\mathcal C$ and $\mathcal F$ (or roots and non-roots), its $P$ (aggregation: the tentative $P$) and $R$,
+  and $Q$, $\bar Q=Q^{\top}$, $\bar P$; $k$; a drop fraction; filter tolerances $5\cdot10^{-3}$, $10^{-3}$, $0$.
+\For{each filter tolerance}
+  \While{$A$ has more than 50 rows}
+    \State $P'\gets P-Q(\bar QAQ)^{-1}\bar QAP$, the inverse replaced by $k$ sweeps \Comment{flow (4.5)}
+    \State drop the entries of each column of $P'$ below the drop fraction of its largest entry
+    \State rescale the rows of $P'$ so that the near-kernel of $A$ is interpolated exactly
+    \If{$A$ is symmetric} $R'\gets P'^{\top}$ \Else\ $R'^{\top}\gets$ lines 3--5 with $A^{\top}$ and $R^{\top}$ in place of $A$ and $P$ \EndIf
+    \State $A_\sigma\gets R'AP'$, filtered at the tolerance \Comment{removed weight moved onto kept entries, row sums kept}
+    \State $A\gets A_\sigma$
+  \EndWhile
+  \State estimate the convergence factor from 15 cycles of Algorithm~\ref{alg:rb:cycle}
+  \If{the estimate is at most $0.3$} \Return this hierarchy \EndIf
+\EndFor
+\State \Return the hierarchy with the least estimated work to $10^{-8}$
+\end{algorithmic}
+\end{algorithm}
+
+For C/F splittings we take $k=2$ and drop fractions $0.02$ for $P'$ and $0.01$ for $R'$, for aggregation $k=4$ and $0.05$, and for AIR $k=1$
+and $0.05$ for $P'$ and $0.01$ for $R'$. Both cycles are V-cycles of the form of Algorithm~\ref{alg:rb:cycle} and differ only in the
+pre-smoothing and the transfers.
+
+\begin{algorithm}[htb]
+\caption{V-cycle of the relaxation-based method and of the baseline}\label{alg:rb:cycle}
+\begin{algorithmic}[1]
+\Require $x$, $b$ on the current level; $A$, $P'$, $R'$, $A_\sigma$ from Algorithm~\ref{alg:rb:setup} (baseline: $P$, $R$, $A_\sigma=RAP$
+  from \textsc{pyamg}); the line-block Gauss--Seidel iteration $T$ and $T'=I-QL_{\mathit{ff}}^{-1}Q^{\top}A$.
+\If{this is the coarsest level} \Return $A^{-1}b$ \EndIf
+\For{$\ell=1,2$}
+  \State $x\gets x+QL_{\mathit{ff}}^{-1}Q^{\top}(b-Ax)$ \Comment{$T'$; baseline: a forward sweep of $T$}
+\EndFor
+\State $\sigma\gets$ Algorithm~\ref{alg:rb:cycle} with $x=0$, $b=R'(b-Ax)$ on $A_\sigma$
+\State $x\gets x+P'\sigma$
+\State $x\gets$ a forward and then a backward sweep of $T$ on $Ax=b$
+\State \Return $x$
+\end{algorithmic}
+\end{algorithm}
+
+For AIR the cycle is a single sweep of $T'$ followed by the coarse correction, and the baseline is the \textsc{pyamg} default.
+
+For the recirculating flow at the end of this section the transfers are not flowed. Algorithm~\ref{alg:rb:nm} applies the
+non-Markovian two-level cycle, Algorithm~3.1, on the finest level, and its $\mathcal F$-relaxation form on the coarser levels, where the
+$\mathcal C$ values do not move and the history term vanishes.
+
+\begin{algorithm}[htb]
+\caption{Non-Markovian V-cycle for the recirculating flow}\label{alg:rb:nm}
+\begin{algorithmic}[1]
+\Require $x^{(0)}$, $b$ on the current level; bilinear $P$, $R=P^{\top}$, $Q$, $\bar Q$, $\bar P$ (injection at $\mathcal C$); $k$;
+  $T=I-MA$ with $M=\omega D^{-1}$, $\omega=0.8$, on the finest level and $M=Q(Q^{\top}DQ)^{-1}Q^{\top}$ on the coarser levels;
+  $P'=P+Q\sum_{\ell=0}^{k-1}(\bar QTQ)^{\ell}\bar QTP$ with each term truncated at $0.05$ of its row maximum; $A_\sigma=RAP'$, filtered
+  at $10^{-3}$ below the finest level.
+\If{this is the coarsest level} \Return $A^{-1}b$ \EndIf
+\For{$\ell=0,\dots,k-1$}
+  \State $x^{(\ell+1)}\gets x^{(\ell)}+M(b-Ax^{(\ell)})$
+\EndFor
+\State $d^{(\ell)}\gets\bar P(x^{(k)}-x^{(\ell)})$ for $\ell=0,\dots,k-1$ \Comment{$d^{(\ell)}=0$ below the finest level}
+\State $h\gets Q\sum_{\ell=0}^{k-1}(\bar QTQ)^{k-1-\ell}\,\bar QTP\,d^{(\ell)}$ \Comment{the truncated terms of $P'$}
+\State $\sigma\gets$ Algorithm~\ref{alg:rb:nm} with $x^{(0)}=0$, $b=R(b-Ax^{(k)})-RAh$ on $A_\sigma$
+\State $x\gets x^{(k)}+P'\sigma+h$
+\For{$\ell=1,\dots,k$}
+  \State $x\gets x+M(b-Ax)$
+\EndFor
+\State \Return $x$
+\end{algorithmic}
+\end{algorithm}
+
+We take $k=3$, and $k=8$ on the grids with at most $7^2$ points. The Markovian baseline is the same cycle with $P'=P$, $h=0$ and
+$A_\sigma=RAP$, and $k=3$ on every level.
