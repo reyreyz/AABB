@@ -1,0 +1,23 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.8cm},rbstyle,width=6.0cm,height=5.0cm]
+\nextgroupplot[xmode=log,ymode=log,xmin=1e-4,xmax=2,ymin=1e-4,ymax=10,xlabel={$\rho(K)^k$},ylabel={$\rho(E(k,k))$},
+  title={(a) two-grid vs.\ CR},legend pos=north west]
+  \addplot[cBlue,only marks,mark=*] table[x=rhoK,y=rhoE]{Plot data/extra files/tau_scatter_k1.dat}; \addlegendentry{$k=1$}
+  \addplot[cOrange,only marks,mark=triangle*] table[x=rhoK,y=rhoE]{Plot data/extra files/tau_scatter_k2.dat}; \addlegendentry{$k=2$}
+  \addplot[cGreen,only marks,mark=square*] table[x=rhoK,y=rhoE]{Plot data/extra files/tau_scatter_k3.dat}; \addlegendentry{$k=3$}
+  \addplot[cInk,dashed,domain=1e-4:2,samples=2,forget plot] {x};
+\nextgroupplot[xlabel={$s=\tau_\varphi$},ylabel={median $\rho(E(t,s))/\rho(K)^k$},title={(b) truncation, $k=3$},
+  xtick={0,1,2,3},ymin=0.8,legend pos=north west]
+  \addplot[cBlue,mark=*] table[x=s,y=t0]{Plot data/extra files/tau_ratio_k3.dat}; \addlegendentry{$t=0$}
+  \addplot[cOrange,mark=triangle*] table[x=s,y=t1]{Plot data/extra files/tau_ratio_k3.dat}; \addlegendentry{$t=1$}
+  \addplot[cGreen,mark=square*] table[x=s,y=t2]{Plot data/extra files/tau_ratio_k3.dat}; \addlegendentry{$t=2$}
+  \addplot[cRed,mark=diamond*] table[x=s,y=t3]{Plot data/extra files/tau_ratio_k3.dat}; \addlegendentry{$t=3$}
+\end{groupplot}
+\end{tikzpicture}
+\end{tabular}}
+\caption{Dense two-grid theory, 20 pairs ($n=32^2$; the four AIR pairs have $K=0$ and are omitted), no sparsity or filtering.
+(a) $\rho(E(k,k))$ against the CR rate $\rho(K)^k$, $K=\bar Q T Q$; dashed: equality. (b) Median ratio $\rho(E(t,s))/\rho(K)^k$ against the
+truncation $s$ of $P_\varphi$, one line per truncation $t$ of $P_\sigma$; at $s=0$ the ratio is exactly one for every $t$.}\label{fig:rb:tau}
+\end{figure}
