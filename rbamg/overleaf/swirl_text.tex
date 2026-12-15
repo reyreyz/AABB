@@ -6,16 +6,18 @@ $m\in\{31,47,63,95,127,191,255\}$. Unlike the rest of this section, the hierarch
 interpolation from the grid with $(m-1)/2$ points per direction, $R=P^{\top}$, and coarsening stops when $m\le5$, where the coarse system is
 solved directly. The sweep is weighted Jacobi, $T=I-\omega D^{-1}A$ with $\omega=0.8$.
 
-\paragraph{Baseline and non-Markovian cycle.} The baseline is the Markovian V-cycle with $\nu=3$ sweeps of $T$ before and after the
-coarse correction and the Galerkin operator $A_\sigma=RAP$ on every level. Jacobi does not converge on these Galerkin operators: at $n=63^2$,
-$\rho(T)=1.375$ on the $15^2$ level and $2.31$ on the $7^2$ level, and more sweeps make the cycle worse. The non-Markovian cycle runs
+\paragraph{Baseline and non-Markovian cycle.} Jacobi does not converge on the coarse Galerkin operators: at $n=63^2$, $\rho(T)=1.375$
+on the $15^2$ level and $2.31$ on the $7^2$ level. Both cycles therefore sweep on all points only on the finest level and on $\mathcal F$
+only below it, with $T_{\mathit{ff}}=I-D_{\mathit{ff}}^{-1}A_{\mathit{ff}}$. The baseline is the Markovian V-cycle with $\nu=3$ sweeps before and
+after the coarse correction on every level and the Galerkin operator $A_\sigma=RAP$. The non-Markovian cycle runs
 Algorithm~3.1 on the finest level: $\nu=3$ sweeps of $T$ with the iterates stored, the history term $h$, and the coarse correction with
 $P'=P+Q\sum_{j<3}K^j\bar QTP$, $K=\bar QTQ$. Each term $K^j\bar QTP$ is truncated at $0.05$ of its row maximum, and the same truncated terms
-enter $P'$, $A_\sigma=RAP'$ and $h$, so that the coarse correction stays a Galerkin projection. Below the finest level the sweeps act on
-$\mathcal F$ only. The $\mathcal C$ values then do not move, $h=0$, and $P'$ is the interpolation swept $\nu$ times; there $A_\sigma$ is
-filtered at $10^{-3}$. On the grids up to $7^2$ the cycle uses $\nu=8$.\footnote{The setting $\nu=3$, with $\nu=8$ up to $7^2$, is the
+enter $P'$, $A_\sigma=RAP'$ and $h$, so that the coarse correction stays a Galerkin projection. Below the finest level the
+$\mathcal C$ values do not move, $h=0$, and $P'$ is the interpolation swept $\nu$ times; there $A_\sigma$ is
+filtered at $10^{-3}$. On the grids up to $7^2$ the cycle uses $\nu=8$; for the baseline this makes the divergence faster
+($4.3\cdot10^4$ against $84.5$ at $n=255^2$), so it keeps $\nu=3$.\footnote{The setting $\nu=3$, with $\nu=8$ up to $7^2$, is the
 flattest in work of four fixed settings tried on all sizes. Scripts and results: \texttt{rbamg/swirl\_nm.py},
-\texttt{rbamg/results\_swirl\_plot2.jsonl}.}
+\texttt{rbamg/results\_swirl\_plot2.jsonl} (non-Markovian), \texttt{rbamg/results\_swirl\_plot3b.jsonl} (baseline).}
 
-The non-Markovian cycle converges at every size with factor $0.145$--$0.218$ against $1.37$--$1.8\cdot10^4$ for the baseline, and needs
+The non-Markovian cycle converges at every size with factor $0.145$--$0.218$ against $2.04$--$84.5$ for the baseline, and needs
 42.9--50.3 work units per digit at operator complexity 2.75--3.86 (Fig.~\ref{fig:rb:swirl}).
