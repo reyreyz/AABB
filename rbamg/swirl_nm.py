@@ -9,6 +9,7 @@ import sys, json, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as 
 import os
 csr = sp.csr_matrix; OM = 0.8; MC = int(os.environ.get('SWMC', '3'))   # coarsest grid solved directly when m <= MC
 FREL = int(os.environ.get('SWFREL', '99'))   # option 4: levels l >= FREL relax F-points only (x_C fixed => h = 0, P' = swept W)
+NUD = int(os.environ.get('SWNUD', '0')); MD = int(os.environ.get('SWMD', '15'))   # option 3: nu = NUD on levels with m <= MD
 OMF = float(os.environ.get('SWOMF', '1.0')); FPOST = int(os.environ.get('SWFPOST', '0')); FFILT = float(os.environ.get('SWFFILT', '0'))
 
 def swirl(m, eps=1e-2):
@@ -65,7 +66,7 @@ class Level:
 def build(A, m, var, nu, mode):
     L = []
     while True:
-        L.append(Level(A, m, var, nu, len(L))); A, m = L[-1].Ac, L[-1].mc
+        L.append(Level(A, m, var, NUD if (NUD and m <= MD) else nu, len(L))); A, m = L[-1].Ac, L[-1].mc
         if mode == 'tg' or m <= MC: break
     return L, spl.splu(sp.csc_matrix(A))
 
@@ -91,6 +92,6 @@ if __name__ == '__main__':
         x = cycle(L, lu, 0, x, b); e.append(np.linalg.norm(x))
         if e[-1] < 1e-13 * e[0] or not e[-1] < 1e10 * e[0]: break
     fac = (e[-1] / e[min(5, len(e) - 2)]) ** (1 / (len(e) - 1 - min(5, len(e) - 2))) if len(e) > 2 else float('nan')
-    o = dict(mode=mode, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
+    o = dict(mode=mode, nud=NUD, md=MD, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
              cycles=len(e) - 1, setup=st, nnzAc_row=L[-1].Ac.nnz / L[-1].Ac.shape[0])
     print(json.dumps(o)); open(out, 'a').write(json.dumps(o) + '\n')
