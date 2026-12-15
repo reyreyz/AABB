@@ -1,0 +1,24 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},rbstyle,width=6.0cm,height=5.0cm,xlabel={eigenvalue index $i$},
+  xmin=0,xmax=150,every axis plot/.append style={mark=none}]
+\nextgroupplot[ylabel={$|\lambda_i(E)|/|\lambda_i(K^k)|$},title={(a) $k=1$},ymin=0.94,ymax=1.06,
+  legend to name=rbtaup,legend columns=4,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cInk,dashed] table[x=i,y expr=\thisrow{std}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k1.dat}; \addlegendentry{ordinary two-grid}
+  \addplot[cBlue] table[x=i,y expr=\thisrow{t0s0}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k1.dat}; \addlegendentry{$(t,s)=(0,0)$}
+  \addplot[cOrange] table[x=i,y expr=\thisrow{t0s1}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k1.dat}; \addlegendentry{$(0,k)$}
+  \addplot[cRed,densely dotted] table[x=i,y expr=\thisrow{t1s1}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k1.dat}; \addlegendentry{$(k,k)$}
+\nextgroupplot[title={(b) $k=2$},ymin=0.94,ymax=1.06]
+  \addplot[cInk,dashed] table[x=i,y expr=\thisrow{std}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k2.dat};
+  \addplot[cBlue] table[x=i,y expr=\thisrow{t0s0}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k2.dat};
+  \addplot[cOrange] table[x=i,y expr=\thisrow{t0s2}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k2.dat};
+  \addplot[cRed,densely dotted] table[x=i,y expr=\thisrow{t2s2}/\thisrow{K}]{Plot data/extra files/tau_pois_spec_k2.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbtaup}
+\end{tabular}}
+\caption{2D Poisson, $n=31^2$, bilinear $P$, $R=P^T$ fixed, damped Jacobi ($\omega=2/3$), dense two-grid: the 150 largest eigenvalue
+magnitudes of $E(t,s)$ and of the ordinary two-grid, relative to those of the CR propagator $K^k$. The top eigenvalues coincide for every
+$(t,s)$ ($\rho(E)=\rho(K)^k$); the flowed $P_\varphi$ only moves the eigenvalues further down, by a few percent.}\label{fig:rb:taupois}
+\end{figure}
