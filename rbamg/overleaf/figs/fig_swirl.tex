@@ -3,17 +3,13 @@
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.6cm},rbstyle,width=5.6cm,height=4.8cm]
 \nextgroupplot[ymode=log,xlabel={cycle},ylabel={$\|e\|/\|e_0\|$},title={(a) error history, $n=255^2$},ymin=1e-13,ymax=1e9,xmin=0,xmax=16,
-  ytick={1e-12,1e-8,1e-4,1,1e4,1e8},legend to name=swleg,legend columns=4]
+  ytick={1e-12,1e-8,1e-4,1,1e4,1e8},legend to name=swleg,legend columns=2]
   \addplot[cBlue,mark=*,mark repeat=3] table[x=it,y=err]{Plot data/extra files/swirl_hist_nm.dat}; \addlegendentry{non-Markovian ($\nu=3$)}
-  \addplot[cRed,mark=square*] table[x=it,y=err]{Plot data/extra files/swirl_hist_u1.dat}; \addlegendentry{usual $\nu=1$}
-  \addplot[cOrange,mark=triangle*] table[x=it,y=err]{Plot data/extra files/swirl_hist_u2.dat}; \addlegendentry{usual $\nu=2$}
-  \addplot[cViolet,mark=diamond*] table[x=it,y=err]{Plot data/extra files/swirl_hist_u3.dat}; \addlegendentry{usual $\nu=3$}
-\nextgroupplot[xmode=log,ymode=log,xlabel={$n$},ylabel={factor per cycle},title={(b) convergence factor},ymin=0.1,ymax=3e4,
+  \addplot[cGray,dashed,mark=diamond*] table[x=it,y=err]{Plot data/extra files/swirl_hist_u3.dat}; \addlegendentry{baseline (divergent)}
+\nextgroupplot[xmode=log,ymode=log,xlabel={$n$},ylabel={factor per cycle},title={(b) convergence factor},ymin=0.1,ymax=1e5,
   xtick={961,3969,16129,65025},xticklabels={$31^2$,$63^2$,$127^2$,$255^2$},xmin=800,xmax=80000]
   \addplot[cBlue,mark=*] table[x=n,y=fac_nm]{Plot data/extra files/swirl_scaling.dat};
-  \addplot[cRed,mark=square*] table[x=n,y=fac_u1]{Plot data/extra files/swirl_scaling.dat};
-  \addplot[cOrange,mark=triangle*] table[x=n,y=fac_u2]{Plot data/extra files/swirl_scaling.dat};
-  \addplot[cViolet,mark=diamond*] table[x=n,y=fac_u3]{Plot data/extra files/swirl_scaling.dat};
+  \addplot[cGray,dashed,mark=diamond*] table[x=n,y=fac_u3]{Plot data/extra files/swirl_scaling.dat};
   \addplot[cInk,densely dotted,domain=500:100000,samples=2] {1};
 \nextgroupplot[xmode=log,xlabel={$n$},ylabel={work units per digit},title={(c) cost, non-Markovian},ymin=0,ymax=80,
   xtick={961,3969,16129,65025},xticklabels={$31^2$,$63^2$,$127^2$,$255^2$},xmin=800,xmax=80000]
@@ -25,6 +21,6 @@
 \caption{Swirl, $\varepsilon=10^{-2}$, bilinear $P$, $R=P^{\top}$, Jacobi ($\omega=0.8$), coarsening until the grid has at most $5^2$ points,
 $n=31^2,47^2,63^2,95^2,127^2,191^2,255^2$. Non-Markovian cycle: $\nu=3$ sweeps with memory on the finest level, truncated $P'$ (0.05) used
 consistently in $A_\sigma$ and $h$; F-relaxation and $A_\sigma$ filtered at $10^{-3}$ below the finest level; $\nu=8$ on grids up to $7^2$.
-Usual cycle: $\nu$ Jacobi sweeps before and after, Galerkin $RAP$. (a) Error history at $n=255^2$. (b) Factor per cycle; above the dotted
+Baseline: the same $P$, $R$ and coarsening, $\nu=3$ Jacobi sweeps before and after, Galerkin $RAP$. (a) Error history at $n=255^2$. (b) Factor per cycle; above the dotted
 line the cycle diverges. (c) Work units per digit of the non-Markovian cycle.}\label{fig:rb:swirl}
 \end{figure}
