@@ -77,7 +77,7 @@ def cycle(L, lu, l, x, b):
 
 if __name__ == '__main__':
     out, mode, m, var = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]; nu = int(sys.argv[5]) if len(sys.argv) > 5 else 6
-    A = swirl(m); t0 = time.time(); L, lu = build(A, m, var, nu, mode); st = time.time() - t0
+    A = swirl(m, float(os.environ.get('SWEPS', '1e-2'))); t0 = time.time(); L, lu = build(A, m, var, nu, mode); st = time.time() - t0
     oc = sum(g.A.nnz for g in L) / A.nnz + L[-1].Ac.nnz / A.nnz
     wu = (sum(g.wu() for g in L) + lu.L.nnz + lu.U.nnz) / A.nnz
     b = np.zeros(A.shape[0]); x = np.random.default_rng(0).random(A.shape[0]); e = [np.linalg.norm(x)]
@@ -85,6 +85,6 @@ if __name__ == '__main__':
         x = cycle(L, lu, 0, x, b); e.append(np.linalg.norm(x))
         if e[-1] < 1e-13 * e[0] or not e[-1] < 1e10 * e[0]: break
     fac = (e[-1] / e[min(5, len(e) - 2)]) ** (1 / (len(e) - 1 - min(5, len(e) - 2))) if len(e) > 2 else float('nan')
-    o = dict(mode=mode, mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
+    o = dict(mode=mode, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
              cycles=len(e) - 1, setup=st, nnzAc_row=L[-1].Ac.nnz / L[-1].Ac.shape[0])
     print(json.dumps(o)); open(out, 'a').write(json.dumps(o) + '\n')
