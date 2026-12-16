@@ -1,0 +1,47 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.7cm},rbstyle,width=4.8cm,height=4.4cm,
+  tick label style={font=\small},label style={font=\normalsize},title style={font=\normalsize},legend style={font=\normalsize},yminorticks=false,
+  xmode=log,xlabel={$n$},xtick={225,961,3969,16129},xticklabels={$15^2$,$31^2$,$63^2$,$127^2$},xmin=180,xmax=20000]
+\nextgroupplot[ymin=0,ymax=1.05,ylabel={two-grid factor},title={(a) full coarsening, $k=8$},
+  legend to name=scleg,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue,mark=*] table[x=n,y=nm]{Plot data/extra files/tgs_full_poisson_k8.dat}; \addlegendentry{Poisson}
+  \addplot[cOrange,mark=triangle*] table[x=n,y=nm]{Plot data/extra files/tgs_full_aniso_k8.dat}; \addlegendentry{anisotropic $10^{-2}$}
+  \addplot[cGreen,mark=square*] table[x=n,y=nm]{Plot data/extra files/tgs_full_wind_k8.dat}; \addlegendentry{constant wind}
+  \addplot[cMagenta,mark=diamond*] table[x=n,y=nm]{Plot data/extra files/tgs_full_swirl_k8.dat}; \addlegendentry{recirculating}
+  \addlegendimage{cInk,dashed} \addlegendentry{Markovian}
+  \addlegendimage{cInk} \addlegendentry{fully non-Markovian}
+  \addplot[cBlue,dashed,mark=o] table[x=n,y=markov]{Plot data/extra files/tgs_full_poisson_k8.dat};
+  \addplot[cOrange,dashed,mark=triangle] table[x=n,y=markov]{Plot data/extra files/tgs_full_aniso_k8.dat};
+  \addplot[cGreen,dashed,mark=square] table[x=n,y=markov]{Plot data/extra files/tgs_full_wind_k8.dat};
+  \addplot[cMagenta,dashed,mark=diamond] table[x=n,y=markov]{Plot data/extra files/tgs_full_swirl_k8.dat};
+\nextgroupplot[ymode=log,ymin=5e-3,ymax=1.5,ytick={0.01,0.1,1},title={(b) red-black, $R$ injection}]
+  \addplot[cBlue,mark=*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_inj_poisson_k3.dat};
+  \addplot[cBlue,dashed,mark=o] table[x=n,y=markov]{Plot data/extra files/tgs_rb_inj_poisson_k3.dat};
+  \addplot[cOrange,mark=triangle*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_inj_aniso_k3.dat};
+  \addplot[cOrange,dashed,mark=triangle] table[x=n,y=markov]{Plot data/extra files/tgs_rb_inj_aniso_k3.dat};
+  \addplot[cGreen,mark=square*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_inj_wind_k3.dat};
+  \addplot[cGreen,dashed,mark=square] table[x=n,y=markov]{Plot data/extra files/tgs_rb_inj_wind_k3.dat};
+  \addplot[cMagenta,mark=diamond*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_inj_swirl_k3.dat};
+  \addplot[cMagenta,dashed,mark=diamond] table[x=n,y=markov]{Plot data/extra files/tgs_rb_inj_swirl_k3.dat};
+\nextgroupplot[ymode=log,ymin=5e-3,ymax=1.5,ytick={0.01,0.1,1},title={(c) red-black, $R$ ideal}]
+  \addplot[cBlue,mark=*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_ideal_poisson_k3.dat};
+  \addplot[cBlue,dashed,mark=o] table[x=n,y=markov]{Plot data/extra files/tgs_rb_ideal_poisson_k3.dat};
+  \addplot[cOrange,mark=triangle*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_ideal_aniso_k3.dat};
+  \addplot[cOrange,dashed,mark=triangle] table[x=n,y=markov]{Plot data/extra files/tgs_rb_ideal_aniso_k3.dat};
+  \addplot[cGreen,mark=square*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_ideal_wind_k3.dat};
+  \addplot[cGreen,dashed,mark=square] table[x=n,y=markov]{Plot data/extra files/tgs_rb_ideal_wind_k3.dat};
+  \addplot[cMagenta,mark=diamond*] table[x=n,y=nm]{Plot data/extra files/tgs_rb_ideal_swirl_k3.dat};
+  \addplot[cMagenta,dashed,mark=diamond] table[x=n,y=markov]{Plot data/extra files/tgs_rb_ideal_swirl_k3.dat};
+  \addplot[cInk,densely dotted,domain=180:20000,samples=2] {0.008};
+  \node[font=\small,anchor=south west] at (axis cs:200,0.0085) {$\rho(\bar QTQ)^3$};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{scleg}
+\end{tabular}}
+\caption{Exact two-grid cycle of Algorithm~1 started from injection against $n$: Markovian (dashed) and fully non-Markovian, $\eta=\rho=k$
+(solid); Jacobi ($\omega=0.8$), exact coarse solve, no dropping and no filtering. (a) Full coarsening, $P$ and $R$ injection, $k=8$. (b)
+Red-black splitting, $R$ injection, $k=3$. (c) Red-black splitting, ideal $R$ with $R\widehat AQ=0$, $k=3$: the fully non-Markovian cycle is
+the semi-Markovian one, $E=Q(\bar QTQ)^k\bar Q$ by~(3.19), with factor $\rho(\bar QTQ)^3=0.2^3$ at every $n$ (dotted).}\label{fig:tg:scal}
+\end{figure}

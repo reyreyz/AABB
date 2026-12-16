@@ -1,0 +1,40 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.3cm},rbstyle,width=4.8cm,height=4.4cm,
+  tick label style={font=\small},label style={font=\normalsize},title style={font=\normalsize},legend style={font=\normalsize},yminorticks=false,
+  xlabel={sweeps $k$},ymode=log,ymin=1e-6,ymax=1.5,xmin=0,xmax=33,ytick={1e-6,1e-4,1e-2,1}]
+\nextgroupplot[ylabel={two-grid factor},title={(a) Poisson},
+  legend to name=kleg,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cGray,dashed,mark=diamond*] table[x=k,y=markov]{Plot data/extra files/tgk_poisson.dat}; \addlegendentry{Markovian $(0,0)$}
+  \addplot[cOrange,mark=triangle*] table[x=k,y=relaxonly]{Plot data/extra files/tgk_poisson.dat}; \addlegendentry{relaxation memory $(0,k)$}
+  \addplot[cBlue!50,mark=o] table[x=k,y=genmarkov]{Plot data/extra files/tgk_poisson.dat}; \addlegendentry{interpolation memory $(k,0)$}
+  \addplot[cBlue,mark=*] table[x=k,y=nm]{Plot data/extra files/tgk_poisson.dat}; \addlegendentry{fully non-Markovian $(k,k)$}
+  \addplot[cInk,densely dotted,mark=none] table[x=k,y=crk]{Plot data/extra files/tgk_poisson.dat}; \addlegendentry{$\rho(\bar QTQ)^k$}
+\nextgroupplot[title={(b) anisotropic $10^{-2}$}]
+  \addplot[cGray,dashed,mark=diamond*] table[x=k,y=markov]{Plot data/extra files/tgk_aniso.dat};
+  \addplot[cOrange,mark=triangle*] table[x=k,y=relaxonly]{Plot data/extra files/tgk_aniso.dat};
+  \addplot[cBlue!50,mark=o] table[x=k,y=genmarkov]{Plot data/extra files/tgk_aniso.dat};
+  \addplot[cBlue,mark=*] table[x=k,y=nm]{Plot data/extra files/tgk_aniso.dat};
+  \addplot[cInk,densely dotted,mark=none] table[x=k,y=crk]{Plot data/extra files/tgk_aniso.dat};
+\nextgroupplot[title={(c) constant wind}]
+  \addplot[cGray,dashed,mark=diamond*] table[x=k,y=markov]{Plot data/extra files/tgk_wind.dat};
+  \addplot[cOrange,mark=triangle*] table[x=k,y=relaxonly]{Plot data/extra files/tgk_wind.dat};
+  \addplot[cBlue!50,mark=o] table[x=k,y=genmarkov]{Plot data/extra files/tgk_wind.dat};
+  \addplot[cBlue,mark=*] table[x=k,y=nm]{Plot data/extra files/tgk_wind.dat};
+  \addplot[cInk,densely dotted,mark=none] table[x=k,y=crk]{Plot data/extra files/tgk_wind.dat};
+\nextgroupplot[title={(d) recirculating}]
+  \addplot[cGray,dashed,mark=diamond*] table[x=k,y=markov]{Plot data/extra files/tgk_swirl.dat};
+  \addplot[cOrange,mark=triangle*] table[x=k,y=relaxonly]{Plot data/extra files/tgk_swirl.dat};
+  \addplot[cBlue!50,mark=o] table[x=k,y=genmarkov]{Plot data/extra files/tgk_swirl.dat};
+  \addplot[cBlue,mark=*] table[x=k,y=nm]{Plot data/extra files/tgk_swirl.dat};
+  \addplot[cInk,densely dotted,mark=none] table[x=k,y=crk]{Plot data/extra files/tgk_swirl.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{kleg}
+\end{tabular}}
+\caption{Exact two-grid cycle of Algorithm~1 against the number of Jacobi sweeps $k$ ($\omega=0.8$), $n=31^2$, full coarsening, $P$ and $R$
+injection, exact coarse solve, no dropping and no filtering. The pairs give $(\eta,\rho)$ with $\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c=\rho$.
+Only the fully non-Markovian cycle becomes exact as $k$ grows; its factor follows that of compatible relaxation (dotted) up to a constant,
+as in~(3.13).}\label{fig:tg:ksweep}
+\end{figure}
