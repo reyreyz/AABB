@@ -5,14 +5,22 @@
 Set $P_\eta = P$ and $Y^{(0)} = 0$\;
 \For{$\ell=1,\ldots,\eta$}{
     $Y^{(\ell)} = Y^{(\ell-1)} + N\big(Q^\top AP - A_{ff}Y^{(\ell-1)}\big)$\;
-    $P_\eta = \operatorname{trunc}_\tau\big(P - QY^{(\ell)}\big)$\;
+    $P_\eta = \operatorname{trunc}^{\mathrm{col}}_\tau\big(P - QY^{(\ell)},\,\vv{c},\,\vv{0}\big)$ and $Y^{(\ell)} = Q^\top(P - P_\eta)$\;
 }
-Set $R'$ by lines 1--5 from $R^\top$ and $A^\top$, without rescaling (or $R' = P_\eta^\top$ if $A$ is Hermitian)\;
+\eIf{$A$ is Hermitian}{
+    Set $R' = P_\eta^\top$\;
+}{
+    Set $R'^\top = R^\top$ and $Z^{(0)} = 0$\;
+    \For{$\ell=1,\ldots,\eta$}{
+        $Z^{(\ell)} = Z^{(\ell-1)} + N^\ast\big(Q^\top A^\top R^\top - A_{ff}^\top Z^{(\ell-1)}\big)$\;
+        $R'^\top = \operatorname{trunc}^{\mathrm{col}}_{\tau_R}\big(R^\top - QZ^{(\ell)},\,\vv{0},\,\vv{\beta}\big)$ and $Z^{(\ell)} = Q^\top(R^\top - R'^\top)$\;
+    }
+}
 Set $A_c = \operatorname{filt}_\delta\big(R'AP_\eta\big)$\;
 \lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
 Set $\vv{x}^{(0)} = \vv{x}$\;
 \For{$\ell=1,2$}{
-    $\vv{x}^{(\ell)} = T'\vv{x}^{(\ell-1)} + QL_{ff}^{-1}Q^\top\vv{b}$\;
+    $\vv{x}^{(\ell)} = T_{\mathcal F}\vv{x}^{(\ell-1)} + QL_{ff}^{-1}Q^\top\vv{b}$\;
 }
 Set $\vv{r} = \vv{b} - A\vv{x}^{(2)}$\;
 Set $\vv{x} = \vv{x}^{(2)} + P_{\eta}\,\mathcal{V}\big(A_c, R'\vv{r}, \vv{0}\big)$\;
@@ -21,25 +29,26 @@ Set $\vv{x} = T_f\vv{x} + M_f\vv{b}$ and $\vv{x} = T_b\vv{x} + M_b\vv{b}$\;
 \end{algorithm2e}
 
 % Text to go with it:
-Algorithm~\ref{alg:fig24} is Algorithm~\ref{alg:nonmarkovian} with the F-relaxation $T'=I-QL_{ff}^{-1}Q^\top A$. Since
-$\bar PT'=\bar P$, lines 7--9 of Algorithm~\ref{alg:nonmarkovian} return $\vv{y}^{(\rho)}=\vv{x}^{(k)}$ for every $\rho_f,\rho_c$,
-and are left out. Lines 1--4 give $P_\eta = P - Q\sum_{\ell=1}^{\eta}(I-NA_{ff})^{\ell-1}NQ^\top AP$, with $\eta_f=\eta_c=\eta$,
+Algorithm~\ref{alg:fig24} is Algorithm~\ref{alg:nonmarkovian} with the F-relaxation $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$, where $L_{ff}$ is the line-block lower triangle of $A_{ff}$. Since
+$\bar PT_{\mathcal F}=\bar P$, lines 7--9 of Algorithm~\ref{alg:nonmarkovian} return $\vv{y}^{(\rho)}=\vv{x}^{(k)}$ for every $\rho_f,\rho_c$,
+and are left out. Lines 1--5 give $P_\eta = P - Q\sum_{\ell=1}^{\eta}(I-NA_{ff})^{\ell-1}NQ^\top AP$, with $\eta_f=\eta_c=\eta$,
 where $N$ is one forward and one backward line-block Gauss--Seidel sweep on $A_{ff}$; with the forward sweep $N=L_{ff}^{-1}$
-alone this is the sum of lines 1--4 of Algorithm~\ref{alg:nonmarkovian}. Here $\operatorname{trunc}_\tau$ drops the
-entries of each column below $\tau$ times its largest one, keeps the C rows, and rescales the F rows so that the
-near-kernel is still interpolated exactly. We use $\eta=2$ and $\tau=0.02$ for RS and RSd, $\eta=1$ and $\tau=0.05$ for AIR,
-and $\eta=4$ and $\tau=0.05$ for aggregation. Here $\operatorname{filt}_\delta$ drops the entries $a_{ij}$ with
-$|a_{ij}|<\delta\min(m_i,m_j)$, $m_i=\max_{k\neq i}|a_{ik}|$, and moves their weight onto the kept entries such that the row
-sums are preserved (see Appendix~\ref{app:impl}). The threshold $\delta\in\{0.005,0.001,0\}$ is chosen for each hierarchy. As in Algorithm~\ref{alg:fig5}, the residual and the coarse operator use $A$
-instead of $\widehat A$ and the coarse solve is replaced by a recursive call. Line 15 is the baseline's postsmoothing
+alone this is the sum of lines 1--4 of Algorithm~\ref{alg:nonmarkovian}. Here $\operatorname{trunc}^{\mathrm{col}}_\tau$ is Algorithm~\ref{alg:trunccol}, with $\vv{c}=\vv{1}$ for the C/F methods
+and the coarse near-kernel vector for aggregation. The restriction is computed in the same way from $R^\top$ and $A^\top$, where $N^\ast$ is one forward and one
+backward line-block Gauss--Seidel sweep on $A_{ff}^\top$, with $\tau_R=0.01$ and without rescaling ($\vv{c}=\vv{0}$). For
+AIR, $\beta_j$ is the number of entries in row $j$ of the \textsc{pyamg} $R$, so that each row of $R'$ keeps at least that
+many entries; otherwise $\vv{\beta}=\vv{0}$. We use $\eta=2$ and $\tau=0.02$ for RS and RSd, $\eta=1$ and $\tau=0.05$ for AIR,
+and $\eta=4$ and $\tau=0.05$ for aggregation. Here $\operatorname{filt}_\delta$ is Algorithm~\ref{alg:filt}, and the threshold $\delta$ is chosen for each hierarchy by
+Algorithm~\ref{alg:delta}. As in Algorithm~\ref{alg:fig5}, the residual and the coarse operator use $A$
+instead of $\widehat A$ and the coarse solve is replaced by a recursive call. Line 23 is the baseline's postsmoothing
 $T_bT_f$, with $T_f=I-M_fA$ and $T_b=I-M_bA$ the forward and backward line-block Gauss--Seidel iterations. For AIR,
-line 12 is done once and line 15 is skipped.
+the loop in line 18 runs once and line 23 is skipped.
 
 \begin{algorithm2e}[t]\caption{Non-Markovian V-cycle of Figure~5: $\vv{x} \leftarrow \mathcal{V}(A,\vv{b},\vv{x})$}\label{alg:fig5}
 \SetAlgorithmStyle
 Set $P^{(0)} = P$\;
 \For{$\ell=1,\ldots,k$}{
-    $P^{(\ell)} = \operatorname{trunc}_\tau\big(Q\bar{Q}TP^{(\ell-1)}\big)$\;
+    $P^{(\ell)} = \operatorname{trunc}^{\mathrm{row}}_\tau\big(Q\bar{Q}TP^{(\ell-1)}\big)$\;
 }
 Set $P_{k} = \sum\limits_{\ell\,=\,0}^{k} P^{(\ell)}$ and $A_c = \operatorname{filt}_\delta\big(RAP_{k}\big)$\;
 \lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
@@ -63,13 +72,97 @@ Set $\vv{x} = \vv{y}^{(k)} + P_{k}\,\mathcal{V}\big(A_c, R\vv{r}, \vv{0}\big)$\;
 
 % Text to go with it:
 Algorithm~\ref{alg:fig5} is Algorithm~\ref{alg:nonmarkovian} with $\eta_f=\eta_c=\rho_f=\rho_c=k$ and four changes. The
-memory terms are truncated: $\operatorname{trunc}_\tau$ drops the entries of each row below $\tau=0.05$ times the largest
-entry of that row. The residual and the coarse operator use $A$ instead of $\widehat A$; with $\widehat A=\omega D^{-1}A$
+memory terms are truncated by $\operatorname{trunc}^{\mathrm{row}}_\tau$ of Algorithm~\ref{alg:truncrow} with $\tau=0.05$. The residual and the coarse operator use $A$ instead of $\widehat A$; with $\widehat A=\omega D^{-1}A$
 this amounts to the restriction $R\,\omega^{-1}D$ in place of $R$. The coarse solve is replaced by a recursive call. On
 the finest level the relaxation is applied $k$ more times after the coarse correction. We use $T=I-\omega D^{-1}A$ with
 $\omega=0.8$ on the finest level and the F-relaxation $T=I-QD_{ff}^{-1}Q^\top A$ below it, so that
 $\widehat{\vv b}=\omega D^{-1}\vv b$ and $\widehat{\vv b}=QD_{ff}^{-1}Q^\top\vv b$, respectively. On the coarser levels
 $\bar PT=\bar P$, so the sum in line 13 vanishes and only $P_k$ carries memory. We use $k=3$, and $k=8$ on levels whose grid
-has at most $7^2$ points. Here $\operatorname{filt}_\delta$ drops the off-diagonal entries with $|a_{ij}|<\delta|a_{ii}|$ and adds them to the
-diagonal. We use $\delta=0$ on the finest level, so that its coarse operator is $RAP_k$, and $\delta=10^{-3}$ below it. The coarsest grid has at most $5^2$ points. The Markovian baseline is the same
+has at most $7^2$ points. Here $\operatorname{filt}_\delta$ is Algorithm~\ref{alg:filtdiag}. We use $\delta=0$ on the finest level, so that its coarse operator is $RAP_k$, and $\delta=10^{-3}$ below it. The coarsest grid has at most $5^2$ points. The Markovian baseline is the same
 cycle with $P^{(\ell)}=0$ for $\ell\geq1$.
+
+
+% ---------------------------------------------------------------- truncation and filtering
+\begin{algorithm2e}[t]\caption{Column truncation $\operatorname{trunc}^{\mathrm{col}}_\tau(X,\vv{c},\vv{\beta})$ (Figures~2--4)}\label{alg:trunccol}
+\SetAlgorithmStyle
+Set $\vv{s} = X\vv{c}$\;
+\For{each column $j$ of $X$}{
+    Set $m_j = \max_i |x_{ij}|$\;
+    \For{each F row $i$}{
+        \lIf{$|x_{ij}| < \tau m_j$ and $|x_{ij}|$ is not among the $\beta_j$ largest of column $j$}{set $x_{ij} = 0$}
+    }
+}
+\For{each F row $i$ with $(X\vv{c})_i \neq 0$}{
+    Multiply row $i$ of $X$ by $s_i/(X\vv{c})_i$\;
+}
+\Return{$X$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Row truncation $\operatorname{trunc}^{\mathrm{row}}_\tau(X)$ (Figure~5)}\label{alg:truncrow}
+\SetAlgorithmStyle
+\For{each row $i$ of $X$}{
+    Set $m_i = \max_j |x_{ij}|$\;
+    \For{each column $j$}{
+        \lIf{$|x_{ij}| < \tau m_i$}{set $x_{ij} = 0$}
+    }
+}
+\Return{$X$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Filtering $\operatorname{filt}_\delta(A)$ (Figures~2--4)}\label{alg:filt}
+\SetAlgorithmStyle
+Set $m_i = \max_{k\neq i}|a_{ik}|$ for every $i$\;
+Set $\mathcal{D} = \{(i,j) : i\neq j,\ |a_{ij}| < \delta\min(m_i,m_j)\}$ and $\mathcal{K} = \{(i,j) : i\neq j,\ (i,j)\notin\mathcal{D}\}$\;
+\eIf{$A$ is symmetric}{
+    \For{each pair $\{i,j\}$ with $(i,j)\in\mathcal{D}$}{
+        \uIf{$a_{ij} > 0$}{
+            Set $a_{ii} = a_{ii} + a_{ij}$, $a_{jj} = a_{jj} + a_{ij}$ and $a_{ij} = a_{ji} = 0$\;
+        }
+        \uElseIf{there is a $k$ with $(i,k),(k,j)\in\mathcal{K}$ and $a_{ik},a_{kj} < 0$}{
+            Take such a $k$ with the largest $\min(|a_{ik}|,|a_{kj}|)$, and set $w = -a_{ij}$ and $t = a_{ik}/a_{kj}$\;
+            Set $a_{ik} = a_{ki} = a_{ik} - w(1+t)$ and $a_{kj} = a_{jk} = a_{kj} - w(1+1/t)$\;
+            Set $a_{ii} = a_{ii} + wt$, $a_{jj} = a_{jj} + w/t$, $a_{kk} = a_{kk} + w(2+t+1/t)$ and $a_{ij} = a_{ji} = 0$\;
+        }
+    }
+}{
+    \For{each row $i$}{
+        Set $s = \sum_{(i,j)\in\mathcal{D}} a_{ij}$ and $\mathcal{S} = \{k : (i,k)\in\mathcal{K},\ |a_{ik}|\geq \tfrac14 m_i\}$\;
+        Set $a_{ik} = a_{ik} + s\,|a_{ik}|/\sum_{l\in\mathcal{S}}|a_{il}|$ for $k\in\mathcal{S}$, and $a_{ij} = 0$ for $(i,j)\in\mathcal{D}$\;
+    }
+}
+\Return{$A$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Filtering $\operatorname{filt}_\delta(A)$ (Figure~5)}\label{alg:filtdiag}
+\SetAlgorithmStyle
+\For{each row $i$}{
+    \For{each $j\neq i$ with $|a_{ij}| < \delta|a_{ii}|$}{
+        Set $a_{ii} = a_{ii} + a_{ij}$ and $a_{ij} = 0$\;
+    }
+}
+\Return{$A$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Choice of the filtering threshold $\delta$ (Figures~2--4)}\label{alg:delta}
+\SetAlgorithmStyle
+\For{$\delta = 0.005, 0.001, 0$}{
+    Build the hierarchy of Algorithm~\ref{alg:fig24} with $\operatorname{filt}_\delta$ on every level\;
+    Apply $15$ cycles to $A\vv{e}=\vv{0}$ from a random $\vv{e}^{(0)}$ and set $\tilde\rho_\delta = \big(\|\vv{e}^{(15)}\|/\|\vv{e}^{(5)}\|\big)^{1/10}$\;
+    \lIf{$\tilde\rho_\delta \leq 0.3$}{\Return{this hierarchy}}
+    Set $w_\delta = W_\delta\log 10^{-8}/\log\tilde\rho_\delta$, with $W_\delta$ the work units per cycle\;
+}
+\Return{the hierarchy with the smallest $w_\delta$}
+\end{algorithm2e}
+
+% Text to go with them:
+Algorithm~\ref{alg:trunccol} keeps the C rows of the transfer operator, which are the identity, and rescales each F row
+so that $X\vv{c}$ is not changed by the dropping; for the C/F methods $\vv{c}=\vv{1}$, so the constants are still
+interpolated exactly. With $\vv{c}=\vv{0}$, as for $R'^\top$, there is no rescaling. The budget $\vv{\beta}$ keeps the
+$\beta_j$ largest entries of column $j$ in any case; we use it only for the restriction of AIR. In Algorithm~\ref{alg:filt} a dropped negative entry
+$-w(\vv{e}_i-\vv{e}_j)(\vv{e}_i-\vv{e}_j)^\top$ is rerouted along the path $i\to k\to j$, using
+$(\vv{u}+\vv{v})(\vv{u}+\vv{v})^\top \preceq (1+t)\vv{u}\vv{u}^\top + (1+1/t)\vv{v}\vv{v}^\top$ with
+$\vv{u}=\vv{e}_i-\vv{e}_k$ and $\vv{v}=\vv{e}_k-\vv{e}_j$. A dropped positive entry is added to the diagonal. Both keep
+$A\vv{1}$ and give a filtered operator that is not smaller than $A$ in the Loewner order, so the coarse correction cannot
+overshoot. Dropped negative entries without a common neighbour are kept. For a nonsymmetric $A$ the dropped entries of a
+row are moved onto its kept strong entries, which keeps the row sums; if the row has no strong entry they are added to the
+diagonal. In Algorithm~\ref{alg:delta} the finest level is built only once and shared between the three hierarchies.

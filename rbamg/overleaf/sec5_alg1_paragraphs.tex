@@ -2,14 +2,14 @@
 % Equation numbers are typed by hand from draft v5; replace with \eqref / \ref.
 
 \paragraph{Relation to Algorithm~1 (Figures 2--4).}
-The methods of Figures 2--4 are instances of Algorithm~1 with the relaxation $T'=I-QL_{ff}^{-1}Q^\top A$ before the coarse
-correction. This relaxation only changes the F values, so $\bar P T' = \bar P - \bar P Q L_{ff}^{-1}Q^\top A = \bar P$, using
+The methods of Figures 2--4 are instances of Algorithm~1 with the relaxation $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$ before the coarse
+correction. This relaxation only changes the F values, so $\bar P T_{\mathcal F} = \bar P - \bar P Q L_{ff}^{-1}Q^\top A = \bar P$, using
 $\bar P Q = 0$. Hence $\bar P\big(x^{(k)}-x^{(k-\ell)}\big)=0$ for every $\ell$, lines 8--9 of Algorithm~1 return
-$y^{(\rho)}=x^{(k)}$, and $T_\rho^{(k)} = T'^k$ for every $\rho_f,\rho_c$. With F-relaxation the relaxation memory vanishes
+$y^{(\rho)}=x^{(k)}$, and $T_\rho^{(k)} = T_{\mathcal F}^k$ for every $\rho_f,\rho_c$. With F-relaxation the relaxation memory vanishes
 exactly, and the only memory left is in the interpolation.
 
-The interpolation memory is set up in lines 1--4. Since $\bar P T' = \bar P$, we have $\bar Q T' Q = I - L_{ff}^{-1}A_{ff}$
-and $\bar Q T' P = -L_{ff}^{-1}Q^\top A P$, which gives
+The interpolation memory is set up in lines 1--4. Since $\bar P T_{\mathcal F} = \bar P$, we have $\bar Q T_{\mathcal F} Q = I - L_{ff}^{-1}A_{ff}$
+and $\bar Q T_{\mathcal F} P = -L_{ff}^{-1}Q^\top A P$, which gives
 \[
   P_\eta = P - Q\sum_{\ell=1}^{\eta}\big(I-L_{ff}^{-1}A_{ff}\big)^{\ell-1}L_{ff}^{-1}Q^\top A P .
 \]

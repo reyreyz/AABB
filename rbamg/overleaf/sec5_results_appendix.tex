@@ -1,5 +1,5 @@
 % Results paragraphs for Section 5 and an appendix with the implementation details.
-% Numbers are from latex/data_pair (cycle T_b T_f C T'_f^2) and swirl_scaling.dat.
+% Numbers are from latex/data_pair (cycle T_b T_f C T_{\mathcal F}^2) and swirl_scaling.dat.
 % Equation, figure and appendix references are typed by hand; replace with \eqref / \ref.
 
 %==================================================================== results
@@ -44,7 +44,7 @@ aggregates and the near-kernel vector of $A$, such that (2.3) holds.
 \paragraph{Transfer operators.}
 We compute $P'=P_\eta$ of Section~5 as $P-QY_\eta$, where $Y_\eta$ results from $\eta$ iterations of
 $Y\leftarrow Y+N\big(Q^\top AP - A_{ff}Y\big)$ from $Y=0$. Here $N$ is one forward and one backward line-block Gauss--Seidel
-sweep on $A_{ff}=Q^\top AQ$, with the lines of $T'$. Each block of about $48$ neighbouring columns is computed on a local subdomain of the
+sweep on $A_{ff}=Q^\top AQ$, with the lines of $T_{\mathcal F}$. Each block of about $48$ neighbouring columns is computed on a local subdomain of the
 graph of $A$, which is enlarged until the entries on its boundary are below $0.1$ times the dropping threshold, so the cost
 is $O(n)$. We use $\eta=2$ for RS and RSd, $\eta=1$ for AIR and $\eta=4$ for
 aggregation. After each iteration we drop, in each column of $P'$, the entries below $0.02$ times the largest one ($0.05$ for
@@ -66,9 +66,9 @@ the smallest estimated work to $10^{-8}$, i.e.\ work per cycle times $\log 10^{-
 only once.
 
 \paragraph{Cycles.}
-The relaxation-based cycle is $T_bT_f\,C\,T'^2_f$ on every level except the coarsest, where we solve directly. The baseline
+The relaxation-based cycle is $T_bT_f\,C\,T_{\mathcal F}^2$ on every level except the coarsest, where we solve directly. The baseline
 is $T_bT_f\,C\,T_f^2$ on the \textsc{pyamg} hierarchy, with the same line-block Gauss--Seidel relaxation $T$. For AIR we use
-$C\,T'_f$ and compare with the \textsc{pyamg} default cycle. The coarsest grid has at most $50$ points.
+$C\,T_{\mathcal F}$ and compare with the \textsc{pyamg} default cycle. The coarsest grid has at most $50$ points.
 
 \paragraph{Work units.}
 One work unit is as many multiply--adds as $A$ has nonzeros. The work of a cycle is the sum, over all levels, of
