@@ -1,0 +1,59 @@
+% Algorithms 2 and 3: Algorithm 1 as modified for the numerical examples of Section 5.
+% Needs \usepackage[ruled,linesnumbered]{algorithm2e} (as for Algorithm 1). References typed by hand.
+
+\begin{algorithm}[htbp]
+\caption{Relaxation-based V-cycle of Figures 2--4 (Algorithm~1 with F-relaxation)}\label{alg:rb}
+\KwIn{$A$; \textsc{pyamg} $P$, $R$ and splitting $C$/$F$ on every level; $\eta$; filter threshold $\delta$}
+\tcp{setup, on each level until at most $50$ points remain}
+Set $Q$, $\bar P$, $\bar Q$ from the splitting, such that (2.3) holds\;
+Set $Y=0$\;
+\For(\tcp*[f]{lines 1--4: $P'=P_\eta$, $\eta_f=\eta_c=\eta$}){$\ell = 1,\dots,\eta$}{
+  $Y \leftarrow Y + N\big(Q^\top AP - A_{ff}Y\big)$, \ $P' = P - QY$\;
+  drop the entries of each column of $P'$ below a fixed fraction of its largest one; rescale its F rows\;
+}
+\lIf{$A$ is Hermitian}{$R'=P'^\top$ \textbf{else} compute $R'$ as in lines 2--6 from $R^\top$ and $A^\top$}
+$A_c = R'AP'$, filtered with threshold $\delta$\;
+\tcp{cycle $x \leftarrow \mathrm{V}(A,b,x)$}
+\lIf{$A$ is the coarsest operator}{\Return $A^{-1}b$}
+\For(\tcp*[f]{lines 5--6 with $T'=I-QL_{ff}^{-1}Q^\top A$}){$\ell=1,2$}{
+  $x \leftarrow x + QL_{ff}^{-1}Q^\top(b-Ax)$\;
+}
+\tcp{lines 7--9 give $y^{(\rho)}=x$, since $\bar PT'=\bar P$}
+$r = b - Ax$ \tcp*{line 10, with $A$ in place of $\widehat A$}
+$x \leftarrow x + P'\,\mathrm{V}\big(A_c, R'r, 0\big)$ \tcp*{line 11, coarse solve replaced by recursion}
+$x \leftarrow x + M_f(b-Ax)$, \ $x \leftarrow x + M_b(b-Ax)$ \tcp*{$T_bT_f$, not in Alg.~1}
+\Return $x$\;
+\end{algorithm}
+
+Here $N$ is one forward and one backward line-block Gauss--Seidel sweep on $A_{ff}$, and $M_f$, $M_b$ are the forward and
+backward line-block Gauss--Seidel sweeps on $A$ that define $T$. For AIR, lines 10--11 are done once and line 15 is
+skipped.
+
+\begin{algorithm}[htbp]
+\caption{Non-Markovian V-cycle of Figure~5 (Algorithm~1 on the finest level)}\label{alg:nm}
+\KwIn{$A$; bilinear $P$, $R=P^\top$ and full coarsening $C$/$F$ on every level; $\nu$; truncation $\tau=0.05$}
+\tcp{setup, on each level $l$ until at most $5^2$ points remain}
+$T = I-\omega D^{-1}A$ on the finest level, and the F-relaxation $T = I-QD_{ff}^{-1}Q^\top A$ below it\;
+$G_0 = \mathrm{trunc}_\tau\big(\bar QTP\big)$\;
+\For(\tcp*[f]{lines 1--3: $P^{(\ell)}=QG_{\ell-1}$}){$\ell=2,\dots,\nu$}{
+  $G_{\ell-1} = \mathrm{trunc}_\tau\big(\bar QTQ\,G_{\ell-2}\big)$\;
+}
+$P_\eta = P + Q\sum_{\ell=1}^{\nu}G_{\ell-1}$ \tcp*{line 4, $\eta_f=\eta_c=\nu$}
+$A_c = RAP_\eta$; filter $A_c$ with threshold $10^{-3}$ unless $l=0$\;
+\tcp{cycle $x \leftarrow \mathrm{V}(A,b,x)$}
+\lIf{$A$ is the coarsest operator}{\Return $A^{-1}b$}
+$x^{(0)} = x$\;
+\For(\tcp*[f]{lines 5--6}){$\ell=1,\dots,\nu$}{
+  $x^{(\ell)} = Tx^{(\ell-1)} + (I-T)A^{-1}b$\;
+}
+$y = x^{(\nu)} + Q\sum_{\ell=1}^{\nu}G_{\ell-1}\bar P\big(x^{(\nu)}-x^{(\nu-\ell)}\big)$ \tcp*{lines 7--9, $\rho_f=\rho_c=\nu$; zero for $l\geq 1$}
+$r = b - Ay$ \tcp*{line 10, with $A$ in place of $\widehat A$}
+$x \leftarrow y + P_\eta\,\mathrm{V}\big(A_c, Rr, 0\big)$ \tcp*{line 11, coarse solve replaced by recursion}
+\lIf{$l=0$}{apply $T$ $\nu$ times \tcp*[f]{not in Alg.~1}}
+\Return $x$\;
+\end{algorithm}
+
+Here $\mathrm{trunc}_\tau$ drops the entries of each row below $\tau$ times the largest entry of that row. We use $\nu=3$,
+and $\nu=8$ on levels whose grid has at most $7^2$ points. Since $(I-T)A^{-1}b = \omega D^{-1}b$ (or $QD_{ff}^{-1}Q^\top b$),
+line 11 is one Jacobi sweep. On the levels below the finest, $\bar PT=\bar P$ and the sum in line 13 vanishes. The
+Markovian baseline is the same cycle with $G_{\ell}=0$, that is $\eta_f=\eta_c=\rho_f=\rho_c=0$.
