@@ -1,0 +1,58 @@
+% Section 5: how each numerical example derives from Algorithm 1.
+% Equation numbers are typed by hand from draft v5; replace with \eqref / \ref.
+
+\paragraph{Relation to Algorithm~1 (Figures 2--4).}
+The methods of Figures 2--4 are instances of Algorithm~1 with the relaxation $T'=I-QL_{ff}^{-1}Q^\top A$ before the coarse
+correction. This relaxation only changes the F values, so $\bar P T' = \bar P - \bar P Q L_{ff}^{-1}Q^\top A = \bar P$, using
+$\bar P Q = 0$. Hence $\bar P\big(x^{(k)}-x^{(k-\ell)}\big)=0$ for every $\ell$, lines 8--9 of Algorithm~1 return
+$y^{(\rho)}=x^{(k)}$, and $T_\rho^{(k)} = T'^k$ for every $\rho_f,\rho_c$. With F-relaxation the relaxation memory vanishes
+exactly, and the only memory left is in the interpolation.
+
+The interpolation memory is set up in lines 1--4. Since $\bar P T' = \bar P$, we have $\bar Q T' Q = I - L_{ff}^{-1}A_{ff}$
+and $\bar Q T' P = -L_{ff}^{-1}Q^\top A P$, which gives
+\[
+  P_\eta = P - Q\sum_{\ell=1}^{\eta}\big(I-L_{ff}^{-1}A_{ff}\big)^{\ell-1}L_{ff}^{-1}Q^\top A P .
+\]
+This is one step of the flow (4.2) from the \textsc{pyamg} $P$, and it equals $P-QY_\eta$, where $Y_\eta$ is $\eta$
+forward line-block Gauss--Seidel iterations on $A_{ff}Y=Q^\top AP$ from $Y=0$. As $\eta\to\infty$ it tends to the ideal
+interpolation (4.4). In the computations each of the $\eta$ iterations is a forward and a backward line-block sweep on
+$A_{ff}$, which only changes the CR iteration used in the sum. We take $\eta_f=\eta_c=\eta$, so that $P'=P_\eta$ is used both for interpolation and in the coarse
+operator. We use $\eta=2$ for RS and RSd, $\eta=1$ for AIR, and $\eta=4$ for aggregation, where the flow starts from the
+tentative prolongation. Each memory term is sparsified by dropping, in each column, the entries below a fixed fraction of
+the largest one. The rows are then rescaled so that the near-kernel is still interpolated exactly. When $A$ is not
+Hermitian, $R'$ is built in the same way from the \textsc{pyamg} $R$ with $A^\top$ in place of $A$; otherwise
+$R'=P'^\top$.
+
+The methods differ from Algorithm~1 in two places. First, lines 10--11 use $A$ instead of $\widehat A$: the residual is
+$b-Ay$ and the coarse operator is $R'AP'$, as in the baseline, and not $R'\widehat AP'$. Second, the baseline's forward
+and backward iterations with $T$ follow line~11 as postsmoothing, which Algorithm~1 does not contain. In terms of the
+truncation parameters, these are Markovian methods in the relaxation, for which (3.7) holds exactly for $\rho$, and
+truncated non-Markovian methods in the interpolation, with $\eta=1,2,4$.
+
+\paragraph{Figure 2.}
+Figure~2 uses this cycle on two levels, with a direct solve of $R'AP'$, so it shows the two-level error propagator of
+Algorithm~1 with the changes above. The baseline is the Markovian cycle (3.8) with the \textsc{pyamg} $P$ and $R$.
+
+\paragraph{Figure 3.}
+Figure~3 applies the same construction on every level and replaces the coarse solve in line~11 by a recursive call, which
+gives a V-cycle. Each coarse operator $R'AP'$ is filtered before the next level is built, with the threshold chosen
+automatically for each hierarchy. The baseline is the Markovian V-cycle on the \textsc{pyamg} hierarchy with the same
+relaxation $T$.
+
+\paragraph{Figure 4.}
+Figure~4 shows the error histories of the multilevel cycles of Figure~3 at $n=256^2$. No other ingredient changes.
+
+\paragraph{Figure 5.}
+Figure~5 is the only example that keeps the relaxation memory. On the finest level we run Algorithm~1 with weighted Jacobi
+$T=I-\omega D^{-1}A$, for which $\bar P T\neq\bar P$, so lines 8--9 do not vanish. All truncation parameters are set to
+their largest value, $\eta_f=\eta_c=\rho_f=\rho_c=k=3$, which is the fully non-Markovian cycle. The memory terms
+$P^{(1)},\dots,P^{(3)}$ are sparsified row-wise at $0.05$ times the largest entry of the row. The same sparsified terms are
+used in $P_\eta$, in the coarse operator and in the history of lines 8--9. Lines 10--11 again use $A$, with the coarse
+operator $RAP_\eta$. Since $\widehat A=\omega D^{-1}A$, this is Algorithm~1 with the restriction $R\,\omega^{-1}D$ in place
+of $R$, which has the same sparsity. Three Jacobi iterations follow line~11.
+
+Below the finest level we use F-relaxation, so by the argument above the history term vanishes exactly there. On these
+levels only the interpolation memory $P_\eta$ remains, built from the F-relaxation in the same way, and the coarse
+operators are filtered. The coarse solve in line~11 is a recursive V-cycle down to a direct solve. The baseline is the
+Markovian cycle (3.7)--(3.8), $\eta_f=\eta_c=\rho_f=\rho_c=0$, with the same $P$, $R$, relaxation and coarsening, and it
+diverges.
