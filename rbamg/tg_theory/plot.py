@@ -10,7 +10,7 @@ for rk,ls in [('inj','--'),('ideal','-')]:
     ax[0].plot(range(4),tab[:,0],ls,marker='s',color=grey,label=f'η only (ρ=0), R {"injection" if rk=="inj" else "ideal"}')
 ax[0].axhline(0.2**3,color='k',lw=0.8,ls=':'); ax[0].text(2.1,0.2**3*1.2,'ρ(Q̄TQ)³ = 0.008',fontsize=8.5)
 ax[0].set_yscale('log'); ax[0].set_xticks(range(4)); ax[0].set_xlabel('memory terms kept (η, ρ)'); ax[0].set_ylabel('ρ(E)')
-ax[0].set_title('(a) truncation, wind 31², red-black, k=3'); ax[0].legend(fontsize=7.5,frameon=False,loc='upper right',bbox_to_anchor=(1.0,0.93))
+ax[0].set_title('(a) truncation, wind 31², red-black, k=3'); ax[0].legend(fontsize=7.5,frameon=False,loc='lower left',bbox_to_anchor=(0.0,0.08))
 # (b) k sweep, full coarsening, injection P and R, poisson
 d=[x for x in json.load(open('ksweep.json')) if x['problem']=='poisson'][0]['rows']; k=[r['k'] for r in d]
 ax[1].plot(k,[r['markov'] for r in d],'--',color=grey,marker='o',ms=4,label='Markovian (0,0)')
