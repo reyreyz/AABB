@@ -19,24 +19,25 @@ def flow(T,C,F,eta,steps):
     return hist
 def sin_angle(U,V):
     Qu=sl.orth(U); Qv=sl.orth(V); return float(np.linalg.norm(Qu-Qv@(Qv.conj().T@Qu),2))
-m=15; k=3; res=[]
-for name in ['poisson','wind','swirl']:
-    tg=TG(problem(name,m),m,k=k); T=tg.T.toarray(); Ah=tg.Ah.toarray(); n=tg.n; C,F=tg.C,tg.F; nc=len(C)
-    lam,VR=np.linalg.eig(T); o=np.argsort(-abs(lam)); lam,VR=lam[o],VR[:,o]; VL=np.linalg.inv(VR)  # rows: left eigvecs
-    gap=(abs(lam[nc-1]),abs(lam[nc])); opt=abs(lam[nc])**k
-    Dr=VR[:,:nc]; Dl=VL[:nc].conj().T
-    for eta in [1,3,'inf']:
-        hp=flow(T,C,F,eta,60); hr=flow(T.T,C,F,eta,60)
-        rows=[]
-        for t in range(min(len(hp),len(hr))):
-            P=np.zeros((n,nc)); P[C]=np.eye(nc); P[F]=hp[t]
-            R=np.zeros((n,nc)); R[C]=np.eye(nc); R[F]=hr[t]; R=R.T
-            if not (np.isfinite(P).all() and np.isfinite(R).all()): break
-            E=(np.eye(n)-P@np.linalg.solve(R@Ah@P,R@Ah))@np.linalg.matrix_power(T,k)
-            Bi=np.linalg.inv(np.hstack([P,tg.Q.toarray()])); Qb=Bi[nc:]
-            rows.append(dict(t=t,sinP=sin_angle(P,Dr),sinR=sin_angle(R.T,Dl),resP=float(np.abs(Qb@T@P).max()),
-                             rhoTG=float(max(abs(np.linalg.eigvals(E))))))
-        res.append(dict(problem=name,m=m,k=k,eta=str(eta),lam_nc=gap[0],lam_nc1=gap[1],opt=opt,rows=rows))
-        r0,rl=rows[0],rows[-1]
-        print(f"{name:8s} eta={str(eta):3s} |l_nc|={gap[0]:.4f} |l_nc+1|={gap[1]:.4f} opt={opt:.4f} | t=0: sinP={r0['sinP']:.2e} sinR={r0['sinR']:.2e} rhoTG={r0['rhoTG']:.4f} | t={rl['t']}: sinP={rl['sinP']:.2e} sinR={rl['sinR']:.2e} resP={rl['resP']:.1e} rhoTG={rl['rhoTG']:.4f}",flush=True)
-json.dump(res,open('flow.json','w'))
+if __name__=="__main__":
+    m=15; k=3; res=[]
+    for name in ['poisson','wind','swirl']:
+        tg=TG(problem(name,m),m,k=k); T=tg.T.toarray(); Ah=tg.Ah.toarray(); n=tg.n; C,F=tg.C,tg.F; nc=len(C)
+        lam,VR=np.linalg.eig(T); o=np.argsort(-abs(lam)); lam,VR=lam[o],VR[:,o]; VL=np.linalg.inv(VR)  # rows: left eigvecs
+        gap=(abs(lam[nc-1]),abs(lam[nc])); opt=abs(lam[nc])**k
+        Dr=VR[:,:nc]; Dl=VL[:nc].conj().T
+        for eta in [1,3,'inf']:
+            hp=flow(T,C,F,eta,60); hr=flow(T.T,C,F,eta,60)
+            rows=[]
+            for t in range(min(len(hp),len(hr))):
+                P=np.zeros((n,nc)); P[C]=np.eye(nc); P[F]=hp[t]
+                R=np.zeros((n,nc)); R[C]=np.eye(nc); R[F]=hr[t]; R=R.T
+                if not (np.isfinite(P).all() and np.isfinite(R).all()): break
+                E=(np.eye(n)-P@np.linalg.solve(R@Ah@P,R@Ah))@np.linalg.matrix_power(T,k)
+                Bi=np.linalg.inv(np.hstack([P,tg.Q.toarray()])); Qb=Bi[nc:]
+                rows.append(dict(t=t,sinP=sin_angle(P,Dr),sinR=sin_angle(R.T,Dl),resP=float(np.abs(Qb@T@P).max()),
+                                 rhoTG=float(max(abs(np.linalg.eigvals(E))))))
+            res.append(dict(problem=name,m=m,k=k,eta=str(eta),lam_nc=gap[0],lam_nc1=gap[1],opt=opt,rows=rows))
+            r0,rl=rows[0],rows[-1]
+            print(f"{name:8s} eta={str(eta):3s} |l_nc|={gap[0]:.4f} |l_nc+1|={gap[1]:.4f} opt={opt:.4f} | t=0: sinP={r0['sinP']:.2e} sinR={r0['sinR']:.2e} rhoTG={r0['rhoTG']:.4f} | t={rl['t']}: sinP={rl['sinP']:.2e} sinR={rl['sinR']:.2e} resP={rl['resP']:.1e} rhoTG={rl['rhoTG']:.4f}",flush=True)
+    json.dump(res,open('flow.json','w'))
