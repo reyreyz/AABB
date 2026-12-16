@@ -7,7 +7,8 @@ Set $P_\eta = P$ and $Y^{(0)} = 0$\;
     $Y^{(\ell)} = Y^{(\ell-1)} + N\big(Q^\top AP - A_{ff}Y^{(\ell-1)}\big)$\;
     $P_\eta = \operatorname{trunc}_\tau\big(P - QY^{(\ell)}\big)$\;
 }
-Set $R'$ by lines 1--5 from $R^\top$ and $A^\top$, without rescaling, (or $R' = P_\eta^\top$ if $A$ is Hermitian) and $A_c = R'AP_\eta$, filtered\;
+Set $R'$ by lines 1--5 from $R^\top$ and $A^\top$, without rescaling (or $R' = P_\eta^\top$ if $A$ is Hermitian)\;
+Set $A_c = \operatorname{filt}_\delta\big(R'AP_\eta\big)$\;
 \lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
 Set $\vv{x}^{(0)} = \vv{x}$\;
 \For{$\ell=1,2$}{
@@ -27,10 +28,12 @@ where $N$ is one forward and one backward line-block Gauss--Seidel sweep on $A_{
 alone this is the sum of lines 1--4 of Algorithm~\ref{alg:nonmarkovian}. Here $\operatorname{trunc}_\tau$ drops the
 entries of each column below $\tau$ times its largest one, keeps the C rows, and rescales the F rows so that the
 near-kernel is still interpolated exactly. We use $\eta=2$ and $\tau=0.02$ for RS and RSd, $\eta=1$ and $\tau=0.05$ for AIR,
-and $\eta=4$ and $\tau=0.05$ for aggregation. As in Algorithm~\ref{alg:fig5}, the residual and the coarse operator use $A$
-instead of $\widehat A$ and the coarse solve is replaced by a recursive call. Line 14 is the baseline's postsmoothing
+and $\eta=4$ and $\tau=0.05$ for aggregation. Here $\operatorname{filt}_\delta$ drops the entries $a_{ij}$ with
+$|a_{ij}|<\delta\min(m_i,m_j)$, $m_i=\max_{k\neq i}|a_{ik}|$, and moves their weight onto the kept entries such that the row
+sums are preserved (see Appendix~\ref{app:impl}). The threshold $\delta\in\{0.005,0.001,0\}$ is chosen for each hierarchy. As in Algorithm~\ref{alg:fig5}, the residual and the coarse operator use $A$
+instead of $\widehat A$ and the coarse solve is replaced by a recursive call. Line 15 is the baseline's postsmoothing
 $T_bT_f$, with $T_f=I-M_fA$ and $T_b=I-M_bA$ the forward and backward line-block Gauss--Seidel iterations. For AIR,
-line 11 is done once and line 14 is skipped.
+line 12 is done once and line 15 is skipped.
 
 \begin{algorithm2e}[t]\caption{Non-Markovian V-cycle of Figure~5: $\vv{x} \leftarrow \mathcal{V}(A,\vv{b},\vv{x})$}\label{alg:fig5}
 \SetAlgorithmStyle
@@ -38,7 +41,7 @@ Set $P^{(0)} = P$\;
 \For{$\ell=1,\ldots,k$}{
     $P^{(\ell)} = \operatorname{trunc}_\tau\big(Q\bar{Q}TP^{(\ell-1)}\big)$\;
 }
-Set $P_{k} = \sum\limits_{\ell\,=\,0}^{k} P^{(\ell)}$ and $A_c = RAP_{k}$, filtered unless on the finest level\;
+Set $P_{k} = \sum\limits_{\ell\,=\,0}^{k} P^{(\ell)}$ and $A_c = \operatorname{filt}_\delta\big(RAP_{k}\big)$\;
 \lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
 Set $\vv{x}^{(0)} = \vv{x}$\;
 \For{$\ell=1,\ldots,k$}{
@@ -67,6 +70,6 @@ the finest level the relaxation is applied $k$ more times after the coarse corre
 $\omega=0.8$ on the finest level and the F-relaxation $T=I-QD_{ff}^{-1}Q^\top A$ below it, so that
 $\widehat{\vv b}=\omega D^{-1}\vv b$ and $\widehat{\vv b}=QD_{ff}^{-1}Q^\top\vv b$, respectively. On the coarser levels
 $\bar PT=\bar P$, so the sum in line 13 vanishes and only $P_k$ carries memory. We use $k=3$, and $k=8$ on levels whose grid
-has at most $7^2$ points. The coarse operators below the finest level are filtered with threshold $10^{-3}$ and the
-dropped entries are added to the diagonal. The coarsest grid has at most $5^2$ points. The Markovian baseline is the same
+has at most $7^2$ points. Here $\operatorname{filt}_\delta$ drops the off-diagonal entries with $|a_{ij}|<\delta|a_{ii}|$ and adds them to the
+diagonal. We use $\delta=0$ on the finest level, so that its coarse operator is $RAP_k$, and $\delta=10^{-3}$ below it. The coarsest grid has at most $5^2$ points. The Markovian baseline is the same
 cycle with $P^{(\ell)}=0$ for $\ell\geq1$.
