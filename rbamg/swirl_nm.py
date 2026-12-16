@@ -10,6 +10,7 @@ import os
 csr = sp.csr_matrix; OM = 0.8; MC = int(os.environ.get('SWMC', '3'))   # coarsest grid solved directly when m <= MC
 FREL = int(os.environ.get('SWFREL', '99'))   # option 4: levels l >= FREL relax F-points only (x_C fixed => h = 0, P' = swept W)
 NUD = int(os.environ.get('SWNUD', '0')); MD = int(os.environ.get('SWMD', '15'))   # option 3: nu = NUD on levels with m <= MD
+AHAT = int(os.environ.get('SWAHAT', '0'))   # 1: Algorithm 1 literally on history levels: R -> R Ahat A^-1 = R diag(w/d) (coarse op R Ahat P', residual R (bhat - Ahat y))
 OMF = float(os.environ.get('SWOMF', '1.0')); FPOST = int(os.environ.get('SWFPOST', '0')); FFILT = float(os.environ.get('SWFFILT', '0'))
 
 def swirl(m, eps=1e-2):
@@ -56,6 +57,7 @@ class Level:
             for j in range(nu): s.G.append(G); G = trunc(K @ G, tol) if j < nu - 1 else None
             Q = csr((np.ones(len(s.F)), (s.F, np.arange(len(s.F)))), shape=(n, len(s.F)))
             s.Q = Q; s.Pp = csr(P + Q @ sum(s.G))
+            if AHAT and not s.fr: s.R = csr(s.R @ sp.diags(s.w / s.d))
         Ac = csr(s.R @ s.A @ s.Pp)
         s.Ac = filt(Ac, float(var.split(':')[1])) if var.startswith('filt') else Ac
         if s.fr and FFILT > 0: s.Ac = filt(s.Ac, FFILT)      # safe: no history term on F-relaxed levels
@@ -92,6 +94,6 @@ if __name__ == '__main__':
         x = cycle(L, lu, 0, x, b); e.append(np.linalg.norm(x))
         if e[-1] < 1e-13 * e[0] or not e[-1] < 1e10 * e[0]: break
     fac = (e[-1] / e[min(5, len(e) - 2)]) ** (1 / (len(e) - 1 - min(5, len(e) - 2))) if len(e) > 2 else float('nan')
-    o = dict(mode=mode, nud=NUD, md=MD, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
+    o = dict(ahat=AHAT, mode=mode, nud=NUD, md=MD, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
              cycles=len(e) - 1, hist=[v / e[0] for v in e], setup=st, nnzAc_row=L[-1].Ac.nnz / L[-1].Ac.shape[0])
     print(json.dumps(o)); open(out, 'a').write(json.dumps(o) + '\n')
