@@ -1,0 +1,58 @@
+% Section 5: text descriptions of the algorithms in the appendix (alg_numerics.tex).
+% Labels: alg:nonmarkovian (Algorithm 1), alg:fig24, alg:fig5, alg:trunccol, alg:truncrow, alg:filt, alg:filtdiag, alg:delta.
+% Equation numbers are typed by hand; replace with \eqref.
+
+\paragraph{Relaxation-based cycle.}
+The method of Figures 2--4 is Algorithm~\ref{alg:nonmarkovian} with three changes; we list it in full as
+Algorithm~\ref{alg:fig24}. First, we relax with the F-relaxation $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$, where $L_{ff}$ is
+the line-block lower triangle of $A_{ff}$. This relaxation does not change the C values, so $\bar PT_{\mathcal F}=\bar P$.
+The history terms in lines 7--9 of Algorithm~\ref{alg:nonmarkovian} are then zero for every $\rho_f$ and $\rho_c$, and the
+relaxation memory vanishes exactly. All the memory that remains is in the prolongation. Second, we form the residual and the
+coarse operator with $A$ instead of $\widehat A$, as in a standard cycle. Third, we follow the coarse correction with the
+baseline's forward and backward iterations, and replace the coarse solve by a recursive call, which gives a V-cycle.
+
+\paragraph{Transfer operators.}
+With $T_{\mathcal F}$, lines 1--4 of Algorithm~\ref{alg:nonmarkovian} give
+\[
+  P_\eta = P - Q\sum_{\ell=1}^{\eta}\big(I-L_{ff}^{-1}A_{ff}\big)^{\ell-1}L_{ff}^{-1}Q^\top AP ,
+\]
+which is one step of the flow (4.2). We compute it as $P-QY$, where $Y$ is obtained from $\eta$ iterations on
+$A_{ff}Y=Q^\top AP$, each a forward and a backward line-block Gauss--Seidel sweep. As $\eta\to\infty$ this tends to the ideal
+prolongation (4.4). We use the same $P_\eta$ for interpolation and in the coarse operator, i.e.\ $\eta_f=\eta_c=\eta$, with
+$\eta=2$ for RS and RSd, $\eta=1$ for AIR and $\eta=4$ for aggregation. For aggregation we start from the tentative
+prolongation. When $A$ is not Hermitian we compute the restriction from the Neumann series of $\widetilde R$ in the same way,
+\[
+  R_\eta = R - RAQ\sum_{\ell=1}^{\eta}\big(I-A_{ff}L_{ff}^{-1}\big)^{\ell-1}L_{ff}^{-1}Q^\top ,
+\]
+with $A$ in place of $\widehat A$, by $\eta$ iterations on $Z^\top A_{ff}=RAQ$ (Algorithm~\ref{alg:fig24}, lines 9--12).
+Otherwise we take $R_\eta=P_\eta^\top$. We write $R'$ for the truncated $R_\eta$.
+
+\paragraph{Truncation.}
+After each of the $\eta$ iterations we truncate $P_\eta$ by Algorithm~\ref{alg:trunccol}. It drops, in each column, the
+entries below $\tau$ times the largest one and keeps the C rows. It then rescales the remaining F rows so that the
+near-kernel vector is interpolated as before the dropping; for the C/F methods this vector is $\mathbf 1$, for aggregation it
+is the coarse near-kernel vector. We use $\tau=0.02$ for RS and RSd and $\tau=0.05$ for AIR and aggregation. The restriction
+is truncated by the same algorithm with $\tau=0.01$ and without the rescaling. For AIR each row of $R'$ keeps at least as
+many entries as the \textsc{pyamg} $R$.
+
+\paragraph{Filtering.}
+The coarse operator is $A_c=\operatorname{filt}_\delta(R'AP_\eta)$, with $\operatorname{filt}_\delta$ given in
+Algorithm~\ref{alg:filt}. An entry $a_{ij}$ is dropped when it is smaller than $\delta$ times the largest off-diagonal entry
+of both row $i$ and row $j$. For a symmetric $A_c$ a dropped positive entry is added to the diagonal, and a dropped negative
+entry is moved onto a path $i\to k\to j$ through a common neighbour. Both keep $A_c\mathbf 1$ and do not make $A_c$ smaller in
+the Loewner order, so the coarse correction cannot overshoot. For a nonsymmetric $A_c$ the dropped entries of a row are
+spread over its strong entries, which keeps the row sums. The threshold is chosen for each hierarchy by
+Algorithm~\ref{alg:delta}: we try $\delta=0.005$, $0.001$ and $0$, estimate the convergence factor from $15$ cycles, and take
+the first hierarchy with an estimate of at most $0.3$, or otherwise the one with the least estimated work.
+
+\paragraph{Non-Markovian cycle.}
+The method of Figure~5 is Algorithm~\ref{alg:nonmarkovian} on the finest level, with all memory terms kept,
+$\eta_f=\eta_c=\rho_f=\rho_c=k$; we list it as Algorithm~\ref{alg:fig5}. Here the relaxation is weighted Jacobi, so
+$\bar PT\neq\bar P$ and the history terms are active. We truncate each memory term $P^{(\ell)}$ row-wise by
+Algorithm~\ref{alg:truncrow} with $\tau=0.05$, and use the same truncated terms in $P_k$, in the coarse operator and in the
+history. As in Algorithm~\ref{alg:fig24}, we use $A$ in place of $\widehat A$; since $\widehat A=\omega D^{-1}A$, this
+amounts to the restriction $R\,\omega^{-1}D$ instead of $R$, which has the same sparsity. Below the finest level we use
+F-relaxation, so the history terms vanish there and only $P_k$ carries memory. The coarse operators on these levels are
+filtered by Algorithm~\ref{alg:filtdiag}, which adds the entries below $\delta=10^{-3}$ times the diagonal to the diagonal;
+the coarse operator of the finest level is not filtered. The Markovian baseline is the same cycle without the memory terms,
+$\eta_f=\eta_c=\rho_f=\rho_c=0$.
