@@ -4,34 +4,30 @@
 \begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},rbstyle,width=6.4cm,height=5.0cm,
   ymode=log,xmin=0,xmax=30,ymin=1e-10,ymax=3,xlabel={flow step $\tau$},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
   every axis plot/.append style={line width=1.1pt,mark=none}]
-\nextgroupplot[title={(a) prolongation $P(\tau)$},ylabel={$\sin\angle$ to slow subspace},legend to name=flowfiglegend,legend columns=5,
+\nextgroupplot[title={(a) prolongation $P(\tau)$},ylabel={$\sin\angle$ to slow subspace},legend to name=flowfiglegend,legend columns=4,
   legend style={/tikz/every even column/.append style={column sep=6pt}}]
   \addplot[cBlue] table[x=t,y=P4]{Plot data/extra files/flowfig2_rsrecirc.dat}; \addlegendentry{RS, recirc.\ $10^{-4}$}
   \addplot[cOrange] table[x=t,y=P4]{Plot data/extra files/flowfig2_rsheat.dat}; \addlegendentry{RS, heat flux $10^{-6}$}
-  \addplot[cAqua] table[x=t,y=P4]{Plot data/extra files/flowfig2_airaniso.dat}; \addlegendentry{AIR, aniso.\ $10^{-2}$}
   \addplot[cMagenta] table[x=t,y=P4]{Plot data/extra files/flowfig2_sachk.dat}; \addlegendentry{SA, checker $10^{6}$}
   \addplot[cViolet] table[x=t,y=P4]{Plot data/extra files/flowfig2_pwaniso.dat}; \addlegendentry{PW, aniso.\ $10^{-2}$}
   \addplot[cBlue,dashed,forget plot] table[x=t,y=P8]{Plot data/extra files/flowfig2_rsrecirc.dat};
   \addplot[cOrange,dashed,forget plot] table[x=t,y=P8]{Plot data/extra files/flowfig2_rsheat.dat};
-  \addplot[cAqua,dashed,forget plot] table[x=t,y=P8]{Plot data/extra files/flowfig2_airaniso.dat};
   \addplot[cMagenta,dashed,forget plot] table[x=t,y=P8]{Plot data/extra files/flowfig2_sachk.dat};
   \addplot[cViolet,dashed,forget plot] table[x=t,y=P8]{Plot data/extra files/flowfig2_pwaniso.dat};
 \nextgroupplot[title={(b) restriction $R(\tau)$}]
   \addplot[cBlue] table[x=t,y=R4]{Plot data/extra files/flowfig2_rsrecirc.dat};
   \addplot[cOrange] table[x=t,y=R4]{Plot data/extra files/flowfig2_rsheat.dat};
-  \addplot[cAqua] table[x=t,y=R4]{Plot data/extra files/flowfig2_airaniso.dat};
   \addplot[cMagenta] table[x=t,y=R4]{Plot data/extra files/flowfig2_sachk.dat};
   \addplot[cViolet] table[x=t,y=R4]{Plot data/extra files/flowfig2_pwaniso.dat};
   \addplot[cBlue,dashed] table[x=t,y=R8]{Plot data/extra files/flowfig2_rsrecirc.dat};
   \addplot[cOrange,dashed] table[x=t,y=R8]{Plot data/extra files/flowfig2_rsheat.dat};
-  \addplot[cAqua,dashed] table[x=t,y=R8]{Plot data/extra files/flowfig2_airaniso.dat};
   \addplot[cMagenta,dashed] table[x=t,y=R8]{Plot data/extra files/flowfig2_sachk.dat};
   \addplot[cViolet,dashed] table[x=t,y=R8]{Plot data/extra files/flowfig2_pwaniso.dat};
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{flowfiglegend}
 \end{tabular}}
-\caption{Flow (4.2) of $P$ and of $R$, the latter by the Neumann series of $\widetilde R$, with $\eta=\infty$ on the problems of
+\caption{Flow (4.2) of $P$ and of $R$, the latter by the Neumann series of $\widetilde R$, with $\eta=\infty$ on four of the problems of
 Figure~2, $n=16^2$, relaxation $T$ one forward line-block Gauss--Seidel iteration, started from the \textsc{pyamg} $P$ and
 $R$ (tentative prolongation for SA and PW). Sine of the angle by which $\operatorname{span}P(\tau)$ (a), and the row space
 of $R(\tau)$ (b), miss the right (left) eigenvectors of $\widehat A$ with the $n_c/4$ (solid) and $n_c/8$ (dashed) smallest
