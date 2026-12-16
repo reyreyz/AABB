@@ -22,9 +22,9 @@ prolongation (4.4). We use the same $P_\eta$ for interpolation and in the coarse
 $\eta=2$ for RS and RSd, $\eta=1$ for AIR and $\eta=4$ for aggregation. For aggregation we start from the tentative
 prolongation. When $A$ is not Hermitian we compute the restriction from the Neumann series of $\widetilde R$ in the same way,
 \[
-  R_\eta = R - RAQ\sum_{\ell=1}^{\eta}\big(I-A_{ff}L_{ff}^{-1}\big)^{\ell-1}L_{ff}^{-1}Q^\top ,
+  R_\eta = R - RAQ\sum_{\ell=1}^{\eta}\big(I-L_{ff}^{-1}A_{ff}\big)^{\ell-1}L_{ff}^{-1}Q^\top ,
 \]
-with $A$ in place of $\widehat A$, by $\eta$ iterations on $Z^\top A_{ff}=RAQ$ (Algorithm~\ref{alg:fig24}, lines 9--12).
+with $A$ in place of $\widehat A$, by $\eta$ iterations on $ZA_{ff}=RAQ$ (Algorithm~\ref{alg:fig24}, lines 9--12).
 Otherwise we take $R_\eta=P_\eta^\top$. We write $R'$ for the truncated $R_\eta$.
 
 \paragraph{Truncation.}
