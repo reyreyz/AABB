@@ -1,0 +1,33 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.45cm},rbstyle,width=4.8cm,height=4.4cm,
+  tick label style={font=\small},label style={font=\normalsize},title style={font=\normalsize},legend style={font=\normalsize},
+  xlabel={flow step $\tau$}]
+\nextgroupplot[ymode=log,ymin=1e-9,ymax=3,xmin=0,xmax=400,ylabel={$\sin\angle$ to the optimal subspace},title={(a) lognormal, subspaces},
+  ytick={1e-8,1e-6,1e-4,1e-2,1},legend to name=flowleg4,legend columns=4,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue,mark=none] table[x=t,y=sinP]{Plot data/extra files/flow_lognormal.dat}; \addlegendentry{$P(\tau)$}
+  \addplot[cOrange,dashed,mark=none] table[x=t,y=sinR]{Plot data/extra files/flow_lognormal.dat}; \addlegendentry{$R(\tau)^{H}$}
+  \addplot[cInk,densely dotted,mark=none] table[x=t,y=pred]{Plot data/extra files/flow_lognormal.dat}; \addlegendentry{$(|\mu_{n_c}|/|\mu_{n_c+1}|)^{\tau}$}
+  \addlegendimage{cGreen,mark=none} \addlegendentry{two-grid factor}
+\nextgroupplot[ymin=0.3,ymax=1,xmin=0,xmax=400,ylabel={two-grid factor},title={(b) lognormal, two-grid}]
+  \addplot[cGreen,mark=none] table[x=t,y=rhoTG]{Plot data/extra files/flow_lognormal.dat};
+  \addplot[cInk,densely dotted,domain=0:400,samples=2] {0.32829};
+\nextgroupplot[ymode=log,ymin=1e-9,ymax=3,xmin=0,xmax=300,title={(c) recirculating, subspaces},ytick={1e-8,1e-6,1e-4,1e-2,1}]
+  \addplot[cBlue,mark=none] table[x=t,y=sinP]{Plot data/extra files/flow_recirc.dat};
+  \addplot[cOrange,dashed,mark=none] table[x=t,y=sinR]{Plot data/extra files/flow_recirc.dat};
+  \addplot[cInk,densely dotted,mark=none] table[x=t,y=pred]{Plot data/extra files/flow_recirc.dat};
+\nextgroupplot[ymin=0.3,ymax=1,xmin=0,xmax=300,title={(d) recirculating, two-grid}]
+  \addplot[cGreen,mark=none] table[x=t,y=rhoTG]{Plot data/extra files/flow_recirc.dat};
+  \addplot[cInk,densely dotted,domain=0:300,samples=2] {0.42310};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{flowleg4}
+\end{tabular}}
+\caption{Flow (4.2) of the transfer operators from injection, $\eta=\infty$, $\bar P(\tau)=\bar P(0)$, $Q(\tau)=Q(0)$, full coarsening,
+$n=15^2$, $k=3$ Jacobi sweeps ($\omega=0.5$). The flow of $R$ is the same iteration with $T^{H}$. (a), (c) Sine of the largest principal angle
+between $\operatorname{col}P(\tau)$ (solid) and $\operatorname{col}R(\tau)^{H}$ (dashed) and the right and left invariant subspaces of $\widehat A$
+for its $n_c$ eigenvalues of smallest modulus; the dotted line is the predicted rate. (b), (d) Factor of the Markovian two-grid cycle with
+$P(\tau)$ and $R(\tau)$; the dotted line is its value at the fixed point. (a), (b) Diffusion with a lognormal coefficient: the fixed point is
+the optimal pair, factor $|\lambda_{n_c+1}|^k=0.328$. (c), (d) Recirculating flow, $\varepsilon=3\cdot10^{-2}$.}\label{fig:flow4}
+\end{figure}
