@@ -1,0 +1,89 @@
+% Results paragraphs for Section 5 and an appendix with the implementation details.
+% Numbers are from latex/data_pair (cycle T_b T_f C T'_f^2) and swirl_scaling.dat.
+% Equation, figure and appendix references are typed by hand; replace with \eqref / \ref.
+
+%==================================================================== results
+\paragraph{Two-level results (Figure~2).}
+The five problems in Figure~2 are ones on which the baseline two-level method stalls: its convergence factor is close to or above one, or grows with
+$n$, and the number of cycles reaches the cap of $1000$ for the checkerboard and the recirculating flow. The relaxation-based
+two-level method uses the same relaxation and the same coarse grid. Its factor is between $8\cdot10^{-4}$ and $0.05$ for
+RS on the recirculating flow, the heat flux and AIR on the anisotropic problem, and the number of cycles stays between $3$
+and $6$ for $n=32^2,\dots,128^2$. For pairwise aggregation on the anisotropic problem the factor is $0.14$ to $0.18$.
+Smoothed aggregation on the checkerboard with contrast $10^6$ is the one case where the factor still grows with $n$, from
+$0.25$ to $0.60$, against $0.9997$ for the baseline.
+
+\paragraph{Multilevel results (Figure~3).}
+In the V-cycle the number of cycles to reduce the residual by $10^{-8}$ stays between $5$ and $21$ for all ten problems
+and $n=32^2,\dots,256^2$. The baseline with the same relaxation needs between $6$ and $200$ cycles and reaches the cap of
+$200$ at $n=256^2$ on every problem except RS on the Poisson problem. The operator complexity of our hierarchies is between
+$1.2$ and $3.2$, except for RS on the anisotropic problem, where it grows to $6.0$. It is higher than the baseline's, which
+is between $1.1$ and $4.1$, because the sparsified $P'$ has more entries per column. The solve work to $10^{-8}$ is between
+$52$ and $225$ work units at $n=256^2$. For the Poisson problem with RS the baseline is cheaper, $51$ against $59$ work
+units, since the baseline does not stall there and our transfers cost more per cycle.
+
+\paragraph{Error histories (Figure~4).}
+At $n=256^2$ our V-cycle reduces the relative error to $10^{-8}$ in $129$ to $225$ work units on all six problems. Within
+$1000$ work units the baseline does not reach $10^{-8}$ on any of them. Its error stays between $10^{-6}$ and $10^{-3}$, and
+it diverges for AIR on the checkerboard.
+
+\paragraph{Non-Markovian cycle (Figure~5).}
+The Markovian baseline diverges for every $n$, with a factor per cycle between $2$ and $85$. Adding the memory terms of
+Algorithm~1 on the finest level, and nothing else, gives a convergent cycle with a factor between $0.15$ and $0.22$ for
+$n=31^2,\dots,255^2$. The cost is between $43$ and $50$ work units per digit and does not grow with $n$. The operator
+complexity grows from $2.8$ to $3.9$.
+
+%==================================================================== appendix
+\section{Implementation details}\label{app:impl}
+
+\paragraph{Complements.}
+For the C/F methods (RS, RSd, AIR), $C$ is the \textsc{pyamg} splitting, $Q$ is the identity on the F points and
+$\bar P$ is the injection onto the C points. With the \textsc{pyamg} prolongation $P=\begin{bmatrix}W\\ I\end{bmatrix}$ we
+take $\bar Q = \begin{bmatrix}I & -W\end{bmatrix}$, so that (2.3) holds. For aggregation, $\bar P$ and $Q$ are built from the
+aggregates and the near-kernel vector of $A$, such that (2.3) holds.
+
+\paragraph{Transfer operators.}
+We compute $P'=P_\eta$ of Section~5 as $P-QY_\eta$, where $Y_\eta$ results from $\eta$ iterations of
+$Y\leftarrow Y+N\big(Q^\top AP - A_{ff}Y\big)$ from $Y=0$. Here $N$ is one forward and one backward line-block Gauss--Seidel
+sweep on $A_{ff}=Q^\top AQ$, with the lines of $T'$. Each block of about $48$ neighbouring columns is computed on a local subdomain of the
+graph of $A$, which is enlarged until the entries on its boundary are below $0.1$ times the dropping threshold, so the cost
+is $O(n)$. We use $\eta=2$ for RS and RSd, $\eta=1$ for AIR and $\eta=4$ for
+aggregation. After each iteration we drop, in each column of $P'$, the entries below $0.02$ times the largest one ($0.05$ for
+AIR and aggregation). The C rows are not dropped. We then rescale the F rows so that $P'\mathbf 1$ ($P'B_c$ for
+aggregation, with $B_c$ the coarse near-kernel vector) equals its value before the dropping. For a non-Hermitian $A$ we
+compute $R'^\top$ in the same way from $R^\top$ with $A^\top$ in place of $A$, with a dropping threshold of $0.01$ and no
+rescaling. For AIR each row of $R'$ keeps at least as many entries as the \textsc{pyamg} $R$, namely its largest ones.
+
+\paragraph{Coarse operator and filtering.}
+The coarse operator is $A_\sigma = R'AP'$. We filter it by dropping $a_{ij}$ when
+$|a_{ij}|<\delta\min(m_i,m_j)$, with $m_i=\max_{k\neq i}|a_{ik}|$. For a symmetric $A_\sigma$ a dropped positive entry is
+added to $a_{ii}$ and $a_{jj}$. A dropped negative entry is moved onto the path $i\to k\to j$ through a kept common
+neighbour $k$. This keeps $A_\sigma\mathbf 1$ and gives a filtered operator that is not smaller than $A_\sigma$ in the
+Loewner order, so the coarse correction cannot overshoot. For a nonsymmetric $A_\sigma$ the dropped entries of each row
+are distributed over its kept strong entries, proportionally to their size, which keeps the row sums. The threshold
+$\delta$ is chosen per hierarchy. We build the hierarchy with $\delta=0.005$, then $0.001$, then $0$, and estimate its
+factor from $15$ cycles. We take the first hierarchy whose estimate is at most $0.3$. If none is, we take the one with
+the smallest estimated work to $10^{-8}$, i.e.\ work per cycle times $\log 10^{-8}/\log\rho$. The finest level is built
+only once.
+
+\paragraph{Cycles.}
+The relaxation-based cycle is $T_bT_f\,C\,T'^2_f$ on every level except the coarsest, where we solve directly. The baseline
+is $T_bT_f\,C\,T_f^2$ on the \textsc{pyamg} hierarchy, with the same line-block Gauss--Seidel relaxation $T$. For AIR we use
+$C\,T'_f$ and compare with the \textsc{pyamg} default cycle. The coarsest grid has at most $50$ points.
+
+\paragraph{Work units.}
+One work unit is as many multiply--adds as $A$ has nonzeros. The work of a cycle is the sum, over all levels, of
+$\mathrm{nnz}(A_\ell)+\mathrm{nnz}(P_\ell)+\mathrm{nnz}(R_\ell)$ for the residual and the transfers, plus the cost of the
+relaxation sweeps, plus $\mathrm{nnz}$ of the coarsest operator. A line-block Gauss--Seidel sweep is counted in place: its
+off-block entries plus the triangular solves with the LU factors of the diagonal blocks. The setup is not included.
+
+\paragraph{Measurements.}
+The convergence factor is the geometric mean of the error reductions over the last half of $120$ power iterations of the
+cycle with $b=0$, from a random start. The number of cycles is counted from $x=0$ with a random right-hand side until the
+residual is reduced by $10^{-8}$, with a cap of $1000$ cycles on two levels and $200$ in the V-cycle. In Figure~4 the right
+-hand side is $b=Ax^*$ with a random $x^*$ and we plot $\|x^*-x^{(k)}\|_2/\|x^*\|_2$.
+
+\paragraph{Figure~5.}
+The memory terms $(\bar QTQ)^{\ell-1}\bar QTP$ are truncated row-wise, dropping the entries below $0.05$ times the largest one in the
+row, without rescaling. On levels whose grid has at most $7^2$ points we use $\nu=8$ sweeps. The coarse operators built on
+the F-relaxed levels are filtered with $\delta=10^{-3}$ and the dropped entries are added to the diagonal. The coarse
+operator $RAP_\eta$ of the finest level is not filtered. The coarsest grid has at most $5^2$ points and is solved directly.
