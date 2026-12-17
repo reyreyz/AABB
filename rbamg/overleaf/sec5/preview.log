@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  17 DEC 2026 05:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  17 DEC 2026 05:23
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -790,7 +790,50 @@ PGFPlots: reading {"Plot data/extra files/flowgap_eta1.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_eta2.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_eta4.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_etainf.dat"}
-) [6] (./fig_scaling.tex
+) (./fig_tg.tex
+Package pgfplots info on input line 6: Using 'lua backend=false' for axis: xmod
+e=log unsupported (yet).
+Package pgfplots info on input line 6: Using 'lua backend=false' for axis: ymod
+e=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+Package pgfplots info on input line 15: Using 'lua backend=false' for axis: xmo
+de=log unsupported (yet).
+Package pgfplots info on input line 15: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+Package pgfplots info on input line 20: Using 'lua backend=false' for axis: xmo
+de=log unsupported (yet).
+Package pgfplots info on input line 20: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_rsheat.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_sachk.dat"}
+PGFPlots: reading {"Plot data/extra files/tg2_pwaniso.dat"}
+ [6]) (./fig_scaling.tex
 Package pgfplots info on input line 48: Using 'lua backend=false' for axis: xmo
 de=log unsupported (yet).
 Package pgfplots info on input line 48: Using 'lua backend=false' for axis: ymo
@@ -837,7 +880,8 @@ PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
 PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
 PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
 PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
-) (./fig_hist_fpost1.tex
+)
+(./fig_hist_fpost1.tex
 Package pgfplots info on input line 29: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {"Plot data/extra files/histS_rsrecirc.dat"}
@@ -870,17 +914,17 @@ Package pgfplots info on input line 29: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {"Plot data/extra files/histS_pwrecirc.dat"}
 PGFPlots: reading {"Plot data/extra files/histS_pwrecirc.dat"}
-) [7] (./sec5_algorithms_clean.tex) [8] [9] [10] (./preview.aux)
+[7]) [8] (./sec5_algorithms_clean.tex) [9] [10] [11] (./preview.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 25740 strings out of 476106
- 657312 string characters out of 5793932
- 2020975 words of memory out of 5000000
- 47293 multiletter control sequences out of 15000+600000
+ 25776 strings out of 476106
+ 657997 string characters out of 5793932
+ 2038975 words of memory out of 5000000
+ 47316 multiletter control sequences out of 15000+600000
  566575 words of font info for 68 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  99i,25n,101p,9966b,2455s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -906,10 +950,10 @@ ublic/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
 msfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
 /cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbo
 ls/msam10.pfb>
-Output written on preview.pdf (10 pages, 365405 bytes).
+Output written on preview.pdf (11 pages, 375024 bytes).
 PDF statistics:
- 155 PDF objects out of 1000 (max. 8388607)
- 96 compressed objects within 1 object stream
+ 158 PDF objects out of 1000 (max. 8388607)
+ 98 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  13 words of extra memory for PDF output out of 10000 (max. 10000000)
 

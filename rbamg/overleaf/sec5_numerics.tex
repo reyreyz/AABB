@@ -65,7 +65,7 @@ levels               & two, exact solve & -- (setup only) & two, exact solve & V
 lines 1--4 with      & $T$ & $T$, iterated in $\tau$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T$ (finest), $T_{\mathcal F}$ (below)\\
 $\eta_f=\eta_c$      & $0,\dots,k$ & $0,1,2,4,\infty$ & 2 RS, 1 AIR, 4 agg. & as Fig.~\ref{fig:rb:tg} & as Fig.~\ref{fig:rb:tg} & $k=3$\\
 $\rho_f=\rho_c$      & $0,\dots,k$ & -- & any ($\bar PT_{\mathcal F}=\bar P$) & any & any & $k=3$ (finest)\\
-relaxation in cycle  & $T^k$ & -- & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
+relaxation in cycle  & $T^k$ & -- & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
 restriction          & $R_\eta$ \eqref{eq:num:Reta} & flow \eqref{eq:num:Rflow} & $R'$ & $R'$ & $R'$ & $R=P^\top$\\
 residual, coarse op. & $\widehat A$ & $\widehat A$ & $A$ & $A$ & $A$ & $A$\\
 dropping             & none & none & column, rescaled & column, rescaled & column, rescaled & row\\
@@ -260,27 +260,26 @@ These methods deviate from Algorithm~\ref{alg:nonmarkovian} in four places.
 \item The restriction is $R'$, which carries the same memory as $P_\eta$, instead of the fixed $R$ (see
   Subsection~\ref{sec:num:propagator}).
 \item The operators are sparsified as in Subsection~\ref{sec:num:sparse}, including the rescaling and lumping.
-\item A postsmoothing, $T_bT_f$ in Figure~\ref{fig:rb:tg} and $T_f$ in Figures~\ref{fig:rb:scaling} and~\ref{fig:hist:fpost1}, follows line~11, which Algorithm~\ref{alg:nonmarkovian} does not contain.
+\item A postsmoothing $T_f$ follows line~11, which Algorithm~\ref{alg:nonmarkovian} does not contain.
 \end{enumerate}
 In terms of the truncation parameters, the methods are Markovian in the relaxation, (3.7) holds exactly for $\rho$, and
 truncated non-Markovian in the interpolation, i.e., the generalized Markovian methods (3.14)--(3.15).
 
 \paragraph{Two-level methods.}
 Figure~\ref{fig:rb:tg} applies this method on two levels with an exact coarse solve, on five problems for which the
-\textsc{pyamg} two-level method stalls. Here no filtering is applied. Both methods use the postsmoothing $T_bT_f$, one forward
-and one backward line-block iteration; the baseline uses two forward iterations $T_f^2$ before the coarse correction. For
-AIR the relaxation-based method uses one F-relaxation sweep and no postsmoothing, and the baseline is the \textsc{pyamg}
-default cycle. At
-$n=128^2$ the convergence factor of the baseline is $0.992$ (RS, recirculating flow), $0.657$ (RS, heat flux), $0.735$ (AIR,
-anisotropic), $0.9998$ (SA, checkerboard) and $0.941$ (PW, anisotropic), against $0.064$, $0.253$, $0.014$, $0.641$ and
-$0.247$ for the relaxation-based method. The factors of the relaxation-based method grow only mildly with $n$, and it needs
-$5$--$49$ cycles where the baseline needs $31$ to more than $1000$.
+\textsc{pyamg} two-level method stalls. Here no filtering is applied. To compare the transfer and coarse operators alone,
+both methods use the same relaxation: two F-relaxation sweeps $T_{\mathcal F}$ before the coarse correction and one forward
+iteration $T_f$ after it, for AIR as well. This is Algorithm~\ref{alg:fig24} with only $T_f$ in its last relaxation step,
+and the baseline differs from it only in the \textsc{pyamg} $P$, $R$ and $RAP$. At $n=128^2$ the convergence factor of the
+baseline is $0.977$ (RS, recirculating flow), $0.659$ (RS, heat flux), $0.739$ (AIR, anisotropic), $0.9997$ (SA,
+checkerboard) and $0.955$ (PW, anisotropic), against $0.0036$, $0.073$, $0.014$, $0.60$ and $0.18$ for the relaxation-based
+method. The relaxation-based method needs $4$--$10$ cycles, and $42$ on the checkerboard problem. The baseline needs $33$
+cycles on the heat-flux problem, $45$ and $372$ on the anisotropic problems, and does not reach $10^{-8}$ within $1000$
+cycles on the other two.
 
 \paragraph{V-cycles.}
 Figure~\ref{fig:rb:scaling} replaces the coarse solve by a recursive call and applies the same construction on every
-level, which gives a V-cycle. To compare the transfer and coarse operators alone, both V-cycles use the same relaxation:
-two F-relaxation sweeps $T_{\mathcal F}$ before the coarse correction and one forward iteration $T_f$ after it, for AIR as
-well. This is Algorithm~\ref{alg:fig24} with only $T_f$ in its last relaxation step. The baseline is the Markovian V-cycle
+level, which gives a V-cycle. Both V-cycles use the relaxation of Figure~\ref{fig:rb:tg}. The baseline is the Markovian V-cycle
 with the \textsc{pyamg} $P$, $R$ and $RAP$, so it differs from the relaxation-based cycle only in $P_\eta$, $R'$ and
 $\operatorname{filt}_\delta(R'AP_\eta)$. Each coarse operator is filtered before the next level is built, and the threshold
 $\delta$ is chosen for each hierarchy by Algorithm~\ref{alg:delta}.

@@ -26,14 +26,14 @@ $|\lambda_9|^3$.}\label{fig:flow:gap}
 
 % fig:rb:tg  (Fig. 2, figs/fig_tg.tex)
 \caption{Two-level methods with an exact coarse solve on five problems for which the \textsc{pyamg} two-level method stalls:
-relaxation-based method (solid) against the \textsc{pyamg} method with the same $T$ (dashed). The relaxation-based method
-is Algorithm~\ref{alg:fig24} on two levels, i.e., Algorithm~\ref{alg:nonmarkovian} with F-relaxation, so that only the
-interpolation memory $P_\eta$ remains ($\eta=2$ RS, $1$ AIR, $4$ aggregation), the restriction $R'$, the coarse operator
-$R'AP_\eta$ in $A$ (not filtered), the transfers sparsified column by column, and the cycle $T_bT_f\,C\,T_{\mathcal F}^2$.
-The baseline is the Markovian cycle $T_bT_f\,C\,T_f^2$ with the \textsc{pyamg} $P$, $R$ and $RAP$ (for AIR the
-\textsc{pyamg} default and $C\,T_{\mathcal F}$ for ours). (a) Asymptotic convergence factor by power iteration. (b) Cycles
-to reduce the residual by $10^{-8}$ from a zero initial guess (random exact solution); runs capped at 1000 cycles. (c) Work
-units to $10^{-8}$; non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+relaxation-based method (solid) against the \textsc{pyamg} method (dashed). Both use the same relaxation,
+$T_f\,C\,T_{\mathcal F}^2$: two F-relaxation sweeps $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$ before the coarse correction and
+one forward line-block Gauss--Seidel iteration $T_f$ after it. The relaxation-based method is Algorithm~\ref{alg:fig24} on two
+levels, i.e., Algorithm~\ref{alg:nonmarkovian} with F-relaxation, so that only the interpolation memory $P_\eta$ remains
+($\eta=2$ RS, $1$ AIR, $4$ aggregation), with the restriction $R'$, the transfers sparsified column by column, and the coarse
+operator $R'AP_\eta$ in $A$, not filtered. The baseline uses the \textsc{pyamg} $P$, $R$ and $RAP$. (a) Asymptotic convergence
+factor by power iteration. (b) Cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact solution);
+runs capped at 1000 cycles. (c) Work units to $10^{-8}$; non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 
 % fig:rb:scaling  (Fig. 3)
 \caption{V-cycles for $n=32^2,\dots,256^2$: relaxation-based method (solid) against the \textsc{pyamg} V-cycle (dashed).
