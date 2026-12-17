@@ -43,9 +43,7 @@ after it. The relaxation-based cycle is Algorithm~\ref{alg:fig24} on every level
 column, and the coarse operators $\operatorname{filt}_\delta(R'AP_\eta)$ of Algorithm~\ref{alg:filt} with $\delta$ chosen for
 each hierarchy by Algorithm~\ref{alg:delta}. The baseline uses the \textsc{pyamg} $P$, $R$ and $RAP$. (a) Cycles to reduce the
 residual by $10^{-8}$ from a zero initial guess (random exact solution); runs that do not reach $10^{-8}$ within $200$ cycles,
-or diverge (AIR checkerboard), are drawn at $200$. (b) Operator complexity. (c) Work units to $10^{-8}$, i.e., cycles times
-the work per cycle relative to the nonzeros of $A$, without the setup; runs drawn at $200$ cycles show the work of $200$
-cycles.}\label{fig:rb:scaling}
+or diverge (AIR checkerboard), are drawn at $200$. (b) Operator complexity.}\label{fig:rb:scaling}
 
 % fig:hist:fpost1  (Fig. 4, figs/fig_hist_fpost1.tex)
 \caption{Relative error against work units for $n=256^2$ on six problems for which the \textsc{pyamg} V-cycle stalls. Both

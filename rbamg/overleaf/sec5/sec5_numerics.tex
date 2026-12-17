@@ -284,14 +284,12 @@ with the \textsc{pyamg} $P$, $R$ and $RAP$, so it differs from the relaxation-ba
 $\operatorname{filt}_\delta(R'AP_\eta)$. Each coarse operator is filtered before the next level is built, and the threshold
 $\delta$ is chosen for each hierarchy by Algorithm~\ref{alg:delta}.
 
-At $n=256^2$ the relaxation-based V-cycle needs $6$, $8$, $12$, $7$, $10$ and $23$ cycles and $57$, $66$, $136$, $108$, $205$
-and $137$ WU on the six problems of Figure~\ref{fig:rb:scaling}, in the order of the legend. Except for the SA anisotropic
-problem, the number of cycles is at most $12$ for all $n$. The baseline is competitive only on the RS Poisson problem ($9$
-cycles, $50$ WU). It diverges on the AIR checkerboard problem and does not reach $10^{-8}$ within $200$ cycles on the RS recirculating
-flow for any $n$, on the PW Poisson and SA anisotropic problems for $n\geq128^2$, and on the AIR anisotropic problem at
-$n=256^2$. The operator complexity of the relaxation-based hierarchy stays between $1.2$ and $3.9$, except for
-the AIR anisotropic problem at $256^2$, where Algorithm~\ref{alg:delta} rejects the filtered hierarchies and keeps $\delta=0$,
-and the complexity rises to $5.7$.
+At $n=256^2$ the relaxation-based V-cycle needs $6$, $8$, $12$, $7$ and $23$ cycles on the five problems of
+Figure~\ref{fig:rb:scaling}, in the order of the legend, which amounts to $57$, $66$, $136$, $108$ and $137$ WU. Except for the
+SA anisotropic problem, the number of cycles is at most $12$ for all $n$. The baseline is competitive only on the RS Poisson
+problem ($9$ cycles, $50$ WU). It diverges on the AIR checkerboard problem and does not reach $10^{-8}$ within $200$ cycles on
+the RS recirculating flow for any $n$, and on the PW Poisson and SA anisotropic problems for $n\geq128^2$. The operator
+complexity of the relaxation-based hierarchy stays between $1.2$ and $3.8$, against $1.1$ to $2.6$ for the baseline.
 
 The postsmoothing has little effect. With the forward and backward iterations $T_bT_f$ in place of $T_f$ each problem needs at
 most two cycles less, and since each cycle is one iteration more expensive, the work to $10^{-8}$ is smaller with $T_f$ alone
