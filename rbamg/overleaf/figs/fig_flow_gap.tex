@@ -22,18 +22,13 @@
   \addplot[cGreen] table[x=t,y=raq]{Plot data/extra files/flowgap_eta2.dat};
   \addplot[cViolet] table[x=t,y=raq]{Plot data/extra files/flowgap_eta4.dat};
   \addplot[cInk] table[x=t,y=raq]{Plot data/extra files/flowgap_etainf.dat};
-\nextgroupplot[title={(d) $\|(\bar Q(\tau)TQ)^k\|$, $\|(\bar QTQ(\tau))^k\|$},ymin=0.2,ymax=0.35,ytick={0.2,0.25,0.3,0.35},
+\nextgroupplot[title={(d) $\|(\bar Q(\tau)TQ)^k\|$},ymin=0.225,ymax=0.335,ytick={0.25,0.3},
   yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
   \addplot[cBlue] table[x=t,y=crP]{Plot data/extra files/flowgap_eta0.dat};
   \addplot[cOrange] table[x=t,y=crP]{Plot data/extra files/flowgap_eta1.dat};
   \addplot[cGreen] table[x=t,y=crP]{Plot data/extra files/flowgap_eta2.dat};
   \addplot[cViolet] table[x=t,y=crP]{Plot data/extra files/flowgap_eta4.dat};
   \addplot[cInk] table[x=t,y=crP]{Plot data/extra files/flowgap_etainf.dat};
-  \addplot[cBlue,densely dashed] table[x=t,y=crR]{Plot data/extra files/flowgap_eta0.dat};
-  \addplot[cOrange,densely dashed] table[x=t,y=crR]{Plot data/extra files/flowgap_eta1.dat};
-  \addplot[cGreen,densely dashed] table[x=t,y=crR]{Plot data/extra files/flowgap_eta2.dat};
-  \addplot[cViolet,densely dashed] table[x=t,y=crR]{Plot data/extra files/flowgap_eta4.dat};
-  \addplot[cInk,densely dashed] table[x=t,y=crR]{Plot data/extra files/flowgap_etainf.dat};
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{flowgaplegend}
@@ -43,7 +38,8 @@ $n=16^2$, exact arithmetic without sparsification, truncation of entries or lump
 line-block Gauss--Seidel iteration with the $F$ points first. The coarse dimension $n_c=8$ sits at the largest spectral gap of
 $T$ in $[n/32,n/4]$, $|\lambda_{9}|/|\lambda_{8}|=0.916$, and $\mathcal V_c$, $\mathcal W_c$ are the right and left
 invariant subspaces of the $n_c$ eigenvalues of largest modulus. We start from $P(0)=E_C$, $R(0)=E_C^T$ and apply the flows
-of $P$ and of $R$ with the series truncated at $\eta$; $\eta=\infty$ is the limit. (a), (b) Sine of the largest principal
-angle. (c) Relative norm of $R\widehat AQ$. (d) Norm of the $k$-th power of the compatible relaxation propagator, $k=4$, for
-the flow of $P$ (solid) and of $R$ (dashed).}\label{fig:flow:gap}
+of $P$ and of $R$ with the series truncated at $\eta$; $\eta=\infty$ is the limit. (a), (b) Sine of the angle between two subspaces $\mathcal X,\mathcal Y$ of equal dimension,
+$\sin\angle(\mathcal X,\mathcal Y)=\|(I-\Pi_{\mathcal X})\Pi_{\mathcal Y}\|_2$, where $\Pi$ denotes the orthogonal projector;
+this is the sine of the largest principal angle, and it vanishes if and only if $\mathcal X=\mathcal Y$. (c) Relative norm of $R\widehat AQ$. (d) Norm of the $k$-th power of the compatible relaxation propagator, $k=4$, along
+the flow of $P$.}\label{fig:flow:gap}
 \end{figure}
