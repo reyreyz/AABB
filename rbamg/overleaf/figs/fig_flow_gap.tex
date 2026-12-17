@@ -16,19 +16,19 @@
   \addplot[cGreen] table[x=t,y=sR]{Plot data/extra files/flowgap_eta2.dat};
   \addplot[cViolet] table[x=t,y=sR]{Plot data/extra files/flowgap_eta4.dat};
   \addplot[cInk] table[x=t,y=sR]{Plot data/extra files/flowgap_etainf.dat};
-\nextgroupplot[title={(c) $\|R(\tau)\widehat AQ(\tau)\|/\|R(\tau)\widehat A\|$},ymode=log,ymin=1e-7,ymax=2,ytick={1e-6,1e-4,1e-2,1}]
-  \addplot[cBlue] table[x=t,y=raq]{Plot data/extra files/flowgap_eta0.dat};
-  \addplot[cOrange] table[x=t,y=raq]{Plot data/extra files/flowgap_eta1.dat};
-  \addplot[cGreen] table[x=t,y=raq]{Plot data/extra files/flowgap_eta2.dat};
-  \addplot[cViolet] table[x=t,y=raq]{Plot data/extra files/flowgap_eta4.dat};
-  \addplot[cInk] table[x=t,y=raq]{Plot data/extra files/flowgap_etainf.dat};
-\nextgroupplot[title={(d) $\|(\bar Q(\tau)TQ)^{16}\|$},ymode=log,ymin=8e-4,ymax=5e-3,ytick={1e-3,2e-3,4e-3},yticklabels={$10^{-3}$,$2\cdot10^{-3}$,$4\cdot10^{-3}$},
+\nextgroupplot[title={(c) $\|R(\tau)\widehat AQ(\tau)\|$},ymode=log,ymin=1e-7,ymax=2,ytick={1e-6,1e-4,1e-2,1}]
+  \addplot[cBlue] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta0.dat};
+  \addplot[cOrange] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta1.dat};
+  \addplot[cGreen] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta2.dat};
+  \addplot[cViolet] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta4.dat};
+  \addplot[cInk] table[x=t,y=raqa]{Plot data/extra files/flowgap_etainf.dat};
+\nextgroupplot[title={(d) $\|(\bar Q(\tau)TQ)^3\|$},ymin=0.35,ymax=0.475,ytick={0.36,0.4,0.44},
   yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
-  \addplot[cBlue] table[x=t,y=cr16]{Plot data/extra files/flowgap_eta0.dat};
-  \addplot[cOrange] table[x=t,y=cr16]{Plot data/extra files/flowgap_eta1.dat};
-  \addplot[cGreen] table[x=t,y=cr16]{Plot data/extra files/flowgap_eta2.dat};
-  \addplot[cViolet] table[x=t,y=cr16]{Plot data/extra files/flowgap_eta4.dat};
-  \addplot[cInk] table[x=t,y=cr16]{Plot data/extra files/flowgap_etainf.dat};
+  \addplot[cBlue] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta0.dat};
+  \addplot[cOrange] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta1.dat};
+  \addplot[cGreen] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta2.dat};
+  \addplot[cViolet] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta4.dat};
+  \addplot[cInk] table[x=t,y=cr3]{Plot data/extra files/flowgap_etainf.dat};
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{flowgaplegend}
@@ -40,6 +40,6 @@ $T$ in $[n/32,n/4]$, $|\lambda_{9}|/|\lambda_{8}|=0.916$, and $\mathcal V_c$, $\
 invariant subspaces of the $n_c$ eigenvalues of largest modulus. We start from $P(0)=E_C$, $R(0)=E_C^T$ and apply the flows
 of $P$ and of $R$ with the series truncated at $\eta$; $\eta=\infty$ is the limit. (a), (b) Sine of the angle between two subspaces $\mathcal X,\mathcal Y$ of equal dimension,
 $\sin\angle(\mathcal X,\mathcal Y)=\|(I-\Pi_{\mathcal X})\Pi_{\mathcal Y}\|_2$, where $\Pi$ denotes the orthogonal projector;
-this is the sine of the largest principal angle, and it vanishes if and only if $\mathcal X=\mathcal Y$. (c) Relative norm of $R\widehat AQ$. (d) Norm of the $16$-th power of the compatible relaxation propagator along
+this is the sine of the largest principal angle, and it vanishes if and only if $\mathcal X=\mathcal Y$. (c) Norm of $R\widehat AQ$; the flow keeps $R(\tau)\bar R=I$, so $R$ needs no normalization. (d) Norm of the third power of the compatible relaxation propagator along
 the flow of $P$.}\label{fig:flow:gap}
 \end{figure}

@@ -44,7 +44,7 @@ def run(S, eta, steps, k):
         Qb = Q.T @ (I - P @ Pbar); KP = Qb @ T @ Q
         Qt = (I - Rbar @ Rm) @ Qb0.T; KR = Qb0 @ T @ Qt; RA = Rm @ Ah
         row = dict(t=t, sP=sin_angle(P, S['Vr']), sR=sin_angle(Rm.conj().T, S['Vl']),
-                   raq=float(np.linalg.norm(RA @ Qt, 2) / np.linalg.norm(RA, 2)),
+                   raq=float(np.linalg.norm(RA @ Qt, 2) / np.linalg.norm(RA, 2)), raqa=float(np.linalg.norm(RA @ Qt, 2)), nRA=float(np.linalg.norm(RA, 2)), RRbar=float(np.linalg.norm(Rm @ Rbar - np.eye(Rbar.shape[1]))),
                    crP=float(np.linalg.norm(np.linalg.matrix_power(KP, k), 2)), crP1=float(np.linalg.norm(KP, 2)), crPk=[float(np.linalg.norm(np.linalg.matrix_power(KP, j), 2)) for j in range(1, 17)], crR=float(np.linalg.norm(np.linalg.matrix_power(KR, k), 2)))
         rows.append(row)
         if t == steps or not all(np.isfinite(v) for v in row.values() if not isinstance(v, list)) or max(np.abs(P).max(), np.abs(Rm).max()) > 1e8: break
