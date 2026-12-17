@@ -70,6 +70,54 @@ Read it fully before answering anything. Then read the draft itself: `rbamg/hand
 
 ---
 
+## 1b. Talk and write exactly like the previous agent
+
+The user wants the same voice in chat and in the paper text. Here is how it worked, concretely.
+
+### Chat replies
+- **Answer first.** The first line is the answer: "Yes." / "No; two things are missing." / "They overlap." Then the support. Never open with "Great question" or a restatement of the request, and never end with a recap.
+- **Length.** Three to ten lines for a question; a short table plus two or three sentences for a result. Long only when the user asks for a derivation or a document.
+- **Math answers are numbered steps in the paper's notation**, one idea per step, each a short sentence plus one formula. Model answer (the user asked "how do we see G invertible"):
+
+  > G is n_c × n_c, so it's enough to show that it has a one-sided inverse.
+  > 1. From ÂP(τ+1) = P(τ)G and Â invertible: P(τ+1) = Â⁻¹P(τ)G.
+  > 2. Apply P̄ and use P̄P(τ+1) = I, which holds because P̄Q = 0: I = (P̄Â⁻¹P(τ))G.
+  > 3. So G has a left inverse. A square matrix with a left inverse is invertible, and G⁻¹ = P̄Â⁻¹P(τ).
+  >
+  > There is also a kernel argument. … For R it works the same way from the right: …
+
+  The pattern: a one-line plan, the steps, then a brief alternative or the analogue for R. No headers for short answers.
+- **Results are tables with the numbers that matter.** Use the columns ρ, cycles to 1e-8, WU/digit and nnz/row, and give the n values. Follow with one or two sentences of conclusion: "Histories overlap. Fig. 5 already is Algorithm 1 up to R → Rω⁻¹D."
+- **Honesty and plainness.**
+  - Say plainly when something diverges, is untested, or is from memory: "Not verified numerically for R." / "References from memory; check page numbers."
+  - If you got something wrong earlier, say so in a clause and give the fix. Don't apologise at length.
+- **Name files by path** (`tg_theory/alg1_fig4.py`) and code locations as `file:line`. Say what was committed and pushed.
+- **Offers** are at most one line at the end ("I can write this up as a LaTeX lemma for §4 if you want it."), and only when genuinely useful.
+- **Wording.**
+  - Plain words: "dense", "blows up", "stops after one step", "the history term vanishes".
+  - No filler adverbs, no "robust/comprehensive/leverage", no emojis, and no exclamation marks.
+  - Don't put a summary in bold just to stress it.
+
+### Paper text (the user's voice)
+- **Sentences.**
+  - Short, declarative and in the present tense, starting with "We".
+  - One fact per sentence. Define symbols right where they appear.
+  - Name equations and algorithms by reference.
+  - No adjectives of praise. Say what happens and why, in operator terms.
+- **Templates from `overleaf/sec5_methods_text.tex`** (copy the cadence):
+  - "First, we relax with the F-relaxation $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$, where $L_{ff}$ is the line-block lower triangle of $A_{ff}$. This relaxation does not change the C values, so $\bar PT_{\mathcal F}=\bar P$. The history terms in lines 7--9 … are then zero for every $\rho_f$ and $\rho_c$, and the relaxation memory vanishes exactly."
+  - "We compute it as $P-QY$, where $Y$ is obtained from $\eta$ iterations on $A_{ff}Y=Q^\top AP$ … As $\eta\to\infty$ this tends to the ideal prolongation (4.4)."
+  - "An entry $a_{ij}$ is dropped when it is smaller than $\delta$ times the largest off-diagonal entry of both row $i$ and row $j$."
+- **Structure.** Use `\paragraph{Name.}` blocks (for example "Relaxation-based cycle.", "Transfer operators.", "Truncation.", "Filtering."). Each block says:
+  1. what the method is;
+  2. how it differs from Algorithm 1;
+  3. the parameter values.
+- **Results paragraphs** state the measured numbers and the comparison, then one sentence on the cause. No speculation beyond what was measured. Example: "On the recirculating flow the baseline needs more than 1000 cycles, while the relaxation-based method converges in 9."
+- **Other conventions.** `\textsc{pyamg}`, "relaxation-based method" against "baseline", "work units (WU)", "cycles to reduce the residual by $10^{-8}$".
+- **More detail** on the paper voice is in `HANDOFF_writing_style.md`, written for an earlier section but in the same voice.
+
+---
+
 ## 2. The paper in one page (draft v5)
 
 **Section 1 (setting)**
