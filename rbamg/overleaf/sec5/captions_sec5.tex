@@ -36,12 +36,16 @@ to reduce the residual by $10^{-8}$ from a zero initial guess (random exact solu
 units to $10^{-8}$; non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 
 % fig:rb:scaling  (Fig. 3)
-\caption{V-cycles for $n=32^2,\dots,256^2$: relaxation-based method (solid) against the \textsc{pyamg} V-cycle with the
-same $T$ (dashed). The relaxation-based cycle is Algorithm~\ref{alg:fig24}, i.e., the two-level method of
-Figure~\ref{fig:rb:tg} on every level, with the coarse operators $\operatorname{filt}_\delta(R'AP_\eta)$ of
-Algorithm~\ref{alg:filt} and $\delta$ chosen for each hierarchy by Algorithm~\ref{alg:delta}. The baseline is the Markovian
-V-cycle $T_bT_f\,C\,T_f^2$ on the \textsc{pyamg} hierarchy. (a) Cycles to reduce the residual by $10^{-8}$, (b) operator
-complexity, (c) work units to reduce the residual by $10^{-8}$. Runs are capped at 200 cycles.}\label{fig:rb:scaling}
+\caption{V-cycles for $n=32^2,\dots,256^2$: relaxation-based method (solid) against the \textsc{pyamg} V-cycle (dashed).
+Both cycles use the same relaxation, $T_f\,C\,T_{\mathcal F}^2$: two F-relaxation sweeps
+$T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$ before the coarse correction and one forward line-block Gauss--Seidel iteration $T_f$
+after it. The relaxation-based cycle is Algorithm~\ref{alg:fig24} on every level: $P_\eta$ and $R'$ sparsified column by
+column, and the coarse operators $\operatorname{filt}_\delta(R'AP_\eta)$ of Algorithm~\ref{alg:filt} with $\delta$ chosen for
+each hierarchy by Algorithm~\ref{alg:delta}. The baseline uses the \textsc{pyamg} $P$, $R$ and $RAP$. (a) Cycles to reduce the
+residual by $10^{-8}$ from a zero initial guess (random exact solution); runs that do not reach $10^{-8}$ within $200$ cycles,
+or diverge (AIR checkerboard), are drawn at $200$. (b) Operator complexity. (c) Work units to $10^{-8}$, i.e., cycles times
+the work per cycle relative to the nonzeros of $A$, without the setup; runs drawn at $200$ cycles show the work of $200$
+cycles.}\label{fig:rb:scaling}
 
 % fig:hist:fpost1  (Fig. 4, figs/fig_hist_fpost1.tex)
 \caption{Relative error against work units for $n=256^2$ on six problems for which the \textsc{pyamg} V-cycle stalls. Both

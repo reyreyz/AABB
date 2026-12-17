@@ -1,0 +1,59 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.5cm},rbstyle,width=5.0cm,height=4.4cm,xmode=log,xlabel={$n$},
+  xtick={1024,4096,16384,65536},xticklabels={$32^2$,$64^2$,$128^2$,$256^2$}]
+\nextgroupplot[ymode=log,ylabel={cycles to $10^{-8}$},title={(a) cycles},ymin=3,ymax=260,ytick={5,10,20,50,100,200},yticklabels={5,10,20,50,100,$\geq$200},legend to name=rbscal3,legend columns=6,legend style={/tikz/every even column/.append style={column sep=6pt}}]
+  \addplot[cInk,mark=*] table[x=n,y=cyc]{Plot data/extra files/scal3_rspois.dat}; \addlegendentry{RS Poisson}
+  \addplot[cGray,mark=o] table[x=n,y=cyc]{Plot data/extra files/scal3_pwpois.dat}; \addlegendentry{PW Poisson}
+  \addplot[cBlue,mark=square*] table[x=n,y=cyc]{Plot data/extra files/scal3_rsrecirc.dat}; \addlegendentry{RS recirc.\ $10^{-4}$}
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=cyc]{Plot data/extra files/scal3_airchk.dat}; \addlegendentry{AIR checker $10^2$}
+  \addplot[cMagenta,mark=triangle*] table[x=n,y=cyc]{Plot data/extra files/scal3_airaniso.dat}; \addlegendentry{AIR aniso.\ $10^{-4}$}
+  \addplot[cGreen,mark=diamond*] table[x=n,y=cyc]{Plot data/extra files/scal3_saaniso.dat}; \addlegendentry{SA aniso.\ $10^{-2}$}
+  \addplot[cInk,mark=*,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_rspois.dat};
+  \addplot[cGray,mark=o,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_pwpois.dat};
+  \addplot[cBlue,mark=square*,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_rsrecirc.dat};
+  \addplot[cYellow,mark=pentagon*,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_airchk.dat};
+  \addplot[cMagenta,mark=triangle*,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_airaniso.dat};
+  \addplot[cGreen,mark=diamond*,densely dashed,mark options={solid,fill=white}] table[x=n,y=cycB]{Plot data/extra files/scal3_saaniso.dat};
+\nextgroupplot[ylabel={operator complexity},title={(b) operator complexity},ymin=1,ymax=6]
+  \addplot[cInk,mark=*] table[x=n,y=oc]{Plot data/extra files/scal3_rspois.dat};
+  \addplot[cGray,mark=o] table[x=n,y=oc]{Plot data/extra files/scal3_pwpois.dat};
+  \addplot[cBlue,mark=square*] table[x=n,y=oc]{Plot data/extra files/scal3_rsrecirc.dat};
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=oc]{Plot data/extra files/scal3_airchk.dat};
+  \addplot[cMagenta,mark=triangle*] table[x=n,y=oc]{Plot data/extra files/scal3_airaniso.dat};
+  \addplot[cGreen,mark=diamond*] table[x=n,y=oc]{Plot data/extra files/scal3_saaniso.dat};
+  \addplot[cInk,mark=*,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_rspois.dat};
+  \addplot[cGray,mark=o,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_pwpois.dat};
+  \addplot[cBlue,mark=square*,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_rsrecirc.dat};
+  \addplot[cYellow,mark=pentagon*,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_airchk.dat};
+  \addplot[cMagenta,mark=triangle*,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_airaniso.dat};
+  \addplot[cGreen,mark=diamond*,densely dashed,mark options={solid,fill=white}] table[x=n,y=ocB]{Plot data/extra files/scal3_saaniso.dat};
+\nextgroupplot[ymode=log,ylabel={work units to $10^{-8}$},title={(c) work to $10^{-8}$},ymin=30,ymax=4000,ytick={50,100,200,500,1000,2000},yticklabels={50,100,200,500,1000,2000}]
+  \addplot[cInk,mark=*] table[x=n,y=wu]{Plot data/extra files/scal3_rspois.dat};
+  \addplot[cGray,mark=o] table[x=n,y=wu]{Plot data/extra files/scal3_pwpois.dat};
+  \addplot[cBlue,mark=square*] table[x=n,y=wu]{Plot data/extra files/scal3_rsrecirc.dat};
+  \addplot[cYellow,mark=pentagon*] table[x=n,y=wu]{Plot data/extra files/scal3_airchk.dat};
+  \addplot[cMagenta,mark=triangle*] table[x=n,y=wu]{Plot data/extra files/scal3_airaniso.dat};
+  \addplot[cGreen,mark=diamond*] table[x=n,y=wu]{Plot data/extra files/scal3_saaniso.dat};
+  \addplot[cInk,mark=*,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_rspois.dat};
+  \addplot[cGray,mark=o,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_pwpois.dat};
+  \addplot[cBlue,mark=square*,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_rsrecirc.dat};
+  \addplot[cYellow,mark=pentagon*,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_airchk.dat};
+  \addplot[cMagenta,mark=triangle*,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_airaniso.dat};
+  \addplot[cGreen,mark=diamond*,densely dashed,mark options={solid,fill=white}] table[x=n,y=wuB]{Plot data/extra files/scal3_saaniso.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbscal3}
+\end{tabular}}
+\caption{V-cycles for $n=32^2,\dots,256^2$: relaxation-based method (solid) against the \textsc{pyamg} V-cycle (dashed).
+Both cycles use the same relaxation, $T_f\,C\,T_{\mathcal F}^2$: two F-relaxation sweeps
+$T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$ before the coarse correction and one forward line-block Gauss--Seidel iteration $T_f$
+after it. The relaxation-based cycle is Algorithm~\ref{alg:fig24} on every level: $P_\eta$ and $R'$ sparsified column by
+column, and the coarse operators $\operatorname{filt}_\delta(R'AP_\eta)$ of Algorithm~\ref{alg:filt} with $\delta$ chosen for
+each hierarchy by Algorithm~\ref{alg:delta}. The baseline uses the \textsc{pyamg} $P$, $R$ and $RAP$. (a) Cycles to reduce the
+residual by $10^{-8}$ from a zero initial guess (random exact solution); runs that do not reach $10^{-8}$ within $200$ cycles,
+or diverge (AIR checkerboard), are drawn at $200$. (b) Operator complexity. (c) Work units to $10^{-8}$, i.e., cycles times
+the work per cycle relative to the nonzeros of $A$, without the setup; runs drawn at $200$ cycles show the work of $200$
+cycles.}\label{fig:rb:scaling}
+\end{figure}

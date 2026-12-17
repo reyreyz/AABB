@@ -65,7 +65,7 @@ levels               & two, exact solve & -- (setup only) & two, exact solve & V
 lines 1--4 with      & $T$ & $T$, iterated in $\tau$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T$ (finest), $T_{\mathcal F}$ (below)\\
 $\eta_f=\eta_c$      & $0,\dots,k$ & $0,1,2,4,\infty$ & 2 RS, 1 AIR, 4 agg. & as Fig.~\ref{fig:rb:tg} & as Fig.~\ref{fig:rb:tg} & $k=3$\\
 $\rho_f=\rho_c$      & $0,\dots,k$ & -- & any ($\bar PT_{\mathcal F}=\bar P$) & any & any & $k=3$ (finest)\\
-relaxation in cycle  & $T^k$ & -- & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
+relaxation in cycle  & $T^k$ & -- & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
 restriction          & $R_\eta$ \eqref{eq:num:Reta} & flow \eqref{eq:num:Rflow} & $R'$ & $R'$ & $R'$ & $R=P^\top$\\
 residual, coarse op. & $\widehat A$ & $\widehat A$ & $A$ & $A$ & $A$ & $A$\\
 dropping             & none & none & column, rescaled & column, rescaled & column, rescaled & row\\
@@ -260,7 +260,7 @@ These methods deviate from Algorithm~\ref{alg:nonmarkovian} in four places.
 \item The restriction is $R'$, which carries the same memory as $P_\eta$, instead of the fixed $R$ (see
   Subsection~\ref{sec:num:propagator}).
 \item The operators are sparsified as in Subsection~\ref{sec:num:sparse}, including the rescaling and lumping.
-\item A postsmoothing follows line~11, which Algorithm~\ref{alg:nonmarkovian} does not contain.
+\item A postsmoothing, $T_bT_f$ in Figure~\ref{fig:rb:tg} and $T_f$ in Figures~\ref{fig:rb:scaling} and~\ref{fig:hist:fpost1}, follows line~11, which Algorithm~\ref{alg:nonmarkovian} does not contain.
 \end{enumerate}
 In terms of the truncation parameters, the methods are Markovian in the relaxation, (3.7) holds exactly for $\rho$, and
 truncated non-Markovian in the interpolation, i.e., the generalized Markovian methods (3.14)--(3.15).
@@ -278,21 +278,37 @@ $5$--$49$ cycles where the baseline needs $31$ to more than $1000$.
 
 \paragraph{V-cycles.}
 Figure~\ref{fig:rb:scaling} replaces the coarse solve by a recursive call and applies the same construction on every
-level, which gives a V-cycle. The cycle and the baseline are as in Figure~\ref{fig:rb:tg}. Each coarse operator is filtered
-before the next level is built, which keeps the operator complexity bounded, and the threshold $\delta$ is chosen for each
-hierarchy. % TODO: add the numbers of Fig. 3 (cycles, complexity, WU at 256^2) once the final data is fixed.
+level, which gives a V-cycle. To compare the transfer and coarse operators alone, both V-cycles use the same relaxation:
+two F-relaxation sweeps $T_{\mathcal F}$ before the coarse correction and one forward iteration $T_f$ after it, for AIR as
+well. This is Algorithm~\ref{alg:fig24} with only $T_f$ in its last relaxation step. The baseline is the Markovian V-cycle
+with the \textsc{pyamg} $P$, $R$ and $RAP$, so it differs from the relaxation-based cycle only in $P_\eta$, $R'$ and
+$\operatorname{filt}_\delta(R'AP_\eta)$. Each coarse operator is filtered before the next level is built, and the threshold
+$\delta$ is chosen for each hierarchy by Algorithm~\ref{alg:delta}.
+
+At $n=256^2$ the relaxation-based V-cycle needs $6$, $8$, $12$, $7$, $10$ and $23$ cycles and $57$, $66$, $136$, $108$, $205$
+and $137$ WU on the six problems of Figure~\ref{fig:rb:scaling}, in the order of the legend. Except for the SA anisotropic
+problem, the number of cycles is at most $12$ for all $n$. The baseline is competitive only on the RS Poisson problem ($9$
+cycles, $50$ WU). It diverges on the AIR checkerboard problem and does not reach $10^{-8}$ within $200$ cycles on the RS recirculating
+flow for any $n$, on the PW Poisson and SA anisotropic problems for $n\geq128^2$, and on the AIR anisotropic problem at
+$n=256^2$. The operator complexity of the relaxation-based hierarchy stays between $1.2$ and $3.9$, except for
+the AIR anisotropic problem at $256^2$, where Algorithm~\ref{alg:delta} rejects the filtered hierarchies and keeps $\delta=0$,
+and the complexity rises to $5.7$.
+
+The postsmoothing has little effect. With the forward and backward iterations $T_bT_f$ in place of $T_f$ each problem needs at
+most two cycles less, and since each cycle is one iteration more expensive, the work to $10^{-8}$ is smaller with $T_f$ alone
+on all problems except the AIR checkerboard problem, where it is up to $11\%$ larger. Without dropping and filtering the
+relaxation-based V-cycle still needs only $4$--$6$ cycles on most problems, but the operator complexity grows with $n$, from
+$8.2$ at $32^2$ to $18.9$ at $128^2$ for the RS Poisson problem, since the line-block iterations in \eqref{eq:num:Peta} spread
+each column along whole lines and this fill compounds from level to level. The sparsification of
+Subsection~\ref{sec:num:sparse} is therefore necessary for a multilevel method.
 
 \paragraph{Work.}
 Figure~\ref{fig:hist:fpost1} compares the error against the work at $n=256^2$ on six problems for which the \textsc{pyamg}
-V-cycle stalls. To compare the transfer and coarse operators alone, both cycles here use the same relaxation: two
-F-relaxation sweeps $T_{\mathcal F}$ before the coarse correction and one forward iteration $T_f$ after it, for AIR as well.
-This is Algorithm~\ref{alg:fig24} with only $T_f$ in its last
-relaxation step. The baseline is thus the Markovian V-cycle with the \textsc{pyamg} $P$, $R$ and $RAP$, and it differs from the
-relaxation-based cycle only in $P_\eta$, $R'$ and $\operatorname{filt}_\delta(R'AP_\eta)$. The relaxation-based cycle reaches
-$10^{-8}$ in $116$--$177$ WU on all six problems. The baseline reaches $4\cdot10^{-3}$, $6\cdot10^{-5}$, $6\cdot10^{-6}$,
-$10^{-3}$ and $2\cdot10^{-5}$ after $200$ cycles ($1033$--$1678$ WU) and diverges on the AIR checkerboard problem. The
-difference is not due to the filter: filtering the coarse operators of the baseline with the same $\operatorname{filt}_\delta$
-and the same choice of $\delta$ changes its error after $200$ cycles by less than a factor of two.
+V-cycle stalls, with the cycles of Figure~\ref{fig:rb:scaling}. The relaxation-based cycle reaches $10^{-8}$ in $116$--$177$
+WU on all six problems. The baseline reaches $4\cdot10^{-3}$, $6\cdot10^{-5}$, $6\cdot10^{-6}$, $10^{-3}$ and $2\cdot10^{-5}$
+after $200$ cycles ($1033$--$1678$ WU) and diverges on the AIR checkerboard problem. The difference is not due to the filter:
+filtering the coarse operators of the baseline with the same $\operatorname{filt}_\delta$ and the same choice of $\delta$
+changes its error after $200$ cycles by less than a factor of two.
 
 % ------------------------------------------------------------------------------------------------------
 \subsection{A problem on which the Markovian cycle diverges}\label{sec:num:swirl}

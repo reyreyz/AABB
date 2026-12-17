@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  17 DEC 2026 04:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  17 DEC 2026 05:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -738,8 +738,8 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 12.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] [4]) (./fig_tg_pro
-pagator.tex
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] [4] [5]) (./fig_tg
+_propagator.tex
 Package pgfplots info on input line 29: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {"Plot data/extra files/tgprop_rsrecirc.dat"}
@@ -790,7 +790,54 @@ PGFPlots: reading {"Plot data/extra files/flowgap_eta1.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_eta2.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_eta4.dat"}
 PGFPlots: reading {"Plot data/extra files/flowgap_etainf.dat"}
- [5]) (./fig_hist_fpost1.tex
+) [6] (./fig_scaling.tex
+Package pgfplots info on input line 48: Using 'lua backend=false' for axis: xmo
+de=log unsupported (yet).
+Package pgfplots info on input line 48: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+Package pgfplots info on input line 48: Using 'lua backend=false' for axis: xmo
+de=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+Package pgfplots info on input line 48: Using 'lua backend=false' for axis: xmo
+de=log unsupported (yet).
+Package pgfplots info on input line 48: Using 'lua backend=false' for axis: ymo
+de=log unsupported (yet).
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rspois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_pwpois.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_rsrecirc.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airchk.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_airaniso.dat"}
+PGFPlots: reading {"Plot data/extra files/scal3_saaniso.dat"}
+) (./fig_hist_fpost1.tex
 Package pgfplots info on input line 29: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {"Plot data/extra files/histS_rsrecirc.dat"}
@@ -823,20 +870,20 @@ Package pgfplots info on input line 29: Using 'lua backend=false' for axis: ymo
 de=log unsupported (yet).
 PGFPlots: reading {"Plot data/extra files/histS_pwrecirc.dat"}
 PGFPlots: reading {"Plot data/extra files/histS_pwrecirc.dat"}
-[6]) (./sec5_algorithms_clean.tex) [7] [8] [9] (./preview.aux)
+) [7] (./sec5_algorithms_clean.tex) [8] [9] [10] (./preview.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 25685 strings out of 476106
- 656013 string characters out of 5793932
- 2010975 words of memory out of 5000000
- 47253 multiletter control sequences out of 15000+600000
+ 25740 strings out of 476106
+ 657312 string characters out of 5793932
+ 2020975 words of memory out of 5000000
+ 47293 multiletter control sequences out of 15000+600000
  566575 words of font info for 68 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 99i,25n,101p,8536b,2455s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,25n,101p,9966b,2455s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb></usr/share/texli
@@ -859,10 +906,10 @@ ublic/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
 msfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
 /cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbo
 ls/msam10.pfb>
-Output written on preview.pdf (9 pages, 351300 bytes).
+Output written on preview.pdf (10 pages, 365405 bytes).
 PDF statistics:
- 152 PDF objects out of 1000 (max. 8388607)
- 94 compressed objects within 1 object stream
+ 155 PDF objects out of 1000 (max. 8388607)
+ 96 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  13 words of extra memory for PDF output out of 10000 (max. 10000000)
 
