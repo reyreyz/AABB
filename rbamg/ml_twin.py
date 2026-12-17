@@ -164,7 +164,7 @@ def twin_level(A, meth, B, local=False, pcap=False, capf=1.0, capfix=None):
                                           **({} if meth == 'SA' else dict(smooth=None)))
     Q, P0, R0, C = complement_B(A, meth, ml, B)
     def flow(A_, Q_, X0, *a, **k):
-        a = (a[0], a[1], a[2] * DSCALE) + tuple(a[3:])
+        a = (a[0], a[1], a[2], a[3] * DSCALE) + tuple(a[4:])
         if DSCALE == 0: return flow_sparse(A_, Q_, X0, *a, **k)
         if pcap:                                     # cap column j at capf x nnz of the literature method's own column (C/F: P_E / R_E^T;
             Z = sp.csc_matrix(X0)                    #   aggregation: one smoothing step of T, i.e. nnz(|A| |T|)[:, j])
