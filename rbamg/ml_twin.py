@@ -56,6 +56,17 @@ def line_solver(M, theta=0.5, cap=128, lab=None):
     return apply
 
 
+FJAC = float(os.environ.get('RBFJAC', '0'))   # > 0: the F-relaxation T'_f uses point Jacobi on A_Q with this weight instead of line-block GS
+
+
+def jac_solver(M, w):
+    """apply(r, d) = w D^{-1} r (point Jacobi on M); cost_eff = nnz(M) (residual on M + scaling)"""
+    M = csr(M); dinv = w / M.diagonal(); n = M.shape[0]
+    def apply(r, d): return dinv * r
+    apply.cost = {'f': n, 'b': n}; apply.cost_eff = M.nnz; apply.diag_nnz = n
+    return apply
+
+
 def paired_solver(A, Q, theta=0.5, cap=128):
     """line-block GS on A paired exactly with the complement sweep on A_Q = Q^T A Q (RBPAIR=ff).  Q has one nonzero per
     column (unit vectors, possibly scaled), at the F rows.  Order F first, the F-lines are the strength lines of A_Q (the
@@ -285,7 +296,7 @@ class TwinML:
             A = Ac; B = lv['Bc'] if lv['Bc'] is not None else np.ones(A.shape[0])
         self.Acoarse = A; self.lu = spla.splu(sp.csc_matrix(A))
         for lv in self.L:                                          # smoothers
-            A_ = lv['A']; lv['sa'] = paired_solver(A_, lv['Q']) if PAIR == 'ff' else line_solver(A_); lv['sq'] = line_solver(lv['AQ'])
+            A_ = lv['A']; lv['sa'] = paired_solver(A_, lv['Q']) if PAIR == 'ff' else line_solver(A_); lv['sq'] = jac_solver(lv['AQ'], FJAC) if FJAC > 0 else line_solver(lv['AQ'])
             if meth == 'AIR':
                 C = lv['C']; lv['sc'] = line_solver(A_[C][:, C]); lv['pre'] = []; lv['post'] = [('q', 'f'), ('q', 'f'), ('C', 'f')]
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
@@ -482,7 +493,7 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
     for lev in ml.levels[:-1]:
         A_ = csr(lev.A); rn = np.diff(A_.indptr); W += A_.nnz + lev.P.nnz + lev.R.nnz
         if TPT in ('fonly', 'fpost'):         # same pre (T'_f^2, AIR T'_f) and post (none / T_b T_f) as ours
-            Qm = csr(level_Q(A_, meth, lev)); sq = line_solver(csr(Qm.T @ A_ @ Qm)); npre = 1 if meth == 'AIR' else 2
+            Qm = csr(level_Q(A_, meth, lev)); AQm = csr(Qm.T @ A_ @ Qm); sq = jac_solver(AQm, FJAC) if FJAC > 0 else line_solver(AQm); npre = 1 if meth == 'AIR' else 2
             def f(_, x, b, A_=A_, Qm=Qm, sq=sq, npre=npre):
                 for _k in range(npre): x += Qm @ sq(Qm.T @ (b - A_ @ x), 'f')
             lev.presmoother = f; W += npre * sweep_cost(A_, sq, Q=Qm)
