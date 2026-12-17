@@ -1,0 +1,39 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 2,horizontal sep=.55cm,vertical sep=1.6cm,y descriptions at=edge left},rbstyle,width=5.4cm,height=4.4cm,
+  ymode=log,ymin=1e-10,ymax=10,restrict y to domain*=-25:2,xmin=0,xmax=1000,xtick={0,250,500,750,1000},scaled x ticks=false,
+  xticklabel style={/pgf/number format/1000 sep={}},xlabel={work units},ylabel={relative error},ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+  every axis plot/.append style={mark=none,line width=1.1pt}]
+\nextgroupplot[title={(a) RS, recirc.\ $\varepsilon=10^{-4}$},legend to name=rbhistBF,legend columns=3,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_rsrecirc.dat}; \addlegendentry{relaxation-based}
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_rsrecirc.dat}; \addlegendentry{baseline (\textsc{pyamg})}
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_rsrecirc.dat}; \addlegendentry{baseline, filtered $A_c$}
+\nextgroupplot[title={(b) RS, aniso.\ $10^{-4}$, $\theta=0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_rsaniso.dat};
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_rsaniso.dat};
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_rsaniso.dat};
+\nextgroupplot[title={(c) AIR, checker contrast $10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_airchk.dat};
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_airchk.dat};
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_airchk.dat};
+\nextgroupplot[title={(d) SA, aniso.\ $10^{-2}$, $\theta=0.39$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_saaniso.dat};
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_saaniso.dat};
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_saaniso.dat};
+\nextgroupplot[title={(e) UA, lognormal contrast $10^2$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_ualogn.dat};
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_ualogn.dat};
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_ualogn.dat};
+\nextgroupplot[title={(f) PW, recirc.\ $\varepsilon=1$}]
+  \addplot[cBlue] table[x=wtw,y=etw,comment chars={\#}]{Plot data/extra files/histBF_pwrecirc.dat};
+  \addplot[cGray,dashed] table[x=wB,y=eB,comment chars={\#}]{Plot data/extra files/histBF_pwrecirc.dat};
+  \addplot[cOrange,densely dotted] table[x=wBf,y=eBf,comment chars={\#}]{Plot data/extra files/histBF_pwrecirc.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{rbhistBF}
+\end{tabular}}
+\caption{Relative error against work units for $n=256^2$, cycle $T_f\,C\,T_{\mathcal F}^2$ for all methods. Relaxation-based
+method (solid), baseline with the \textsc{pyamg} $P$, $R$ and $RAP$ (dashed), and baseline with the coarse operators filtered,
+$\operatorname{filt}_\delta(RAP)$, with $\delta$ chosen by Algorithm~\ref{alg:delta} (dotted). Runs are capped at 200 cycles.}\label{fig:hist:basefilt}
+\end{figure}
