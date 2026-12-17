@@ -1,3 +1,8 @@
 rsaniso delta 0.005 rho_est 0.897 W 7.71
 rsaniso delta 0.001 rho_est 0.904 W 8.00
 rsaniso delta 0.0 rho_est 0.898 W 8.39
+done rsaniso delta 0.005 W 7.71 final err 5.65e-05 cycles 200
+ualogn delta 0.005 rho_est 0.899 W 5.53
+ualogn delta 0.001 rho_est 0.899 W 5.53
+ualogn delta 0.0 rho_est 0.9 W 5.53
+done ualogn delta 0.005 W 5.53 final err 6.43e-04 cycles 200

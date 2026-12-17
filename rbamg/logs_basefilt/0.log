@@ -5,3 +5,4 @@ done rsrecirc delta 0.005 W 7.91 final err 6.82e-03 cycles 200
 saaniso delta 0.005 rho_est 0.898 W 5.17
 saaniso delta 0.001 rho_est 0.898 W 5.17
 saaniso delta 0.0 rho_est 0.898 W 5.17
+done saaniso delta 0.0 W 5.17 final err 5.84e-06 cycles 200
