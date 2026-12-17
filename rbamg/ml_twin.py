@@ -291,8 +291,8 @@ class TwinML:
             elif lv['sym']: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'f')], [('q', 'b'), ('a', 'b')]
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
             if CYCLE == 'tpt':          # one sweep per side: the one-sweep analogs of the hybrid cycle (inner sweep before, outer after)
-                if TPT == 'fonly':      # equal comparison: C T'_f^2 (AIR: C T'_f), no post-smoothing; matched baseline the same
-                    lv['pre'], lv['post'] = ([('q', 'f')] if meth == 'AIR' else [('q', 'f')] * 2), []
+                if TPT in ('fonly', 'fpost'):   # equal comparison: C T'_f^2 (AIR: C T'_f); 'fpost' adds T_b T_f after; baseline the same
+                    lv['pre'], lv['post'] = ([('q', 'f')] if meth == 'AIR' else [('q', 'f')] * 2), ([('a', 'f'), ('a', 'b')] if TPT == 'fpost' else [])
                     continue
                 if TPT == 'theory':     # theory-consistent pre-smoothing: T_b T_f C T'_f^2 (two CR sweeps before, alternating sweeps on A after);
                     if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], []                  # AIR: C T'_f (the talk's rule)
@@ -481,19 +481,21 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
     ml = ml_full(A, meth, max_coarse) if ml is None else ml; n0 = ml.levels[0].A.nnz; W = 0.0   # ml: e.g. a two-level pyamg hierarchy
     for lev in ml.levels[:-1]:
         A_ = csr(lev.A); rn = np.diff(A_.indptr); W += A_.nnz + lev.P.nnz + lev.R.nnz
-        if meth == 'AIR' and TPT == 'fonly':
-            Qm = csr(level_Q(A_, meth, lev)); sq = line_solver(csr(Qm.T @ A_ @ Qm))
-            def f(_, x, b, A_=A_, Qm=Qm, sq=sq): x += Qm @ sq(Qm.T @ (b - A_ @ x), 'f')
-            lev.presmoother = f; lev.postsmoother = lambda *a: None; W += sweep_cost(A_, sq, Q=Qm)
+        if TPT in ('fonly', 'fpost'):         # same pre (T'_f^2, AIR T'_f) and post (none / T_b T_f) as ours
+            Qm = csr(level_Q(A_, meth, lev)); sq = line_solver(csr(Qm.T @ A_ @ Qm)); npre = 1 if meth == 'AIR' else 2
+            def f(_, x, b, A_=A_, Qm=Qm, sq=sq, npre=npre):
+                for _k in range(npre): x += Qm @ sq(Qm.T @ (b - A_ @ x), 'f')
+            lev.presmoother = f; W += npre * sweep_cost(A_, sq, Q=Qm)
+            if TPT == 'fpost':
+                ap = paired_solver(A_, Qm) if PAIR == 'ff' else line_solver(A_)
+                def g(_, x, b, A_=A_, ap=ap):
+                    for d in ('f', 'b'): x += ap(b - A_ @ x, d)
+                lev.postsmoother = g; W += 2 * sweep_cost(A_, ap)
+            else: lev.postsmoother = lambda *a: None
         elif meth == 'AIR':
             Cm = lev.splitting.astype(bool); W += 2 * rn[~Cm].sum() + rn[Cm].sum()
         else:
             ap = paired_solver(A_, level_Q(A_, meth, lev)) if PAIR == 'ff' else line_solver(A_)
-            if TPT == 'fonly':                   # matched to C T'_f^2: same F-relaxation T'_f = I - Q L_Q^{-1} Q^T A, no post
-                Qm = csr(level_Q(A_, meth, lev)); sq = line_solver(csr(Qm.T @ A_ @ Qm))
-                def f(_, x, b, A_=A_, Qm=Qm, sq=sq):
-                    for _k in range(2): x += Qm @ sq(Qm.T @ (b - A_ @ x), 'f')
-                lev.presmoother = f; lev.postsmoother = lambda *a: None; W += 2 * sweep_cost(A_, sq, Q=Qm); continue
             if TPT == 'theory':                  # matched to T_b T_f C T'_f^2: T_b T_f C T_f^2 on pyamg's hierarchy
                 def f(_, x, b, A_=A_, ap=ap):
                     for _k in range(2): x += ap(b - A_ @ x, 'f')
