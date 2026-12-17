@@ -27,11 +27,13 @@
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{tgproplegend}
 \end{tabular}}
-\caption{Spectral radius of the two-grid propagator (3.4) of Algorithm~\ref{alg:nonmarkovian}, computed exactly, without
-sparsification, truncation of entries or lumping, $n=32^2$. The relaxation $T$ is one forward line-block Gauss--Seidel
-iteration, $P$ and $R$ are the \textsc{pyamg} operators (tentative prolongation for aggregation), and the restriction is the
-Neumann series of $\widetilde R$ truncated at the same $\eta$ as $P_\eta$, with $\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c$.
-(a) $k=4$, unmodified relaxation $T^k$ ($\rho_f=\rho_c=0$), against the number $\eta$ of memory terms in the prolongation.
-(b) $k=4$, $\eta=4$, against the number of memory terms in the effective relaxation. (c) Markovian ($\eta=\rho=0$, dotted)
-and fully non-Markovian ($\eta=\rho=k$, solid) against $k$.}\label{fig:tg:propagator}
+\caption{Spectral radius of the two-grid propagator (3.4) of Algorithm~\ref{alg:nonmarkovian}, computed as a dense matrix
+without dropping, rescaling or lumping, $n=32^2$. $T$ is one forward line-block Gauss--Seidel iteration with the F points
+first, $P$ and the C/F splitting come from \textsc{pyamg} (tentative prolongation for aggregation), and the restriction is
+$R_\eta$ of \eqref{eq:num:Reta}, the Neumann series of $\widetilde R$ truncated at the same $\eta$ as $P_\eta$;
+$\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c=\rho$. (a) $k=4$ and unmodified relaxation, $\rho=0$, so that $T^{(k)}_0=T^k$ and $E$
+is the generalized Markovian propagator (3.15), against the number $\eta$ of memory terms in the interpolation. (b) $k=4$ and
+$\eta=4$, against the number $\rho$ of memory terms in the effective relaxation $T^{(k)}_\rho$ of (3.1), i.e., the history
+terms of lines 7--9. (c) Markovian method (3.8), $\eta=\rho=0$ (dotted), and fully non-Markovian method (3.10), $\eta=\rho=k$
+(solid), against $k$.}\label{fig:tg:propagator}
 \end{figure}

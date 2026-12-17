@@ -1,0 +1,327 @@
+% ======================================================================================================
+% Section 5: Numerical examples.
+% Equation numbers (2.3), (3.1)-(3.19), (4.1)-(4.6) are typed by hand from draft v5; replace them by \eqref.
+% Algorithm 1 is \ref{alg:nonmarkovian}. Table 1 is \ref{tab:rb:problems}.
+% Figures (labels): fig:tg:propagator, fig:flow:gap (new); fig:rb:tg (Fig. 2), fig:rb:scaling (Fig. 3),
+% fig:hist:fpost1 (Fig. 4), fig:rb:swirl (Fig. 5). Captions are in the figure files and in captions_sec5.tex.
+% Needs: algorithm2e with \SetAlgorithmStyle, \vv, booktabs.
+% ======================================================================================================
+
+\section{Numerical examples}\label{sec:numerics}
+We now illustrate the previous sections on the family of scalar convection--diffusion (CD) problems
+\begin{equation}\label{eq:cd}
+  -\nabla\cdot\big(K(\mathbf x)\nabla u\big) + \mathbf v(\mathbf x)\cdot\nabla u = f(\mathbf x) \quad\text{in }\Omega,
+\end{equation}
+summarized in Table~\ref{tab:rb:problems}. The section has two parts. In the first part,
+Subsections~\ref{sec:num:propagator} and~\ref{sec:num:flow}, we compute the objects of Sections~3 and~4 exactly: the
+two-grid propagator (3.4) of Algorithm~\ref{alg:nonmarkovian} and the flow (4.2) of the transfer operators. There is
+no sparsification, no truncation of entries and no lumping, and the only approximation is the truncation of memory terms
+through the parameters $\eta_f,\eta_c,\rho_f,\rho_c$ of (3.1). In the second part,
+Subsections~\ref{sec:num:sparse}--\ref{sec:num:swirl}, we turn Algorithm~\ref{alg:nonmarkovian} into practical two-level
+and multilevel methods. These need sparse operators, and we obtain them by three operations, which we define in
+Subsection~\ref{sec:num:sparse}: truncating terms, dropping entries of the transfer operators, and filtering the coarse
+operators. For every example we state how it uses Algorithm~\ref{alg:nonmarkovian} and where it deviates from it;
+Table~\ref{tab:num:alg1} collects these choices.
+
+\paragraph{Common elements.}
+Unless stated otherwise, the elements come from \textsc{pyamg}~[3] with its default setup parameters. We use Ruge--St\"uben
+with standard (RS) or direct (RSd) interpolation, approximate ideal restriction (AIR), and smoothed (SA), unsmoothed (UA)
+and pairwise (PW) aggregation. The setup gives the C/F splitting, or the aggregates with their root points, the
+prolongation $P$ and the restriction $R$, which is $P^\top$ except for AIR. For aggregation we start from the tentative
+prolongation instead of the smoothed one, since the smoothing is what the memory terms provide. The complement $Q$ has an
+identity block on the F (non-root) points and is zero on the C (root) points, and $\bar P$ is the injection onto the C
+(root) points, scaled so that $\bar PP=I$. The remaining dual is fixed by (2.3), $\bar Q=Q^{+}(I-P\bar P)$, which in
+C/F ordering with $P=\left[\begin{smallmatrix} I\\ W\end{smallmatrix}\right]$ reads $\bar Q=[-W\;\;I]$. We note that
+$\bar Q=Q^\top$ would violate $\bar QP=0$ whenever $W\neq0$.
+
+The relaxation $T=I-MA$, $\widehat A=MA$, is one forward line-block Gauss--Seidel iteration, with lines along the
+strongly coupled points, so that it follows the dominant anisotropy and flow direction of the problem. The points are
+ordered with the F points first and the forward iteration visits the lines of $A_{ff}$ before those of $A_{cc}$. We also
+use the F-relaxation
+\begin{equation}\label{eq:num:frelax}
+  T_{\mathcal F} = I - QL_{ff}^{-1}Q^\top A,
+\end{equation}
+where $L_{ff}$ is the line-block lower triangle of $A_{ff}$, i.e., the same iteration restricted to the F points. Since
+$\bar PQ=0$, it satisfies
+\begin{equation}\label{eq:num:frelax-props}
+  \bar PT_{\mathcal F} = \bar P,\qquad \bar QT_{\mathcal F}Q = I-L_{ff}^{-1}A_{ff},\qquad \bar QT_{\mathcal F}P = -L_{ff}^{-1}Q^\top AP,
+\end{equation}
+so its compatible relaxation is the line-block Gauss--Seidel iteration on $A_{ff}$, for every admissible $\bar Q$.
+
+We measure the asymptotic convergence factor $\rho$ by $120$ steps of the power iteration on the error, taking the
+geometric mean over the last half, and the number of cycles to reduce the residual by $10^{-8}$ from a zero initial guess
+with a random exact solution. Work is counted in work units (WU), i.e., multiply--adds relative to the number of nonzeros
+of $A$. A Gauss--Seidel iteration is counted in place, and the setup is not counted.
+
+\begin{table}[t]\centering\small
+\caption{How each example uses Algorithm~\ref{alg:nonmarkovian}. ``Exact'' means dense operators without any dropping.
+$T_f$, $T_b$: forward and backward line-block Gauss--Seidel; $T_{\mathcal F}$: \eqref{eq:num:frelax};
+$C$: coarse-grid correction; cycles are read from right to left.}\label{tab:num:alg1}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllllll@{}}
+\toprule
+ & Fig.~\ref{fig:tg:propagator} & Fig.~\ref{fig:flow:gap} & Fig.~\ref{fig:rb:tg} & Fig.~\ref{fig:rb:scaling} & Fig.~\ref{fig:hist:fpost1} & Fig.~\ref{fig:rb:swirl}\\
+\midrule
+levels               & two, exact solve & -- (setup only) & two, exact solve & V-cycle & V-cycle & V-cycle\\
+lines 1--4 with      & $T$ & $T$, iterated in $\tau$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T$ (finest), $T_{\mathcal F}$ (below)\\
+$\eta_f=\eta_c$      & $0,\dots,k$ & $0,1,2,4,\infty$ & 2 RS, 1 AIR, 4 agg. & as Fig.~\ref{fig:rb:tg} & as Fig.~\ref{fig:rb:tg} & $k=3$\\
+$\rho_f=\rho_c$      & $0,\dots,k$ & -- & any ($\bar PT_{\mathcal F}=\bar P$) & any & any & $k=3$ (finest)\\
+relaxation in cycle  & $T^k$ & -- & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_bT_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
+restriction          & $R_\eta$ \eqref{eq:num:Reta} & flow \eqref{eq:num:Rflow} & $R'$ & $R'$ & $R'$ & $R=P^\top$\\
+residual, coarse op. & $\widehat A$ & $\widehat A$ & $A$ & $A$ & $A$ & $A$\\
+dropping             & none & none & column, rescaled & column, rescaled & column, rescaled & row\\
+filtering            & none & none & none & $\operatorname{filt}_\delta$, auto $\delta$ & $\operatorname{filt}_\delta$, auto $\delta$ & diagonal, below finest\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------
+\subsection{The exact two-grid propagator}\label{sec:num:propagator}
+We first compute the error propagator (3.4),
+\[
+  E = T^{(k)}_{\rho_f} - P_{\eta_f}\big(R\widehat AP_{\eta_c}\big)^{-1}R\widehat AT^{(k)}_{\rho_c},
+\]
+as a dense matrix and report its spectral radius $\rho(E)$. This is exactly the two-grid iteration of
+Algorithm~\ref{alg:nonmarkovian}: lines 1--4 give $P^{(\ell)}=Q(\bar QTQ)^{\ell-1}\bar QTP$ and $P_\eta$ of (3.1),
+lines 5--9 apply $T^{(k)}_\rho$ of (3.1) to the error through the history of iterates (3.6), and lines 10--11 are the
+coarse correction with $R\widehat AP_{\eta_c}$. We take $\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c=\rho$, so that $E$ has
+the form (3.5). Since a fixed restriction cannot follow a memory-enhanced prolongation, we let the restriction carry the
+same memory. We use the Neumann series of the generalized ideal restriction $\widetilde R=R(I-\widehat AQ(\bar Q\widehat
+AQ)^{-1}\bar Q)$ of Section~4, truncated at the same $\eta$,
+\begin{equation}\label{eq:num:Reta}
+  R_\eta = R\Big(I - \widehat AQ\sum_{\ell=1}^{\eta}\big(\bar QTQ\big)^{\ell-1}\bar Q\Big),
+\end{equation}
+which is $R$ for $\eta=0$ and tends to $\widetilde R$ as $\eta\to\infty$. The only deviation from
+Algorithm~\ref{alg:nonmarkovian} is this choice of $R_\eta$ in place of $R$ in line~11.
+
+The problems are four of the hard pairs of Figure~\ref{fig:rb:tg}, at $n=32^2$: RS on the recirculating flow
+($\varepsilon=10^{-4}$), RS on the heat-flux problem ($\varepsilon=10^{-6}$), and SA and PW on the rotated anisotropic
+diffusion ($\varepsilon=10^{-2}$, $\theta=0.39$). The relaxation is $T$ and $k=4$.
+
+Figure~\ref{fig:tg:propagator}(a) keeps the relaxation unmodified, $\rho=0$, so that $T^{(k)}_0=T^k$ and $E$ is the
+generalized Markovian propagator (3.15), and adds memory terms to the interpolation. The first term gives the largest gain:
+$\rho(E)$ drops from $0.91$, $1.11$, $0.72$ and $0.80$ at $\eta=0$ to $0.044$, $0.029$, $0.12$ and $0.094$ at $\eta=1$.
+At $\eta=4$ it is $6.2\cdot10^{-3}$, $1.9\cdot10^{-2}$, $3.7\cdot10^{-2}$ and $1.7\cdot10^{-2}$. The Markovian two-grid
+method for the heat-flux problem diverges, and one memory term makes it converge. Most of this gain needs the memory in the
+restriction: with the fixed \textsc{pyamg} $R$ in place of $R_\eta$, $\rho(E)$ for the recirculating flow only drops to
+$0.54$ at $\eta=4$.
+
+Figure~\ref{fig:tg:propagator}(b) fixes $\eta=k=4$ and adds the memory of the relaxation, i.e., the terms
+$P^{(\ell)}\bar P(T^k-T^{k-\ell})$ of $T^{(k)}_\rho$ that lines 7--9 of Algorithm~\ref{alg:nonmarkovian} evaluate from the
+history. For the recirculating flow $\rho(E)$ decreases by more than two orders of magnitude, from $6.2\cdot10^{-3}$ to
+$1.4\cdot10^{-5}$ at $\rho=4$. For the other problems the gain is smaller, from $1.9\cdot10^{-2}$ to $1.1\cdot10^{-2}$
+(heat flux), $3.7\cdot10^{-2}$ to $2.8\cdot10^{-2}$ (SA) and $1.7\cdot10^{-2}$ to $5.5\cdot10^{-3}$ (PW), since by (3.13)
+the fully non-Markovian propagator is governed by compatible relaxation followed by the non-Markovian coarse correction, and
+the memory in the interpolation has already removed most of what the coarse correction can remove.
+Figure~\ref{fig:tg:propagator}(c) shows the Markovian method (3.7)--(3.8) and the fully non-Markovian method (3.9)--(3.13)
+for $k=1,\dots,4$. The gap between the two grows with $k$, since the number of memory terms that the fully non-Markovian
+method keeps grows with $k$.
+
+% ------------------------------------------------------------------------------------------------------
+\subsection{The flow of the transfer operators}\label{sec:num:flow}
+Next we iterate the flow of Section~4 and compare the transfer operators with the optimal ones. By Section~4 the fixed
+points of the flow span invariant subspaces of $T$, and the flow can only converge to the optimal subspaces if the
+$n_c$ eigenvalues of largest modulus are separated from the rest. The \textsc{pyamg} splittings are not chosen with this
+in mind, and for the operators of Figure~\ref{fig:rb:tg} the spectrum of $T$ has no gap at the \textsc{pyamg} $n_c$.
+For this example we therefore choose $n_c$ at the largest spectral gap of $T$,
+\[
+  n_c = \operatorname*{arg\,min}_{n/32\leq j< n/4}\ |\lambda_{j+1}|/|\lambda_j|,
+\]
+with the eigenvalues ordered by decreasing modulus. Let $\mathcal V_c$ and $\mathcal W_c$ be the right and left invariant
+subspaces of $T$ that belong to $\lambda_1,\dots,\lambda_{n_c}$, i.e., the spans of $V_R^{n_c}$ and $(V_L^{n_c})^{H}$ in
+(4.6). The C points are chosen by QR with column pivoting of a real basis of $\mathcal V_c$, so that $\bar P\mathcal V_c$
+has full rank, and the splitting is iterated three times together with the F-first ordering of $T$. We start from the
+canonical operators (4.3), $P(0)=E_C$, $R(0)=E_C^\top$, $Q=E_F$, $\bar P=E_C^\top$, where $E_C$ and $E_F$ consist of the
+columns of the identity at the C and F points, i.e., from injection.
+
+The prolongation follows (4.2) with stationary duals,
+\begin{equation}\label{eq:num:Pflow}
+  P(\tau+1) = P(\tau) + Q\sum_{\ell=0}^{\eta}\big(\bar Q(\tau)TQ\big)^{\ell}\,\bar Q(\tau)TP(\tau),
+  \qquad \bar Q(\tau) = Q^\top\big(I-P(\tau)\bar P\big).
+\end{equation}
+Here $Q$ and $\bar P$ are fixed, and $\bar Q(\tau)=[-W(\tau)\;\;I]$ is the dual that (2.3) assigns to
+$P(\tau)=\left[\begin{smallmatrix} I\\ W(\tau)\end{smallmatrix}\right]$. We index the sum by the highest power $\eta$ of
+compatible relaxation, so \eqref{eq:num:Pflow} is (4.2) with $\eta+1$ in place of $\eta$, and $\eta=0$ is one step of the
+projected relaxation $\mathcal Q(\tau)T$. The restriction follows the analogous flow
+\begin{equation}\label{eq:num:Rflow}
+  R(\tau+1) = R(\tau) - R(\tau)\widehat AQ(\tau)\sum_{\ell=0}^{\eta}\big(\bar QTQ(\tau)\big)^{\ell}\,\bar Q,
+  \qquad Q(\tau) = \big(I-\bar RR(\tau)\big)\bar Q^\top,
+\end{equation}
+where now $\bar Q=E_F^\top$ and $\bar R=E_C$ are fixed. The two flows are dual to each other. For the prolongation the
+update lies in $\operatorname{range}Q$, so $\bar PP(\tau)=I$ for all $\tau$, and $\bar Q(\tau)$ moves so that
+$\bar Q(\tau)P(\tau)=0$. For the restriction the update lies in the row space of $\bar Q$, and since $\bar Q\bar R=0$ we have
+$R(\tau)\bar R=I$ for all $\tau$. The complement $Q(\tau)=\left[\begin{smallmatrix}-Z(\tau)\\ I\end{smallmatrix}\right]$,
+with $R(\tau)=[I\;\;Z(\tau)]$, moves so that $R(\tau)Q(\tau)=0$ and $\bar QQ(\tau)=I$. This last condition is what drives
+$R$ to the optimal restriction. At a fixed point $R\widehat AQ=0$, and together with $RQ=0$ this gives
+$\widehat A\operatorname{range}Q\subseteq\ker R=\operatorname{range}Q$, so that $\operatorname{range}Q$ is $T$-invariant and
+the rows of $R$ span the complementary left invariant subspace. With $Q=E_F$ held fixed instead, the flow
+\eqref{eq:num:Rflow} with $\eta=\infty$ stops after one step at the classical ideal restriction for the given splitting,
+$[I\;\;-\widehat A_{cf}\widehat A_{ff}^{-1}]$ of Section~4, which is not invariant. We run both flows for
+$\eta\in\{0,1,2,4\}$ and $\eta=\infty$, where the sums become $(I-\bar QTQ)^{-1}=(\bar Q\widehat AQ)^{-1}$ and the flows
+are the ideal flows of Section~4.
+
+None of these steps is part of the two-grid iteration. One step of \eqref{eq:num:Pflow} recomputes lines 1--4 of
+Algorithm~\ref{alg:nonmarkovian} with $P(\tau)$ in place of $P$ and $\bar Q(\tau)$ in place of $\bar Q$, and uses
+$P_{\eta+1}$ as the next $P$; the flow is a setup that iterates the setup of Algorithm~\ref{alg:nonmarkovian}. The flow is
+computed with dense matrices, without any dropping.
+
+We measure the distance between subspaces $\mathcal X,\mathcal Y$ of equal dimension by
+\begin{equation}\label{eq:num:angle}
+  \sin\angle(\mathcal X,\mathcal Y) = \big\|(I-\Pi_{\mathcal X})\Pi_{\mathcal Y}\big\|_2,
+\end{equation}
+where $\Pi$ denotes the orthogonal projector. This is the sine of the largest principal angle between $\mathcal X$ and
+$\mathcal Y$, and it vanishes if and only if $\mathcal X=\mathcal Y$. We also report $\|R(\tau)\widehat AQ(\tau)\|_2$, which
+by (3.16) measures how far the method is from semi-Markovian, and the norm $\|(\bar Q(\tau)TQ)^k\|_2$ of $k$ steps of
+compatible relaxation, which by (3.13) and (3.19) governs the non-Markovian two-grid methods. Since
+$R(\tau)\bar R=I$ throughout, $R(\tau)$ needs no normalization.
+
+Figure~\ref{fig:flow:gap} shows the flow for the SA anisotropic problem ($\varepsilon=10^{-2}$, $\theta=0.39$) at
+$n=16^2$, where the largest gap is at $n_c=8$ with $|\lambda_9|/|\lambda_8|=0.618/0.675=0.916$. Both flows converge to the
+optimal subspaces for every $\eta$, and the rate improves monotonically with $\eta$. After $80$ steps the angle of $P$ is
+$1.1\cdot10^{-3}$ for $\eta=0$, $5.4\cdot10^{-5}$ for $\eta=1$, $7.7\cdot10^{-6}$ for $\eta=2$, $1.1\cdot10^{-6}$ for
+$\eta=4$ and $3.0\cdot10^{-7}$ for $\eta=\infty$. For $\eta=0$ the average rate per step is $(1.1\cdot10^{-3})^{1/80}=0.918$,
+which matches the gap ratio $0.916$, as for subspace iteration. For $\eta=\infty$ it is $(3.0\cdot10^{-7})^{1/80}=0.83$,
+faster than the gap ratio, as for inverse subspace iteration. The restriction behaves in the same way, with angles from
+$8.2\cdot10^{-3}$ ($\eta=0$) to $2.2\cdot10^{-6}$ ($\eta=\infty$), and $\|R\widehat AQ\|$ decreases from $0.18$ to
+$6.0\cdot10^{-4}$ ($\eta=0$), $4.2\cdot10^{-6}$ ($\eta=2$) and $1.6\cdot10^{-7}$ ($\eta=\infty$), so the methods approach
+the semi-Markovian case (3.16)--(3.19). The norm of compatible relaxation in panel (d) drops from $0.465$ to $0.360$ within
+the first ten steps and is the same for every $\eta$ afterwards, since all flows reach the same subspace. In the limit,
+$\bar Q(\infty)TQ$ is similar to the restriction of $T$ to the fine invariant subspace, with spectral radius
+$|\lambda_{n_c+1}|=0.618$, and the two-grid propagator is the one of Section~4 with $\rho(E)=|\lambda_{n_c+1}|^k$.
+We chose $k=3$ for panel (d), since it gives the largest difference between the start and the limit.
+
+The anisotropic problem is the only one of the four with a clear gap. For the recirculating flow and the heat-flux
+problem the best ratios in the admissible range are $0.991$ and $0.952$ at $n=16^2$. There the flows with finite $\eta$
+diverge, and the ideal flow ($\eta=\infty$) stalls at angles of $1$ and $0.9$, so we do not show them. At $n=32^2$ the gap of
+the anisotropic problem shrinks to $0.985$ and the flow slows down accordingly.
+
+% ------------------------------------------------------------------------------------------------------
+\subsection{Sparse transfer and coarse operators}\label{sec:num:sparse}
+The memory terms $P^{(\ell)}$, the restriction $\widetilde R$ and the coarse operator $R\widehat AP_\eta$ are denser than
+$P$, $R$ and $RAP$, and $\widehat A=MA$ is dense for Gauss--Seidel. To obtain practical methods we use three operations, and
+nothing else.
+
+\paragraph{Truncating terms.}
+This is the truncation of Section~3: we keep $\eta_f,\eta_c\leq k$ terms of the interpolation memory and
+$\rho_f,\rho_c\leq k$ terms of the relaxation memory in (3.1), and drop the noise term. With the F-relaxation
+\eqref{eq:num:frelax} all relaxation memory vanishes exactly: by \eqref{eq:num:frelax-props}
+$\bar P(\vv x^{(k)}-\vv x^{(k-\ell)})=0$, so lines 7--9 of Algorithm~\ref{alg:nonmarkovian} return
+$\vv y^{(\rho)}=\vv x^{(k)}$ and $T^{(k)}_\rho=T_{\mathcal F}^k$ for every $\rho$. The interpolation memory becomes
+\begin{equation}\label{eq:num:Peta}
+  P_\eta = P - Q\sum_{\ell=1}^{\eta}\big(I-L_{ff}^{-1}A_{ff}\big)^{\ell-1}L_{ff}^{-1}Q^\top AP,
+\end{equation}
+which is $P-QY_\eta$ with $Y_\eta$ given by $\eta$ line-block Gauss--Seidel iterations on $A_{ff}Y=Q^\top AP$ from $Y=0$,
+one step of the flow (4.2) from $P$, and tends to the ideal interpolation (4.4) as $\eta\to\infty$. In the same way
+\eqref{eq:num:Reta} becomes $\eta$ iterations on $ZA_{ff}=RAQ$.
+
+\paragraph{Dropping entries of the transfer operators.}
+After each iteration in \eqref{eq:num:Peta} we sparsify $P_\eta$ column by column (Algorithm~\ref{alg:trunccol}): in each
+column we drop the F entries smaller than $\tau$ times the largest entry of the column and keep the C rows, which are the
+identity. The dropped weight is not lost: each F row is rescaled so that $P_\eta\vv c$ is the same before and after
+dropping, where $\vv c=\vv 1$ for the C/F methods and $\vv c$ is the coarse near-kernel vector for aggregation. The
+near-kernel is therefore still interpolated exactly. The restriction is sparsified in the same way with $\tau_R=0.01$ and
+without rescaling; for AIR each row keeps at least as many entries as the \textsc{pyamg} $R$. In
+Figure~\ref{fig:rb:swirl} the memory terms are instead sparsified row by row (Algorithm~\ref{alg:truncrow}), without
+rescaling, and the same sparsified terms are used in $P_\eta$, in the coarse operator and in the history of lines 7--9, so
+that the coarse correction stays a Petrov--Galerkin projection.
+
+\paragraph{Filtering the coarse operator.}
+The coarse operator is assembled from the sparsified transfers and then filtered. In Figures~\ref{fig:rb:scaling}
+and~\ref{fig:hist:fpost1} we use $\operatorname{filt}_\delta$ of Algorithm~\ref{alg:filt}. An entry $a_{ij}$ is dropped when
+it is smaller than $\delta$ times the largest off-diagonal entry of both row $i$ and row $j$. Its weight is lumped onto the
+kept entries rather than discarded. For a symmetric operator a dropped positive entry is added to the diagonal, and a
+dropped negative entry is rerouted along a path $i\to k\to j$ through a common neighbour. Both keep the row sums, and hence
+the constant near-kernel, and give a filtered operator that is not smaller than the original one in the Loewner order. For
+a nonsymmetric operator the dropped entries of a row are moved onto the strong kept entries of the same row, which keeps the
+row sums. The threshold $\delta$ is chosen for each hierarchy among $0.005$, $0.001$ and $0$ by a short trial run
+(Algorithm~\ref{alg:delta}). In Figure~\ref{fig:rb:swirl} the filter is the simplest one (Algorithm~\ref{alg:filtdiag}):
+entries smaller than $\delta|a_{ii}|$ are added to the diagonal, with $\delta=10^{-3}$, and only below the finest level.
+
+Rescaling and lumping are not pure dropping: they move weight in order to keep the near-kernel. The filter is applied to the coarse operator in $A$, $R'AP_\eta$, not in
+$\widehat A$; we discuss this below.
+
+% ------------------------------------------------------------------------------------------------------
+\subsection{Two-level and multilevel methods}\label{sec:num:ml}
+We now build sparse methods from Algorithm~\ref{alg:nonmarkovian} on top of the \textsc{pyamg} setup, on every level, and
+compare them with the \textsc{pyamg} methods with the same relaxation. The method is Algorithm~\ref{alg:fig24}. Before the
+coarse correction we relax with the F-relaxation $T_{\mathcal F}$, two sweeps. By the argument of
+Subsection~\ref{sec:num:sparse} the relaxation memory vanishes and only the interpolation memory $P_\eta$ of
+\eqref{eq:num:Peta} remains, with $\eta_f=\eta_c=\eta$. We use $\eta=2$ for RS and RSd, $\eta=1$ for AIR and $\eta=4$ for
+aggregation, and $\tau=0.02$ for RS and RSd and $\tau=0.05$ otherwise. In each of the $\eta$ iterations of
+\eqref{eq:num:Peta} the forward iteration $L_{ff}^{-1}$ is replaced by a forward and a backward line-block iteration on
+$A_{ff}$, which only changes the compatible relaxation used in the sum. When $A$ is Hermitian we take $R'=P_\eta^\top$;
+otherwise $R'$ is the sparsified series \eqref{eq:num:Reta} started from the \textsc{pyamg} $R$, with the same $\eta$ and $A$
+in place of $\widehat A$. The coarse operator is $A_c=\operatorname{filt}_\delta(R'AP_\eta)$.
+
+These methods deviate from Algorithm~\ref{alg:nonmarkovian} in four places.
+\begin{enumerate}
+\item The residual in line~10 and the coarse operator in line~11 use $A$ instead of $\widehat A$, i.e., $\vv b-A\vv y$ and
+  $R'AP_\eta$. Since $R'\widehat A=(R'M)A$, this amounts to the restriction $R'M^{-1}$ in place of $R'$. For Gauss--Seidel
+  $M=L^{-1}$ and $R'\widehat AP_\eta$ is dense, while $R'AP_\eta$ has the sparsity of a Galerkin product.
+\item The restriction is $R'$, which carries the same memory as $P_\eta$, instead of the fixed $R$ (see
+  Subsection~\ref{sec:num:propagator}).
+\item The operators are sparsified as in Subsection~\ref{sec:num:sparse}, including the rescaling and lumping.
+\item A postsmoothing follows line~11, which Algorithm~\ref{alg:nonmarkovian} does not contain.
+\end{enumerate}
+In terms of the truncation parameters, the methods are Markovian in the relaxation, (3.7) holds exactly for $\rho$, and
+truncated non-Markovian in the interpolation, i.e., the generalized Markovian methods (3.14)--(3.15).
+
+\paragraph{Two-level methods.}
+Figure~\ref{fig:rb:tg} applies this method on two levels with an exact coarse solve, on five problems for which the
+\textsc{pyamg} two-level method stalls. Here no filtering is applied. Both methods use the postsmoothing $T_bT_f$, one forward
+and one backward line-block iteration; the baseline uses two forward iterations $T_f^2$ before the coarse correction. For
+AIR the relaxation-based method uses one F-relaxation sweep and no postsmoothing, and the baseline is the \textsc{pyamg}
+default cycle. At
+$n=128^2$ the convergence factor of the baseline is $0.992$ (RS, recirculating flow), $0.657$ (RS, heat flux), $0.735$ (AIR,
+anisotropic), $0.9998$ (SA, checkerboard) and $0.941$ (PW, anisotropic), against $0.064$, $0.253$, $0.014$, $0.641$ and
+$0.247$ for the relaxation-based method. The factors of the relaxation-based method grow only mildly with $n$, and it needs
+$5$--$49$ cycles where the baseline needs $31$ to more than $1000$.
+
+\paragraph{V-cycles.}
+Figure~\ref{fig:rb:scaling} replaces the coarse solve by a recursive call and applies the same construction on every
+level, which gives a V-cycle. The cycle and the baseline are as in Figure~\ref{fig:rb:tg}. Each coarse operator is filtered
+before the next level is built, which keeps the operator complexity bounded, and the threshold $\delta$ is chosen for each
+hierarchy. % TODO: add the numbers of Fig. 3 (cycles, complexity, WU at 256^2) once the final data is fixed.
+
+\paragraph{Work.}
+Figure~\ref{fig:hist:fpost1} compares the error against the work at $n=256^2$ on six problems for which the \textsc{pyamg}
+V-cycle stalls. To compare the transfer and coarse operators alone, both cycles here use the same relaxation: two
+F-relaxation sweeps $T_{\mathcal F}$ before the coarse correction and one forward iteration $T_f$ after it, for AIR as well.
+This is Algorithm~\ref{alg:fig24} with only $T_f$ in its last
+relaxation step. The baseline is thus the Markovian V-cycle with the \textsc{pyamg} $P$, $R$ and $RAP$, and it differs from the
+relaxation-based cycle only in $P_\eta$, $R'$ and $\operatorname{filt}_\delta(R'AP_\eta)$. The relaxation-based cycle reaches
+$10^{-8}$ in $116$--$177$ WU on all six problems. The baseline reaches $4\cdot10^{-3}$, $6\cdot10^{-5}$, $6\cdot10^{-6}$,
+$10^{-3}$ and $2\cdot10^{-5}$ after $200$ cycles ($1033$--$1678$ WU) and diverges on the AIR checkerboard problem. The
+difference is not due to the filter: filtering the coarse operators of the baseline with the same $\operatorname{filt}_\delta$
+and the same choice of $\delta$ changes its error after $200$ cycles by less than a factor of two.
+
+% ------------------------------------------------------------------------------------------------------
+\subsection{A problem on which the Markovian cycle diverges}\label{sec:num:swirl}
+As our final example we use the relaxation memory. The problem is the recirculating flow
+$-\varepsilon\Delta u+\mathbf b\cdot\nabla u=f$ with $\varepsilon=10^{-2}$ and $\mathbf b=(2y(1-x^2),-2x(1-y^2))$, upwind
+5-point, on $m\times m$ interior points. Unlike the rest of this section, the hierarchy does not come from \textsc{pyamg}. We
+use the simplest choices, bilinear interpolation $P$ and $R=P^\top$, with full coarsening down to at most $5^2$ points,
+where the coarse system is solved directly. On the finest level the relaxation is weighted Jacobi, $T=I-\omega D^{-1}A$ with
+$\omega=0.8$, for which $\bar PT\neq\bar P$. Jacobi does not converge on the coarse Galerkin operators, so below the finest
+level both cycles use the F-Jacobi relaxation $T_{\mathcal F}=I-QD_{ff}^{-1}Q^\top A$ and no postsmoothing.
+
+The cycle is Algorithm~\ref{alg:fig5}. On the finest level it is Algorithm~\ref{alg:nonmarkovian} with all truncation
+parameters at their largest value, $\eta_f=\eta_c=\rho_f=\rho_c=k=3$, i.e., the fully non-Markovian method (3.9)--(3.13).
+Lines 5--9 run three Jacobi iterations, store the iterates and add the history term. Below the finest level
+$\bar PT_{\mathcal F}=\bar P$, so the history term vanishes and only $P_\eta$ carries memory. The deviations from
+Algorithm~\ref{alg:nonmarkovian} are the following.
+\begin{enumerate}
+\item The memory terms are sparsified row by row at $0.05$, and the same sparsified terms enter $P_k$, the coarse operator and
+  the history.
+\item Lines 10--11 use $A$ instead of $\widehat A$. Since $\widehat A=\omega D^{-1}A$, this is Algorithm~\ref{alg:nonmarkovian}
+  with the restriction $R\,\omega^{-1}D$ in place of $R$, which has the same sparsity; with $\widehat A$ the results agree to
+  three digits.
+\item The coarse solve is a recursive call, and the coarse operators below the finest level are filtered with
+  Algorithm~\ref{alg:filtdiag} at $10^{-3}$.
+\item Three Jacobi iterations follow line~11 on the finest level, and $k=8$ is used on grids with at most $7^2$ points.
+\end{enumerate}
+The baseline is the same cycle with $\eta_f=\eta_c=\rho_f=\rho_c=0$, i.e., the Markovian method (3.8) with $A_c=RAP$.
+
+Figure~\ref{fig:rb:swirl} shows that the baseline diverges at every size, with factors between $2.04$ and $84.5$ per cycle,
+while the non-Markovian cycle converges with factors $0.145$--$0.218$ and needs $42.9$--$50.3$ WU per digit at operator
+complexity $2.75$--$3.86$. Keeping the memory only on the finest level is not enough: with the Markovian method on the
+coarser levels the cycle diverges as well, since the Markovian two-grid method already diverges on the coarse operators.

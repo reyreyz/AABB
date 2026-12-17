@@ -33,13 +33,15 @@
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{flowgaplegend}
 \end{tabular}}
-\caption{Flow of the transfer operators to the optimal subspaces for the SA anisotropic problem ($\varepsilon=10^{-2}$),
-$n=16^2$, exact arithmetic without sparsification, truncation of entries or lumping. The relaxation $T$ is one forward
-line-block Gauss--Seidel iteration with the $F$ points first. The coarse dimension $n_c=8$ sits at the largest spectral gap of
-$T$ in $[n/32,n/4]$, $|\lambda_{9}|/|\lambda_{8}|=0.916$, and $\mathcal V_c$, $\mathcal W_c$ are the right and left
-invariant subspaces of the $n_c$ eigenvalues of largest modulus. We start from $P(0)=E_C$, $R(0)=E_C^T$ and apply the flows
-of $P$ and of $R$ with the series truncated at $\eta$; $\eta=\infty$ is the limit. (a), (b) Sine of the angle between two subspaces $\mathcal X,\mathcal Y$ of equal dimension,
-$\sin\angle(\mathcal X,\mathcal Y)=\|(I-\Pi_{\mathcal X})\Pi_{\mathcal Y}\|_2$, where $\Pi$ denotes the orthogonal projector;
-this is the sine of the largest principal angle, and it vanishes if and only if $\mathcal X=\mathcal Y$. (c) Norm of $R\widehat AQ$; the flow keeps $R(\tau)\bar R=I$, so $R$ needs no normalization. (d) Norm of the third power of the compatible relaxation propagator along
-the flow of $P$.}\label{fig:flow:gap}
+\caption{Flow of the transfer operators to the optimal subspaces, SA anisotropic problem ($\varepsilon=10^{-2}$,
+$\theta=0.39$), $n=16^2$, dense, without dropping, rescaling or lumping. $T$ is one forward line-block Gauss--Seidel
+iteration with the F points first. The coarse dimension $n_c=8$ is at the largest spectral gap of $T$ in $[n/32,n/4)$,
+$|\lambda_9|/|\lambda_8|=0.916$, and $\mathcal V_c$, $\mathcal W_c$ are the right and left invariant subspaces of the $n_c$
+eigenvalues of largest modulus. Both flows start from injection, $P(0)=E_C$, $R(0)=E_C^\top$; $P$ follows
+\eqref{eq:num:Pflow} and $R$ follows \eqref{eq:num:Rflow}, with the series truncated after the power $\eta$ of compatible
+relaxation, and $\eta=\infty$ is the ideal flow. (a), (b) $\sin\angle$ of \eqref{eq:num:angle}, the sine of the largest
+principal angle between $\operatorname{span}P(\tau)$ and $\mathcal V_c$ and between $\operatorname{span}R(\tau)^{H}$ and
+$\mathcal W_c$. (c) $\|R(\tau)\widehat AQ(\tau)\|_2$, which vanishes in the semi-Markovian case (3.16); $R(\tau)\bar R=I$
+for all $\tau$. (d) Norm of $k=3$ steps of compatible relaxation along the flow of $P$; its limit has spectral radius
+$|\lambda_9|^3$.}\label{fig:flow:gap}
 \end{figure}

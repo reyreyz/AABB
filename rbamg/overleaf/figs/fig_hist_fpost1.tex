@@ -27,9 +27,11 @@
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbhistS}
 \end{tabular}}
-\caption{Relative error against work units for $n=256^2$. Both cycles use the same relaxation: two F-relaxation sweeps
-$T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$ before the coarse correction and one forward line-block
-Gauss--Seidel iteration $T_f$ after it. The relaxation-based method (solid) uses $P_\eta$, $R'$ and
-$\operatorname{filt}_\delta(R'AP_\eta)$; the baseline (dashed) uses the \textsc{pyamg} $P$, $R$ and $RAP$. Runs are capped
-at 200 cycles.}\label{fig:hist:fpost1}
+\caption{Relative error against work units for $n=256^2$ on six problems for which the \textsc{pyamg} V-cycle stalls. Both
+cycles use the same relaxation, $T_f\,C\,T_{\mathcal F}^2$: two F-relaxation sweeps $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$
+before the coarse correction and one forward line-block Gauss--Seidel iteration $T_f$ after it. They differ only in the
+transfer and coarse operators. The relaxation-based V-cycle (solid) uses $P_\eta$, $R'$ and $\operatorname{filt}_\delta(R'AP_\eta)$
+of Algorithm~\ref{alg:fig24}; the baseline (dashed) is the Markovian V-cycle with the \textsc{pyamg} $P$, $R$ and $RAP$.
+Work units count the multiply--adds of the cycle relative to the nonzeros of $A$, without the setup. Runs are capped at
+200 cycles.}\label{fig:hist:fpost1}
 \end{figure}

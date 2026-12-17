@@ -25,9 +25,13 @@
 \end{groupplot}
 \end{tikzpicture}\\[2pt]
 \pgfplotslegendfromname{rbtg}
-\caption{Two-level method with an exact coarse solve on five hard pairs: flowed method (solid) against matched pyamg ($T_bT_f\,C\,T_f^2$, same $T$; dashed). (a) Asymptotic
-convergence factor, by power iteration. (b) Measured cycles to reduce the residual by $10^{-8}$ from a zero initial guess (random exact
-solution); runs that do not reach $10^{-8}$ within 1000 cycles are drawn at 1000. (c) Work to $10^{-8}$: the measured cycles times the work per
-cycle in work units (multiply--adds of the sweeps, the residual, $P$, $R$ and $A_\sigma$ relative to the nonzeros of $A$); the
-non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+\caption{Two-level methods with an exact coarse solve on five problems for which the \textsc{pyamg} two-level method stalls:
+relaxation-based method (solid) against the \textsc{pyamg} method with the same $T$ (dashed). The relaxation-based method
+is Algorithm~\ref{alg:fig24} on two levels, i.e., Algorithm~\ref{alg:nonmarkovian} with F-relaxation, so that only the
+interpolation memory $P_\eta$ remains ($\eta=2$ RS, $1$ AIR, $4$ aggregation), the restriction $R'$, the coarse operator
+$R'AP_\eta$ in $A$ (not filtered), the transfers sparsified column by column, and the cycle $T_bT_f\,C\,T_{\mathcal F}^2$.
+The baseline is the Markovian cycle $T_bT_f\,C\,T_f^2$ with the \textsc{pyamg} $P$, $R$ and $RAP$ (for AIR the
+\textsc{pyamg} default and $C\,T_{\mathcal F}$ for ours). (a) Asymptotic convergence factor by power iteration. (b) Cycles
+to reduce the residual by $10^{-8}$ from a zero initial guess (random exact solution); runs capped at 1000 cycles. (c) Work
+units to $10^{-8}$; non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
 \end{figure}

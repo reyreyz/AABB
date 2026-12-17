@@ -1,0 +1,47 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.25cm},rbstyle,width=5.0cm,height=4.6cm,
+  xlabel={$\tau$},xmin=0,xmax=80,xtick={0,20,40,60,80},every axis plot/.append style={line width=1.1pt,mark=none}]
+\nextgroupplot[title={(a) $\sin\angle(\operatorname{span}P(\tau),\mathcal V_c)$},ymode=log,ymin=1e-7,ymax=2,ytick={1e-6,1e-4,1e-2,1},
+  legend to name=flowgaplegend,legend columns=5,legend style={/tikz/every even column/.append style={column sep=10pt}}]
+  \addplot[cBlue] table[x=t,y=sP]{Plot data/extra files/flowgap_eta0.dat}; \addlegendentry{$\eta=0$}
+  \addplot[cOrange] table[x=t,y=sP]{Plot data/extra files/flowgap_eta1.dat}; \addlegendentry{$\eta=1$}
+  \addplot[cGreen] table[x=t,y=sP]{Plot data/extra files/flowgap_eta2.dat}; \addlegendentry{$\eta=2$}
+  \addplot[cViolet] table[x=t,y=sP]{Plot data/extra files/flowgap_eta4.dat}; \addlegendentry{$\eta=4$}
+  \addplot[cInk] table[x=t,y=sP]{Plot data/extra files/flowgap_etainf.dat}; \addlegendentry{$\eta=\infty$}
+\nextgroupplot[title={(b) $\sin\angle(\operatorname{span}R(\tau)^{H},\mathcal W_c)$},ymode=log,ymin=1e-7,ymax=2,ytick={1e-6,1e-4,1e-2,1}]
+  \addplot[cBlue] table[x=t,y=sR]{Plot data/extra files/flowgap_eta0.dat};
+  \addplot[cOrange] table[x=t,y=sR]{Plot data/extra files/flowgap_eta1.dat};
+  \addplot[cGreen] table[x=t,y=sR]{Plot data/extra files/flowgap_eta2.dat};
+  \addplot[cViolet] table[x=t,y=sR]{Plot data/extra files/flowgap_eta4.dat};
+  \addplot[cInk] table[x=t,y=sR]{Plot data/extra files/flowgap_etainf.dat};
+\nextgroupplot[title={(c) $\|R(\tau)\widehat AQ(\tau)\|$},ymode=log,ymin=1e-7,ymax=2,ytick={1e-6,1e-4,1e-2,1}]
+  \addplot[cBlue] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta0.dat};
+  \addplot[cOrange] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta1.dat};
+  \addplot[cGreen] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta2.dat};
+  \addplot[cViolet] table[x=t,y=raqa]{Plot data/extra files/flowgap_eta4.dat};
+  \addplot[cInk] table[x=t,y=raqa]{Plot data/extra files/flowgap_etainf.dat};
+\nextgroupplot[title={(d) $\|(\bar Q(\tau)TQ)^3\|$},ymin=0.35,ymax=0.475,ytick={0.36,0.4,0.44},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+  \addplot[cBlue] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta0.dat};
+  \addplot[cOrange] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta1.dat};
+  \addplot[cGreen] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta2.dat};
+  \addplot[cViolet] table[x=t,y=cr3]{Plot data/extra files/flowgap_eta4.dat};
+  \addplot[cInk] table[x=t,y=cr3]{Plot data/extra files/flowgap_etainf.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{flowgaplegend}
+\end{tabular}}
+\caption{Flow of the transfer operators to the optimal subspaces, SA anisotropic problem ($\varepsilon=10^{-2}$,
+$\theta=0.39$), $n=16^2$, dense, without dropping, rescaling or lumping. $T$ is one forward line-block Gauss--Seidel
+iteration with the F points first. The coarse dimension $n_c=8$ is at the largest spectral gap of $T$ in $[n/32,n/4)$,
+$|\lambda_9|/|\lambda_8|=0.916$, and $\mathcal V_c$, $\mathcal W_c$ are the right and left invariant subspaces of the $n_c$
+eigenvalues of largest modulus. Both flows start from injection, $P(0)=E_C$, $R(0)=E_C^\top$; $P$ follows
+\eqref{eq:num:Pflow} and $R$ follows \eqref{eq:num:Rflow}, with the series truncated after the power $\eta$ of compatible
+relaxation, and $\eta=\infty$ is the ideal flow. (a), (b) $\sin\angle$ of \eqref{eq:num:angle}, the sine of the largest
+principal angle between $\operatorname{span}P(\tau)$ and $\mathcal V_c$ and between $\operatorname{span}R(\tau)^{H}$ and
+$\mathcal W_c$. (c) $\|R(\tau)\widehat AQ(\tau)\|_2$, which vanishes in the semi-Markovian case (3.16); $R(\tau)\bar R=I$
+for all $\tau$. (d) Norm of $k=3$ steps of compatible relaxation along the flow of $P$; its limit has spectral radius
+$|\lambda_9|^3$.}\label{fig:flow:gap}
+\end{figure}

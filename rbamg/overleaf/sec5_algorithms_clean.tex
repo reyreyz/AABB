@@ -1,0 +1,125 @@
+% Algorithms referenced in sec5_numerics.tex (from alg_numerics.tex, text removed).
+\begin{algorithm2e}[t]\caption{Relaxation-based V-cycle of Figures~2--4: $\vv{x} \leftarrow \mathcal{V}(A,\vv{b},\vv{x})$}\label{alg:fig24}
+\SetAlgorithmStyle
+Set $P_\eta = P$ and $Y^{(0)} = 0$\;
+\For{$\ell=1,\ldots,\eta$}{
+    $Y^{(\ell)} = Y^{(\ell-1)} + N\big(Q^\top AP - A_{ff}Y^{(\ell-1)}\big)$\;
+    $P_\eta = \operatorname{trunc}^{\mathrm{col}}_\tau\big(P - QY^{(\ell)},\,\vv{c},\,\vv{0}\big)$ and $Y^{(\ell)} = Q^\top(P - P_\eta)$\;
+}
+\eIf{$A$ is Hermitian}{
+    Set $R' = P_\eta^\top$\;
+}{
+    Set $R'^\top = R^\top$ and $Z^{(0)} = 0$\;
+    \For{$\ell=1,\ldots,\eta$}{
+        $Z^{(\ell)} = Z^{(\ell-1)} + N^\ast\big(Q^\top A^\top R^\top - A_{ff}^\top Z^{(\ell-1)}\big)$\;
+        $R'^\top = \operatorname{trunc}^{\mathrm{col}}_{\tau_R}\big(R^\top - QZ^{(\ell)},\,\vv{0},\,\vv{\beta}\big)$ and $Z^{(\ell)} = Q^\top(R^\top - R'^\top)$\;
+    }
+}
+Set $A_c = \operatorname{filt}_\delta\big(R'AP_\eta\big)$\;
+\lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
+Set $\vv{x}^{(0)} = \vv{x}$\;
+\For{$\ell=1,2$}{
+    $\vv{x}^{(\ell)} = T_{\mathcal F}\vv{x}^{(\ell-1)} + QL_{ff}^{-1}Q^\top\vv{b}$\;
+}
+Set $\vv{r} = \vv{b} - A\vv{x}^{(2)}$\;
+Set $\vv{x} = \vv{x}^{(2)} + P_{\eta}\,\mathcal{V}\big(A_c, R'\vv{r}, \vv{0}\big)$\;
+Set $\vv{x} = T_f\vv{x} + M_f\vv{b}$ and $\vv{x} = T_b\vv{x} + M_b\vv{b}$\;
+\Return{$\vv{x}$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Non-Markovian V-cycle of Figure~5: $\vv{x} \leftarrow \mathcal{V}(A,\vv{b},\vv{x})$}\label{alg:fig5}
+\SetAlgorithmStyle
+Set $P^{(0)} = P$\;
+\For{$\ell=1,\ldots,k$}{
+    $P^{(\ell)} = \operatorname{trunc}^{\mathrm{row}}_\tau\big(Q\bar{Q}TP^{(\ell-1)}\big)$\;
+}
+Set $P_{k} = \sum\limits_{\ell\,=\,0}^{k} P^{(\ell)}$ and $A_c = \operatorname{filt}_\delta\big(RAP_{k}\big)$\;
+\lIf{$A$ is the coarsest operator}{\Return{$A^{-1}\vv{b}$}}
+Set $\vv{x}^{(0)} = \vv{x}$\;
+\For{$\ell=1,\ldots,k$}{
+    $\vv{x}^{(\ell)} = T\vv{x}^{(\ell-1)} + \widehat{\vv{b}}$\;
+}
+Set $\vv{y}^{(0)} = \vv{x}^{(k)}$\;
+\For{$\ell = 1,\ldots,k$}{
+    $\vv{y}^{(\ell)} = \vv{y}^{(\ell-1)} + P^{(\ell)}\bar{P}\big(\vv{x}^{(k)}-\vv{x}^{(k-\ell)}\big)$\;
+}
+Set $\vv{r} = \vv{b} - A\vv{y}^{(k)}$\;
+Set $\vv{x} = \vv{y}^{(k)} + P_{k}\,\mathcal{V}\big(A_c, R\vv{r}, \vv{0}\big)$\;
+\If{on the finest level}{
+    \For{$\ell=1,\ldots,k$}{
+        $\vv{x} = T\vv{x} + \widehat{\vv{b}}$\;
+    }
+}
+\Return{$\vv{x}$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Column truncation $\operatorname{trunc}^{\mathrm{col}}_\tau(X,\vv{c},\vv{\beta})$ (Figures~2--4)}\label{alg:trunccol}
+\SetAlgorithmStyle
+Set $\vv{s} = X\vv{c}$\;
+\For{each column $j$ of $X$}{
+    Set $m_j = \max_i |x_{ij}|$\;
+    \For{each F row $i$}{
+        \lIf{$|x_{ij}| < \tau m_j$ and $|x_{ij}|$ is not among the $\beta_j$ largest of column $j$}{set $x_{ij} = 0$}
+    }
+}
+\For{each F row $i$ with $(X\vv{c})_i \neq 0$}{
+    Multiply row $i$ of $X$ by $s_i/(X\vv{c})_i$\;
+}
+\Return{$X$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Row truncation $\operatorname{trunc}^{\mathrm{row}}_\tau(X)$ (Figure~5)}\label{alg:truncrow}
+\SetAlgorithmStyle
+\For{each row $i$ of $X$}{
+    Set $m_i = \max_j |x_{ij}|$\;
+    \For{each column $j$}{
+        \lIf{$|x_{ij}| < \tau m_i$}{set $x_{ij} = 0$}
+    }
+}
+\Return{$X$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Filtering $\operatorname{filt}_\delta(A)$ (Figures~2--4)}\label{alg:filt}
+\SetAlgorithmStyle
+Set $m_i = \max_{k\neq i}|a_{ik}|$ for every $i$\;
+Set $\mathcal{D} = \{(i,j) : i\neq j,\ |a_{ij}| < \delta\min(m_i,m_j)\}$ and $\mathcal{K} = \{(i,j) : i\neq j,\ (i,j)\notin\mathcal{D}\}$\;
+\eIf{$A$ is symmetric}{
+    \For{each pair $\{i,j\}$ with $(i,j)\in\mathcal{D}$}{
+        \uIf{$a_{ij} > 0$}{
+            Set $a_{ii} = a_{ii} + a_{ij}$, $a_{jj} = a_{jj} + a_{ij}$ and $a_{ij} = a_{ji} = 0$\;
+        }
+        \uElseIf{there is a $k$ with $(i,k),(k,j)\in\mathcal{K}$ and $a_{ik},a_{kj} < 0$}{
+            Take such a $k$ with the largest $\min(|a_{ik}|,|a_{kj}|)$, and set $w = -a_{ij}$ and $t = a_{ik}/a_{kj}$\;
+            Set $a_{ik} = a_{ki} = a_{ik} - w(1+t)$ and $a_{kj} = a_{jk} = a_{kj} - w(1+1/t)$\;
+            Set $a_{ii} = a_{ii} + wt$, $a_{jj} = a_{jj} + w/t$, $a_{kk} = a_{kk} + w(2+t+1/t)$ and $a_{ij} = a_{ji} = 0$\;
+        }
+    }
+}{
+    \For{each row $i$}{
+        Set $s = \sum_{(i,j)\in\mathcal{D}} a_{ij}$ and $\mathcal{S} = \{k : (i,k)\in\mathcal{K},\ |a_{ik}|\geq \tfrac14 m_i\}$\;
+        Set $a_{ik} = a_{ik} + s\,|a_{ik}|/\sum_{l\in\mathcal{S}}|a_{il}|$ for $k\in\mathcal{S}$, and $a_{ij} = 0$ for $(i,j)\in\mathcal{D}$\;
+    }
+}
+\Return{$A$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Filtering $\operatorname{filt}_\delta(A)$ (Figure~5)}\label{alg:filtdiag}
+\SetAlgorithmStyle
+\For{each row $i$}{
+    \For{each $j\neq i$ with $|a_{ij}| < \delta|a_{ii}|$}{
+        Set $a_{ii} = a_{ii} + a_{ij}$ and $a_{ij} = 0$\;
+    }
+}
+\Return{$A$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]\caption{Choice of the filtering threshold $\delta$ (Figures~2--4)}\label{alg:delta}
+\SetAlgorithmStyle
+\For{$\delta = 0.005, 0.001, 0$}{
+    Build the hierarchy of Algorithm~\ref{alg:fig24} with $\operatorname{filt}_\delta$ on every level\;
+    Apply $15$ cycles to $A\vv{e}=\vv{0}$ from a random $\vv{e}^{(0)}$ and set $\tilde\rho_\delta = \big(\|\vv{e}^{(15)}\|/\|\vv{e}^{(5)}\|\big)^{1/10}$\;
+    \lIf{$\tilde\rho_\delta \leq 0.3$}{\Return{this hierarchy}}
+    Set $w_\delta = W_\delta\log 10^{-8}/\log\tilde\rho_\delta$, with $W_\delta$ the work units per cycle\;
+}
+\Return{the hierarchy with the smallest $w_\delta$}
+\end{algorithm2e}

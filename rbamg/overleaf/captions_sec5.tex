@@ -1,0 +1,65 @@
+% Captions for the Section 5 figures. Already applied to the figure files except Fig. 3 (fig:rb:scaling).
+
+% fig:tg:propagator  (figs/fig_tg_propagator.tex)
+\caption{Spectral radius of the two-grid propagator (3.4) of Algorithm~\ref{alg:nonmarkovian}, computed as a dense matrix
+without dropping, rescaling or lumping, $n=32^2$. $T$ is one forward line-block Gauss--Seidel iteration with the F points
+first, $P$ and the C/F splitting come from \textsc{pyamg} (tentative prolongation for aggregation), and the restriction is
+$R_\eta$ of \eqref{eq:num:Reta}, the Neumann series of $\widetilde R$ truncated at the same $\eta$ as $P_\eta$;
+$\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c=\rho$. (a) $k=4$ and unmodified relaxation, $\rho=0$, so that $T^{(k)}_0=T^k$ and $E$
+is the generalized Markovian propagator (3.15), against the number $\eta$ of memory terms in the interpolation. (b) $k=4$ and
+$\eta=4$, against the number $\rho$ of memory terms in the effective relaxation $T^{(k)}_\rho$ of (3.1), i.e., the history
+terms of lines 7--9. (c) Markovian method (3.8), $\eta=\rho=0$ (dotted), and fully non-Markovian method (3.10), $\eta=\rho=k$
+(solid), against $k$.}\label{fig:tg:propagator}
+
+% fig:flow:gap  (figs/fig_flow_gap.tex)
+\caption{Flow of the transfer operators to the optimal subspaces, SA anisotropic problem ($\varepsilon=10^{-2}$,
+$\theta=0.39$), $n=16^2$, dense, without dropping, rescaling or lumping. $T$ is one forward line-block Gauss--Seidel
+iteration with the F points first. The coarse dimension $n_c=8$ is at the largest spectral gap of $T$ in $[n/32,n/4)$,
+$|\lambda_9|/|\lambda_8|=0.916$, and $\mathcal V_c$, $\mathcal W_c$ are the right and left invariant subspaces of the $n_c$
+eigenvalues of largest modulus. Both flows start from injection, $P(0)=E_C$, $R(0)=E_C^\top$; $P$ follows
+\eqref{eq:num:Pflow} and $R$ follows \eqref{eq:num:Rflow}, with the series truncated after the power $\eta$ of compatible
+relaxation, and $\eta=\infty$ is the ideal flow. (a), (b) $\sin\angle$ of \eqref{eq:num:angle}, the sine of the largest
+principal angle between $\operatorname{span}P(\tau)$ and $\mathcal V_c$ and between $\operatorname{span}R(\tau)^{H}$ and
+$\mathcal W_c$. (c) $\|R(\tau)\widehat AQ(\tau)\|_2$, which vanishes in the semi-Markovian case (3.16); $R(\tau)\bar R=I$
+for all $\tau$. (d) Norm of $k=3$ steps of compatible relaxation along the flow of $P$; its limit has spectral radius
+$|\lambda_9|^3$.}\label{fig:flow:gap}
+
+% fig:rb:tg  (Fig. 2, figs/fig_tg.tex)
+\caption{Two-level methods with an exact coarse solve on five problems for which the \textsc{pyamg} two-level method stalls:
+relaxation-based method (solid) against the \textsc{pyamg} method with the same $T$ (dashed). The relaxation-based method
+is Algorithm~\ref{alg:fig24} on two levels, i.e., Algorithm~\ref{alg:nonmarkovian} with F-relaxation, so that only the
+interpolation memory $P_\eta$ remains ($\eta=2$ RS, $1$ AIR, $4$ aggregation), the restriction $R'$, the coarse operator
+$R'AP_\eta$ in $A$ (not filtered), the transfers sparsified column by column, and the cycle $T_bT_f\,C\,T_{\mathcal F}^2$.
+The baseline is the Markovian cycle $T_bT_f\,C\,T_f^2$ with the \textsc{pyamg} $P$, $R$ and $RAP$ (for AIR the
+\textsc{pyamg} default and $C\,T_{\mathcal F}$ for ours). (a) Asymptotic convergence factor by power iteration. (b) Cycles
+to reduce the residual by $10^{-8}$ from a zero initial guess (random exact solution); runs capped at 1000 cycles. (c) Work
+units to $10^{-8}$; non-convergent runs are drawn at the work of 1000 cycles.}\label{fig:rb:tg}
+
+% fig:rb:scaling  (Fig. 3)
+\caption{V-cycles for $n=32^2,\dots,256^2$: relaxation-based method (solid) against the \textsc{pyamg} V-cycle with the
+same $T$ (dashed). The relaxation-based cycle is Algorithm~\ref{alg:fig24}, i.e., the two-level method of
+Figure~\ref{fig:rb:tg} on every level, with the coarse operators $\operatorname{filt}_\delta(R'AP_\eta)$ of
+Algorithm~\ref{alg:filt} and $\delta$ chosen for each hierarchy by Algorithm~\ref{alg:delta}. The baseline is the Markovian
+V-cycle $T_bT_f\,C\,T_f^2$ on the \textsc{pyamg} hierarchy. (a) Cycles to reduce the residual by $10^{-8}$, (b) operator
+complexity, (c) work units to reduce the residual by $10^{-8}$. Runs are capped at 200 cycles.}\label{fig:rb:scaling}
+
+% fig:hist:fpost1  (Fig. 4, figs/fig_hist_fpost1.tex)
+\caption{Relative error against work units for $n=256^2$ on six problems for which the \textsc{pyamg} V-cycle stalls. Both
+cycles use the same relaxation, $T_f\,C\,T_{\mathcal F}^2$: two F-relaxation sweeps $T_{\mathcal F}=I-QL_{ff}^{-1}Q^\top A$
+before the coarse correction and one forward line-block Gauss--Seidel iteration $T_f$ after it. They differ only in the
+transfer and coarse operators. The relaxation-based V-cycle (solid) uses $P_\eta$, $R'$ and $\operatorname{filt}_\delta(R'AP_\eta)$
+of Algorithm~\ref{alg:fig24}; the baseline (dashed) is the Markovian V-cycle with the \textsc{pyamg} $P$, $R$ and $RAP$.
+Work units count the multiply--adds of the cycle relative to the nonzeros of $A$, without the setup. Runs are capped at
+200 cycles.}\label{fig:hist:fpost1}
+
+% fig:rb:swirl  (Fig. 5, figs/fig_swirl.tex)
+\caption{Recirculating flow, $\varepsilon=10^{-2}$, $n=31^2,47^2,63^2,95^2,127^2,191^2,255^2$: non-Markovian V-cycle
+(solid) against the Markovian baseline (dashed). Both cycles use bilinear $P$, $R=P^{\top}$ and full coarsening down to at
+most $5^2$ points, three Jacobi iterations ($\omega=0.8$) before and after the coarse correction on the finest level, and
+three F-Jacobi iterations before it below the finest level. The non-Markovian cycle is Algorithm~\ref{alg:fig5}: on the
+finest level Algorithm~\ref{alg:nonmarkovian} with $\eta_f=\eta_c=\rho_f=\rho_c=k=3$, the memory terms sparsified row by row
+at $0.05$ and used in $P_k$, in $A_c=RAP_k$ and in the history; below it $P_k$ with F-relaxation, $A_c$ filtered at
+$10^{-3}$ by Algorithm~\ref{alg:filtdiag}, and $k=8$ on grids up to $7^2$. The baseline is the same cycle with
+$\eta_f=\eta_c=\rho_f=\rho_c=0$ and $A_c=RAP$. (a) Relative error against cycles, lighter to darker with increasing $n$.
+(b) Convergence factor per cycle; above the dotted line the cycle diverges. (c) Work units per digit of the non-Markovian
+cycle.}\label{fig:rb:swirl}
