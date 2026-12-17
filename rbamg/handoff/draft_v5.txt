@@ -1,0 +1,1232 @@
+1      A THEORY OF RELAXATION-BASED ALGEBRAIC MULTIGRID∗
+2                               RAYAN MOUSSA† AND KARSTEN KAHL†
+
+ 3       Abstract. Algebraic multigrid (AMG) methods derive their optimal efficiency from the inter-
+ 4   play between a relaxation process and a corresponding coarse grid correction. In many standard
+ 5   formulations, relaxation and coarse-graining are analyzed and treated as largely separate of one
+ 6   another. Here we propose an alternative theoretical approach centered entirely on the relaxation
+ 7   process, which exposes its fundamental role in the coarse-graining of the fine-scale problem. By
+ 8   treating the relaxation of the error as a discrete dynamical process we derive exact expressions for
+ 9   the coarse-level equations and transfer operators. We illustrate the unifying nature of this framework
+10   by recovering several well-known results for general non-Hermitian systems, including ideal and op-
+11   timal restriction and interpolation, as well as the limiting case of exact elimination. The derivation
+12   exposes the natural emergence of compatible relaxation and emphasizes its pivotal role in ensuring
+13   complementarity of all elements within a multigrid method. This formalism provides a new compat-
+14   ible relaxation centric perspective on the theory and construction of algebraic multigrid schemes for
+15   Hermitian and non-Hermitian problems.
+
+16       Key words. algebraic multigrid, two-grid theory, nonHermitian, Mori-Zwanzig, compatible-
+17   relaxation, non-Markovian memory effects, ideal/optimal restriction and interpolation, energy mini-
+18   mization
+
+19      AMS subject classifications. 65F10, 65N22, 65N55
+
+
+20        1. Introduction. Multigrid methods were originally conceived [22] as a highly
+21   efficient way to overcome the fundamental flaw of classical iterative solvers: as problem
+22   size grows and conditioning worsens, classical relaxation methods such as Jacobi or
+23   Gauss-Seidel exhibit drastically deteriorating convergence rates [25, 26, 49]. Multigrid
+24   tackles this by employing a sequence of increasingly smaller problems, each a coarser
+25   representation of the one before, which allows for the elimination of the slow-to-
+26   converge parts of the computations in a far less expensive manner once the iterative
+27   method sufficiently slows down.
+28        This multi-level philosophy was initially applied in purely geometrical settings,
+29   where coarser representations were geometrically-motivated rediscretizations of the
+30   underlying linear systems. Indeed, it has been shown that an optimal O(n) complexity
+31   can be achieved by applying this approach on a variety of such problems [4, 5, 17, 27,
+32   29, 47].
+33        The framework of Algebraic Multigrid (AMG) [44] was introduced to systemati-
+34   cally construct coarse representations without any explicit dependence on geometry
+35   or discretization mode, relying entirely on the algebraic properties of the system ma-
+36   trix. Employing ideas such as strength-of-connection [8, 41, 44, 46, 51], smoothed
+37   aggregation [16, 23, 35, 39, 43], energy-minimization [35, 42, 48, 50], spectral AMGe
+38   [18, 20, 28] and adaptive or bootstrap AMG [7, 10, 12, 15, 30, 36], AMG methods have
+39   been extremely successful at efficiently solving high-dimensional Hermitian positive-
+40   definite (HPD) systems from elliptic and parabolic PDEs. For more general non-SPD
+41   and indefinite problems, AMG faces numerous challenges which require novel general-
+        ∗ This version dated December 16, 2026.
+
+          Funding: This research is supported by European Union’s Horizon Marie Skodowska-Curie Ac-
+     tions Doctoral Networks programme, under Grant Agreement No. 101072344, project AQTIVATE
+     (Advanced computing, QuanTum algorIthms and data-driVen Approaches for Science, Technology
+     and Engineering) and by the Deutsche Forschungsgemeinschaft (DFG, German Research Founda-
+     tion)-Project-ID 531152215-CRC 1701.
+        † Faculty of Mathematics and Natural Sciences, Bergische Universiatät Wuppertal, Wuppertal
+
+     42097, Germany. (moussa@uni-wuppertal.de, kkahl@uni-wuppertal.de)
+                                                       1
+42   izations to the framework of conventional AMG. In particular, the currently standard
+43   approach typically uses a Petrov-Galerkin formulation, with techniques such as ap-
+44   proximate ideal restriction (AIR) and reduction-based AMG [2, 24].
+45        Given a linear system
+
+46   (1.1)                                          Ax = b,
+
+47   with x, b ∈ Cn and A ∈ Cn×n non-singular, the algebraic multigrid process can be
+48   summarized as follows. Starting from an initial approximation x(0) ∈ Cn , one applies
+49   k = O(1) iterations of a linear stationary relaxation method1 .
+
+50   (1.2)                                 x(`+1) = x(`) + M r (`) ,
+
+51   where r (`) = b − Ax(`) is the residual at iteration `, and the preconditioning matrix
+52   M ∈ Cn×n determines the relaxation scheme. After k steps, it is assumed that the
+53   relaxation has effectively reduced those error components well represented on the
+54   fine level, leaving a remaining error e(k) that can no longer be efficiently damped by
+55   relaxation alone.
+56        The remaining error is decomposed by splitting the n degrees of freedom (or
+57   components) into nc coarse variables and nf = n − nc fine variables, with correspond-
+                         (k)             (k)
+58   ing components eσ ∈ Cnc and eφ ∈ Cnf . Restriction and prolongation operators
+            nc ×n            n×nc
+59   R∈C           and P ∈ C      are introduced to define the Petrov-Galerkin coarse oper-
+60   ator
+
+61   (1.3)                                        Aσ = RAP
+                              (k)
+62   and coarse residual r σ = Rr (k) . One then solves the reduced system
+
+63   (1.4)                                      Aσ (k)  (k)
+                                                    σ = rσ
+
+                                    (k)
+64   for an approximation σ ∈ Cnc of the coarse error, prolongates back to obtain
+                (k)
+65   (k) = P σ , and updates the iterate via x(0) ←− x(k) + (k) . The procedure is
+66   repeated until a convergence criterion is met.
+67       The central task of any standard AMG method is to construct appropriate transfer
+68   operators R and P . Classical AMG uses strength-of-connection heuristics to directly
+69   examine matrix entries of A. Smoothed Aggregation forms aggregates and relaxes
+70   them to capture the near-kernel of A. Energy-minimization techniques solve local
+71   optimization problems, while spectral AMGe builds operators from generalized local
+72   eigenvalue problems [18, 20, 28]. Adaptive and bootstrap AMG approaches iteratively
+73   improve the operators using test-vectors extracted from computed residuals [7, 10, 12,
+74   15, 30, 36].
+75       At the heart of virtually all standard formulations lies the following idea. Since
+76   the error e(k) satisfies the residual equation
+
+77   (1.5)                                      Ae(k) = r (k) ,
+
+78   one can apply a coarse-graining procedure on this equation to produce a reduced
+                                        (k)
+79   problem for the coarse components eσ . Although this allows construction of a vast
+          1 If one interprets the iteration number ` as a discrete time-variable, the system can be viewed as
+
+     a finite-dimensional discrete-time linear dynamical system which tracks the evolution of the iterate x
+     acting as a state. This motivates the application of methods present in dynamical systems’ literature
+     to iterative methods [32]
+                                                        2
+80    landscape of successful AMG methods, it is a specific choice that does not explicitly
+81    relate the coarse-grained system to the relaxation method used. The error e(k) is
+82    generated entirely from e(0) = x − x(0) via the relaxation equation
+
+83    (1.6)                            e(`) = T e(`−1) ,   1 ≤ ` ≤ k,
+
+84    with the error propagator T := I − A   b and the relaxation operator Ab := M A.
+85          To illustrate the issue with the conventional coarse-graining strategy, consider
+86    fixing the initial iterate x(0) and the propagator T while allowing A to vary. The
+87    error relaxation equation and its evolution are then unchanged, so the sequence {e(`) }
+88    is identical for all 0 ≤ ` ≤ k − 1. Consequently, the quantities we aim to approximate,
+89    i.e., the coarse and fine components of the error and the relationship between them,
+90    remain exactly the same, and any truly relaxation-based formalism should be invariant
+91    under this change. In conventional coarse-graining, however, both the operator to be
+92    coarsened and the restricted residual depend explicitly on A, so the coarse operator,
+93    restricted residual, and transfer operators all vary even though the error itself does
+94    not. This reveals a redundancy in standard approaches: AMG methods built solely
+95    around the algebraic properties of A alter their multigrid hierarchy even when the
+96    underlying multilevel problem is unchanged.
+97          Although conventional AMG has functioned effectively despite this, owing mainly
+ 98   to the fact that A   b and A are often not too different (since M is typically well-
+ 99   conditioned), meaning they share a largely similar near-kernel [38]. This observation
+100   motivates rethinking the foundations upon which coarse-grid operators and interpo-
+101   lation schemes are built. We pursue a more principled approach focused on the actual
+102   dynamics of the relaxation process, particularly because multigrid employs coarse-
+103   graining to approximate the evolving structure of the error that relaxation fails to
+104   eliminate, not merely to approximate static properties of the original system. This
+105   is achieved by coupling relaxation and coarse-graining so that all components of the
+106   multigrid hierarchy depend exclusively on quantities intrinsic to relaxation: the error
+107   propagator T and the relaxation history {x(`) | 0 ≤ ` ≤ k − 1}.
+108        Contributions. Generalized equations. Starting from the relaxation equation,
+109   we derive novel expressions which encode the exact relation between the fine and
+110   coarse components of the error for arbitrary coarse/fine decompositions. We show
+111   that such expressions are not of the Markovian, but rather of the non-Markovian
+112   type.2 In addition we give closed-form expressions of the resulting two-level error
+113   propagators.
+114        Generalized compatible relaxation. We refine the principle of compatible relax-
+115   ation (CR) and show how it naturally emerges and is intimately tied to the non-
+116   Markovian terms which result from coarse-grained relaxation. We further emphasize
+117   the necessity of respecting compatible relaxation in order to have a proper compati-
+118   bility between all the elements of the multi-level method.
+119        Transfer operators. The non-Markovian theory suggests an iteration for the con-
+120   struction of prolongation and restriction operators. This allows us to recover a proper
+121   generalization of their ideal and optimal forms for arbitrary C/F decompositions, and
+122   under appropriate assumptions, their classical form for standard point-wise splittings.
+123        Improved Methods. Based on the novel expressions which emerge from coarse-
+124   grained relaxation, we showcase Markovian and non-Markovian extensions of existing
+         2 In a Markovian form the next iterate depends only on the current iterate, whereas in a non-
+
+      Markovian form the next iterate depends on the history of iterates.
+                                                      3
+125   AMG approaches as examples of how the relaxation-based theory can be used to
+126   achieve improved performance in numerical tests.
+127       Outline. In section 2, we introduce the notation and foundational concepts un-
+128   derlying an invariant formulation of the coarse-graining process. This framework
+129   reveals the implicit dependence of the coarse components on unresolved fine-scale in-
+130   teractions, which appear as dynamical memory effects directly related to the notion of
+131   compatible-relaxation. We present explicit expressions for the modified coarse equa-
+132   tions and interpolation relations, which constitute the fundamental equations of the
+133   proposed framework. In section 3, we demonstrate how the relaxation-based equations
+134   can be used to recover both classical and novel AMG constructions in an idealized
+135   two-level setting, classified by the type and amount of information retained. Further-
+136   more, in section 4, we construct a natural iterative update rule for relaxation-based
+137   transfer operators of increasing complementarity with relaxation, and connect this
+138   update flow to smoothed aggregation, energy minimization and ideal/optimal inter-
+139   polation and restriction operators. Finally, in section 5 we demonstrate numerically
+140   the effect of the non-Markovian corrections and the corresponding algorithms in the
+141   context of advection-diffusion problems, comparing them with state of the art solvers
+142   such as `AIR.
+143        2. Coarse graining. Given a partition Cn = C ⊕ F into a coarse and a fine
+144   subspace of dimensions nc < n and nf := n − nc , we can express a general error
+                                                                (`)          (`)
+145   iterate e(`) ∈ Cn in terms of coarse and fine components eσ ∈ Cnc and eφ ∈ Cnf
+146   as
+                                                              (`)
+147   (2.1)                             e(`) = P e(`)
+                                                  σ + Qeφ ,
+
+148   where P ∈ Cn×nc and Q ∈ Cn×nf are matrices whose columns span the subspaces C
+149   and F respectively. By definition, the columns of these matrices form a complete set
+150   of basis vectors, meaning that the augmented basis matrix is invertible, i.e.,
+                                                    
+                                               −1   P̄
+151   (2.2)                              [P Q] =
+                                                    Q̄
+
+152   where the generalized inverses P̄ ∈ Cnc ×n and Q̄ ∈ Cnf ×n satisfy the duality relations
+153
+
+154   (2.3)                 P̄ P = I,   Q̄Q = I,       P̄ Q = 0,     Q̄P = 0.
+
+155   From the dual operators, the definition of the error components in terms of the full
+156   error vector is evidently
+                                                        (`)
+157   (2.4)                       e(`)      (`)
+                                   σ := P̄ e ,         eφ := Q̄e(`) .
+
+158   Although these two parts seem to be independent components of the error e(`) , we
+159   will now proceed to show that although initially that is obviously true, through the
+160   process of relaxation the two parts of the error become tightly interrelated, a fact
+161   which will play an important role in the process of problem reduction.
+162       Relating C and F. Using the definition of the coarse and fine variables, we can
+163   rewrite the relaxation equation (1.6) on the F variables as
+                                  (k)                               (k−1)
+164   (2.5)                     eφ = Q̄T P e(k−1)
+                                            σ     + Q̄T Qeφ                 ,
+                                                   4
+              2                               1
+         k−                              k−                              k
+
+
+                                                                             (k)
+      Fig. 1: Illustration of the dependence of an error component ei at iteration k as-
+      suming that the relaxation T acts locally. Two observations stand out, on one hand
+      we see that error components on the same time slice are causally unrelated.
+
+
+
+165   which involves the value of the F variables in the previous iteration. In order to
+166   eliminate it further, we plug (2.5) evaluated at the previous iteration back into itself
+167   to obtain
+                                                                             
+                     (k)                                                (k−2)
+168   (2.6)        eφ = Q̄T P e(k−1)
+                                 σ    + Q̄T Q Q̄T P e(k−2)
+                                                        σ     + Q̄T Qeφ
+                                                               
+                                                                              (k−2)
+169   (2.7)              = Q̄T P e(k−1)
+                                   σ    + ( Q̄T Q)Q̄T P e (k−2)
+                                                          σ       + (Q̄T Q)2 eφ     ,
+
+170   This elimination process can be repeated to obtain
+                                k
+                          (k)                                            (0)
+                                X
+171   (2.8)              eφ =         (Q̄T Q)`−1 Q̄T P e(k−`)
+                                                        σ     + (Q̄T Q)k eφ ,
+                                `=1
+
+172   which is the desired relation between the C and F variables. The striking feature
+173   of this expression is that the relation is non-Markovian, meaning that the current
+174   value of the error is related to the previous values throughout the relaxation history,
+175   as depicted in Figure 1. This contrasts the usual Markovian relation assumed in
+176   multigrid methods, namely one which relates the coarse and fine variables exclusively
+177   at the latest iteration.
+178        Furthermore, it being a relation between coarse and fine components, the equa-
+179   tion can be used as an interpolation equation between fine and coarse components.
+180   Using (2.8) in conjunction with the splitting (2.1) implies that the full error at any
+181   iteration admits an exact non-Markovian expansion of the form
+
+                                                                            k      (0)
+182   (2.9)       e(k) = P (0) e(k)
+                                σ +P
+                                     (1) (k−1)
+                                        eσ     + · · · + P (k) e(0)
+                                                                σ + Q(Q̄T Q) eφ ,
+                                                   5
+183   with the non-Markovian prolongation operators P (`) defined as
+
+184   (2.10) P (0) = P,     P (1) = QQ̄T P (0) ,     P (`+1) = Q(Q̄T Q)Q̄P (`) for 1 ≤ ` ≤ k − 1.
+
+185   An equivalent, non-recursive definition of P (`) is then given by
+                                  (
+                            (`)     P                      for ` = 0
+186   (2.11)              P =
+                                    Q(Q̄T Q)`−1 Q̄T P for 1 ≤ ` ≤ k
+
+187   and (2.9) can be summarized to
+
+                                          k
+                                                                           (0)
+                                          X
+188   (2.12)                     e(k) =         P (`) e(k−`)
+                                                       σ     + Q(Q̄T Q)k eφ
+                                          `=0
+
+189        This expansion reveals how information is distributed within the full error. The
+190   first k + 1 terms are the parts of the error which are determined by the C components
+191   of the error, while the last term, which depends on the initial error in F, cannot be
+192   recovered in this way.
+193         The C equation. We can obtain an equation for the coarse components of the
+194   error if we rewrite the relaxation equation (1.6) as e(k+1) − e(k) = −Ae
+                                                                            b (k) , denoting
+        (k)           (k)
+195   r
+      b     := b − Ax
+               b   b      with b := M b, we obtain the preconditioned form of the residual
+                               b
+196   equation (1.5)
+
+197                                       b (k) = AT
+                                          Ae                 b(k) ,
+                                                  b k e(0) = r
+
+198   which depends only on quantities derived from relaxation. Applying a restriction
+199   operator R ∈ Cnc ×n and substituting the non-Markovian expansion (2.12) yields the
+200   exact equation governing the coarse components
+                               k
+                                                                 k (0)
+                               X
+201   (2.13)                         A(`)
+                                      σ eσ
+                                          (k−`)
+                                                 b(k)
+                                                =r σ − RAQ(Q̄T Q) eφ ,
+                                                        b
+                               `=0
+
+
+202         b(k)
+      where r       r (k) . The sequence of coarse operators is
+              σ := Rb
+
+
+203   (2.14)                                 A(`)   b (`) ,
+                                              σ := RAP
+
+
+204   and the additional term on the right-hand-side −RAQ(   b Q̄T Q)k e(0) is a noise term,3
+                                                                          φ
+205   which describes the effect of the unresolved initial F components on the error com-
+206   ponents in C. Like (2.12), this relation is non-Markovian, i.e., it depends not only on
+207   the latest error, but rather on the full history of the error evolution.
+208        Effective form. Equations (2.12) and (2.13) are an exact interpolation rule and
+209   exact coarse equation. However, their dependence on the whole history of errors makes
+210   it tricky to interpret them in a regular fashion. Thus we now rewrite them in a way
+                                             (k)
+211   which only requires the solution for eσ , making the dependence on memory terms
+212   implicit and resulting in a form that can be read as a natural extension of the usual
+
+         3 This terminology is motivated by the Mori-Zwanzig formalism [37, 19, 33], where an analogous
+
+      term represents the interaction of a coarse-grained system with its eliminated degrees of freedom.
+                                                       6
+213   Markovian construction. To do so, we first use (2.4) together with (1.6) to observe
+214   that
+                                                                  k    k−` (0)
+215   (2.15)       e(k−`)
+                    σ     = e(k)
+                             σ − P̄ (e
+                                       (k)
+                                           − e(k−`) ) = e(k)
+                                                         σ − P̄ (T − T    )e
+                                                                                  (k)
+216   Using this expression in (2.13) we obtain an exact coarse equation for eσ
+                 k
+                X             h    k
+                                     X                                    i
+                   P (`) e(k)  b k     P (`) P̄ T k − T k−` − Q(Q̄T Q)k Q̄ e(0) ,
+                                                           
+217   (2.16) RA
+              b           σ = RA T +
+                    `=0                         `=0
+
+218   which can be interpreted as a Markovian formulation
+
+219   (2.17)                            b 0 e(k)
+                                       RAP        b 0 (0) ,
+                                             σ = RATk e
+
+220   with an effective interpolation P 0 and an effective relaxation Tk0 . Analogously, plug-
+221   ging (2.15) into (2.12) we obtain a corresponding prolongation relation
+                           k
+                          X               k
+                                           hX                                    i
+                 e(k) =         P (`) e(k)    P (`) P̄ T k − T k−` − Q(Q̄T Q)k Q̄ e(0) .
+                                                                  
+222   (2.18)                           σ −
+                          `=0                `=0
+
+                                                             (k)
+223   As such this equation is still exact. Calculating eσ in (2.16) and using it in the
+224   update of (2.18) would yield the exact error e(k) and thus an error propagator E with
+225   E = 0. What this represents is a perfectly complimentary paring of a relaxation and
+226   a coarse-grid correction which entirely eliminates the error regardless of the under-
+227   lying problem. The resulting two-grid method is thus effectively a form of Gaussian
+228   elimination. In order to construct practical iterative methods based on these exact
+229   equations, we thus have to consider their approximations.
+                                 (k)
+230        Replacing the exact eσ with an approximation (k) in (2.18), e.g., mediated
+                                                     (k)
+231   by an approximation of the coarse equation σ or by truncation or approximation
+232   of terms in (2.18), the error update and thus the resulting error propagator defined
+233   through Ee(0) = e(k) − (k) takes the form
+                    h      k
+                           X                                    i        k
+                                                                        X      
+      (2.19) Ee(0) = T k +   P (`) P̄ T k − T k−` − Q(Q̄T Q)k Q̄ e(0) −    P (`) (k)
+                                                 
+234                                                                               σ ,
+                              `=0                                              `=0
+
+235   which we recognize again as an effective relaxation Tk0 on the initial error e(0) followed
+236   by an effective prolongation with P 0 using the coarse components of the latest error
+               (k)
+237   iterate σ .
+238        Compatible relaxation. A striking feature of (2.12) and (2.13) is their strong
+239   dependence on the operator Q̄T Q (or equivalently its full space analogue Q(Q̄T Q)Q̄)
+240   and powers thereof. They appear in both formulas implicitly in P (`) as well as explic-
+241   itly in the noise term that depends on the initial error in F. As QQ̄ is the projection
+                                        k
+242   onto F, the expression Q Q̄T Q Q̄ is the repeated projection of the relaxation op-
+243   erator T onto the variables of the space F, resulting in an iteration which leaves the
+244   coarse variables entirely unchanged. Thus, by the definition given in [6] and further
+245   expanded upon in [11, 13, 34], this reduced operator defines the compatible relaxation
+246   (CR) given the split of the space into C and F.
+247        In light of this observation, equations (2.12) and (2.13) expose the special role
+248   that CR plays in relating the coarse and fine components of the error to each other.
+                                                   7
+249   It describes how the influence of coarse errors, which starts out in the coarse degrees
+250   of freedom at iteration k − ` and transition out into the fine subspace F through the
+251   C → F interaction matrix Q̄T P , propagates through F for ` iterations to reach the
+252   fine degrees of freedom at iteration k. As new information starts propagating out from
+253   C to F at every iteration of the relaxation process to eventually end up on the latest
+254   iteration k, the fine error components contain information which originated at the
+255   coarse components at all previous iterations, and thus the relation is non-Markovian
+256   (cf. Figure 1).
+257        The longer in the past the propagation from C to F happens the more applications
+258   of compatible relaxation are needed to propagate this information to the current
+259   iterate. Thus under the assumption that compatible relaxation is fast to converge,
+260   e.g., kQ̄T Qk  1 for some norm k.k, both the memory terms and noise terms decay
+261   exponentially with increasing k. Thus the assumption that Q and Q̄ are chosen such
+262   that an exponential decay of the memory and noise terms can be observed motivates
+263   the truncation of these terms as a systematic means to approximate (2.12) and (2.13)
+264   in order to construct practical AMG methods.
+265        3. Generalized two-grid propagators. Guided by the above considerations,
+266   we focus our theoretical investigation on CR-motivated truncations as a means of
+267   obtaining practical methods. As already alluded to in the previous sections, the noise
+268   terms in (2.16) and (2.18) involving compatible relaxation Q(Q̄T Q)k Q̄ applied to the
+269   initial error in F is practically not traceable. Thus as a first approximation we drop
+270   the corresponding terms in the following discussion.
+271        To properly denote the different ways of truncation that can be considered in
+272   approximating (2.16) and (2.18), we introduce the following notation for truncated
+273   effective interpolation and effective relaxation operators for 0 ≤ η, ρ ≤ k
+                           η
+                           X                                     ρ
+                                                                 X
+                                     (`)
+                                                 Tρ(k) = T k +         P (`) P̄ T k − T k−` ,
+                                                                                           
+274   (3.1)         Pη =         P         and
+                           `=0                                   `=0
+
+275   Note, that under the assumption of decaying memory truncating the oldest terms
+276   corresponds to truncating the smallest contributions as well.
+277       Dropping the noise term and using this notation we obtain from (2.16) the trun-
+278   cated coarse equation with truncation parameters 0 ≤ ηc , ρc ≤ k
+
+279   (3.2)                                 b η (k)
+                                           RAP          b ρ(k) e(0) .
+                                                     = RAT
+                                               c σ          c
+
+
+280   Analogously, we obtain the truncated error propagator from (2.19) by dropping the
+281   noise term and using two additional truncation parameters 0 ≤ ηf , ρf ≤ k
+
+282   (3.3)                                Ee(0) = Tρ(k)
+                                                      f
+                                                         e(0) − Pηf (k)
+                                                                     σ .
+
+283   Solving (3.2) and plugging its solution into (3.3) then yields
+
+                           Ee(0) = Tρ(k)             b η −1 RAT
+                                         e(0) − Pηf RAP      b (k) e(0) .
+                                                          
+284   (3.4)                           f                 c      ρc
+
+                                                                                                (k)   (k)
+285   In here, the memory dependence is hidden in the effective relaxations Tρf , Tρc and
+286   effective prolongations Pηf , Pηc . In case ρf = ρc = ρ this simplifies to the more
+287   recognizable form
+                                                           
+                            Ee(0) = I − Pηf RAP   b η −1 RA
+                                                          b T (k) e(0) .
+                                                       
+288   (3.5)                                          c        ρ
+                                                        8
+        Algorithm 1: Setup + Two-Level Iteration (non-Markovian)
+        1 Set P (0) = P
+        2 for ` = 1, . . . , k
+        3    P (`) = QQ̄T P (`−1)
+                       ηc                    ηf
+                             P (`) and Pηf =    P (`)
+                       P                     P
+        4 Set Pηc =
+                     `=0                    `=0
+        5 for ` = 1, . . . , k
+        6    x(`) = T x(`−1) + b
+                               b
+        7Set y (0) = x(k)
+       8 for ` = 1, . . . , max{ρf , ρc }
+                                                      
+       9    y (`) = y (`−1) + P (`) P̄ x(k) − x(k−`)
+             b(ρc ) = b
+      10 Set r         b − Ayb (ρc )
+                                     b η −1 Rbr (ρc )
+                    (ρ )
+                                            
+      11 return y f + Pηf RAP             c
+
+
+
+
+289   Despite the unfamiliar look of the general expression and the occurrence of effective
+290   relaxation and effective interpolation operators in (3.4) we can construct a corre-
+291   sponding two-grid iteration. To do so, we need to replace the untraceable difference
+292   of errors appearing in the effective relaxation operators via e(`) = x − x(`) by the
+293   corresponding difference of iterates, i.e.,
+
+                e(k)   (k−`)
+                             = P̄ e(k) − e(k−`) = −P̄ x(k) − x(k−`) = x(k−`)   − x(k)
+                                                                    
+294   (3.6)      σ − eσ                                                   σ        σ .
+
+295   Unlike the difference of coarse errors, this expression is accessible for a practical algo-
+296   rithm at the cost of storing previous iterates and additional compatible relaxations.
+                                                                                 (k)
+297   Thus, we can evaluate the second term in the effective relaxation Tρ , and obtain
+298   a relaxation that is more complimentary with prolongation. With that in mind, we
+299   obtain an implementation of the generalized two-level method corresponding to (3.4)
+300   in algorithm 1.
+301        Note, that lines 1–4 of algorithm 1 are setup, which does not need to be recalcu-
+302   lated in every iteration of the two-grid method. This observation also reveals that the
+303   history of iterates of the two-grid method only shows up in the effective relaxation
+304   process (cf. lines 7–9).
+305        Based on (3.4) and algorithm 1 we now discuss some special examples of trunca-
+306   tion parameters for which the resulting error propagator takes on particularly simple
+307   forms.
+308         Markovian. Truncation of all memory terms, realized by choosing
+
+309   (3.7)                             ηc = ρc = ηf = ρf = 0,
+                                                  (k)
+310   we immediately see that P0 = P and T0 = T k . Hence the resulting two-grid error
+311   propagator is given by
+                                                     
+                                            b −1 RA  b T k,
+                                              
+312   (3.8)                    E = I − P RAP
+
+313   which is clearly akin to the Petrov-Galerkin formulation frequently encountered in
+314   the context of AMG (cf. [21, 52, 40, 1]) with the only difference that it is expressed in
+                                                    9
+315   terms of A
+               b rather than A, as required by the invariance principle. Absorbing M into
+316   R by defining Rb := RM reduces to the standard Petrov-Galerkin form with respect
+317   to A, R and P .
+            b
+
+318       Fully non-Markovian. In case no memory terms are truncated, i.e.,
+
+319   (3.9)                          ηc = ρc = ηf = ρf = k
+
+320   we obtain by (3.5) the error propagator
+                                                       
+                                              b k −1 RA
+                                                      b T (k) .
+                                                 
+321   (3.10)                    E = I − Pk RAP            k
+
+
+322   Due to (2.12) being true for any value of the initial error e(0) , we can expand the
+323   powers of the relaxation T as
+                                     k
+                                     X
+                                k
+324   (3.11)                  T =         P (`) P̄ T k−` + Q(Q̄T Q)k Q̄.
+                                    `=0
+
+                                                                   (k)
+325   Thus, by using this expansion in the expression of Tk in (3.1) and noting that the
+326   part of the effective relaxation which lies in the span of Pk vanishes when multiplied
+327   by the coarse correction, we obtain
+                                                                         
+                                        b k −1 RA b Pk P̄ T k + Q(Q̄T Q)k Q̄
+                                           
+328   (3.12)           E = I − Pk RAP
+                                                  
+                                        b k −1 RA b Q(Q̄T Q)k Q̄.
+                                           
+329   (3.13)              = I − Pk RAP
+
+330   That is, the convergence of the fully non-Markovian method, where only the noise
+331   terms are dropped is governed by the convergence of the two-grid cycle composed of
+332   compatible relaxation and the non-Markovian coarse-grid correction.
+333       Generalized Markovian. Another interesting case to consider is to truncate
+334   the complete memory in both effective relaxations, i.e., ρc = ρf = 0, but keep some
+335   or all of the additional terms in the effective interpolation operators. Thus
+                                           (k)      (k)
+336   (3.14)                             T0      = T0     = Tk
+
+337   and the error propagator (3.4) simplifies to
+                                                           −1
+                                                                  b T k.
+                                                                    
+338   (3.15)                    E = I − Pηf RAP
+                                             b η
+                                                c
+                                                                 RA
+
+339   As already observed in algorithm 1 the resulting two-grid method is Markovian, i.e.,
+340   it does not require knowledge about the history of iterates, but it employs memory-
+341   enhanced prolongation operators Pηf and Pηc .
+342       Semi-Markovian. The last special case we want to highlight is connected to a
+343   condition that naturally eliminates memory terms from the general expression (3.4).
+344   If RAQ
+          b = 0 we immediately see that
+
+                                         τc
+                                          X      ` 
+345   (3.16)               RAPτc = RA P +
+                            b       b        QQ̄T P = RAP.
+                                                       b
+                                                  `=1
+                                                   10
+346                         b ρ(k)
+      Analogously, we find RAT  c  = RATb k . That is, the condition RAQ
+                                                                      b = 0 drops all
+347   memory and noise terms connected with the coarse grid correction. The resulting
+348   error propagator
+
+                              E = Tτ(k)         b −1 RAT  b k.
+                                                    
+349   (3.17)                         f
+                                        − Pηf RAP
+
+350   is the same as the one obtained for τc = ρc = 0.
+351        In addition, we observe that for RAQ
+                                              b = 0 and ρf = τf = k we obtain with the
+                      (k)
+352   expansion of Tk according to (3.11) that
+
+                                                              b −1 RAT
+                           E = Pk P̄ T k + Q(Q̄T Q)k Q̄ − Pk RAP    b k.
+                                                                 
+353   (3.18)
+
+354   Due to the fact that the duality conditions P̄ P = I, P̄ Q = 0 together with P̄ AQ
+                                                                                      b =0
+                    −1
+355   fix P̄ = RAP
+                 b      RA we see that in this case
+                          b
+
+356   (3.19)                                  E = Q(Q̄T Q)k Q̄.
+
+357   That is, convergence of such a two-grid method is completely governed by the con-
+358   vergence of compatible relaxation.
+359       4. Effective transfer operators. The non-Markovian constructions developed
+360   above suggest a systematic viewpoint: rather than prescribing transfer operators a
+361   priori, one can derive them directly from the relaxation dynamics. We now show how
+362   the derived formulas can be used to iteratively construct prolongation matrices4 of
+363   increasing quality, and connect this construction to classical AMG notions.
+364       The expression for the effective prolongation
+                                                            η
+                                                            X
+365   (4.1)                                  Pη = P +             P (`)
+                                                            `=1
+
+366   in (2.16) and (2.19) can be read as an update rule for a recursive improvement of
+367   prolongation. Introducing a flow time τ ∈ N, this update is simply
+                                                    η
+                                                    X                       `−1
+368   (4.2)           P (τ + 1) = P (τ ) + Q(τ )            Q̄(τ )T Q(τ )          Q̄(τ )T P (τ ),
+                                                    `=1
+
+369   where τ ∈ N is the flow time and the iteration is initialized with a set of initial tentative
+370   transfer operators P (0) and Q(0).5 Introducing the projection Q(τ ) := Q(τ )Q̄(τ ), the
+371   update simplifies to
+                                                     η
+                                                     X
+372                                   P (τ + 1) =          (Q(τ )T )` P (τ ),
+                                                     `=0
+
+373   which can be read as η steps of a projected relaxation applied to P (τ ) using the
+374   propagator Q(τ )T rather than T itself, the latter being used instead in methods such
+375   as smoothed aggregation [14, 45, 16].
+          4 It can also be shown that an analogous iterative procedure can be derived for the remaining
+
+      transfer operators.
+          5 Note, that we have omitted the potential truncation at η of the memory terms w.r.t. k. As the
+
+      effective prolongation is independent of k and the actual history of iterates we can treat η as a free
+      parameter here.
+                                                       11
+376        In principle, one can choose Q(τ ) freely as long as it complements the range of
+377   P (τ ). However, a key structural property of (4.2) is the fact that the update always
+378   fulfills P̄ (τ )(P (τ + 1)−P (τ )) = 0 since P̄ (τ )Q(τ ) = 0. Consequently, P̄ (τ )P (τ + 1) =
+379   I, so the dual operator can be chosen as stationary, i.e., P̄ (τ ) = P̄ (0) for all τ ,
+380   simplifying the projection to Q(τ ) = I − P (τ )P̄ (0), which is equivalent to choosing
+381   Q(τ ) = Q(0).
+382       Ideal. In the limit η → ∞6 , and assuming CR principles hold for every τ , mean-
+383   ing that its spectral radius satisfies ρ(Q̄(τ )T Q(τ )) < 1, the flow equation becomes
+
+384                     P (τ + 1) = P (τ ) − Q(τ )(Q̄(τ )AQ(τ
+                                                         b    ))−1 Q̄(τ )AP
+                                                                         b (τ ),
+
+385   which represents a generalization of the ideal interpolation operator, valid for general-
+386   ized C(τ ) and F(τ ) splittings. Indeed, we recover a generalization of the conventional
+387   ideal interpolation operator if, given a point-wise split into C and F points, we start
+388   from the simplest choice of transfer operators containing only canonical unit basis
+389   vectors, sorted so that
+                                           
+                           I                 0                                  
+390   (4.3)       P (0) =     , Q(0) =          , P̄ (0) = I 0 , Q̄(0) = 0 I ,
+                           0                 I
+                                                         T T 
+391   with T then splitting into the block form T = Tccfc Tcfff , which yields the prolongation
+392   operator
+                                           
+                                             I                   b−1 A
+393   (4.4)                      P (1) =         with W = −A      ff
+                                                                      bfc .
+                                             W
+                             
+394   with Q̄(1) = −W I . In case the preconditioner M is block upper-triangular so
+395   that Abfc = Mff Afc and A bff = Mff Aff , then (assuming Mff invertible) this reduces to
+396   the more familiar form −A−1  ff Afc .
+397       and the ideal restriction, derived from condition ??, is (up to left multiplication
+398   by an arbitrary nc × nc matrix)
+                                               h               i
+399                                     R = I −A          b−1 .
+                                                      bcf A
+                                                            ff
+
+400   Rewriting this expression in terms of R b = RM recovers the standard ideal restriction
+                       −1
+401   R = [I − Acf Aff ] in terms of A.
+      b
+402       Both ideal operators involve A b−1 (or A−1 in the standard case), which is generally
+                                          ff       ff
+403   dense and computationally impractical since it violates the sparsity constraint. In
+404   practice, this inversion can be replaced by localized or sparse approximations, yielding
+405   approximate ideal interpolation and approximate ideal restriction as the basis of many
+406   practical AMG schemes [2, 52].
+
+                                                                
+407                            b −1 Q̄A
+                  Pe = I − Q(Q̄AQ)            e = R I − AQ(
+                                      b P and R             b −1 Q̄
+                                                        b Q̄AQ)
+
+408        Optimal. The convergence of the iteration is difficult to analyse, since the equa-
+409   tion is effectively non-linear in P (τ ) through the dependence of Q̄(τ ) on P (τ ). At a
+410   fixed point, however, the operators satisfy
+411   (4.5)                                 Q̄(∞) T P (∞) = 0.
+         6 Well approximated for finite η when compatible-relaxation is fast to converge.
+
+                                                      12
+412   Together with Q̄(∞)P (∞) = 0, (4.5) states that T maps col(P (∞)) into the kernel of
+413   Q̄(∞), i.e. col(T P (∞)) ⊆ col(P (∞)). Thus P (∞) spans a right T -invariant subspace
+414   while Q̄(∞) spans its complementary left T -invariant subspace. The duals P̄ (∞)
+415       Fixed points of the flow (4.2) are therefore invariant subspaces of the relaxation
+416   operator T . If, in addition,??s, the flow converges to the optimal interpolation sub-
+417   space. The slowest modes are those of largest |λ|. Ordering the spectrum by decreas-
+418   ing magnitude, we separate coarse and fine blocks,
+
+419                             Λ = diag(λ1 , . . . , λnc , λnc +1 , . . . , λn ),
+                                         | {z } |                 {z          }
+                                                    Λc                   Λf
+
+420   and correspondingly split the right and left eigenvector matrices, T VR = VR Λ and
+                                     n                         n
+421   VL T = ΛVL , as VR = [VRnc VR f ] and VL = [(VLnc )> (VL f )> ]> . The normalisation
+422   VL VR = I gives the block biorthogonality relations
+                                           n                         n                n   n
+423   (4.6)       VLnc VRnc = Ic ,       VL f VRnc = 0,        VLnc VR f = 0,       VL f VR f = If .
+
+424       If the flow converges to the slowest invariant subspace, the fixed-point prolonga-
+425   tion spans the coarse eigenspace,
+
+426                           P (∞) = VRnc Zc ,                P (∞)† = Zc−1 VLnc ,
+
+427   with Zc invertible and fixed by the initial transfer operators. By (4.6), the comple-
+428   mentary operators spanning the fine invariant subspace are
+                                               n                                n
+429                              Q∞ = VR f Zf−1 ,                Q†∞ = Zf VL f ,
+
+430   and the ideal restriction of ?? becomes R∞ = Zc0 VLnc .
+431       With these operators, the non-Markovian formulas reduce to the semi-Markovian
+432   ones through ??. Imposing (4.5) reduces them further to standard Petrov–Galerkin.
+433   The coarse correction then removes the slow modes entirely, and the two-grid error
+434   propagator becomes
+                                     n         n
+435                        E = VR f Λkf VL f ,       with        ρ(E) = |λnc +1 (T )|.
+
+436   Optimal interpolation and restriction have been studied extensively in the AMG liter-
+437   ature [1, 9, 31]. That the flow of transfer operators recovers this optimal construction
+438   supports the optimality of the non-Markovian framework. Memory terms give no fur-
+439   ther improvement: since Q†∞ AP b (∞) = 0, the framework collapses to the Markovian
+440   case of ??.
+441       5. Numerical Examples. We now demonstrate examples of methods based
+442   on the previous sections as applied on a family of scalar convection-diffusion (CD)
+443   problems. The CD problems, which we summarize in Table 1, correspond to operators
+444   parametrized by a diffusion matrix K(x) and a convection velocity field v(x), acting
+445   on a scalar field u(x). The equations are linear and of the general form
+
+446   (5.1)                 −∇ · (K(x) ∇u) + v(x) · ∇u = f (x) in Ω,
+
+447   where Ω ⊂ Rd is either a spatial domain (d = 2, 3), with u = 0 on ∂Ω, or a space-time
+448   domain Ω = T × (0, T ] with x = (x, t), u periodic in x and u(·, 0) = u0 . The velocity
+449   fields we consider are divergence-free ∇ · v(x) = 0. The source fields f are random.
+                                                          13
+      family               operator                                         discretisation
+      anisotropic diffusion−∇·(K∇u), K = Gθ diag(1, ε) G>
+                                                        θ                    bilinear FE (pyamg gallery)
+      jump coefficients     −∇·(κ∇u), κ checker / layers / lognormal         cell-centred FV, 5-point
+      convection–diffusion −ε∆u + v · ∇u, v constant or recirculating        upwind FD, 5-point
+      transport             −10−6 ∆u + v · ∇u, v = (sign y, 0.3) on (−1, 1)2 upwind FD, 5-point
+      heat flux             −∇·(K∇u), K = εI + (1 − ε) vv> , circular v      FD, 9-point
+
+      Table 1: Problem families on the unit square unless stated. Gθ is the rotation by
+      θ ∈ {0, π/8, π/4}, ε ∈ {1, 10−2 , 10−4 }, contrast c = max κ/ min κ ∈ {102 , 106 } (8 × 8
+      checkerboard, ten layers, or κ = exp(g ln c/4) with g a standardised Gaussian field of
+      correlation length 1/16). Recirculating v(x) = (4x(x − 1)(1 − 2y), −4y(y − 1)(1 − 2x)),
+      (2y(1 − x2 ), −2x(1 − y 2 )) or constant v(x) = (cos 30◦ , sin 30◦ ).
+
+
+
+
+450        As a baseline, we use the pyamg [3] methods gallery with default setup parame-
+451   ters, which includes Ruge-Stüben with standard (RS) or direct (RSd) interpolation,
+452   approximate ideal restriction (AIR), and smoothed (SA), unsmoothed (UA) and pair-
+453   wise (PW) aggregation. It’s setup give us the reference operators P , R (which is taken
+454   as P > , except for AIR), Aσ = RAP , and the baseline two-level and multilevel V-cycle
+455   methods to compare with. The base relaxation method T is a line-block Gauss-Seidel
+456   iteration with lines along the mutually strongly coupled points, which track the dom-
+457   inant anisotropy and flow directions present in the original problem. For relaxation,
+458   we do two forward iterations for presmoothing, followed by a forward and backward
+459   iteration as postsmoothing.
+460        We build our methods on top of the same relaxation operator T and the same
+461   initial P and R as supplied by the pyamg setup, on every level, with the transfers
+462   P and R modified according to equations ?? and ??. The complements are chosen
+463   as Q = Q0 with an identity block on the fine or non-root notes, Q̄ = Q> and P̄ is a
+464   diagonal block on the C or root nodes and zero everywhere else, such that equation
+465   (2.3) is satisfied.
+466        For relaxation, we order the points F or non-root points first and let the forward
+467   iteration visit the lines of Aff before those of Acc . The F rows of its splitting then do
+468   not couple to C, and the CR iteraton corresponds to Q̄T Q = I−L−1   ff Aff , with Lff being
+469   the line-block lower triangle part of Aff . With that consideration, we consider the
+470   relaxation T 0 = I−QL−1      >
+                               ff Q A. We do two such relaxation iterations for presmoothing,
+471   followed by the baseline’s forward and backward iterations for postsmoothing.
+472        The transfer operators P 0 and R0 are then constructed from the above elements
+473   using equations ?? and ??. The prolongation P 0 is started from the baseline’s P ,
+474   except for aggregation, where it is started from the tentative prolongation rather
+475   than the smoothed one. When A is Hermitian we take R0 = P 0> ; otherwise R0 is
+476   obtained by the corresponding flow on the baseline’s R. To control complexity, both
+477   transfers are sparsified by dropping, in each column, the entries that are smaller than a
+478   fixed fraction of the largest one. After this dropping, the rows of the prolongation are
+479   rescaled so that the near-kernel of A is still interpolated exactly. The coarse operator
+480   is then assembled from these transfers and filtered: small entries are removed and
+481   their weight is moved onto the kept entries, which reduces the fill while preserving the
+482   row sums, and hence the near-kernel. The filtering threshold is chosen automatically
+483   for each hierarchy. The details are explained in ??.
+484        As our final example, we show a CD problem on which the baseline Markovian
+                                                     14
+485   cycle diverges. Unlike the rest of this section, the hierarchy does not come from
+486   pyamg. Instead, we use the simplest choices, namely bilinear interpolation for P and
+487   Galerkin restriction R = P > , both of which correspond to full coarsening coarsening.
+488   On the finest level, we assume a weighted Jacobi T = I − ωD−1 A with ω = 0.8 as
+489   the pre and post relaxation method (k = 3), while on the coarser levels we switch to
+490   F -relaxation on both the baseline and the non-Markovian methods. This allows us
+491   to include the memory terms in interpolation strictly on the finest level to study the
+492   effect that has on the method. These elements are assembled into a V-cycle which
+493   coarsens until the grid size is small enough to be solved directly. The heirarchy is
+494   sparsifed as in the other examples in order to control the complexity of the method.
+
+
+
+
+                                                     (a) convergence factor                                          (b) cycles
+         two-level convergence factor
+
+
+
+
+                                                                                                      ≥1000
+                                         100
+                                                                                                        500
+                                                                                     cycles to 10−8
+
+
+
+
+                                        10−1                                                            200
+                                                                                                        100
+                                                                                                         50
+                                        10−2
+                                                                                                         20
+                                        10−3                                                             10
+                                                                                                          5
+                                        10−4                                                              2
+                                               322             642            1282                            322        642             1282
+                                                               n                                                          n
+
+                                        RS, recirc. ε = 10−4            RS, heat flux ε = 10−6                      AIR, aniso. 10−2 , angle 0.39
+                                SA, checker contrast 106             PW, aniso. 10−2 , angle 0.39
+
+
+      Fig. 2: Sparsified two-level methods on five stalling problems: relaxation-based meth-
+      od (solid) against baseline pyAMG (dashed). (a) Asymptotic convergence factor. (b)
+      Measured cycles to reduce the residual by 10−8 from a zero initial guess (random
+      exact solution). Runs capped at 1000 cycles.
+
+                                                                                     15
+                                      (a) cycles                                                      (b) operator complexity                                                  (c) solve work to 10−8
+
+
+
+
+                                                                            operator complexity
+                     200                                                                                                                                                2500
+
+
+
+
+                                                                                                                                                   work units to 10−8
+                                                                                                  6
+cycles to 10−8
+
+
+
+                                                                                                                                                                        1000
+                      40                                                                          4
+                                                                                                                                                                         200
+                      10
+                                                                                                  2
+                                                                                                                                                                          50
+                       4
+                                2          2             2          2                                      2           2             2         2
+                           32         64           128        256                                     32          64           128       256                                   322   642       1282    2562
+                                               n                                                                           n                                                               n
+
+                           RS Poisson                         PW Poisson                                        RS recirc. 10−4                    RS aniso. 10−4                          RSd heat flux
+                      AIR checker 102                        AIR aniso. 10−4                                    SA aniso. 10−2                     UA lognormal                            PW recirc. 1
+
+
+
+Fig. 3: Multilevel relaxation-based method (solid) and the pyamg baseline with the
+same relaxation T (dashed) for n = 322 , . . . , 2562 : (a) cycles to reduce the residual by
+10−8 , (b) operator complexity, (c) work units to reduce the residual by 10−8 . Runs
+are capped at 200 cycles.
+
+
+
+
+                                    RS, recirc. ε = 10−4                                          RS, aniso. 10−4 , θ = 0.39 AIR, checker contrast 102
+
+                       100
+    relative error
+
+
+
+
+                      10−2
+                      10−4
+                      10−6
+                      10−8
+                     10−10
+                                0     250           500        750        1000 0                               250         500       750   1000 0                              250   500       750    1000
+                                               work units                                                        work units                                                      work units
+                             SA, aniso. 10−2 , θ = 0.39 UA, lognormal contrast 102                                                                                         PW, recirc. ε = 1
+
+                       100
+    relative error
+
+
+
+
+                      10−2
+                      10−4
+                      10−6
+                      10−8
+                     10−10
+                                0     250           500        750        1000 0                               250         500       750   1000 0                              250   500       750    1000
+                                               work units                                                        work units                                                      work units
+                                                                        relaxation-based                                       baseline (pyAMG)
+
+
+Fig. 4: Comparison of relative error convergence versus cumulative work (in WUs) for
+n = 2562 problems for which the pyAMG baseline stalls. Runs capped at 1000 WUs.
+
+                                                                                                                 16
+                                 (a) error history                                  (b) convergence factor                                (c) cost, non-Markovian
+
+
+
+
+                                                                                                                  work units per digit
+                         8                                                                                                               80
+                    10
+
+
+
+
+                                                       factor per cycle
+                                                                           102
+                    104                                                                                                                  60
+      kek/ke0 k
+
+
+
+                    100                                                    101
+                                                                                                                                         40
+                  10−4
+                                                                                0
+                                                                           10                                                            20
+                  10−8
+                  10−12                                                   10   −1                                                        0
+                             0      5       10   15                                 312   632       1272   2552                               312   632       1272   2552
+                                        cycle                                                   n                                                         n
+
+                                                     non-Markovian                             baseline (divergent)
+
+      Fig. 5: Recirculating flow (ε = 10−2 ): non-Markovian V-cycle (solid) against the
+      Markovian baseline (dashed). Both cycles use bilinear P , R = P > and full coarsening
+      down to at most 52 points, k = 3 Jacobi sweeps (ω = 0.8) before and after on the finest
+      level and k = 3 F -sweeps below it. The baseline uses Aσ = RAP . The non-Markovian
+      cycle uses the history term on the finest level, P 0 are Aσ filtered and sparsified. (a)
+      Relative error against cycles, lighter to darker with increasing n. (b) Convergence
+      factor per cycle and above the dotted line the cycle diverges. (c) Work units per digit
+      of the non-Markovian cycle.
+
+
+
+495        6. Conclusion. We have explored the construction of the fundamental AMG
+496   equations in a two-level setting, though the framework naturally generalizes to multi-
+497   ple levels by performing a dynamical coarse-graining of the relaxation process rather
+498   than the more traditional coarse graining of the residual equation. This perspective
+499   is motivated by the concept of dynamical invariance of the AMG hierarchy: the hi-
+500   erarchy should remain fixed under perturbations of the operator provided the error
+501   relaxation dynamics are preserved.
+502        Using a formalism closely related to the projective Mori-Zwanzig-Nakajima ap-
+503   proach, we derived the corresponding coarse equations by systematically eliminating
+504   fine-scale variables while retaining their dynamical influence through memory terms.
+505   The resulting equations are inherently non-Markovian, reflecting the dependence of
+506   coarse variable evolution on the full relaxation history.
+507        Rather than coarse-graining the residual equation associated with A, we coarse-
+508   grain the relaxation equation through the propagator T and the relaxation operator
+509   A.
+       b This shift in perspective leads naturally to a hierarchy of generalized multigrid
+510   schemes, interpolating between classical AMG and increasingly more accurate higher-
+511   order corrections. As more dynamical information is retained, the method approaches
+512   an exact direct solve with correspondingly improving convergence properties.
+513        We provided a dynamical interpretation of all terms arising in this construc-
+514   tion, relating them to non-Markovian memory effects, compatible-relaxation, energy
+515   minimization, and ideal or optimal interpolation and restriction, demonstrating that
+516   several classical AMG ideas emerge as natural consequences of the underlying coarse-
+517   grained dynamics.
+518        Although some exact formulations are impractical due to global inversions, they
+519   serve as a useful theoretical baseline suggesting a continuous spectrum of methods
+520   from inexpensive local approximations to increasingly more accurate but costlier cor-
+521   rections. Understanding this trade-off may guide the design of more robust, adaptive,
+                                                                                          17
+522   and efficient multigrid algorithms. We view this framework as a foundation for devel-
+523   oping principled strategies that balance accuracy and complexity in practical AMG
+524   solvers.
+525        While this paper focuses on the theoretical aspects of the relaxation-based frame-
+526   work for AMG, a second manuscript illustrating the findings with extensive numerical
+527   tests is currently being worked on. Finding practical and efficient ways to exploit
+528   memory effects in AMG both for Hermitian and non-Hermitian problems is a topic
+529   of future research.
+
+530                                            REFERENCES
+
+531    [1] A. Ali, J. Brannick, K. Kahl, O. A. Krzysik, J. B. Schroder, and B. S. Southworth,
+532            Generalized optimal AMG convergence theory for nonsymmetric and indefinite problems,
+533            SIAM Journal on Scientific Computing, 0 (2025), pp. S89–S111, https://doi.org/10.1137/
+534            24M1679288.
+535    [2] A. Ali, J. J. Brannick, K. Kahl, O. A. Krzysik, J. B. Schroder, and B. S. South-
+536            worth, Constrained local approximate ideal restriction for advection-diffusion problems,
+537            SIAM Journal on Scientific Computing, 0 (2024), p. S96S122, https://doi.org/10.1137/
+538            23M1583442.
+539    [3] N. Bell, L. N. Olson, J. Schroder, and B. Southworth, PyAMG: Algebraic multigrid
+540            solvers in python, Journal of Open Source Software, 8 (2023), p. 5495, https://doi.org/10.
+541            21105/joss.05495.
+542    [4] A. Brandt, Multi-level adaptive solutions to boundary-value problems, Mathematics of Com-
+543            putation, 31 (1977), p. 333390, https://doi.org/10.1090/S0025-5718-1977-0431719-X.
+544    [5] A. Brandt, Algebraic multigrid theory: The symmetric case, Applied Mathematics and Com-
+545            putation, 19 (1986), p. 2356, https://doi.org/10.1016/0096-3003(86)90095-0.
+546    [6] A. Brandt, General highly accurate algebraic coarsening, Electronic Transactions on Numeri-
+547            cal Analysis, 10 (2000), p. 21.
+548    [7] A. Brandt, J. Brannick, K. Kahl, and I. Livshits, Bootstrap AMG, SIAM Journal on
+549            Scientific Computing, 33 (2011), p. 612632, https://doi.org/10.1137/090752973.
+550    [8] A. Brandt, J. Brannick, K. Kahl, and I. Livshits, Algebraic distance for anisotropic dif-
+551            fusion problems: Multilevel results, Electronic Transactions on Numerical Analysis, 44
+552            (2015), p. 472496.
+553    [9] J. Brannick, F. Cao, K. Kahl, R. D. Falgout, and X. Hu, Optimal interpolation and com-
+554            patible relaxation in classical algebraic multigrid, SIAM Journal on Scientific Computing,
+555            40 (2018), p. A1473A1493, https://doi.org/10.1137/17M1123456.
+556   [10] J. Brannick and S. Cao, A bootstrap multigrid eigensolver, SIAM Journal on Matrix Analysis
+557            and Applications, 43 (2022), p. 16271657, https://doi.org/10.1137/20M131151X.
+558   [11] J. Brannick and R. D. Falgout, Compatible relaxation and coarsening in algebraic multigrid,
+559            SIAM Journal on Scientific Computing, 32 (2010), p. 13931416, https://doi.org/10.1137/
+560            090772216.
+561   [12] J. Brannick and K. Kahl, Bootstrap algebraic multigrid for the 2d Wilson Dirac system,
+562            SIAM Journal on Scientific Computing, 36 (2014), p. B321B347, https://doi.org/10.1137/
+563            130934660.
+564   [13] J. Brannick and L. T. Zikatanov, Algebraic multigrid methods based on compatible relaxation
+565            and energy minimization, in Domain Decomposition Methods in Science and Engineering
+566            XVI, O. B. Widlund and D. E. Keyes, eds., Berlin, Heidelberg, 2007, Springer, p. 1526,
+567            https://doi.org/10.1007/978-3-540-34469-8_2.
+568   [14] M. Brezina, R. D. Falgout, S. P. MacLachlan, T. A. Manteuffel, S. F. McCormick,
+569            and J. W. Ruge, Adaptive smoothed aggregation (αSA)., SIAM Journal on Scientific Com-
+570            puting, 25 (2004), p. 18961920, https://doi.org/10.1137/S1064827502418598.
+571   [15] M. Brezina, C. Ketelsen, T. A. Manteuffel, S. F. McCormick, M. Park, and J. W.
+572            Ruge, Relaxation-corrected bootstrap algebraic multigrid (rBAMG), Numerical Linear Al-
+573            gebra with Applications, 19 (2012), p. 178193, https://doi.org/10.1002/nla.1821.
+574   [16] M. Brezina and P. S. Vassilevski, Smoothed aggregation spectral element agglomeration amg:
+575            Sa–ρ amge, in International Conference on Large–Scale Scientific Computing, 2011, p. 315.
+576   [17] W. Briggs, V. Henson, and S. McCormick, A Multigrid Tutorial, 2nd Edition, 2000.
+577   [18] T. P. Chartier, R. D. Falgout, V. E. Henson, J. E. Jones, T. A. Manteuffel, S. F. Mc-
+578            Cormick, J. W. Ruge, and P. S. Vassilevski, Spectral AMGe (ρAMGe)., SIAM Journal
+579            on Scientific Computing, 25 (2003), p. 126, https://doi.org/10.1137/S106482750139892X.
+                                                      18
+580   [19] A. J. Chorin and P. Stinis, Problem reduction, renormalization, and memory, Communi-
+581            cations in Applied Mathematics and Computational Science, 1 (2006), pp. 1–27, https:
+582            //doi.org/10.2140/camcos.2006.1.1.
+583   [20] H. V. Emden and P. S. Vassilevski, Element-free AMGe: General algorithms for comput-
+584            ing interpolation weights in AMG, SIAM Journal on Scientific Computing, 23 (2001),
+585            p. 629650, https://doi.org/10.1137/S1064827500372997.
+586   [21] R. D. Falgout, P. S. Vassilevski, and L. T. Zikatanov, On two-grid convergence estimates,
+587            Numerical Linear Algebra with Applications, 12 (2005), p. 471494, https://doi.org/10.
+588            1002/nla.437.
+589   [22] R. P. Fedorenko, The speed of convergence of one iterative process, USSR Computational
+590            Mathematics and Mathematical Physics, 4 (1964), pp. 227–235.
+591   [23] A. Frommer, K. Kahl, S. Krieg, B. Leder, and M. Rottmann, Adaptive aggregation-based
+592            domain decomposition multigrid for the lattice Wilson–Dirac operator, SIAM Journal on
+593            Scientific Computing, 36 (2014), p. A1581A1608, https://doi.org/10.1137/130919507.
+594   [24] A. Frommer, K. Kahl, S. P. MacLachlan, L. T. Zikatanov, and J. Brannick, Adap-
+595            tive reduction-based multigrid for nearly singular and highly disordered physical systems,
+596            Electronic Transactions on Numerical Analysis, 37 (2010), p. 276295.
+597   [25] J. Goodman and N. Madras, Random-walk interpretations of classical iteration methods,
+598            Linear Algebra and its Applications, 216 (1995), pp. 61–79, https://doi.org/10.1016/
+599            0024-3795(93)00101-5.
+600   [26] J. Goodman and A. D. Sokal, Multigrid Monte Carlo method. Conceptual foundations, Phys.
+601            Rev. D, 40 (1989), pp. 2035–2071, https://doi.org/10.1103/PhysRevD.40.2035.
+602   [27] W. Hackbusch and U. Trottenberg, Multigrid Methods, Lecture Notes in Mathematics,
+603            Springer, 1982.
+604   [28] J. E. Jones and P. S. Vassilevski, AMGe based on element agglomeration., SIAM Journal on
+605            Scientific Computing, 23 (2001), p. 109133, https://doi.org/10.1137/S1064827599361047.
+606   [29] K. Kahl and N. Kintscher, Geometric multigrid for the tight-binding Hamiltonian of
+607            graphene., SIAM Journal on Numerical Analysis, 56 (2018), p. 499519, https://doi.org/10.
+608            1137/16M1102033.
+609   [30] K. Kahl and M. Rottmann, Least angle regression coarsening in bootstrap algebraic multigrid,
+610            SIAM Journal on Scientific Computing, 40 (2018), p. A3928A3954, https://doi.org/10.
+611            1137/18M1168182.
+612   [31] O. A. Krzysik, B. S. Southworth, G. A. Wimmer, A. Ali, J. Brannick, and K. Kahl,
+613            Optimal transfer operators in algebraic two-level methods for nonsymmetric and indefinite
+614            problems, (2025).
+615   [32] V. Lakshmikantham and D. Trigiante, Theory of Difference Equations: Numerical Methods
+616            and Applications, Marcel Dekker, 2 ed., 2002, https://doi.org/10.1201/9780203910290.
+617   [33] Y. T. Lin, Y. Tian, D. Livescu, and M. Anghel, Data-driven learning for the Mori-Zwanzig
+618            formalism: A generalization of the Koopman learning framework, SIAM Journal on Ap-
+619            plied Dynamical Systems, 20 (2021), p. 25582601, https://doi.org/10.1137/21M1401759.
+620   [34] O. E. Livne, Coarsening by compatible relaxation., Numerical Lin. Alg. with Applic., 11 (2004),
+621            p. 205227, https://doi.org/10.1002/nla.378.
+622   [35] J. Mandel, M. Brezina, and P. Vank, Energy optimization of algebraic multigrid bases,
+623            Computing, 62 (1999), p. 205228, https://doi.org/10.1007/s006070050022.
+624   [36] T. A. Manteuffel, S. F. McCormick, M. Park, and J. W. Ruge, Operator-based interpo-
+625            lation for bootstrap algebraic multigrid., Numerical Linear Algebra with Applications, 17
+626            (2010), p. 519537, https://doi.org/10.1002/nla.711.
+627   [37] H. Mori, Transport, collective motion, and Brownian motion, Prog. Theor. Phys., 33 (1965),
+628            pp. 423–455, https://doi.org/10.1143/PTP.33.423.
+629   [38] A. J. Nelson and P. S. Vassilevski, Characterization of the near-null error components
+630            utilized in composite adaptive amg solvers, 2025.
+631   [39] Y. Notay, An aggregation-based algebraic multigrid method, Electronic Transactions on Nu-
+632            merical Analysis, 37 (2010), p. 123146.
+633   [40] Y. NOTAY, Analysis of two-grid methods: The nonnormal case, Mathematics of Computation,
+634            89 (2020), pp. 807–827, https://doi.org/10.1090/mcom/3478.
+635   [41] L. N. Olson, J. B. Schroder, and R. S. Tuminaro, A new perspective on strength measures
+636            in algebraic multigrid., Numerical Linear Algebra with Applications, 17 (2010), p. 713733,
+637            https://doi.org/10.1002/nla.669.
+638   [42] L. N. Olson, J. B. Schroder, and R. S. Tuminaro, A general interpolation strategy for
+639            algebraic multigrid using energy minimization, SIAM Journal on Scientific Computing, 33
+640            (2011), p. 966991, https://doi.org/10.1137/100803031.
+641   [43] M. Rottmann, A. Frommer, K. Kahl, S. Krieg, and B. Leder, Aggregation-based multilevel
+
+                                                      19
+642            methods for lattice QCD, in Proceedings of XXIX International Symposium on Lattice Field
+643            Theory PoS(Lattice 2011), 2012, p. 046, https://doi.org/10.22323/1.139.0046.
+644   [44] J. W. Ruge and K. Stüben, Algebraic Multigrid, Frontiers in Applied Mathematics, Society
+645            for Industrial and Applied Mathematics, 1987, ch. 4, p. 73130, https://doi.org/10.1137/1.
+646            9781611971057.ch4.
+647   [45] H. D. Sterck, T. A. Manteuffel, S. F. McCormick, K. Miller, J. Pearson, J. W. Ruge,
+648            and G. Sanders, Smoothed aggregation multigrid for markov chains., SIAM Journal on
+649            Scientific Computing, 32 (2010), p. 4061, https://doi.org/10.1137/080719157.
+650   [46] K. Stüben, Algebraic multigrid (AMG): Experiences and comparisons, Applied Mathematics
+651            and Computation, 13 (1983), p. 419451, https://doi.org/10.1016/0096-3003(83)90023-1.
+652   [47] U. Trottenberg, C. W. Oosterlee, and A. Schüller, Multigrid, vol. 33 of Texts in Applied
+653            Mathematics. Bd., Academic Press, San Diego [u.a.], 2001. With contributions by A.
+654            Brandt, P. Oswald and K. Stüben.
+655   [48] W. Wan, T. Chan, and B. Smith, An energy-minimizing interpolation for robust multigrid
+656            methods, SIAM Journal on Scientific Computing, 21 (1999), p. 16321649, https://doi.org/
+657            10.1137/S1064827598334277.
+658   [49] U. Wolff, Critical slowing down, Nucl. Phys. B Proc. Suppl., 17 (1990), pp. 93–102, https:
+659            //doi.org/10.1016/0920-5632(90)90224-I.
+660   [50] J. Xu and L. T. Zikatanov, On an energy minimizing basis for algebraic multigrid methods,
+661            Computing and Visualization in Science, 7 (2004), p. 121127, https://doi.org/10.1007/
+662            s00791-004-0147-y.
+663   [51] J. Xu and L. T. Zikatanov, Algebraic multigrid methods, Acta Numerica, 26 (2017), p. 591721,
+664            https://doi.org/10.1017/S0962492917000083.
+665   [52] X. Xu and C.-S. Zhang, On the ideal interpolation operator in algebraic multigrid methods,
+666            SIAM Journal on Numerical Analysis, 56 (2018), p. 16931710, https://doi.org/10.1137/
+667            17M1138822.
+
+
+
+
+                                                     20
+
