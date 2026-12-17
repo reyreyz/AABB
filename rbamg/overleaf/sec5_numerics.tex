@@ -54,24 +54,25 @@ with a random exact solution. Work is counted in work units (WU), i.e., multiply
 of $A$. A Gauss--Seidel iteration is counted in place, and the setup is not counted.
 
 \begin{table}[t]\centering\small
-\caption{How each example uses Algorithm~\ref{alg:nonmarkovian}. ``Exact'' means dense operators without any dropping.
-$T_f$, $T_b$: forward and backward line-block Gauss--Seidel; $T_{\mathcal F}$: \eqref{eq:num:frelax};
-$C$: coarse-grid correction; cycles are read from right to left.}\label{tab:num:alg1}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllllll@{}}
+\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{6pt}
+\caption{How each example uses Algorithm~\ref{alg:nonmarkovian}. Exact: dense operators without any dropping.
+$T_f$: forward line-block Gauss--Seidel; $T_{\mathcal F}$: \eqref{eq:num:frelax}; cycles list the pre- and
+post-relaxation. Truncation $\eta=\eta_f=\eta_c$, $\rho=\rho_f=\rho_c$; 2/1/4: RS/AIR/aggregation. For $T_{\mathcal F}$,
+$\rho=0$ is exact since $\bar PT_{\mathcal F}=\bar P$. In the last row the finest level is given first. Dropping: col.\ =
+column-wise with rescaling, row = row-wise. Filter: auto = $\operatorname{filt}_\delta$ with automatic $\delta$, diag.\ =
+diagonal lumping below the finest level.}\label{tab:num:alg1}
+\begin{tabular}{@{}llllllll@{}}
 \toprule
- & Fig.~\ref{fig:tg:propagator} & Fig.~\ref{fig:flow:gap} & Fig.~\ref{fig:rb:tg} & Fig.~\ref{fig:rb:scaling} & Fig.~\ref{fig:hist:fpost1} & Fig.~\ref{fig:rb:swirl}\\
+Fig. & levels & $\eta$ & $\rho$ & cycle & $R$ & op. & drop / filter\\
 \midrule
-levels               & two, exact solve & -- (setup only) & two, exact solve & V-cycle & V-cycle & V-cycle\\
-lines 1--4 with      & $T$ & $T$, iterated in $\tau$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T_{\mathcal F}$ & $T$ (finest), $T_{\mathcal F}$ (below)\\
-$\eta_f=\eta_c$      & $0,\dots,k$ & $0,1,2,4,\infty$ & 2 RS, 1 AIR, 4 agg. & as Fig.~\ref{fig:rb:tg} & as Fig.~\ref{fig:rb:tg} & $k=3$\\
-$\rho_f=\rho_c$      & $0,\dots,k$ & -- & any ($\bar PT_{\mathcal F}=\bar P$) & any & any & $k=3$ (finest)\\
-relaxation in cycle  & $T^k$ & -- & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T_f\,C\,T_{\mathcal F}^2$ & $T^3C\,T^3$ / $C\,T_{\mathcal F}^3$\\
-restriction          & $R_\eta$ \eqref{eq:num:Reta} & flow \eqref{eq:num:Rflow} & $R'$ & $R'$ & $R'$ & $R=P^\top$\\
-residual, coarse op. & $\widehat A$ & $\widehat A$ & $A$ & $A$ & $A$ & $A$\\
-dropping             & none & none & column, rescaled & column, rescaled & column, rescaled & row\\
-filtering            & none & none & none & $\operatorname{filt}_\delta$, auto $\delta$ & $\operatorname{filt}_\delta$, auto $\delta$ & diagonal, below finest\\
+\ref{fig:tg:propagator} & two, exact & $0..k$ & $0..k$ & $T^k$ & $R_\eta$ & $\widehat A$ & -- / --\\
+\ref{fig:flow:gap}      & $P(\tau)$  & $0..4,\infty$ & -- & -- & $R(\tau)$, \eqref{eq:num:Rflow} & $\widehat A$ & -- / --\\
+\ref{fig:rb:tg}         & two, exact & 2/1/4 & 0 & $T_f,T_{\mathcal F}^2$ & $R_{\eta}$ & $A$ & col. / --\\
+\ref{fig:rb:scaling}    & V          & 2/1/4 & 0 & $T_f,T_{\mathcal F}^2$ & $R_{\eta}$ & $A$ & col. / auto\\
+\ref{fig:hist:fpost1}   & V          & 2/1/4 & 0 & $T_f,T_{\mathcal F}^2$ & $R_{\eta}$ & $A$ & col. / auto\\
+\ref{fig:rb:swirl}      & V          & 3 & 3 / 0 & $(T^3,T^3)$ / $T_{\mathcal F}^3$ & $P^\top$ & $A$ & row / diag.\\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 % ------------------------------------------------------------------------------------------------------
