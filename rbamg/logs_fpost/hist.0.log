@@ -1,0 +1,2 @@
+hist rsrecirc tol 0.005 lens [17, 201, 201]
+hist saaniso tol 0.001 lens [30, 201, 201]
