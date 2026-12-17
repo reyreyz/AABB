@@ -45,9 +45,9 @@ def run(S, eta, steps, k):
         Qt = (I - Rbar @ Rm) @ Qb0.T; KR = Qb0 @ T @ Qt; RA = Rm @ Ah
         row = dict(t=t, sP=sin_angle(P, S['Vr']), sR=sin_angle(Rm.conj().T, S['Vl']),
                    raq=float(np.linalg.norm(RA @ Qt, 2) / np.linalg.norm(RA, 2)),
-                   crP=float(np.linalg.norm(np.linalg.matrix_power(KP, k), 2)), crP1=float(np.linalg.norm(KP, 2)), crR=float(np.linalg.norm(np.linalg.matrix_power(KR, k), 2)))
+                   crP=float(np.linalg.norm(np.linalg.matrix_power(KP, k), 2)), crP1=float(np.linalg.norm(KP, 2)), crPk=[float(np.linalg.norm(np.linalg.matrix_power(KP, j), 2)) for j in range(1, 17)], crR=float(np.linalg.norm(np.linalg.matrix_power(KR, k), 2)))
         rows.append(row)
-        if t == steps or not all(np.isfinite(v) for v in row.values()) or max(np.abs(P).max(), np.abs(Rm).max()) > 1e8: break
+        if t == steps or not all(np.isfinite(v) for v in row.values() if not isinstance(v, list)) or max(np.abs(P).max(), np.abs(Rm).max()) > 1e8: break
         P = P + Q @ (series(KP, eta) @ (Qb @ T @ P)) if eta >= 0 else P - Q @ np.linalg.solve(Qb @ Ah @ Q, Qb @ Ah @ P)
         Rm = Rm - (Rm @ Ah @ Qt) @ series(KR, eta) @ Qb0 if eta >= 0 else Rm - Rm @ Ah @ Qt @ np.linalg.solve(Qb0 @ Ah @ Qt, Qb0)
     return rows
