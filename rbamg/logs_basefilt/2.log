@@ -1,0 +1,8 @@
+airchk delta 0.005 rho_est 1.73 W 10.23
+airchk delta 0.001 rho_est 1.41 W 10.37
+airchk delta 0.0 rho_est 1.39 W 10.50
+done airchk delta 0.005 W 10.23 final err 1.32e+06 cycles 22
+pwrecirc delta 0.005 rho_est 0.889 W 5.60
+pwrecirc delta 0.001 rho_est 0.889 W 5.60
+pwrecirc delta 0.0 rho_est 0.887 W 5.60
+done pwrecirc delta 0.0 W 5.60 final err 1.76e-05 cycles 200
