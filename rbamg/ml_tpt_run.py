@@ -68,7 +68,7 @@ if __name__ == '__main__':
             for q in ('tw', 'E', 'M'):
                 w, e = out[q]; cols += [np.r_[w, [np.nan] * (L - len(w))], np.r_[e, [np.nan] * (L - len(e))]]
             with open(DATA + '/hist_%s.dat' % tag, 'w') as f:
-                cyc = "T_b T_f C T'_f^2 (AIR: C T'_f); B = matched pyamg T_b T_f C T_f^2 (AIR: default)" if MT.TPT == 'theory' else "T' C T; B = matched pyamg (T C T)"
+                cyc = "C T'_f^2 (AIR: C T'_f), no post; B = matched pyamg with the same pre-smoothing, no post" if MT.TPT == 'fonly' else "T_b T_f C T'_f^2 (AIR: C T'_f); B = matched pyamg T_b T_f C T_f^2 (AIR: default)" if MT.TPT == 'theory' else "T' C T; B = matched pyamg (T C T)"
                 f.write("# %s %s %s n=%d; cycle %s; auto tol=%g\nwtw etw wE eE wB eB\n" % (meth, fam, name, A.shape[0], cyc, info['tol']))
                 for row in zip(*cols): f.write(' '.join('nan' if not np.isfinite(v) else '%.6g' % v for v in row) + '\n')
             print('hist', tag, 'tol', info['tol'], 'lens', [len(v[0]) for v in out.values()], flush=True)
