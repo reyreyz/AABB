@@ -15,7 +15,7 @@ import ml_twin as MT, ml_twin_run as R
 from flow_opt import CASES as _C, sin_angle, series
 
 JAC = float(os.environ.get('FLOWJAC', '0'))
-CASES = [c for c in _C if c[0] != 'pwaniso']   # P(0) = E_C: the method no longer matters, PW and SA aniso. are the same operator
+CASES = [c for c in _C if c[0] != 'pwaniso' and c[0] in os.environ.get('FLOWTAGS', c[0]).split(',')]   # P(0) = E_C: the method no longer matters, PW and SA aniso. are the same operator
 
 
 def setup(A):
