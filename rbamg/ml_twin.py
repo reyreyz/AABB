@@ -118,6 +118,7 @@ def flow_sparse(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, chu
     (cvec given) multiplicative row rescale x_i *= (X c)_i,pre / (X c)_i,post on non-core rows; Y recovered from X."""
     N1 = line_solver(M, theta, cap); M = csr(M)
     def N(R):
+        if FJAC > 0: return sp.diags(FJAC / M.diagonal()) @ R                            # RBFJAC: one F-Jacobi step
         Z = N1(R, 'f'); return Z + N1(R - M @ Z, 'b')
     X0 = sp.csc_matrix(X0); Bm = sp.csc_matrix(Bm); Qc = csr(Q); QtQ = spla.splu(sp.csc_matrix(Q.T @ Q))
     n, nc = X0.shape; Y = sp.csc_matrix((Q.shape[1], nc)); X = None
@@ -586,7 +587,9 @@ def flow_local(A, Q, X0, M, Bm, k, drop, keep_rows, cvec=None, budget=None, c=48
                 Lp = pos[Sq]; LBs = sp.csc_matrix(_sub(LB, Lp, Lp, lkQ)); UBs = sp.csc_matrix(_sub(UB, Lp, Lp, lkQ)); Ms = _sub(M, Sq, Sq, lkQ)
                 ll = spla.splu(LBs, permc_spec='NATURAL'); lu = spla.splu(UBs, permc_spec='NATURAL')
                 Yc = _sub(Yr, Sq, J, lkC).toarray(); Bc_ = _sub(Bm, Sq, J, lkC).toarray()
-                Rr = Bc_ - Ms @ Yc; Z = ll.solve(Rr); Yc = Yc + Z + lu.solve(Rr - Ms @ Z)
+                Rr = Bc_ - Ms @ Yc
+                if FJAC > 0: Yc = Yc + (FJAC / Ms.diagonal())[:, None] * Rr               # RBFJAC: one F-Jacobi step, as the relaxation
+                else: Z = ll.solve(Rr); Yc = Yc + Z + lu.solve(Rr - Ms @ Z)
                 rows = np.unique(np.r_[Qcsc[:, Sq].indices, X0[:, J].indices])            # fine rows touched
                 Xc = _sub(X0r, rows, J, lkC).toarray() - _sub(Qc, rows, Sq, lkQ) @ Yc
                 if d >= 4 * n: break
