@@ -8,7 +8,7 @@ The goal is that you can talk with the user about the theory and the numerics at
 - you know which mistakes were already made and corrected;
 - you know how the user likes to work.
 
-Read it fully before answering anything. Then read the draft itself: `rbamg/handoff/draft_v5.pdf`. A text extraction is in `rbamg/handoff/draft_v5.txt`, with the draft's line numbers in the left column.
+Read this file once. **Do not read the draft in full and never open the PDF** (it is about 25k tokens as text and far more as page images, and everything read is re-sent on every turn). When you need a passage, grep `rbamg/handoff/draft_v5.txt` (text with the draft's line numbers) and read only those lines. Likewise read scripts and result files only in the parts the current question needs. The user pays per token.
 
 ---
 
