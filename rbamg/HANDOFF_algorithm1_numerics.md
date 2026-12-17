@@ -112,7 +112,7 @@ The user wants the same voice in chat and in the paper text. Here is how it work
   1. what the method is;
   2. how it differs from Algorithm 1;
   3. the parameter values.
-- **Results paragraphs** state the measured numbers and the comparison, then one sentence on the cause. No speculation beyond what was measured. Example: "On the recirculating flow the baseline needs more than 1000 cycles, while the relaxation-based method converges in 9."
+- **Results paragraphs** state the measured numbers and the comparison, then one sentence on the cause. No speculation beyond what was measured. Example: "On the recirculating flow the baseline needs more than 1000 cycles, while the relaxation-based method converges in $N$ cycles." (illustrative shape only; take numbers from the data)
 - **Other conventions.** `\textsc{pyamg}`, "relaxation-based method" against "baseline", "work units (WU)", "cycles to reduce the residual by $10^{-8}$".
 - **More detail** on the paper voice is in `HANDOFF_writing_style.md`, written for an earlier section but in the same voice.
 
