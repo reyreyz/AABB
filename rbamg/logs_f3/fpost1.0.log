@@ -8,3 +8,4 @@ scal ('F1 aniso', 'eps1e+00 th0.00', 'RS') 128 {'tw': (0.0387, 5), 'M': (0.156, 
 scal ('F3 convdiff', 'recirc eps1e-04', 'RS') 128 {'tw': (0.1017, 8), 'M': (0.9788, None), 'E': (0.9728, None)}
 scal ('F1 aniso', 'eps1e-04 th0.39', 'AIR') 128 {'tw': (0.2128, 10), 'M': (0.9196, 171), 'E': (0.8898, 127)}
 scal ('F1 aniso', 'eps1e+00 th0.00', 'RS') 256 {'tw': (0.0451, 6), 'M': (0.155, 9), 'E': (0.1204, 7)}
+scal ('F3 convdiff', 'recirc eps1e-04', 'RS') 256 {'tw': (0.2736, 12), 'M': (0.9908, None), 'E': (0.9885, None)}
