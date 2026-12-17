@@ -1,0 +1,2 @@
+scal recirc eps1e-04 RS 32 {'rhoE': 0.8661, 'cycE': 108, 'rhoM': 0.9341, 'cycM': 237, 'rho_sp': 0.0012, 'cyc_sp': 3, 'rho_id': 0.0, 'cyc_id': 3} 0s
+scal eps1e-02 th0.39 PW 32 {'rhoE': 0.8543, 'cycE': 98, 'rhoM': 0.8911, 'cycM': 130, 'rho_sp': 0.1397, 'cyc_sp': 9, 'rho_id': 0.0105, 'cyc_id': 5} 0s
