@@ -304,7 +304,7 @@ class TwinML:
             else: lv['pre'], lv['post'] = [('a', 'f'), ('q', 'b')], [('q', 'f'), ('a', 'b')]
             if CYCLE == 'tpt':          # one sweep per side: the one-sweep analogs of the hybrid cycle (inner sweep before, outer after)
                 if TPT in ('fonly', 'fpost', 'fpost1'):   # equal comparison: C T'_f^2 (AIR: C T'_f); 'fpost' adds T_b T_f after, 'fpost1' T_f; baseline the same
-                    lv['pre'], lv['post'] = ([('q', 'f')] if meth == 'AIR' else [('q', 'f')] * 2), {'fpost': [('a', 'f'), ('a', 'b')], 'fpost1': [('a', 'f')]}.get(TPT, [])
+                    lv['pre'], lv['post'] = ([('q', 'f')] if (meth == 'AIR' and TPT != 'fpost1') else [('q', 'f')] * 2), {'fpost': [('a', 'f'), ('a', 'b')], 'fpost1': [('a', 'f')]}.get(TPT, [])
                     continue
                 if TPT == 'theory':     # theory-consistent pre-smoothing: T_b T_f C T'_f^2 (two CR sweeps before, alternating sweeps on A after);
                     if meth == 'AIR': lv['pre'], lv['post'] = [('q', 'f')], []                  # AIR: C T'_f (the talk's rule)
@@ -494,7 +494,7 @@ def ml_matched(A, meth, max_coarse=50, ml=None):
     for lev in ml.levels[:-1]:
         A_ = csr(lev.A); rn = np.diff(A_.indptr); W += A_.nnz + lev.P.nnz + lev.R.nnz
         if TPT in ('fonly', 'fpost', 'fpost1'):   # same pre (T'_f^2, AIR T'_f) and post (none / T_b T_f) as ours
-            Qm = csr(level_Q(A_, meth, lev)); AQm = csr(Qm.T @ A_ @ Qm); sq = jac_solver(AQm, FJAC) if FJAC > 0 else line_solver(AQm); npre = 1 if meth == 'AIR' else 2
+            Qm = csr(level_Q(A_, meth, lev)); AQm = csr(Qm.T @ A_ @ Qm); sq = jac_solver(AQm, FJAC) if FJAC > 0 else line_solver(AQm); npre = 1 if (meth == 'AIR' and TPT != 'fpost1') else 2
             def f(_, x, b, A_=A_, Qm=Qm, sq=sq, npre=npre):
                 for _k in range(npre): x += Qm @ sq(Qm.T @ (b - A_ @ x), 'f')
             lev.presmoother = f; W += npre * sweep_cost(A_, sq, Q=Qm)
