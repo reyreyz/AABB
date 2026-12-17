@@ -1,1 +1,2 @@
 hist airchk tol 0.0 lens [12, 127, 48]
+hist pwrecirc tol 0.005 lens [17, 201, 201]
