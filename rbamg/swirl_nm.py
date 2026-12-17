@@ -11,7 +11,7 @@ csr = sp.csr_matrix; OM = 0.8; MC = int(os.environ.get('SWMC', '3'))   # coarses
 FREL = int(os.environ.get('SWFREL', '99'))   # option 4: levels l >= FREL relax F-points only (x_C fixed => h = 0, P' = swept W)
 NUD = int(os.environ.get('SWNUD', '0')); MD = int(os.environ.get('SWMD', '15'))   # option 3: nu = NUD on levels with m <= MD
 AHAT = int(os.environ.get('SWAHAT', '0'))   # 1: Algorithm 1 literally on history levels: R -> R Ahat A^-1 = R diag(w/d) (coarse op R Ahat P', residual R (bhat - Ahat y))
-OMF = float(os.environ.get('SWOMF', '1.0')); FPOST = int(os.environ.get('SWFPOST', '0')); FFILT = float(os.environ.get('SWFFILT', '0'))
+MARKC = int(os.environ.get('SWMARKC', '0')); OMF = float(os.environ.get('SWOMF', '1.0')); FPOST = int(os.environ.get('SWFPOST', '0')); FFILT = float(os.environ.get('SWFFILT', '0'))
 
 def swirl(m, eps=1e-2):
     h = 1 / (m + 1); R, C, V = [], [], []
@@ -43,6 +43,7 @@ class Level:
     def __init__(s, A, m, var, nu, lev=0):
         s.A, s.d, s.nu = csr(A), A.diagonal(), nu; P, s.mc = bilinear(m); n, nc = P.shape
         s.fr = lev >= FREL
+        if MARKC and lev >= 1: var = 'usual'                 # SWMARKC=1: Markovian (P, full Jacobi, nu pre/post) below the finest level
         g = np.arange(m); odd = (g % 2 == 1); C2 = np.flatnonzero(np.outer(odd, odd).ravel()); s.C = C2   # C-rows of P are unit rows
         s.F = np.setdiff1d(np.arange(n), C2); s.P, s.R = P, csr(P.T); s.var = var; s.G = []
         s.w = np.full(n, OM)                                   # sweep weights per point: 0 on C for F-relaxation
@@ -94,6 +95,6 @@ if __name__ == '__main__':
         x = cycle(L, lu, 0, x, b); e.append(np.linalg.norm(x))
         if e[-1] < 1e-13 * e[0] or not e[-1] < 1e10 * e[0]: break
     fac = (e[-1] / e[min(5, len(e) - 2)]) ** (1 / (len(e) - 1 - min(5, len(e) - 2))) if len(e) > 2 else float('nan')
-    o = dict(ahat=AHAT, mode=mode, nud=NUD, md=MD, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
+    o = dict(markc=MARKC, ahat=AHAT, mode=mode, nud=NUD, md=MD, frel=FREL, omf=OMF, fpost=FPOST, ffilt=FFILT, eps=float(os.environ.get('SWEPS', '1e-2')), mc_direct=MC, m=m, var=var, nu=nu, levels=len(L), factor=fac, oc=oc, wu_cycle=wu, wu_digit=(wu / -np.log10(fac) if 0 < fac < 1 else None),
              cycles=len(e) - 1, hist=[v / e[0] for v in e], setup=st, nnzAc_row=L[-1].Ac.nnz / L[-1].Ac.shape[0])
     print(json.dumps(o)); open(out, 'a').write(json.dumps(o) + '\n')
