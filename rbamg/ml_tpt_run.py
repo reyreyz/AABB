@@ -46,7 +46,7 @@ if __name__ == '__main__':
     if job in ('scal', 'rates', 'stg'):
         PFX = os.environ.get('RBPFX', 'tpt')     # 'thy' for the theory-consistent rerun (RBTPT=theory)
         out = os.environ.get('RBOUT') or {'scal': 'results_%s_scaling.jsonl', 'rates': 'results_%s_m128.jsonl', 'stg': 'results_%s_stg_m128.jsonl'}[job] % PFX
-        if job == 'scal': jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG]
+        if job == 'scal': jobs = [(k, m) for m in (32, 64, 128, 256) for k in TG_.TAG if TG_.TAG[k] in os.environ.get('RBTAGS', TG_.TAG[k]).split(',')]
         elif job == 'rates': jobs = [(key(o), 128) for o in map(json.loads, open('results_ml_twin_m128.jsonl'))]
         else: jobs = [((f, nm, meth), 128) for f in ('F6 spacetime', 'F7 graph') for nm in R.G[f] for meth in ('RS', 'RSd', 'AIR', 'SA', 'UA', 'PW')]
         done = {(key(o), o['m']) for o in map(json.loads, open(out))} if os.path.exists(out) else set()

@@ -56,7 +56,10 @@ def line_solver(M, theta=0.5, cap=128, lab=None):
     return apply
 
 
-FJAC = float(os.environ.get('RBFJAC', '0'))   # > 0: the F-relaxation T'_f uses point Jacobi on A_Q with this weight instead of line-block GS
+FJAC = float(os.environ.get('RBFJAC', '0'))
+DSCALE = float(os.environ.get('RBDSCALE', '1'))   # multiplies the transfer drop tolerances; 0: no dropping (global flow)
+NOFILT = os.environ.get('RBNOFILT', '') == '1'      # 1: twin_auto tries only delta = 0 (no coarse filter)
+# RBFJAC > 0: the F-relaxation T'_f uses point Jacobi on A_Q with this weight instead of line-block GS
 
 
 def jac_solver(M, w):
@@ -161,6 +164,8 @@ def twin_level(A, meth, B, local=False, pcap=False, capf=1.0, capfix=None):
                                           **({} if meth == 'SA' else dict(smooth=None)))
     Q, P0, R0, C = complement_B(A, meth, ml, B)
     def flow(A_, Q_, X0, *a, **k):
+        a = (a[0], a[1], a[2] * DSCALE) + tuple(a[3:])
+        if DSCALE == 0: return flow_sparse(A_, Q_, X0, *a, **k)
         if pcap:                                     # cap column j at capf x nnz of the literature method's own column (C/F: P_E / R_E^T;
             Z = sp.csc_matrix(X0)                    #   aggregation: one smoothing step of T, i.e. nnz(|A| |T|)[:, j])
             if meth in ('SA', 'UA', 'PW'): G = csr(abs(A_)); G.data[:] = 1; Zb = csr(abs(Z)); Zb.data[:] = 1; Z = sp.csc_matrix(G @ Zb)
@@ -452,6 +457,7 @@ def twin_auto(A, meth, tols=(.005, .001), rho_acc=0.3, k=15, max_coarse=50, loca
     least estimated work to 1e-8, W * log(1e-8)/log(rho).  Level 0 is set up once and shared.  Extra setup cost: at most
     len(tols) extra hierarchies (len(tols)+1 in all) and (len(tols)+1)*k cycles.  Returns (TwinML, info)."""
     A = csr(A); lv0 = twin_level(A, meth, np.ones(A.shape[0]), local); cand = []
+    if NOFILT: tols = ()
     for tol in tuple(tols) + (0.0,):
         try:
             T = TwinML(A, meth, max_coarse=max_coarse, local=local, afilt=tol, fmode=FMODE_AUTO, lv0=lv0)
