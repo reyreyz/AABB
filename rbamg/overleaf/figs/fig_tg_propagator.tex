@@ -1,0 +1,37 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}c@{}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.3cm},rbstyle,width=5.4cm,height=4.6cm,
+  ymode=log,ymin=1e-6,ymax=3,ytick={1e-6,1e-4,1e-2,1},every axis plot/.append style={line width=1.1pt,mark size=1.8pt}]
+\nextgroupplot[title={(a) memory in interpolation},xlabel={$\eta$},xtick={0,1,2,3,4},ylabel={$\rho(E)$},
+  legend to name=tgproplegend,legend columns=4,legend style={/tikz/every even column/.append style={column sep=8pt}}]
+  \addplot[cBlue,mark=*] table[x=j,y=eta]{Plot data/extra files/tgprop_rsrecirc.dat}; \addlegendentry{RS, recirc.\ $10^{-4}$}
+  \addplot[cOrange,mark=square*] table[x=j,y=eta]{Plot data/extra files/tgprop_rsheat.dat}; \addlegendentry{RS, heat flux $10^{-6}$}
+  \addplot[cMagenta,mark=triangle*] table[x=j,y=eta]{Plot data/extra files/tgprop_saaniso.dat}; \addlegendentry{SA, aniso.\ $10^{-2}$}
+  \addplot[cViolet,mark=diamond*] table[x=j,y=eta]{Plot data/extra files/tgprop_pwaniso.dat}; \addlegendentry{PW, aniso.\ $10^{-2}$}
+\nextgroupplot[title={(b) memory in relaxation, $\eta=k$},xlabel={$\rho_f=\rho_c$},xtick={0,1,2,3,4}]
+  \addplot[cBlue,mark=*] table[x=j,y=rho]{Plot data/extra files/tgprop_rsrecirc.dat};
+  \addplot[cOrange,mark=square*] table[x=j,y=rho]{Plot data/extra files/tgprop_rsheat.dat};
+  \addplot[cMagenta,mark=triangle*] table[x=j,y=rho]{Plot data/extra files/tgprop_saaniso.dat};
+  \addplot[cViolet,mark=diamond*] table[x=j,y=rho]{Plot data/extra files/tgprop_pwaniso.dat};
+\nextgroupplot[title={(c) number of sweeps},xlabel={$k$},xtick={1,2,3,4},xmin=0.8,xmax=4.2]
+  \addplot[cBlue,dotted,mark=*] table[x=k,y=mark]{Plot data/extra files/tgprop_rsrecirc.dat};
+  \addplot[cOrange,dotted,mark=square*] table[x=k,y=mark]{Plot data/extra files/tgprop_rsheat.dat};
+  \addplot[cMagenta,dotted,mark=triangle*] table[x=k,y=mark]{Plot data/extra files/tgprop_saaniso.dat};
+  \addplot[cViolet,dotted,mark=diamond*] table[x=k,y=mark]{Plot data/extra files/tgprop_pwaniso.dat};
+  \addplot[cBlue,mark=*] table[x=k,y=fnm]{Plot data/extra files/tgprop_rsrecirc.dat};
+  \addplot[cOrange,mark=square*] table[x=k,y=fnm]{Plot data/extra files/tgprop_rsheat.dat};
+  \addplot[cMagenta,mark=triangle*] table[x=k,y=fnm]{Plot data/extra files/tgprop_saaniso.dat};
+  \addplot[cViolet,mark=diamond*] table[x=k,y=fnm]{Plot data/extra files/tgprop_pwaniso.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{tgproplegend}
+\end{tabular}}
+\caption{Spectral radius of the two-grid propagator (3.4) of Algorithm~\ref{alg:nonmarkovian}, computed exactly, without
+sparsification, truncation of entries or lumping, $n=32^2$. The relaxation $T$ is one forward line-block Gauss--Seidel
+iteration, $P$ and $R$ are the \textsc{pyamg} operators (tentative prolongation for aggregation), and the restriction is the
+Neumann series of $\widetilde R$ truncated at the same $\eta$ as $P_\eta$, with $\eta_f=\eta_c=\eta$ and $\rho_f=\rho_c$.
+(a) $k=4$, unmodified relaxation $T^k$ ($\rho_f=\rho_c=0$), against the number $\eta$ of memory terms in the prolongation.
+(b) $k=4$, $\eta=4$, against the number of memory terms in the effective relaxation. (c) Markovian ($\eta=\rho=0$, dotted)
+and fully non-Markovian ($\eta=\rho=k$, solid) against $k$.}\label{fig:tg:propagator}
+\end{figure}

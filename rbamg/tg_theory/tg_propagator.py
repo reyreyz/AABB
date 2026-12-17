@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import ml_twin as MT, ml_twin_run as R
 RVAR = os.environ.get('TGR', 'fixed')   # 'fixed': pyamg R;  'flow': R_eta = R (I - Ahat Q sum_{l<=eta} (Qbar T Q)^{l-1} Qbar)
 from flow_fig2 import CASES, elements
+CASES = CASES + [('saaniso', 'F1 aniso', 'eps1e-02 th0.39', 'SA')]
+ONLY = os.environ.get('TGONLY', '')   # comma-separated tags: run only these, merge into the existing json
 
 
 def rho(E): return float(np.max(np.abs(np.linalg.eigvals(E))))
@@ -48,9 +50,12 @@ def study(A, meth, kmax):
 
 
 if __name__ == '__main__':
-    m = int(sys.argv[1]); kmax = int(sys.argv[2]) if len(sys.argv) > 2 else 4; res = {}
+    m = int(sys.argv[1]); kmax = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    fn = os.path.join(os.path.dirname(__file__), 'tg_propagator_%s_m%d.json' % (RVAR, m))
+    res = json.load(open(fn)) if ONLY and os.path.exists(fn) else {}
     for tag, fam, name, meth in CASES:
+        if ONLY and tag not in ONLY.split(','): continue
         g, kw = R.G[fam][name]; A = sp.csr_matrix(g(m, **kw))
         res[tag] = dict(meth=meth, fam=fam, prob=name, **study(A, meth, kmax))
         print(tag, 'CR %.3g' % res[tag]['cr'], 'opt |lam_nc+1| %.3g' % res[tag]['lam_nc1'], flush=True)
-        json.dump(res, open(os.path.join(os.path.dirname(__file__), 'tg_propagator_%s_m%d.json' % (RVAR, m)), 'w'))
+        json.dump(res, open(fn, 'w'))
