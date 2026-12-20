@@ -576,6 +576,70 @@ by $\bar M'$.\end{solution}
 \end{problems}
 
 %=====================================================================
+\Sec{Range and chart together}{s:joint}
+%=====================================================================
+We now seek the coarse space and its $C/F$ splitting simultaneously. With dense coordinates the chart is immaterial: every
+chart containing $\Uc$ represents it exactly, and the choice of $C$ is a gauge, as the coarse space was for a dense smoother
+(\S\ref{s:smoother}). With sparse coordinates it is not. Let $\mathcal P(C)$ be a local pattern, e.g.\ the pairs $(i,j)$ with $i$ within a
+fixed graph distance of $c_j$. The coarse spaces representable in the chart $C$ form the submanifold
+$\mathcal S_C=\{\operatorname{span}\binom X1:X\in\mathcal P(C)\}$, of dimension $|\mathcal P(C)|$, and different charts give different submanifolds. The
+problem is the minimisation of $F_k$ over their union, a continuous problem in $X$ and a combinatorial one in $C$.
+
+\emph{The functional.} We deviate from the preceding sections by letting the functional depend on the representation and not
+only on the point. In the chart $C$, with $P=\binom X1$, we take
+\begin{equation}\label{eq:Psi}
+  \Psi(X;C)=F(\Uc)+\lambda\,L_C(X)+\beta\log\det(1+X^\top X),\qquad L_C(X)=\sum_{i\in F,\,j}d(i,c_j)^2X_{ij}^2 ,
+\end{equation}
+$d$ being the distance between grid points. The second term measures the non-locality of the representation, the third,
+by \eqref{eq:CFangles}, is $-2\beta\log|p_C|$, the conditioning of the chart. $\Psi$ is not a function on the Grassmannian. It is a function on
+the disjoint union of the charts $\mathcal U_C$, which overlap on $\Gr(n_c,n)$ but are kept apart, and the transition maps \eqref{eq:SM}
+connect the copies of a point in different charts.
+
+\emph{The two moves.} The motion is split as the problem is. \emph{Range move}: in a fixed chart, $X$ follows the (Adam) flow of $\Psi$,
+with
+\begin{equation}\label{eq:gradPsi}
+  \frac{\partial\Psi}{\partial X}=\Big[\frac{\partial F}{\partial P}\Big]_F+2\lambda\,D\circ X+2\beta\,X(1+X^\top X)^{-1},\qquad D_{ij}=d(i,c_j)^2,
+\end{equation}
+the first term being the $F$-rows of \eqref{eq:gGal} (Galerkin) or \eqref{eq:gPR}. This moves the point $\Uc$. Since $S_CP=1$ fixes the gauge,
+there are no vertical directions and no drift. \emph{Chart move}: an exchange $c_j\leftrightarrow i$ by \eqref{eq:SM}. It does not move the point, so
+$F$ is unchanged, and
+\begin{equation}\label{eq:dPsichart}
+  \Delta\Psi=\lambda\big(L_{C'}(X')-L_C(X)\big)-2\beta\log|X_{ij}| ,
+\end{equation}
+the last term by \eqref{eq:cramer} and \eqref{eq:CFangles}. With $\lambda=0$ the exchange decreasing $\Psi$ most is that of \S\ref{s:maxvol}; with $\lambda>0$ the
+exchange is chosen to make the representation of the \emph{current} point local, not merely well conditioned, and it may
+be accepted with $|X_{ij}|<1$. Each candidate costs $O(nn_c)$; we test those with the largest $|X_{ij}|$ and accept the best if
+$\Delta\Psi<0$. \emph{The path of $\Uc$ on the Grassmannian is continuous; only its representation jumps.}
+
+The chart moves must be made on a representation in which the exchange is exact. On the sparse submanifold itself an
+exchange produces fill-in, $P_{:,j}(P_{i,:}-e_j^\top)/X_{ij}$, outside $\mathcal P(C')$; truncating it is a jump of the point, and in practice nearly
+always increases $F$ (test~14). We therefore run the range moves on dense $X$ during the search, with the locality pressure
+$\lambda$ increased from $\lambda_0$ to $\lambda_1$, and only then truncate $X$ to $\mathcal P(C)$ and continue in the final chart with the sparse
+gradients of \S\ref{s:explicit}.
+
+\emph{Convergence.} In a CF chart the frame $P=\binom X1$ has full rank for every $X$ and $P^\top AP\ge\lambda_{\min}(A)P^\top P\ge\lambda_{\min}(A)$, so the
+Galerkin projection is defined everywhere and, with $\Phi$ in place of $F$ as in \S\ref{s:convergence}, $\Psi$ is analytic on the whole
+coordinate space: \emph{no transversality assumption is needed in a CF chart.} Since $d(i,c_j)\ge1$ for $i\in F$, $\lambda L_C\ge\lambda|X|^2$, and the
+sublevel sets of $\Psi$ are bounded whenever $F$ is bounded below (otherwise $E^k\to0$). Let $\lambda>0$, $\beta\ge0$ be fixed and an exchange be
+accepted only if $\Delta\Psi\le-\kappa<0$. Both moves decrease $\Psi$, so the number of exchanges is at most $(\Psi_0-\inf\Psi)/\kappa$; after the last
+one the flow is the gradient (or Adam) flow of an analytic function on a bounded set, and by the argument of
+\S\ref{s:convergence} it converges to a single critical point. \emph{The hybrid flow with fixed weights changes chart finitely often
+and then converges.} The continuation in $\lambda$ and the final truncation are outside this statement: each is a change of
+the functional.
+
+\emph{The starting point.} The search can start from the standard chart with bilinear interpolation, or from the optimal space
+$\Uc_\star$ in its chart of maximal volume, \S\ref{s:maxvol}. The second starts at the optimal range with a bad (non-local)
+representation and lets the locality pressure and the exchanges trade range for representation; the first starts with a
+local representation of a poor range. Test~14 compares them.
+
+\begin{problems}
+\begin{problem}Show that the volume term of \eqref{eq:Psi} changes under an exchange by $-2\log|X_{ij}|$.\end{problem}
+\begin{solution}By \eqref{eq:CFangles}, $\log\det(1+X^\top X)=-2\log|p_C|$ for an orthonormal frame of the same point; by \eqref{eq:cramer}, $|p_{C'}|=|X_{ij}||p_C|$.\end{solution}
+\begin{problem}Show that in a CF chart $P^\top AP\ge\lambda_{\min}(A)$ for every $X$.\end{problem}
+\begin{solution}$P^\top P=1+X^\top X\ge1$, so $x^\top P^\top APx\ge\lambda_{\min}(A)|Px|^2\ge\lambda_{\min}(A)|x|^2$.\end{solution}
+\end{problems}
+
+%=====================================================================
 \Sec{The block $V$ and the saddle flow}{s:saddle}
 %=====================================================================
 The block $V$ is a point of $\Gr(r,n)$, and the method is a saddle flow on $\M\times\Gr(r,n)$: descent in $(\Uc,\Wc)$, ascent in
@@ -806,6 +870,20 @@ while True:
     if Pa[i, j] <= 1: break                          # (*dominant, \eqref{eq:dominant}*)
     P -= outer(P[:, j], P[i] - e(j)) / P[i, j]       # (*chart change, \eqref{eq:SM}*)
     C[j] = i                                         # (*$|p_C|\to|X_{ij}||p_C|$, \eqref{eq:cramer}*)
+\end{lstlisting}
+The hybrid flow of \S\ref{s:joint}:
+\begin{lstlisting}
+for it in range(iters):
+    lam = lam0 * (lam1 / lam0) ** (it / iters)       # (*continuation in $\lambda$*)
+    if it % every == 0:                              # (*chart move, exact: $\Uc$ fixed*)
+        for (i, j) in largest(abs(X), ncand):
+            X2, C2 = exchange(X, C, i, j)            # (*\eqref{eq:SM}*)
+            dPsi = lam * (L(X2, C2) - L(X, C)) - 2 * beta * log(abs(X[i, j]))   # (*\eqref{eq:dPsichart}*)
+        X, C = best exchange with dPsi < 0
+    g = gradF_P(X, C)[F] + 2*lam*D(C)*X + 2*beta*X @ inv(1 + X.T @ X)       # (*\eqref{eq:gradPsi}*)
+    X = adam(X, g)                                   # (*range move: $\Uc$ moves*)
+X = X * pattern(C)                                   # (*truncation to $\mathcal P(C)$*)
+# then sparse flow in the fixed chart, (*\S\ref{s:explicit}*)
 \end{lstlisting}
 
 %=====================================================================
