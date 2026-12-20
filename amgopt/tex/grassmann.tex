@@ -454,6 +454,128 @@ In general coordinates $WP=S_W(ZY)S_P$, so that $\operatorname{cond}(WP)$ mixes 
 $S_P$, $S_W$ of the frames. Recharting separates the geometry of the point from that of the coordinates.
 
 %=====================================================================
+\Sec{The CF chart and the splitting of maximal volume}{s:maxvol}
+%=====================================================================
+Classical algebraic multigrid takes as coarse unknowns the values of the error at a subset $C$ of the fine points, and
+interpolates the remaining points $F$ from them. In the language of this note such a $C/F$ splitting is a choice of chart on
+$\Gr(n_c,n)$. We show how, given a coarse space $\Uc$, the chart in which $\Uc$ has the best-conditioned coordinates is found by
+maximising a volume, and apply this to the coarse space which is optimal in the energy norm.\footnote{The algorithm is the
+maximal-volume submatrix search of S.~A.~Goreinov, I.~V.~Oseledets, D.~V.~Savostyanov, E.~E.~Tyrtyshnikov, N.~L.~Zamarashkin,
+in \emph{Matrix Methods: Theory, Algorithms and Applications} (World Scientific, 2010), p.~247, applied to the eigenvectors of the
+symmetrised smoother as in the MATLAB code \texttt{optP/maxvol.m}.}
+
+\emph{The point to be represented.} Let $A$ be symmetric positive, the method Galerkin with one pre-smoothing step, $E=\Pi T$, and
+let us find the coarse space minimising $\|E\|_A$. The $A$-adjoint of $T=1-MA$ is $T^*=1-M^\top A$, and
+\begin{equation}\label{eq:Mbar}
+  TT^*=1-\bar MA,\qquad \bar M=M+M^\top-MAM^\top .
+\end{equation}
+Since $\Pi$ is $A$-self-adjoint, $\|\Pi T\|_A^2=\|T^*\Pi\|_A^2$ is the largest eigenvalue of $\Pi TT^*\Pi=\Pi-\Pi\bar MA\Pi$. Its Rayleigh quotient
+in the $A$-inner product is largest on the range $\Uc^{\perp_A}$ of $\Pi$, where it equals $1-(Aw)^\top\bar M(Aw)/w^\top Aw$. As $w$ ranges over
+$\Uc^{\perp_A}$, $g=Aw$ ranges over the Euclidean complement $\Uc^\perp$, and $w^\top Aw=g^\top A^{-1}g$. Hence
+\[
+  \|\Pi T\|_A^2=1-\min_{g\perp\Uc}\frac{g^\top\bar Mg}{g^\top A^{-1}g}.
+\]
+By the minimax principle the maximum over all $\Uc$ of dimension $n_c$ of the minimum on the right is the $(n_c+1)$-th eigenvalue
+$\mu_{n_c+1}$ of the pencil $\bar Mg=\mu A^{-1}g$, attained when $\Uc$ is spanned by the vectors $v_i=A^{-1}g_i$ of the first $n_c$
+eigenvectors. With $\widetilde M=\bar M^{-1}$ these satisfy
+\begin{equation}\label{eq:pencil}
+  Av=\mu\,\widetilde Mv,\qquad\mu_1\le\mu_2\le\dots,\qquad \Uc_\star=\operatorname{span}\{v_1,\dots,v_{n_c}\},\qquad
+  \min_\Uc\|\Pi T\|_A^2=\|\Pi_\star T\|_A^2=1-\mu_{n_c+1} .
+\end{equation}
+In the convention $T=1-B^{-1}A$, $\widetilde M=B^\top(B+B^\top-A)^{-1}B$, the symmetrised smoother. $\Uc_\star$ is the one-cycle optimum in the
+$A$-norm of \texttt{method.pdf}, \S7, a point of the Galerkin locus $\M_A$; the curve $1-\mu_{n_c+1}$ against $n_c$ is the trade-off
+between coarsening ratio and rate. The eigenvectors are a frame of $\Uc_\star$, but a dense one, with no interpretation as
+interpolation.
+
+\emph{The CF chart.} Let $C$ be a set of $n_c$ indices, $F$ its complement, $S_C$ the $n_c\times n$ matrix selecting the rows $C$,
+$E_C=\operatorname{span}\{e_i\}_{i\in C}$, $E_F=\operatorname{span}\{e_i\}_{i\in F}=\ker S_C$. If $S_C$ is invertible on $\Uc$, i.e.\ $\Uc\cap E_F=0$, the
+subspace has exactly one frame normalised by $S_CP=1$: for any frame $V$, with $V_C=S_CV$,
+\begin{equation}\label{eq:CFframe}
+  P=V\,V_C^{-1},\qquad P_C=1,\qquad P_F=X=V_FV_C^{-1}\in\mathbb R^{(n-n_c)\times n_c}.
+\end{equation}
+The condition $S_CP=1$ is a slice of the gauge group: it fixes $h$ in $P\to Ph$ completely. \emph{The entries of $X$ are therefore
+coordinates on $\Gr(n_c,n)$ without redundancy}, $n_c(n-n_c)$ in number, valid on the open set $\mathcal U_C=\{\Uc:\Uc\cap E_F=0\}$. This is
+the form $P=\binom{X}{1}$ (rows ordered $F$, $C$) of classical interpolation; ideal interpolation, for example, is the point
+$X=-A_{FF}^{-1}A_{FC}$. The chart covers all of the Grassmannian except the set $\{\Uc\cap E_F\ne0\}$, where $X$ becomes infinite. In the
+terms of \S\ref{s:manifold}, $\Uc\in\mathcal U_C$ means $(\Uc,E_F)\in\M$, and $Q_C=PS_C$ is the projection onto $\Uc$ along $E_F$: the map
+which interpolates an error from its values at the $C$ points.
+
+\emph{Angles and volume.} Let $V$ be orthonormal. Then $S_C^\top S_C$ is the orthogonal projection on $E_C$, and the singular values of
+$V_C$ are the cosines of the principal angles $\theta_i$ between $\Uc$ and $E_C$. From \eqref{eq:CFframe}, $P^\top P=V_C^{-\top}V_C^{-1}$, so the
+singular values of $P$ are $1/\cos\theta_i$; since also $P^\top P=1+X^\top X$, those of $X$ are $\tan\theta_i$. Thus
+\begin{equation}\label{eq:CFangles}
+  \|X\|=\tan\theta_{\max}(\Uc,E_C),\qquad\|Q_C\|=\|P\|=\frac1{\cos\theta_{\max}(\Uc,E_C)},\qquad
+  |\det V_C|=\prod_i\cos\theta_i=\det(1+X^\top X)^{-1/2}.
+\end{equation}
+The middle relation is \eqref{eq:angle} for the pair $(\Uc,E_F)$, since $\theta_{\min}(\Uc,E_F)=\frac\pi2-\theta_{\max}(\Uc,E_C)$.
+
+\emph{Plücker coordinates.} The minors $p_C=\det V_C$, for all $\binom n{n_c}$ sets $C$, change under $V\to Vh$ by the common factor $\det h$:
+they are homogeneous coordinates of $\Uc$, the Plücker coordinates. For an orthonormal frame, by the Cauchy--Binet formula,
+\begin{equation}\label{eq:CB}
+  \sum_Cp_C^2=\det(V^\top V)=1 ,
+\end{equation}
+and $|p_C|=\prod_i\cos\theta_i(\Uc,E_C)$ is the volume of \eqref{eq:CFangles}. The chart coordinates are ratios of Plücker coordinates.
+Let $C'$ be obtained from $C$ by replacing its $j$-th point $c_j$ by a point $i\in F$. The rows $C'$ of $P$ form the unit matrix with the
+$j$-th row replaced by the $i$-th row of $P$, whose determinant is $X_{ij}$; since $\det P_{C'}=\det V_{C'}/\det V_C$,
+\begin{equation}\label{eq:cramer}
+  X_{ij}=\frac{p_{C'}}{p_C},\qquad C'=C\setminus\{c_j\}\cup\{i\} .
+\end{equation}
+\emph{The coordinate $X_{ij}$ measures how much larger the volume of the neighbouring chart is.} All these quantities depend on the
+point $\Uc$ only, not on the frame $V$.
+
+\emph{The splitting of maximal volume.} The best chart for $\Uc$ is the one farthest from its singular set, and we take as the
+measure of distance the volume $|p_C|$, i.e.\ we maximise $\prod_i\cos\theta_i(\Uc,E_C)$, or equivalently minimise $\log\det(1+X^\top X)$, the
+size of the coordinates. By \eqref{eq:CB} the maximum is at least $\binom n{n_c}^{-1/2}>0$. The global maximisation is combinatorial;
+\eqref{eq:cramer} gives a coordinate ascent. \emph{If some $|X_{ij}|>1$, exchanging $c_j$ for $i$ multiplies the volume by $|X_{ij}|$.} The
+volume increases strictly at every exchange, the number of sets $C$ is finite, and the ascent ends at a \emph{dominant} chart,
+\begin{equation}\label{eq:dominant}
+  |X_{ij}|\le1\quad\text{for all }i\in F,\ j .
+\end{equation}
+The change of chart is a rank-one correction. The new frame is $P'=P\,(P_{C'})^{-1}$ with $P_{C'}=1+e_j(P_{i,:}-e_j^\top)$; by the
+Sherman--Morrison formula, $1+(P_{i,:}-e_j^\top)e_j=X_{ij}$, and
+\begin{equation}\label{eq:SM}
+  P'=P-\frac{P_{:,j}\,(P_{i,:}-e_j^\top)}{X_{ij}} ,
+\end{equation}
+whose row $i$ is indeed $e_j^\top$. Each exchange costs $O(nn_c)$ operations.
+
+\emph{Estimates.} At a dominant chart $\|X\|\le\|X\|_F\le\sqrt{n_c(n-n_c)}$, so that by \eqref{eq:CFangles}
+\begin{equation}\label{eq:mvbound}
+  \tan\theta_{\max}(\Uc,E_C)\le\sqrt{n_c(n-n_c)},\qquad\|Q_C\|\le\sqrt{1+n_c(n-n_c)} .
+\end{equation}
+The volume is within a fixed factor of the largest: for any $C'$, $p_{C'}/p_C=\det P_{C'}$, and the rows of $P_{C'}$, being unit vectors or rows
+of $X$, have length at most $\sqrt{n_c}$; by Hadamard's inequality $|p_{C'}|\le n_c^{n_c/2}|p_C|$. These bounds hold for every subspace and
+are pessimistic for any particular one (Appendix~\ref{s:tests}, test~13).
+
+\emph{The metric in the chart.} With rows ordered $F$, $C$, the frame is $P=\binom X1$ and a variation is $\delta P=\binom{\delta X}0$. The
+canonical metric is $|\Delta|^2=\tr(G^{-1}\delta P_h^\top\delta P_h)$, $G=P^\top P=1+X^\top X$, $\delta P_h=(1-PG^{-1}P^\top)\delta P$ (\S\S\ref{s:tangent},
+\ref{s:metrics}). Here $\delta P^\top(1-PG^{-1}P^\top)\delta P=\delta X^\top\big(1-X(1+X^\top X)^{-1}X^\top\big)\delta X=\delta X^\top(1+XX^\top)^{-1}\delta X$, so that
+\begin{equation}\label{eq:chartmetric}
+  ds^2=\tr\big[(1+X^\top X)^{-1}\,dX^\top(1+XX^\top)^{-1}\,dX\big].
+\end{equation}
+The eigenvalues of both factors lie between $\cos^2\theta_{\max}$ and $1$; hence $\cos^4\theta_{\max}\,|dX|^2\le ds^2\le|dX|^2$. \emph{In a dominant
+chart the Euclidean metric of the coordinates $X$ is equivalent to the canonical metric with constant at most
+$(1+n_c(n-n_c))^2$}, and a gradient flow in $X$, having no gauge, has no vertical drift (\S\ref{s:adam}).
+
+\emph{Locality.} Dominance bounds the coordinates; it does not make them decay. The frame \eqref{eq:CFframe} of the optimal space is
+dense in general, and truncating $X$ to a local pattern may destroy the approximation property (test~13). The splitting of
+maximal volume supplies the chart, the coarse unknowns and a bound on the conditioning; the sparse coordinates within that
+chart must then be found by the optimisation of \S\S\ref{s:explicit}--\ref{s:smoother}, with $P_C=1$ held fixed.
+
+\begin{problems}
+\begin{problem}Show that every Plücker coordinate is, up to the factor $p_C$, a minor of $P=\binom X1$, and that the minors of $X$ of all
+orders are the ratios $p_{C'}/p_C$ with $|C\setminus C'|$ equal to the order.\end{problem}
+\begin{solution}$p_{C'}/p_C=\det V_{C'}V_C^{-1}=\det P_{C'}$. If $C'$ replaces the points $c_{j_1},\dots,c_{j_m}$ by $i_1,\dots,i_m\in F$, $P_{C'}$ is the unit matrix
+with rows $j_1,\dots,j_m$ replaced by rows $i_1,\dots,i_m$ of $P$; expanding along the unit rows leaves the minor of $X$ with rows $i_1,\dots,i_m$
+and columns $j_1,\dots,j_m$ (up to sign).\end{solution}
+\begin{problem}Show that the identity \eqref{eq:CB} implies $\sum_{i,j}X_{ij}^2\le p_C^{-2}-1$.\end{problem}
+\begin{solution}By Problem~1 the $p_{C'}$ with $|C\setminus C'|=1$ are $p_CX_{ij}$, all distinct; together with $p_C$ itself they are among the terms of
+\eqref{eq:CB}, so $p_C^2(1+\sum X_{ij}^2)\le1$.\end{solution}
+\begin{problem}Derive \eqref{eq:pencil} for a smoother used for post-smoothing only, $E=T\Pi$.\end{problem}
+\begin{solution}$\|T\Pi\|_A^2=\lambda_{\max}(\Pi T^*T\Pi)$ and $T^*T=1-\bar M'A$ with $\bar M'=M+M^\top-M^\top AM$; the argument is unchanged with $\bar M$ replaced
+by $\bar M'$.\end{solution}
+\end{problems}
+
+%=====================================================================
 \Sec{The block $V$ and the saddle flow}{s:saddle}
 %=====================================================================
 The block $V$ is a point of $\Gr(r,n)$, and the method is a saddle flow on $\M\times\Gr(r,n)$: descent in $(\Uc,\Wc)$, ascent in
@@ -671,6 +793,20 @@ for t in reversed(range(k)):
     y = T1.T @ yh                                    # (*$y_t=E^\top y_{t+1}$*)
 # on(S, u, v)[(i,j)] = u[i] . v[j] for (i,j) in S: O(r|S|); Galerkin: gP += on(S_P, A @ b, z)   (*\eqref{eq:gGal}*)
 \end{lstlisting}
+The splitting of maximal volume of \S\ref{s:maxvol}:
+\begin{lstlisting}
+Mbar = M + M.T - M @ A @ M.T                         # (*$TT^{\ast}=1-\bar MA$, \eqref{eq:Mbar}*)
+mu, Vall = eigh(A, inv(Mbar))                        # (*$Av=\mu\widetilde Mv$, \eqref{eq:pencil}*)
+V = qr(Vall[:, :nc])[0]                              # (*orthonormal frame of $\Uc_\star$*)
+C = qr(V.T, pivoting=True)[2][:nc]                   # (*starting chart, $V_C$ well conditioned*)
+P = V @ inv(V[C])                                    # (*CF frame, $P_C=1$, \eqref{eq:CFframe}*)
+while True:
+    Pa = abs(P); Pa[C] = 0
+    i, j = argmax2(Pa)                               # (*largest $|X_{ij}|$*)
+    if Pa[i, j] <= 1: break                          # (*dominant, \eqref{eq:dominant}*)
+    P -= outer(P[:, j], P[i] - e(j)) / P[i, j]       # (*chart change, \eqref{eq:SM}*)
+    C[j] = i                                         # (*$|p_C|\to|X_{ij}||p_C|$, \eqref{eq:cramer}*)
+\end{lstlisting}
 
 %=====================================================================
 \Sec{Numerical tests}{s:tests}
@@ -765,6 +901,51 @@ $|S_M|=1065$: the sparse smoother coordinates are free of gauge.
 $\max|\operatorname{Im}\lambda(\Pi T)|=1.3\cdot10^{-15}$; an unsymmetric perturbation of the same size gives $0.44$. The normal equations
 \eqref{eq:normal}, solved directly, lower $\|E\|_F$ from $5.82$ (red--black Gauss--Seidel) to $3.59$, with $\|E\|_2$ from $1.21$ to $0.785$
 and $\rho(E)$ from $0.795$ to $0.784$; the restricted gradient vanishes there to $5.6\cdot10^{-16}$.
+
+\emph{13. The splitting of maximal volume.} For the anisotropic operator of Appendix~\ref{s:aniso} ($31\times31$ grid, Dirichlet,
+$n=961$, $n_c=225$, red--black Gauss--Seidel pre-smoothing) we computed $\Uc_\star$ from \eqref{eq:pencil} and ran the exchange from a
+pivoted-QR chart. Script \texttt{amgopt/maxvol\_cf.py}.
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$\varepsilon$ & $1$ & $0.1$ & $0.01$ & $0.001$\\
+\midrule
+$1-\mu_{n_c+1}$; \ $\|\Pi_\star T\|_A^2$ & $0.14645$; $0.14645$ & $0.43151$; $0.43151$ & $0.49898$; $0.49898$ & $0.49990$; $0.49990$\\
+gap $\mu_{n_c+1}-\mu_{n_c}$ & $2.9\cdot10^{-3}$ & $3.9\cdot10^{-3}$ & $1.0\cdot10^{-3}$ & $1.0\cdot10^{-4}$\\
+$\cos\theta_{\max}(\Uc_\star,E_C)$, standard coarse grid & $9\cdot10^{-18}$ & $2\cdot10^{-18}$ & $1\cdot10^{-18}$ & $7\cdot10^{-19}$\\
+random charts singular (of 20) & 11 & 16 & 20 & 20\\
+exchanges from pivoted QR & 14 & 32 & 0 & 0\\
+$\cos\theta_{\max}$ at the dominant chart (bound $0.0025$) & $0.077$ & $0.087$ & $0.123$ & $0.122$\\
+$\tan\theta_{\max}=\|X\|$ (bound $407$) & $13.0$ & $11.5$ & $8.10$ & $8.11$\\
+$\|E\|_A$: $P=\binom X1$ \ / \ bilinear & $0.383$ / $0.498$ & $0.657$ / $0.905$ & $0.706$ / $0.985$ & $0.707$ / $0.994$\\
+$\|E\|_A$, $X$ truncated to distance $\le1,2,3$ & $0.993,\,0.977,\,0.971$ & $0.992,\,0.966,\,0.920$ & $0.992,\,0.969,\,0.953$ & $0.992,\,0.973,\,0.967$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minimax value \eqref{eq:pencil} is reproduced to $10^{-15}$, and the CF frame gives the same $E$ as the eigenvector frame (it is the
+same point). Along the exchanges the volume increased at every step; the product of the factors $|X_{ij}|$ reproduces
+$|\det V_C|$ to $6\cdot10^{-14}$, \eqref{eq:cramer}, and $|\det V_C|=\det(1+X^\top X)^{-1/2}$ holds to $10^{-13}$, \eqref{eq:CFangles}. Recomputing
+\eqref{eq:CFframe} from a random frame $Vh$ of the same point gives the same $X$ to $4\cdot10^{-13}$: the chart coordinates, and with them the
+exchanges, depend on the point only.
+
+Three facts stand out. \emph{The standard coarse grid is not a chart for $\Uc_\star$}: $\cos\theta_{\max}=0$ to rounding, so some vector of the
+optimal space vanishes at all standard $C$ points, and $\Uc_\star$ cannot be written as interpolation from them at all; most random
+charts fail likewise, and for $\varepsilon\le0.01$ all of them, the optimal space containing vectors of small support. The pivoted-QR chart is
+nearly dominant already, and the exchange finishes it. \emph{The splitting found is the classical one for strong anisotropy}
+(Fig.~\ref{fig:maxvol}): for $\varepsilon\le0.01$ it keeps every $x$-position and coarsens in $y$, the direction of strong coupling, in
+strips of two lines on red points. A random starting chart (where one exists) leads to another dominant chart, sharing 143 and
+167 of the 225 points for $\varepsilon=1$, $0.1$, with volume larger by the factor $3.1$ and smaller by $4\%$: the maximum is local. Finally,
+\emph{the coordinates do not decay}: truncating $X$ to a local pattern loses the approximation property: the truncated
+interpolation is worse than bilinear interpolation for $\varepsilon\ge0.1$ and hardly better for $\varepsilon\le0.01$. The chart is a starting point for the sparse optimisation, not a substitute
+for it.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_maxvol.pdf}
+  \caption{$C$ points of the dominant chart for $\Uc_\star$, from the pivoted-QR start, for the four anisotropies.}
+  \label{fig:maxvol}
+\end{figure}
 %=====================================================================
 \Sec{Application: anisotropic diffusion}{s:aniso}
 %=====================================================================
