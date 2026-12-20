@@ -149,7 +149,7 @@ def chart_terms(X, W, lam, beta):
 
 
 def run_dense(eps, C0, X0, beta=1e-3, lam=(1e-4, 1e-2), iters=1000, polish=300, lr=3e-3, every=25,
-              ncand=200, max_sw=20, d=D, seed=0, swaps=True):
+              ncand=200, max_sw=20, d=D, seed=0, swaps=True, power=0, ref_C=None):
     A, M0, Pb, Dd = setup(eps)
     n = len(A); C = np.array(C0); nc = len(C)
     xy = np.stack(np.unravel_index(np.arange(n), (N, N)), 1).astype(float)
@@ -157,6 +157,22 @@ def run_dense(eps, C0, X0, beta=1e-3, lam=(1e-4, 1e-2), iters=1000, polish=300, 
     Cm = np.zeros((n, nc)); Cm[C, np.arange(nc)] = 1; mF = 1 - Cm.sum(1, keepdims=True) * np.ones((1, nc))
     W = Wof(C); mM = (np.abs(A) > 0).astype(float)
     X, Mv = X0 * mF, M0.copy()
+    chart_hist = []
+    if power:                                                    # ---- Riccati phase: chart changes every iteration ----
+        I = np.eye(n); G = (I - M0 @ A) @ (I - M0.T @ A)          # T T*  (dominant subspace = U_star)
+        for t in range(power):
+            P = G @ (X * mF + Cm)                                # range move: P <- T T* P
+            Vq = np.linalg.qr(P)[0]
+            if np.linalg.svd(Vq[C], compute_uv=False).min() < 1e-8:   # chart lost: restart from pivoted QR
+                C = sla.qr(Vq.T, pivoting=True, mode="r")[1][:nc]
+            C_old = C.copy()
+            C, P = maxvol(Vq, C)                                 # chart move: exchanges until |X| <= 1
+            Cm = np.zeros((n, nc)); Cm[C, np.arange(nc)] = 1; mF = 1 - Cm.sum(1, keepdims=True) * np.ones((1, nc))
+            X = P * mF
+            chart_hist.append((t, int(nc - len(np.intersect1d(C, C_old))),
+                               None if ref_C is None else int(len(np.intersect1d(C, ref_C))),
+                               float(np.abs(X).max())))
+        W = Wof(C)
     st = {k: np.zeros_like(v) for k, v in (("mX", X), ("vX", X), ("mM", Mv), ("vM", Mv))}
     rng = np.random.default_rng(seed); Z = rng.standard_normal((n, NPROBE))
     b1, b2 = 0.9, 0.999; hist = []; nsw = 0; t0 = time.time(); dense_res = None
@@ -204,7 +220,7 @@ def run_dense(eps, C0, X0, beta=1e-3, lam=(1e-4, 1e-2), iters=1000, polish=300, 
         if it == iters - 1:
             dense_res = dense_measures(A, X * mF + Cm, mM * Mv)
     res = dense_measures(A, X * mF + Cm, mM * Mv)
-    res.update({"dense_stage": dense_res, "swaps": nsw, "maxX": float(np.abs(X * mF).max()),
+    res.update({"dense_stage": dense_res, "swaps": nsw, "chart_hist": chart_hist, "maxX": float(np.abs(X * mF).max()),
                 "nnzX": int((np.abs(X * mF) > 0).sum()), "C": C.tolist(), "hist": hist, "time": time.time() - t0})
     return res
 
