@@ -39,6 +39,13 @@ def logvol(G, C):
     return 0.5 * np.linalg.slogdet(G[:, C].T @ G[:, C])[1]
 
 
+def normEA(A, P, T):
+    """||(1 - Pi) T||_A, Pi the A-orthogonal projector on range P (pseudo-inverse: P may be rank deficient)."""
+    w, Q = np.linalg.eigh(A); Ah, Aih = (Q * np.sqrt(w)) @ Q.T, (Q / np.sqrt(w)) @ Q.T
+    E = (I - P @ np.linalg.pinv(P.T @ A @ P, rcond=1e-12) @ (P.T @ A)) @ T
+    return float(np.linalg.norm(Ah @ E @ Aih, 2))
+
+
 def flow(G, nc, steps=400, eta=0.5, seed=0):
     K = G.T @ G
     rng = np.random.default_rng(seed)
@@ -49,27 +56,28 @@ def flow(G, nc, steps=400, eta=0.5, seed=0):
         g = K @ Y @ np.linalg.inv(S)                              # dPhi/dY
         r = g - np.sum(Y * g, 0)                                  # replicator: g - <y_j, g_j>
         Y = Y * np.exp(eta * r / (np.abs(r).max(0) + 1e-300)); Y /= Y.sum(0)
-        if t % 20 == 0 or t == steps - 1:
+        if t % 25 == 0 or t == steps - 1:
             hist.append({"t": t, "Phi": 0.5 * np.linalg.slogdet(S)[1], "min_max_y": float(Y.max(0).min())})
     C = Y.argmax(0)
     return C, Y, hist
 
 
 if __name__ == "__main__":
-    cases = [(1.0, "rbgs", 225), (1.0, "rbgs", 481), (1.0, "jacobi", 225), (0.01, "yline-zebra", 496), (0.01, "yline-zebra", 225)]
-    refs = {225: np.flatnonzero((ij[:, 0] % 2 == 1) & (ij[:, 1] % 2 == 1)), 481: np.flatnonzero(ij.sum(1) % 2 == 0),
-            496: np.flatnonzero(ij[:, 0] % 2 == 0)}
+    cases = [(1.0, "rbgs", 225), (1.0, "rbgs", 465), (1.0, "jacobi", 225), (0.01, "yline-zebra", 465), (0.01, "yline-zebra", 225)]
+    full = np.flatnonzero((ij[:, 0] % 2 == 1) & (ij[:, 1] % 2 == 1))
+    refs = {"rbgs": np.flatnonzero(ij.sum(1) % 2 == 0), "yline-zebra": np.flatnonzero(ij[:, 0] % 2 == 0)}  # colour sets
     out = {}
     for eps, sm, nc in cases:
         A, M, T, G = problem(eps, sm)
-        t0 = time.time(); C, Y, hist = flow(G, nc); tf = time.time() - t0
+        t0 = time.time(); C, Y, hist = flow(G, nc, steps=1500, eta=0.15); tf = time.time() - t0
         Cu = np.unique(C)
         piv = sla.qr(G, pivoting=True, mode="r")[1][:nc]
-        ref = refs[nc]
+        ref = full if nc == 225 else refs[sm]                     # n_c = 465 = rank G: overlap with the colour set
         rec = {"distinct": int(len(Cu)), "min_max_y": hist[-1]["min_max_y"],
                "logvol_flow": logvol(G, Cu) if len(Cu) == nc else None, "logvol_qr": logvol(G, piv), "logvol_classical": logvol(G, ref),
                "overlap_flow": int(len(np.intersect1d(Cu, ref))), "overlap_qr": int(len(np.intersect1d(piv, ref))),
-               "overlap_flow_qr": int(len(np.intersect1d(Cu, piv))), "sec": round(tf, 1), "hist": hist, "C": Cu.tolist()}
+               "overlap_flow_qr": int(len(np.intersect1d(Cu, piv))),
+               "normEA_GE_C_flow": normEA(A, G[:, Cu], T), "normEA_GE_C_qr": normEA(A, G[:, piv], T), "sec": round(tf, 1), "hist": hist, "C": Cu.tolist()}
         out[f"eps={eps:g}, {sm}, nc={nc}"] = rec
         print(f"eps={eps:g} {sm} nc={nc}:", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in rec.items() if k not in ("hist", "C")}, flush=True)
         json.dump(out, open("results/vol_flow.json", "w"), indent=1)

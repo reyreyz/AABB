@@ -1,0 +1,340 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\usepackage{ll}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\vol}{\operatorname{vol}}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  commentstyle=\color{black!55},keywordstyle=\color{blue!55!black},
+  frame=single,framerule=0.3pt,rulecolor=\color{black!25},aboveskip=6pt,belowskip=6pt}
+
+\begin{document}
+\begin{center}
+{\large\textsc{The Volume Flow for CF Splitting}}\\[4pt]
+{\small pivoted QR as the greedy limit of a gradient flow on $P=GY$}
+\end{center}
+{\small\tableofcontents}
+
+%=====================================================================
+\Sec{The objects}{s:objects}
+%=====================================================================
+Let $V=\mathbb R^n$ be the space of fine-grid errors, $A$ a symmetric positive definite matrix and $T=1-MA$ the
+smoothing iteration. The adjoint of $T$ in the energy inner product $(u,v)_A=u^{\mathsf T}Av$ is
+$T^*=A^{-1}T^{\mathsf T}A=1-M^{\mathsf T}A$, and we put
+\begin{equation}\label{eq:G}
+  G=TT^*,\qquad g_i=Ge_i .
+\end{equation}
+The column $g_i$ is the response of a smoothing sweep and its adjoint to a unit error at the point $i$; we call it the
+\emph{smoothed delta} at $i$. For a coarse space spanned by the columns of an $n\times n_c$ matrix $P$, the two-grid
+error propagator with Galerkin coarse operator and one pre-smoothing step is
+\begin{equation}\label{eq:E}
+  E=(1-\Pi)T,\qquad \Pi=P(P^{\mathsf T}AP)^{-1}P^{\mathsf T}A ,
+\end{equation}
+$\Pi$ being the $A$-orthogonal projector onto $\operatorname{range}P$.
+
+A \emph{chart} is a set $C$ of $n_c$ points; $E_C$ denotes the $n\times n_c$ matrix whose columns are $e_c$, $c\in C$,
+and $F$ is the complement of $C$. We seek the coarse space in the form
+\begin{equation}\label{eq:PGY}
+  P=GY,\qquad Y=[y_1,\dots,y_{n_c}],\qquad y_j\in\Delta=\Bigl\{y\in\mathbb R^n:\ y\ge0,\ \textstyle\sum_iy_i=1\Bigr\}.
+\end{equation}
+Each column of $P$ is thus a convex combination of smoothed deltas. The vertices of the product of simplices
+$\Delta^{n_c}$ are the matrices $Y=E_C$; at a vertex $P=GE_C$ is the smoothed injection, and when $G_{CC}$ is regular
+its CF frame is $PG_{CC}^{-1}=\bigl[\begin{smallmatrix}X\\1\end{smallmatrix}\bigr]$ with $X=G_{FC}G_{CC}^{-1}$. \emph{A
+vertex therefore fixes both the coarse space and its CF chart.} The interior of $\Delta^{n_c}$ interpolates between
+charts.\footnote{We measure volumes in the Euclidean metric. Any fixed metric $H>0$ may be used instead by
+replacing $K=G^{\mathsf T}G$ below by $G^{\mathsf T}HG$; with $H=A$ volumes are measured in energy. Nothing in
+§§\,2--5 depends on the choice.}
+
+%=====================================================================
+\Sec{The volume. Vertices}{s:volume}
+%=====================================================================
+We take as the function to be maximised the logarithm of the volume of the parallelepiped spanned by the columns of $P$,
+\begin{equation}\label{eq:Phi}
+  \Phi(Y)=\tfrac12\log\det(P^{\mathsf T}P)=\tfrac12\log\det S,\qquad S=Y^{\mathsf T}KY,\qquad K=G^{\mathsf T}G .
+\end{equation}
+By Hadamard's inequality $\det S\le\prod_j|Gy_j|^2$, and $|Gy_j|\le\sum_iy_{ij}|g_i|\le\max_i|g_i|$; hence
+\begin{equation}\label{eq:hadamard}
+  \Phi\le n_c\log\max_i|g_i| ,
+\end{equation}
+and $\Phi$ is bounded above on $\Delta^{n_c}$. It equals $-\infty$ exactly when the columns of $GY$ are dependent, in
+particular when two columns of $Y$ sit at the same vertex.
+
+We now fix all columns except $y_j$. Let $S_{-j}$ be the Gram matrix of the other columns of $P$ and $\Pi_{-j}$ the
+orthogonal projector onto their span. Taking the Schur complement of $S_{-j}$ in $S$, we have
+\begin{equation}\label{eq:schur}
+  \det S=\det S_{-j}\;f_j(y_j),\qquad f_j(y)=\bigl|(1-\Pi_{-j})Gy\bigr|^2 .
+\end{equation}
+The function $f_j$ is a convex quadratic form in $y$. A convex function attains its maximum over a polytope at a vertex,
+so the maximum of $\Phi$ over the column $y_j$ is attained at $y_j=e_i$ with
+\begin{equation}\label{eq:rule}
+  i=\arg\max_i\bigl|(1-\Pi_{-j})g_i\bigr| .
+\end{equation}
+Starting from any maximiser of $\Phi$ on $\Delta^{n_c}$ and replacing its columns one at a time by such vertices, we
+never decrease $\Phi$. \emph{Thus the maximum of $\Phi$ over $\Delta^{n_c}$ equals its maximum over charts: the
+relaxation of the combinatorial problem to the product of simplices is exact.}
+
+\begin{problems}
+\begin{problem}Show that $\sum_iy_{ij}\,\partial\Phi/\partial y_{ij}=1$ for every $j$, at every point of $\Delta^{n_c}$.\end{problem}
+\begin{solution}$\Phi(YD)=\Phi(Y)+\log\det D$ for a positive diagonal $D$; differentiating with respect to $D_{jj}$
+at $D=1$ gives $\sum_iy_{ij}\partial\Phi/\partial y_{ij}=1$ (Euler's relation). The normalisation of the columns is a
+gauge, and the simplex fixes it.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{Greedy ascent and exchanges}{s:greedy}
+%=====================================================================
+Build the chart from the empty set, adding at the $k$-th step the point that increases the volume most. By
+\eqref{eq:schur} with the new column in place of $y_j$, the volume is multiplied by $|(1-\Pi_{k-1})g_i|$, $\Pi_{k-1}$
+being the projector onto the columns already chosen; the best choice is
+\begin{equation}\label{eq:qr}
+  i_k=\arg\max_i\bigl|(1-\Pi_{k-1})g_i\bigr| ,\qquad \vol_k=\vol_{k-1}\,|r_{kk}| ,
+\end{equation}
+where $r_{kk}$ is the $k$-th diagonal element of $R$ in $G\Pi_{\rm piv}=QR$. This is the column-pivoting rule of
+Businger and Golub.\footnote{P.~Businger, G.~H.~Golub, Numer.\ Math.\ \textbf{7} (1965) 269. The selection of
+localised columns by pivoted QR is also the SCDM construction of A.~Damle, L.~Lin, L.~Ying, J.\ Chem.\ Theory Comput.\
+\textbf{11} (2015) 1463.} \emph{Pivoted QR of $G$ is thus greedy vertex ascent of $\Phi$ from the empty chart.}
+
+Given a chart, we may also exchange one of its points. Let $W=GE_C$, $S=W^{\mathsf T}W$, and let $B=S^{-1}W^{\mathsf T}G$ be
+the $n_c\times n$ matrix of coefficients, so that
+\begin{equation}\label{eq:decomp}
+  g_i=W B_{\cdot i}+r_i,\qquad r_i\perp\operatorname{range}W .
+\end{equation}
+Projecting out the columns other than $w_j$, we have $(1-\Pi_{-j})g_i=B_{ji}u_j+r_i$ with $u_j=(1-\Pi_{-j})w_j$, and
+by Cramer's rule $|u_j|^2=\det S/\det S_{-j}=1/(S^{-1})_{jj}$. Since $r_i\perp u_j$, replacing $c_j$ by $i$
+multiplies the volume by $\rho_{ji}$, where
+\begin{equation}\label{eq:rho}
+  \rho_{ji}^2=B_{ji}^2+(S^{-1})_{jj}\,|r_i|^2 .
+\end{equation}
+Exchanging while $\max\rho_{ji}>1$ increases the volume strictly and terminates, there being finitely many charts. At
+termination $|B_{ji}|\le\rho_{ji}\le1$: \emph{every smoothed delta is a combination of the chart's columns with
+coefficients of modulus at most one, plus a part orthogonal to the coarse space.} This is the counterpart of the
+bound $|X_{ij}|\le1$ of the maximum-volume CF chart.\footnote{S.~A.~Goreinov, E.~E.~Tyrtyshnikov, N.~L.~Zamarashkin,
+Linear Algebra Appl.\ \textbf{261} (1997) 1; for a square $W$ we have $r_i=0$ and \eqref{eq:rho} reduces to the maxvol
+rule $|B_{ji}|>1$.}
+
+%=====================================================================
+\Sec{The flow}{s:flow}
+%=====================================================================
+On each simplex we use the Shahshahani metric,
+\begin{equation}\label{eq:metric}
+  ds^2=\sum_{i,j}\frac{dy_{ij}^2}{y_{ij}} ,
+\end{equation}
+which makes the faces of $\Delta$ infinitely distant.\footnote{S.~Shahshahani, Mem.\ Amer.\ Math.\ Soc.\
+\textbf{211} (1979). The gradient flow of a function on the simplex in this metric is the replicator equation:
+J.~Hofbauer, K.~Sigmund, \emph{Evolutionary Games and Population Dynamics}, Cambridge 1998.} Varying \eqref{eq:Phi},
+$\delta\Phi=\tfrac12\tr(S^{-1}\delta S)=\tr(S^{-1}Y^{\mathsf T}K\,\delta Y)$, so that
+\begin{equation}\label{eq:grad}
+  g\equiv\frac{\partial\Phi}{\partial Y}=KYS^{-1} .
+\end{equation}
+The steepest-ascent direction maximises $\sum g_{ij}\delta y_{ij}$ at fixed $ds$ and with
+$\sum_i\delta y_{ij}=0$; with a multiplier $\mu_j$ for each constraint it is $\delta y_{ij}\propto y_{ij}(g_{ij}-\mu_j)$,
+and the constraint gives $\mu_j=\sum_iy_{ij}g_{ij}$, which equals unity by Problem~1 of \S\ref{s:volume}. The flow is
+therefore
+\begin{equation}\label{eq:flow}
+  \dot y_{ij}=y_{ij}\,(g_{ij}-1) .
+\end{equation}
+It preserves $\sum_iy_{ij}=1$ and positivity, and a zero entry stays zero, so the faces of $\Delta^{n_c}$ are
+invariant. Along the flow
+\begin{equation}\label{eq:dPhi}
+  \dot\Phi=\sum_{i,j}g_{ij}\dot y_{ij}=\sum_{i,j}y_{ij}(g_{ij}-1)^2\ge0 ,
+\end{equation}
+that is, \emph{the volume grows at a rate equal to the variance of $g_{\cdot j}$ in the distribution $y_j$, summed over
+the columns.} Since $\Phi$ is non-decreasing, columns never collide; since it is bounded by \eqref{eq:hadamard}, $\dot\Phi\to0$
+and the limit points are stationary, $g_{ij}=1$ on the support of every $y_j$. These are the Karush--Kuhn--Tucker
+conditions of the maximum of $\Phi$ on $\Delta^{n_c}$.
+
+A stationary point at which some $y_j$ has two or more non-zero entries lies in the relative interior of a face of
+$\Delta$. On that face $\Phi=\tfrac12\log f_j+{\rm const}$ with $f_j$ convex, and a stationary point of a convex
+function in the interior of a face is a minimum along the face. Unless $f_j$ is constant on the face, such a point is
+unstable. \emph{Generic trajectories therefore end at vertices, that is, at charts.}
+
+At a vertex $Y=E_C$ we have $g=G^{\mathsf T}WS^{-1}$, so that $g_{ij}=B_{ji}$ and $g_{c_jj}=1$. Linearising
+\eqref{eq:flow} in the entries $y_{ij}$, $i\ne c_j$, we find
+\begin{equation}\label{eq:lin}
+  \dot y_{ij}=y_{ij}\,(B_{ji}-1)+O(y^2) .
+\end{equation}
+\emph{The vertex is stable if and only if $B_{ji}<1$ for all $i\notin C$ and all $j$.} To compare this with the
+exchange criterion, move $y_j$ along the edge $y_j(t)=(1-t)e_{c_j}+te_i$. By \eqref{eq:decomp},
+$(1-\Pi_{-j})Gy_j(t)=(1-t+tB_{ji})u_j+t\,r_i$, whence
+\begin{equation}\label{eq:edge}
+  \frac{f_j(t)}{|u_j|^2}=(1-t+tB_{ji})^2+t^2(S^{-1})_{jj}|r_i|^2 .
+\end{equation}
+This is a convex parabola in $t$. Its slope at $t=0$ is $2(B_{ji}-1)$, which reproduces \eqref{eq:lin}, and its value
+at $t=1$ is $\rho_{ji}^2$, which reproduces \eqref{eq:rho}. \emph{Stability under the flow is the local condition at
+the vertex end of each edge, and stability under exchanges is the global condition on the same edge}; the second
+implies the first, since $B_{ji}\le|B_{ji}|\le\rho_{ji}$, but not conversely. The flow is therefore naturally followed
+by exchanges.
+
+We discretise \eqref{eq:flow} by the exponentiated gradient,
+\begin{equation}\label{eq:eg}
+  y_{ij}\leftarrow\frac{y_{ij}\,e^{\eta(g_{ij}-1)}}{\sum_ky_{kj}\,e^{\eta(g_{kj}-1)}} ,
+\end{equation}
+which agrees with \eqref{eq:flow} to first order in $\eta$ and keeps $Y$ in the interior of
+$\Delta^{n_c}$.\footnote{J.~Kivinen, M.~K.~Warmuth, Inform.\ and Comput.\ \textbf{132} (1997) 1.} A step costs one
+product $K Y=G^{\mathsf T}(GY)$, that is, $O(\operatorname{nnz}(G)\,n_c)$ operations for a sparse $G$, together with
+$O(n_c^3)$ for $S^{-1}$.
+
+\begin{problems}
+\begin{problem}Show that the exchange algorithm started from any vertex reached by the flow cannot leave the set of
+charts that are stable under the flow.\end{problem}
+\begin{solution}Each accepted exchange increases $\Phi$; at its end $\rho_{ji}\le1$ for all $j,i$, hence
+$B_{ji}\le1$, which is \eqref{eq:lin} with a non-strict inequality.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{Coloured smoothers. Exactness}{s:colour}
+%=====================================================================
+Let the points (or lines) be divided into two colours, and let $T$ relax colour~1 and then colour~2 exactly:
+\begin{equation}\label{eq:colourT}
+  T=(1-M_2A)(1-M_1A),\qquad M_k=J_kA_{kk}^{-1}J_k^{\mathsf T},
+\end{equation}
+$J_k$ being the injection of colour~$k$. Since $M_k$ is symmetric, $T^*=(1-M_1A)(1-M_2A)$ is the reversed sweep. Let
+$c$ be a point of colour~2. Relaxing colour~2 exactly on the error $e_c$, whose colour-1 part vanishes, gives the new
+colour-2 error $-A_{22}^{-1}A_{21}\cdot0=0$; hence $(1-M_2A)e_c=0$, so that $T^*e_c=0$ and
+\begin{equation}\label{eq:vanish}
+  g_c=0\qquad(c\ \text{of colour 2}).
+\end{equation}
+\emph{The smoothed deltas vanish identically at the points of the colour relaxed last.} Any chart that meets colour~2
+has $\Phi=-\infty$, and in \eqref{eq:flow} the corresponding entries decay as $\dot y_{cj}=-y_{cj}$.
+
+Next, after the colour-1 step the colour-1 error is $-A_{11}^{-1}A_{12}e_2$ whatever it was before, and the colour-2
+step then gives $A_{22}^{-1}A_{21}A_{11}^{-1}A_{12}e_2$. Hence
+\begin{equation}\label{eq:rank}
+  T=\begin{pmatrix}-A_{11}^{-1}A_{12}\\ A_{22}^{-1}A_{21}A_{11}^{-1}A_{12}\end{pmatrix}J_2^{\mathsf T},
+  \qquad \operatorname{rank}T\le\operatorname{rank}A_{12}\le\min(n_1,n_2).
+\end{equation}
+Moreover $G=TA^{-1}T^{\mathsf T}A$ with $A^{-1}$ positive definite, so $\operatorname{range}G=\operatorname{range}T$.
+Let now $n_c=\operatorname{rank}T$. If $\Phi(Y)>-\infty$, the $n_c$ columns of $GY$ are independent and lie in
+$\operatorname{range}T$; they therefore span it, $\Pi T=T$, and by \eqref{eq:E}
+\begin{equation}\label{eq:exact}
+  E=0 .
+\end{equation}
+\emph{At $n_c=\operatorname{rank}T$ the volume is finite exactly on the exact coarse spaces. The flow, being an
+ascent of $\Phi$, never leaves them; it only chooses among exact coarse spaces a well-conditioned chart, and by
+\eqref{eq:vanish} that chart lies in colour~1.} For red--black Gauss--Seidel with red relaxed first this is a set of red
+points, a subset of the checkerboard; for zebra line relaxation it is a set of points on the lines relaxed first, that
+is, semi-coarsening across the lines. In this case $|\det(W^+GY)|$ is linear in each column ($W$ a basis of
+$\operatorname{range}T$), so $f_j$ is the square of a linear function. Vertices of equal coefficient then span faces
+on which $f_j$ is constant, and the flow may stop on such a face; every vertex of the face is an exact chart.
+
+For $n_c<\operatorname{rank}T$ no exact coarse space exists and the volume is a genuine selection criterion. The
+classical full coarsening is then not its maximiser (Appendix~B).
+
+\begin{problems}
+\begin{problem}Generalise \eqref{eq:vanish} to a multicolour sweep relaxing colours $1,\dots,m$ in this order.\end{problem}
+\begin{solution}$T^*$ relaxes colour $m$ first, and annihilates every unit error supported on colour $m$; hence
+$g_c=0$ for all $c$ of colour $m$. The rank bound becomes $\operatorname{rank}T\le n-n_m$.\end{solution}
+\end{problems}
+
+%=====================================================================
+\Sec{Coupling with convergence}{s:coupling}
+%=====================================================================
+Let $F(P)$ be a measure of convergence of the two-grid method, for instance $\log\|E^kZ\|_F$, with the explicit
+gradient $\partial F/\partial P$ derived earlier for the Grassmannian formulation. We replace $\Phi$ by
+\begin{equation}\label{eq:Psi}
+  \Psi(Y)=\Phi(Y)-\lambda F(GY),\qquad \frac{\partial\Psi}{\partial Y}=KYS^{-1}-\lambda\,h,\qquad h=G^{\mathsf
+  T}\frac{\partial F}{\partial P},
+\end{equation}
+and use the same flow, $\dot y_{ij}=y_{ij}(\partial_{ij}\Psi-\sum_ky_{kj}\partial_{kj}\Psi)$. At a vertex the
+linearisation \eqref{eq:lin} becomes
+\begin{equation}\label{eq:linPsi}
+  \dot y_{ij}=y_{ij}\bigl[B_{ji}-1-\lambda(h_{ij}-h_{c_jj})\bigr] .
+\end{equation}
+A vertex that is strictly stable for $\Phi$ therefore remains stable for
+$\lambda<\min_{i,j}(1-B_{ji})/(h_{ij}-h_{c_jj})_+$. \emph{The convergence term reorders the charts only where the
+volume margin $1-B_{ji}$ is small;} to move the flow to a different chart, $\lambda$ must exceed that margin.\footnote{We
+have not yet tested \eqref{eq:Psi} numerically.}
+
+%=====================================================================
+\appendix\LLappendix
+\Sec{Code}{s:code}
+%=====================================================================
+The flow \eqref{eq:eg} and the exchanges \eqref{eq:rho}, from \texttt{amgopt/vol\_flow.py}.
+\begin{lstlisting}
+def flow(G, nc, steps, eta, seed=0):
+    K = G.T @ G                                       # (2.1)
+    Y = np.random.default_rng(seed).dirichlet(np.ones(n), nc).T   # interior start
+    for t in range(steps):
+        S = Y.T @ K @ Y                               # S = Y^T K Y
+        g = K @ Y @ np.linalg.inv(S)                  # (4.2)
+        r = g - np.sum(Y * g, 0)                      # g_ij - 1, (4.3) and Problem 2.1
+        Y = Y * np.exp(eta * r / np.abs(r).max(0))   # (4.7), step normalised per column
+        Y /= Y.sum(0)
+    return Y.argmax(0)                                # vertex = chart
+
+def exchanges(G, C, tol=1e-10):
+    gg = np.sum(G * G, 0)
+    while True:
+        W = G[:, C]; Si = np.linalg.inv(W.T @ W)
+        B = Si @ (W.T @ G)                            # (3.2)
+        r2 = gg - np.sum((W.T @ G) * B, 0)            # |r_i|^2
+        rho2 = np.outer(np.diag(Si), r2) + B**2       # (3.3)
+        rho2[:, C] = 0
+        j, i = np.unravel_index(np.argmax(rho2), rho2.shape)
+        if rho2[j, i] <= 1 + tol: return C
+        C[j] = i
+\end{lstlisting}
+The tables below are produced by \texttt{amgopt/vol\_flow\_table.py}, the figure by \texttt{amgopt/vol\_flow\_fig.py}.
+
+%=====================================================================
+\Sec{Numerical checks}{s:checks}
+%=====================================================================
+We take the $31\times31$ five-point operator $-\varepsilon u_{xx}-u_{yy}$ with Dirichlet conditions ($n=961$), and
+three smoothers: red--black Gauss--Seidel (RB-GS, red $=$ $i+j$ even relaxed first), $\omega$-Jacobi with
+$\omega=0.8$, and zebra Gauss--Seidel on $y$-lines (even $x$-lines first). The flow \eqref{eq:eg} is run for 1500 steps
+with $\eta=0.15$ from a Dirichlet-random interior point; $\|E\|_A$ is computed with $P=GE_C$.
+
+\emph{Coloured smoothers at $n_c=\operatorname{rank}T$.} Table~\ref{tab:exact} confirms \eqref{eq:vanish},
+\eqref{eq:rank} and \eqref{eq:exact}. Random charts of the same size have dependent columns (rank $\approx240$) and are
+far from exact. The flow and pivoted QR reach different charts (449 and 438 common points) of the same volume, the
+degeneracy described at the end of \S\ref{s:colour}; Fig.~\ref{fig:flow} shows the charts.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & rank $T$ & $\max_{c\in 2}|g_c|$ & in colour 1 & $\Phi$ flow / QR & $\|E\|_A$ flow / QR & random $\|E\|_A$\\\midrule
+RB-GS, $\varepsilon=1$ & 465 & 0 & 465/465 & $-1151.527$ / $-1151.527$ & $2\cdot10^{-9}$ / $4\cdot10^{-9}$ & 0.88--0.92\\
+zebra, $\varepsilon=0.01$ & 465 & $3\cdot10^{-15}$ & 465/465 & $-4411.154$ / $-4411.154$ & $6\cdot10^{-7}$ / $5\cdot10^{-7}$ & 0.017--0.024\\\bottomrule
+\end{tabular}
+\caption{Exactness at $n_c=\operatorname{rank}T$.}\label{tab:exact}
+\end{table}
+
+\emph{The case $n_c=225<\operatorname{rank}T$.} Table~\ref{tab:225} gives, for each chart, the number of points in
+common with full coarsening ($x,y$ odd), $\Phi$, $\|E\|_A$, and the two stability numbers $\max B_{ji}$ and $\max
+\rho_{ji}$ over $i\notin C$. The flow alone ends at charts with $\max\rho_{ji}\approx2.3$, stable or nearly stable
+under the flow but not under exchanges, as anticipated after \eqref{eq:edge}; exchanges bring both numbers below one.
+The largest volume is reached by QR followed by exchanges. Full coarsening has a smaller volume than the QR charts, and
+for RB-GS the same $\|E\|_A$ (0.498 against 0.497). For the zebra smoother full coarsening is far from a maximum, and
+the volume prefers points on the even lines.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llccccc}\toprule
+ & chart & common with full & $\Phi$ & $\|E\|_A$ & $\max B_{ji}$ & $\max\rho_{ji}$\\\midrule
+RB-GS & flow & 106 & $-266.76$ & 0.707 & 1.12 & 2.36\\
+ & flow + 65 exchanges & 112 & $-257.21$ & 0.634 & 0.92 & 0.998\\
+ & QR & 219 & $-256.44$ & 0.497 & 0.93 & 1.08\\
+ & QR + 16 exchanges & 213 & $-255.91$ & 0.497 & 0.90 & 0.9997\\
+ & full coarsening & 225 & $-258.59$ & 0.498 & 0.69 & 2.30\\\midrule
+Jacobi & flow & 63 & $-307.38$ & 0.958 & 0.94 & 2.24\\
+ & flow + 121 exchanges & 52 & $-290.56$ & 0.907 & 0.77 & 0.99998\\
+ & QR & 56 & $-293.23$ & 0.872 & 0.81 & 1.10\\
+ & QR + 55 exchanges & 65 & $-290.88$ & 0.865 & 0.77 & 0.9989\\
+ & full coarsening & 225 & $-301.52$ & 0.990 & 0.71 & 1.13\\\midrule
+zebra, & flow & 0 & $-1705.70$ & 0.0122 & 0.999 & 2.33\\
+$\varepsilon=0.01$ & flow + 76 exchanges & 0 & $-1692.03$ & 0.0099 & 0.91 & 0.995\\
+ & QR & 0 & $-1700.04$ & 0.0100 & 1.27 & 1.54\\
+ & QR + 67 exchanges & 0 & $-1690.50$ & 0.0101 & 0.91 & 0.998\\
+ & full coarsening & 225 & $-8287.06$ & 0.0489 & $3\cdot10^{13}$ & $10^{14}$\\\bottomrule
+\end{tabular}
+\caption{Charts with $n_c=225$ ($\varepsilon=1$ for RB-GS and Jacobi).}\label{tab:225}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig_volflow.pdf}
+\caption{Left: convergence of the flow to vertices, $\min_j\max_iy_{ij}$ against the step ($\eta=0.15$). The curves
+of the two exact cases stop below one on faces of constant $f_j$ (\S\ref{s:colour}). Right: the charts reached at
+$n_c=\operatorname{rank}T=465$; every point lies in colour~1 and $E=0$.}\label{fig:flow}
+\end{figure}
+\end{document}
