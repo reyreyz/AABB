@@ -1,0 +1,178 @@
+{
+ "eps=1, rbgs": {
+  "G' columns: max norm on colour 1 / colour 2": [
+   0.0,
+   0.4881406047441659
+  ],
+  "nc=225": {
+   "C_P in colour 1": 225,
+   "C_R in colour 1": 0,
+   "Galerkin (pre T, post T)": {
+    "normEA": 0.12582732526275986,
+    "rho": 0.08433786829332177
+   },
+   "Petrov-Galerkin (R^T = G' E_CR)": {
+    "normEA": 8.858894605066011,
+    "rho": 0.05910749541556412
+   },
+   "Galerkin, symmetric cycle (pre T, post T*)": {
+    "normEA": 0.24653780605744013,
+    "rho": 0.24653780605744147
+   },
+   "PG coupled flow lam=0": {
+    "distinct": [
+     225,
+     225
+    ],
+    "C_R in colour 1": 0,
+    "soft": {
+     "normEA": 145.9325867801724,
+     "rho": 2.0222168979438098
+    },
+    "vertex": {
+     "normEA": 162.7709875952657,
+     "rho": 2.146908274246413
+    }
+   },
+   "Galerkin coupled flow lam=0": {
+    "soft": {
+     "normEA": 0.4483911856828551,
+     "rho": 0.40681924502303907
+    },
+    "vertex": {
+     "normEA": 0.44894850737374675,
+     "rho": 0.4074107545919511
+    }
+   },
+   "PG coupled flow lam=10": {
+    "distinct": [
+     225,
+     225
+    ],
+    "C_R in colour 1": 0,
+    "soft": {
+     "normEA": 0.4968432488096948,
+     "rho": 0.03157635737777822
+    },
+    "vertex": {
+     "normEA": 16.094720314671353,
+     "rho": 0.1461085997370956
+    }
+   },
+   "Galerkin coupled flow lam=10": {
+    "soft": {
+     "normEA": 0.11130625798404947,
+     "rho": 0.05668768308383947
+    },
+    "vertex": {
+     "normEA": 0.3359774368800089,
+     "rho": 0.2930659486798812
+    }
+   }
+  },
+  "nc=465": {
+   "C_P in colour 1": 465,
+   "C_R in colour 1": 0,
+   "Galerkin (pre T, post T)": {
+    "normEA": 1.182526366615955e-12,
+    "rho": 2.093037473228637e-13
+   },
+   "Petrov-Galerkin (R^T = G' E_CR)": {
+    "normEA": 2.9760982876120034e-10,
+    "rho": 2.7998777769740104e-11
+   },
+   "Galerkin, symmetric cycle (pre T, post T*)": {
+    "normEA": 2.9787248102544167e-12,
+    "rho": 2.6233911976274086e-13
+   }
+  }
+ },
+ "eps=0.01, yline-zebra": {
+  "G' columns: max norm on colour 1 / colour 2": [
+   2.5847627576620392e-15,
+   0.0821177118261692
+  ],
+  "nc=225": {
+   "C_P in colour 1": 225,
+   "C_R in colour 1": 0,
+   "Galerkin (pre T, post T)": {
+    "normEA": 2.990242952638691e-06,
+    "rho": 1.4466254877932614e-07
+   },
+   "Petrov-Galerkin (R^T = G' E_CR)": {
+    "normEA": 2.021288934618731e-05,
+    "rho": 1.1018292589568929e-08
+   },
+   "Galerkin, symmetric cycle (pre T, post T*)": {
+    "normEA": 0.00011258893336695819,
+    "rho": 0.00011258893336695842
+   },
+   "PG coupled flow lam=0": {
+    "distinct": [
+     225,
+     225
+    ],
+    "C_R in colour 1": 0,
+    "soft": {
+     "normEA": 0.00016613096744945246,
+     "rho": 3.305446068510605e-08
+    },
+    "vertex": {
+     "normEA": 0.0001318102535374272,
+     "rho": 2.522186308438247e-08
+    }
+   },
+   "Galerkin coupled flow lam=0": {
+    "soft": {
+     "normEA": 6.8967795085727725e-06,
+     "rho": 3.855810387690694e-07
+    },
+    "vertex": {
+     "normEA": 6.891243334263504e-06,
+     "rho": 3.8597013274447135e-07
+    }
+   },
+   "PG coupled flow lam=10": {
+    "distinct": [
+     225,
+     225
+    ],
+    "C_R in colour 1": 0,
+    "soft": {
+     "normEA": 2.0462601422719025e-06,
+     "rho": 2.0590411218199247e-09
+    },
+    "vertex": {
+     "normEA": 0.0005518521104238833,
+     "rho": 2.401013341833817e-08
+    }
+   },
+   "Galerkin coupled flow lam=10": {
+    "soft": {
+     "normEA": 6.071773294360285e-07,
+     "rho": 6.521000790886185e-09
+    },
+    "vertex": {
+     "normEA": 4.061680527446916e-06,
+     "rho": 2.3737591632840508e-07
+    }
+   }
+  },
+  "nc=465": {
+   "C_P in colour 1": 465,
+   "C_R in colour 1": 0,
+   "Galerkin (pre T, post T)": {
+    "normEA": 2.325843205107964e-12,
+    "rho": 4.758315725281889e-13
+   },
+   "Petrov-Galerkin (R^T = G' E_CR)": {
+    "normEA": 1.103764041560946e-08,
+    "rho": 5.905196814469859e-10
+   },
+   "Galerkin, symmetric cycle (pre T, post T*)": {
+    "normEA": 7.403276730906826e-12,
+    "rho": 1.6420290432162319e-12
+   }
+  }
+ }
+}
