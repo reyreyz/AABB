@@ -9,6 +9,7 @@ from pyamg.classical.split import RS
 Sstr = pyamg.strength.classical_strength_of_connection(A, theta=0.25)
 C_rs = np.flatnonzero(RS(Sstr) == 1); nc = len(C_rs)
 if os.environ.get("NC") == "full": C_rs = full; nc = len(full)              # reference: full coarsening at n/4
+AUTO = os.environ.get("NC") == "auto"                              # n_c = numerical rank found by QR (pivot r^2/max K_ii < 1e-10 stops it)
 out = {"prob": PROB, "N": N, "nc": nc, "sym": bool(SYM)}
 def chart_stats(C):
     return {"overlap_RS": int(np.isin(C, C_rs).sum()), "overlap_full": int(np.isin(C, full).sum()),
@@ -20,10 +21,12 @@ def quality(C, tag):
     print(PROB, tag, res, flush=True); return res
 isR = np.zeros(n, bool); isR[C_rs] = True
 out["RS"] = {**chart_stats(C_rs), "F_loc": float(sum(r_point(i, isR) for i in range(n)))}
-C = local_qr(G, nc, pert=pert); out["QR"] = chart_stats(C); print(PROB, "nc", nc, "QR", out["QR"], flush=True)
+C = local_qr(G, n if AUTO else nc, pert=pert, tol=1e-10 if AUTO else None)
+if AUTO: nc = len(C); out["nc"] = nc; out["nc_RS"] = len(C_rs); out["pivots"] = timing["qr_pivots"]
+out["QR"] = chart_stats(C); print(PROB, "nc", nc, "QR", out["QR"], flush=True)
 C, r, hist, nmov = moves(C)
 out["moves"] = {**chart_stats(C), "F_loc": float(r.sum()), "n": nmov, "sec": round(timing["moves"], 1)}
 print(PROB, "moves", out["moves"], "F_loc(RS)", out["RS"]["F_loc"], flush=True)
 C_ours = C.copy(); out["C"] = C_ours.tolist(); out["C_RS"] = C_rs.tolist()
 out["ours"] = quality(C_ours, "ours"); out["RS"]["quality"] = quality(C_rs, "RS")
-json.dump(out, open(f"results/local_flow_{PROB}_N{N}" + ("_full" if os.environ.get("NC") == "full" else "") + ".json", "w"), indent=1)
+json.dump(out, open(f"results/local_flow_{PROB}_N{N}" + {"full": "_full", "auto": "_auto"}.get(os.environ.get("NC"), "") + ".json", "w"), indent=1)

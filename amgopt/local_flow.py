@@ -66,7 +66,8 @@ def window(i, r):                                                  # grid points
 
 
 # ---------------- phase 1: local pivoted QR ----------------
-def local_qr(G, nc, rq=6, pert=0.0):
+def local_qr(G, nc, rq=6, pert=0.0, tol=None):
+    """Greedy local pivoted QR on K = G^T G.  tol: stop when the pivot r^2 / max_i K_ii < tol (n_c chosen by QR)."""
     t0 = time.time()
     if pert:
         G = G.copy(); G.data *= 1 + pert * np.random.default_rng(0).standard_normal(G.nnz)
@@ -74,10 +75,12 @@ def local_qr(G, nc, rq=6, pert=0.0):
     picked = np.zeros(n, bool); ver = np.zeros(n, int); r2 = d.copy()
     key = lambda v: round(v / scale, 10)                           # ties at 1e-10 relative, broken by lowest index (as LAPACK)
     heap = [(-key(r2[i]), i, 0) for i in range(n)]; heapq.heapify(heap); C = []
-    while len(C) < nc:
+    piv = []
+    while len(C) < nc and heap:
         _, i, v = heapq.heappop(heap)
         if picked[i] or v != ver[i]: continue
-        picked[i] = True; C.append(i)
+        if tol is not None and r2[i] / scale < tol: break
+        picked[i] = True; C.append(i); piv.append(float(r2[i] / scale))
         for j in window(i, rq):
             if picked[j]: continue
             Sj = window(j, rq); Sj = Sj[picked[Sj]]
@@ -86,6 +89,7 @@ def local_qr(G, nc, rq=6, pert=0.0):
             heapq.heappush(heap, (-key(r2[j]), j, ver[j]))
     timing["qr"] = time.time() - t0
     if TRACE is not None: TRACE["qr_order"] = list(C)
+    timing["qr_pivots"] = piv
     return np.sort(np.array(C))
 
 

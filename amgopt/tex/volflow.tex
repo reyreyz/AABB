@@ -768,7 +768,25 @@ $F$ exactly. The flow reaches 0.0011, against 0.010 for the semi-coarsening, who
 0.0017. \emph{With red--black Gauss--Seidel the right split of the anisotropic operator is the colour, not the
 semi-coarsening, and the method finds it.} We also tried bootstrap test vectors $E^3z$ of the current cycle
 (\texttt{amgopt/local\_bootstrap.py}); they leave the chart unchanged, and \eqref{eq:Floc} still prefers it to the
-semi-coarsening (0.11 against 0.48). The jump at $n_c=n/4$ remains: there the chart is right, but the probe flow
+semi-coarsening (0.11 against 0.48).
+
+\emph{Automatic $n_c$.} We let the greedy ascent run until the pivot $r^2/\max_iK_{ii}$ falls below $10^{-10}$, so
+that $n_c$ is the numerical rank of $G$. Since the columns of $G$ vanish on colour 1, the rank is the size of
+colour 0, and the ascent stops at $n_c=481$ for all four operators; the pivots decrease smoothly up to that point
+(from 1 to $10^{-4}$--$10^{-8}$), with no earlier gap that a relative threshold could use. The moves then change nothing. After the
+Petrov--Galerkin flow
+\begin{center}\footnotesize
+\begin{tabular}{lcccc}\toprule
+ & Poisson & jump & anisotropic & conv.--diff.\\\midrule
+ours, $n_c=481$: LS / flow & 0.045 / 0.0010 & 0.045 / 0.045 & 0.159 / 0.0011 & 0.087 / 0.0011\\
+Ruge--St\"uben: LS / flow & the same chart & the same chart & 0.183 / 0.010 & 0.625 / 0.413\\\bottomrule
+\end{tabular}\end{center}
+(the norm is $\|E\|_A$, and $\|E\|_2$ for convection--diffusion). For every five-point operator the colour is the exact
+chart: $A_{FF}$ is diagonal, the ideal interpolation $-A_{FF}^{-1}A_{FC}$ lies in the $3\times3$ pattern, and $E=0$.
+The flow comes within $10^{-3}$ of it except for the jump, where it does not move from the least-squares start. The
+result is a statement about two grids only. The coarsening ratio is $1/2$, and $A_c$ is a nine-point operator, on which
+the colour argument no longer holds.
+ The jump at $n_c=n/4$ remains: there the chart is right, but the probe flow
 \eqref{eq:Fprobe}, which minimises an average over inputs, does not lower the worst case.
 
 The core of the moves and of the flow, from \texttt{amgopt/local\_flow.py}:
