@@ -1,0 +1,262 @@
+{
+ "eps=1, rbgs, nc=225": {
+  "euclidean": {
+   "flow distinct": 225,
+   "flow minmax": 0.9906206093158629,
+   "sec": 11.2,
+   "flow": {
+    "overlap": 106,
+    "logvol": -266.76482428509837,
+    "normEA": 0.7066972124174193
+   },
+   "flow + exchanges": {
+    "overlap": 112,
+    "logvol": -257.2050735088099,
+    "normEA": 0.6337144339800878
+   },
+   "QR": {
+    "overlap": 219,
+    "logvol": -256.4441280963672,
+    "normEA": 0.49652573554392926
+   },
+   "QR + exchanges": {
+    "overlap": 213,
+    "logvol": -255.91116360257234,
+    "normEA": 0.4967532801672236
+   }
+  },
+  "energy": {
+   "flow distinct": 225,
+   "flow minmax": 0.9867170660727222,
+   "sec": 11.1,
+   "flow": {
+    "overlap": 106,
+    "logvol": -244.8026010272903,
+    "normEA": 0.7817342810048981
+   },
+   "flow + exchanges": {
+    "overlap": 105,
+    "logvol": -231.76027279880802,
+    "normEA": 0.7132805820221549
+   },
+   "QR": {
+    "overlap": 140,
+    "logvol": -230.73650232547294,
+    "normEA": 0.6225547409581402
+   },
+   "QR + exchanges": {
+    "overlap": 139,
+    "logvol": -230.43034146913803,
+    "normEA": 0.5921123420001767
+   }
+  }
+ },
+ "eps=1, jacobi, nc=225": {
+  "euclidean": {
+   "flow distinct": 225,
+   "flow minmax": 0.9999988635400705,
+   "sec": 11.9,
+   "flow": {
+    "overlap": 63,
+    "logvol": -307.380478100109,
+    "normEA": 0.9584312600834479
+   },
+   "flow + exchanges": {
+    "overlap": 52,
+    "logvol": -290.55504999744113,
+    "normEA": 0.9070277964271051
+   },
+   "QR": {
+    "overlap": 56,
+    "logvol": -293.2341648859662,
+    "normEA": 0.8717467498229806
+   },
+   "QR + exchanges": {
+    "overlap": 65,
+    "logvol": -290.88142423254294,
+    "normEA": 0.8649068323300869
+   }
+  },
+  "energy": {
+   "flow distinct": 225,
+   "flow minmax": 1.0,
+   "sec": 13.0,
+   "flow": {
+    "overlap": 58,
+    "logvol": -249.1214418038162,
+    "normEA": 0.9751195482061834
+   },
+   "flow + exchanges": {
+    "overlap": 68,
+    "logvol": -236.0424623132518,
+    "normEA": 0.9649406230673813
+   },
+   "QR": {
+    "overlap": 77,
+    "logvol": -236.6588466938926,
+    "normEA": 0.9635578672760841
+   },
+   "QR + exchanges": {
+    "overlap": 82,
+    "logvol": -236.13553781570926,
+    "normEA": 0.9685963535917135
+   }
+  }
+ },
+ "eps=0.01, yline-zebra, nc=225": {
+  "euclidean": {
+   "flow distinct": 225,
+   "flow minmax": 0.6205980252575156,
+   "sec": 12.0,
+   "flow": {
+    "overlap": 0,
+    "logvol": -1705.7038228644333,
+    "normEA": 0.012208445706891584
+   },
+   "flow + exchanges": {
+    "overlap": 0,
+    "logvol": -1692.0277248473963,
+    "normEA": 0.009874940926551206
+   },
+   "QR": {
+    "overlap": 0,
+    "logvol": -1700.0416915482263,
+    "normEA": 0.010007238991139483
+   },
+   "QR + exchanges": {
+    "overlap": 0,
+    "logvol": -1690.4995650863689,
+    "normEA": 0.010068904968892565
+   }
+  },
+  "energy": {
+   "flow distinct": 225,
+   "flow minmax": 0.8940251284602899,
+   "sec": 12.3,
+   "flow": {
+    "overlap": 0,
+    "logvol": -1789.1901654144804,
+    "normEA": 0.01401424511134752
+   },
+   "flow + exchanges": {
+    "overlap": 0,
+    "logvol": -1772.230601841891,
+    "normEA": 0.010356304755626907
+   },
+   "QR": {
+    "overlap": 0,
+    "logvol": -1783.8970484323072,
+    "normEA": 0.011057186126366001
+   },
+   "QR + exchanges": {
+    "overlap": 0,
+    "logvol": -1771.7993285604105,
+    "normEA": 0.010740626596652135
+   }
+  }
+ },
+ "eps=1, rbgs, nc=465": {
+  "euclidean": {
+   "flow distinct": 465,
+   "flow minmax": 0.5414819476546163,
+   "sec": 210.8,
+   "flow": {
+    "overlap": 465,
+    "logvol": -1151.5271499913067,
+    "normEA": 2.174916444853777e-09
+   },
+   "flow + exchanges": {
+    "overlap": 465,
+    "logvol": -1151.5271499530634,
+    "normEA": 1.522682959816369e-08
+   },
+   "QR": {
+    "overlap": 465,
+    "logvol": -1151.5271500122817,
+    "normEA": 4.171053438431952e-09
+   },
+   "QR + exchanges": {
+    "overlap": 465,
+    "logvol": -1151.5271499759363,
+    "normEA": 1.8289501325797204e-08
+   }
+  },
+  "energy": {
+   "flow distinct": 465,
+   "flow minmax": 0.6478219659481491,
+   "sec": 187.6,
+   "flow": {
+    "overlap": 465,
+    "logvol": -973.9047684219727,
+    "normEA": 2.1242180330897984e-09
+   },
+   "flow + exchanges": {
+    "overlap": 465,
+    "logvol": -973.9047684242788,
+    "normEA": 8.914234912168024e-09
+   },
+   "QR": {
+    "overlap": 465,
+    "logvol": -973.9047684317569,
+    "normEA": 8.980542452824537e-09
+   },
+   "QR + exchanges": {
+    "overlap": 465,
+    "logvol": -973.9047684794791,
+    "normEA": 1.9616119398767243e-08
+   }
+  }
+ },
+ "eps=0.01, yline-zebra, nc=465": {
+  "euclidean": {
+   "flow distinct": 465,
+   "flow minmax": 0.7431430226372938,
+   "sec": 189.4,
+   "flow": {
+    "overlap": 465,
+    "logvol": -4411.154260859362,
+    "normEA": 6.429088974219909e-07
+   },
+   "flow + exchanges": {
+    "overlap": 465,
+    "logvol": -4427.5692321598735,
+    "normEA": 0.001560447216236748
+   },
+   "QR": {
+    "overlap": 465,
+    "logvol": -4411.154248113198,
+    "normEA": 4.741372581715983e-07
+   },
+   "QR + exchanges": {
+    "overlap": 465,
+    "logvol": -4425.007777845902,
+    "normEA": 0.0006784341762821228
+   }
+  },
+  "energy": {
+   "flow distinct": 465,
+   "flow minmax": 0.5959723814038397,
+   "sec": 187.8,
+   "flow": {
+    "overlap": 465,
+    "logvol": -4372.725527191352,
+    "normEA": 4.154667339482274e-07
+   },
+   "flow + exchanges": {
+    "overlap": 465,
+    "logvol": -4406.743605859904,
+    "normEA": 0.0017563755853772654
+   },
+   "QR": {
+    "overlap": 465,
+    "logvol": -4372.725527065805,
+    "normEA": 4.0323354797229847e-07
+   },
+   "QR + exchanges": {
+    "overlap": 465,
+    "logvol": -4397.446122485615,
+    "normEA": 0.0012926440724222133
+   }
+  }
+ }
+}
