@@ -29,6 +29,7 @@ S = {c: (I - sp.diags(((ij.sum(1) % 2) == c) / Dg) @ A).tocsr() for c in (0, 1)}
 T = (S[1] @ S[0]).tocsr(); Ts = (S[0] @ S[1]).tocsr(); G = (T @ Ts).tocsr()
 G.data[np.abs(G.data) < 1e-15] = 0; G.eliminate_zeros()
 timing = {}
+TRACE = None                                                       # set to a dict to record QR order, moves, flow snapshots
 
 
 def window(i, r):                                                  # grid points with |j - i|_inf <= r
@@ -56,6 +57,7 @@ def local_qr(G, nc, rq=6, pert=0.0):
             r2[j] = d[j] - kS @ np.linalg.solve(KSS, kS); ver[j] += 1
             heapq.heappush(heap, (-key(r2[j]), j, ver[j]))
     timing["qr"] = time.time() - t0
+    if TRACE is not None: TRACE["qr_order"] = list(C)
     return np.sort(np.array(C))
 
 
@@ -87,8 +89,9 @@ def delta(isC, r, rem, add):
     return float(new.sum() - r[aff].sum()), aff, new
 
 
-def apply(isC, r, rem, add, aff, new):
+def apply(isC, r, rem, add, aff, new, kind=""):
     isC[rem] = False; isC[add] = True; r[aff] = new
+    if TRACE is not None: TRACE.setdefault("moves", []).append((kind, np.asarray(rem).tolist(), np.asarray(add).tolist(), float(r.sum())))
 
 
 def components(C):
@@ -146,7 +149,7 @@ def moves(C, maxrounds=200, log=None):
                     dl, aff, new = delta(isC, r, np.array([c]), np.array([f]))
                     if dl < best[0]: best = (dl, (c, f, aff, new))
             if best[1] is None: return k
-            c, f, aff, new = best[1]; apply(isC, r, np.array([c]), np.array([f]), aff, new); refresh([c, f]); k += 1
+            c, f, aff, new = best[1]; apply(isC, r, np.array([c]), np.array([f]), aff, new, "exchange"); refresh([c, f]); k += 1
     for rnd in range(maxrounds):
         improved = False
         k = exchanges(); nmov["exchange"] += k; improved |= k > 0
@@ -196,7 +199,7 @@ def moves(C, maxrounds=200, log=None):
                     dl, aff, new = delta(isC, r, rem, add)
                     if dl < best[0]: best = (dl, ("reseed", rem, add, aff, new))
             if best[1] is not None:
-                kind, rem, add, aff, new = best[1]; apply(isC, r, rem, add, aff, new); nmov[kind] += 1; improved = True
+                kind, rem, add, aff, new = best[1]; apply(isC, r, rem, add, aff, new, kind); nmov[kind] += 1; improved = True
                 refresh(np.concatenate([rem, add]))
         # domain shifts (every domain, the largest included: it may be the wrong phase)
         comps = sorted(components(np.flatnonzero(isC)), key=len)
@@ -218,7 +221,7 @@ def moves(C, maxrounds=200, log=None):
                 dl, aff, new = delta(isC, r, rem, add)
                 if dl < best[0]: best = (dl, (rem, add, aff, new))
             if best[1] is not None:
-                rem, add, aff, new = best[1]; apply(isC, r, rem, add, aff, new); nmov["domain"] += 1; improved = True
+                rem, add, aff, new = best[1]; apply(isC, r, rem, add, aff, new, "domain"); nmov["domain"] += 1; improved = True
                 refresh(np.concatenate([rem, add]))
         hist.append(float(r.sum()))
         if log: log(rnd, hist[-1], int(np.isin(np.flatnonzero(isC), full).sum()), nmov)
@@ -296,6 +299,8 @@ def flow(P, R, steps=200, k=16, lr0=3e-3, pg=True, seed=0):
             mR = 0.9 * mR + 0.1 * gR; vR = 0.999 * vR + 0.001 * gR ** 2
             rdat = rdat - lr * (mR / (1 - 0.9 ** (t + 1))) / (np.sqrt(vR / (1 - 0.999 ** (t + 1))) + 1e-12)
         if t % 25 == 0: hist.append((t, float(np.log(loss / k))))
+        if TRACE is not None and t % 10 == 0:
+            TRACE.setdefault("flow_" + ("pg" if pg else "gal"), []).append((t, pdat.copy(), rdat.copy(), P.row, P.col, R.row, R.col))
     Pm = sp.csr_matrix((pdat, (P.row, P.col)), shape=P.shape); Rm = sp.csr_matrix((rdat, (R.row, R.col)), shape=R.shape)
     timing["flow_" + ("pg" if pg else "gal")] = time.time() - t0
     return Pm, (Rm if pg else Pm.T.tocsr()), hist
