@@ -1,0 +1,21 @@
+{
+ "N": 31,
+ "seed": 1,
+ "start_overlap": 53,
+ "overlap": 135,
+ "nc": 225,
+ "F_loc": 5.444773874180296,
+ "F_loc_full": 2.7502096093904553,
+ "moves": {
+  "exchange": 93,
+  "swap": 12,
+  "window": 7,
+  "reseed": 8,
+  "domain": 60
+ },
+ "sec": 69.2,
+ "LS_normEA_rho": [
+  0.37406068948081633,
+  0.32921569658563576
+ ]
+}
