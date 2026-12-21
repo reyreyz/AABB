@@ -4,8 +4,15 @@ F = log |A^{1/2} E A^{-1/2}|_F^2  (exact).
 Phase 1  QR      : C = first n_c pivots of pivoted QR of G = T T*      (greedy vertex ascent of Phi = 1/2 log det P^T P).
 Phase 2  moves   : C <- C - {c} + {f},  f among the F points where E fails most, c a C point within distance 2;
                    each candidate scored by F with P = NN energy-min interpolation, R = P^T;  best improving move accepted.
+         patch   : if no swap improves F: shift the C points within |i - f|_inf <= r of a failing F point f by one cell
+                   (8 directions, r in 1, 2, 3, 5, 8, N; no collisions, stay in the grid); best improving shift accepted.
+         domain  : also shift whole domains = connected components of C under the lattice links (0, +-2), (+-2, 0);
+                   collisions merge, the lost points are refilled one by one at the F point where E (recomputed) fails most.
+         compound: if nothing improves, the 5 best domain shifts are each followed by one rebalancing swap
+                   (drop a crowded C point, add the F point where the recomputed E fails most).
+         swaps also take c among crowded C points (another C point within |.|_inf <= 1), anywhere on the grid.
 Phase 3  flow    : P = E_C + W, R^T = E_C + V on the NN pattern of C;  (W, V) <- Adam on F   (gradient flow of F on P and R).
-Usage: GRID=N python qr_flow.py [perturb]   (perturb: relative perturbation of G before QR, breaks lattice ties)"""
+Usage: GRID=N [START=random] python qr_flow.py [perturb]   (perturb: relative perturbation of G before QR, breaks lattice ties)"""
 import json, sys, time
 import numpy as np
 import scipy.linalg as sla
@@ -36,10 +43,13 @@ def report(P, R):
             "F": float(np.log(np.sum((Ah @ E @ Aih) ** 2)))}
 
 
-log = {"perturb": pert}
+log = {"perturb": pert, "N": N}
 # ---- phase 1: QR
 Gp = G * (1 + pert * np.random.default_rng(0).standard_normal(G.shape)) if pert else G
 C = np.sort(sla.qr(Gp, pivoting=True, mode="r")[1][:nc])
+start = os.environ.get("START", "qr")
+if start == "random":
+    C = np.sort(np.random.default_rng(1).choice(n, nc, replace=False))
 P, orph = nn_interp(A, ij, C); Fc, EA = F_gal(P)
 log["QR"] = {"overlap": int(len(np.intersect1d(C, full))), "orphans": orph, **report(P, P.T)}
 print("QR", log["QR"], flush=True)
@@ -55,17 +65,71 @@ for it in range(400):
     for f in np.argsort(fail)[::-1][:6]:
         for c in C[np.abs(ij[C] - ij[f]).max(1) <= 2]:
             cand.append((c, f))
+    dC = np.abs(ij[C][:, None] - ij[C][None]).max(2); np.fill_diagonal(dC, 99)
+    crowded = C[dC.min(1) <= 1][:12]
+    for f in np.argsort(fail)[::-1][:6]:
+        for c in crowded:
+            if (c, f) not in cand: cand.append((c, f))
     best = (Fc, None)
+    shifted = []
+    def try_set(C2, tag):
+        global best
+        P2, o2 = nn_interp(A, ij, C2); F2, E2 = F_gal(P2)
+        if tag[0] == "domain": shifted.append((F2, C2, E2, tag))
+        if F2 < best[0] - 1e-9: best = (F2, (tag, C2, P2, o2, E2))
     for c, f in cand:
-        C2 = np.sort(np.append(C[C != c], f)); P2, o2 = nn_interp(A, ij, C2); F2, E2 = F_gal(P2)
-        if F2 < best[0] - 1e-9: best = (F2, (c, f, C2, P2, o2, E2))
+        try_set(np.sort(np.append(C[C != c], f)), ("swap", int(c), int(f)))
+    if best[1] is None:                                                # patch shifts
+        seen = set()
+        for f in np.argsort(fail)[::-1][:4]:
+            for r in (1, 2, 3, 5, 8, N):
+                inP = np.abs(ij[C] - ij[f]).max(1) <= r
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    q = ij[C[inP]] + d
+                    if (q < 0).any() or (q >= N).any(): continue
+                    new = q[:, 0] * N + q[:, 1]
+                    C2 = np.sort(np.concatenate([C[~inP], new]))
+                    if len(np.unique(C2)) < nc: continue
+                    key = C2.tobytes()
+                    if key in seen: continue
+                    seen.add(key); try_set(C2, ("patch", int(f), r, d))
+        # domains: components under axis links of length 2
+        par = np.arange(nc); pos = {int(c): k for k, c in enumerate(C)}
+        def root(k):
+            while par[k] != k: par[k] = par[par[k]]; k = par[k]
+            return k
+        for k, c in enumerate(C):
+            for d in ((0, 2), (2, 0)):
+                q = ij[c] + d
+                if (q < N).all() and int(q[0] * N + q[1]) in pos: par[root(k)] = root(pos[int(q[0] * N + q[1])])
+        lab = np.array([root(k) for k in range(nc)]); comps = [np.flatnonzero(lab == l) for l in np.unique(lab)]
+        comps = sorted(comps, key=len)[:-1] if len(comps) > 1 else comps            # never move the largest domain
+        for comp in comps:
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                q = np.clip(ij[C[comp]] + d, 0, N - 1)
+                keep = np.delete(C, comp)
+                C2 = np.unique(np.concatenate([keep, q[:, 0] * N + q[:, 1]]))
+                while len(C2) < nc:                                     # refill at the worst F point, recomputed
+                    _, Er = F_gal(nn_interp(A, ij, C2)[0]); fr = np.sum((Aih @ Er) ** 2, 1); fr[C2] = -1
+                    C2 = np.sort(np.append(C2, int(fr.argmax())))
+                key = C2.tobytes()
+                if key in seen: continue
+                seen.add(key); try_set(C2, ("domain", int(len(comp)), d))
+    if best[1] is None:                                                # compound: domain shift + rebalancing swap
+        for F2, C2, E2, tag in sorted(shifted, key=lambda x: x[0])[:5]:
+            d2 = np.abs(ij[C2][:, None] - ij[C2][None]).max(2); np.fill_diagonal(d2, 99)
+            for c in C2[d2.min(1) <= 1][:6]:
+                C3 = C2[C2 != c]
+                _, Er = F_gal(nn_interp(A, ij, C3)[0]); fr = np.sum((Aih @ Er) ** 2, 1); fr[C3] = -1
+                try_set(np.sort(np.append(C3, int(fr.argmax()))), ("compound", tag[1], tag[2], int(c)))
     if best[1] is None:
         break
-    c, f, C, P, orph, EA = best[1]; Fc = best[0]
-    frames.append({"phase": "move", "C": C.tolist(), "move": [int(c), int(f)], "F": Fc, "E": float(np.linalg.norm(EA, 2)), "orph": orph})
-    print(it, "move", ij[c].tolist(), "->", ij[f].tolist(), "F", round(Fc, 4), "overlap", len(np.intersect1d(C, full)),
+    tag, C, P, orph, EA = best[1]; Fc = best[0]
+    frames.append({"phase": tag[0], "C": C.tolist(), "move": [x if not isinstance(x, tuple) else list(x) for x in tag[1:]], "F": Fc,
+                   "E": float(np.linalg.norm(EA, 2)), "orph": orph})
+    print(it, tag[0], tag[1:], "F", round(Fc, 4), "overlap", len(np.intersect1d(C, full)),
           "orph", orph, "E", round(frames[-1]["E"], 4), f"{time.time() - t0:.0f}s", flush=True)
-log["moves"] = {"n": len(frames) - 1, "overlap": int(len(np.intersect1d(C, full))), "orphans": orph, **report(P, P.T)}
+log["moves"] = {"n": len(frames) - 1, "n_patch": sum(fr["phase"] == "patch" for fr in frames), "overlap": int(len(np.intersect1d(C, full))), "orphans": orph, **report(P, P.T)}
 print("moves", log["moves"], flush=True)
 
 # ---- phase 3: gradient flow of F on the weights of P and R
@@ -95,9 +159,9 @@ for mode in ("galerkin", "pg"):
             hist.append((t, float(Fv))); print(mode, t, float(Fv), flush=True)
     Pf, Rf = np.asarray(build(W)), np.asarray(build(V)).T
     log[f"flow_{mode}"] = {**report(Pf, Rf), "hist": hist}
-    np.savez(f"results/qr_flow_N{N}_{mode}_{pert:g}.npz", P=Pf, R=Rf, C=C)
+    np.savez(f"results/qr_flow_N{N}_{start}_{mode}_{pert:g}.npz", P=Pf, R=Rf, C=C)
     print(mode, {k: v for k, v in log[f"flow_{mode}"].items() if k != "hist"}, flush=True)
 log["full coarsening, NN energy-min"] = report(*(lambda P: (P, P.T))(nn_interp(A, ij, full)[0]))
 log["frames"] = frames
-json.dump(log, open(f"results/qr_flow_N{N}_{pert:g}.json", "w"), indent=1)
+json.dump(log, open(f"results/qr_flow_N{N}_{start}_{pert:g}.json", "w"), indent=1)
 print("ref full", log["full coarsening, NN energy-min"])
