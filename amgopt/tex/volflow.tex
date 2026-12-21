@@ -312,6 +312,71 @@ norm.\end{solution}
 \end{problems}
 
 %=====================================================================
+\Sec{Maximum volume as the spectral-gap limit}{s:maxvol}
+%=====================================================================
+In this section we measure volumes in the energy metric ($H=A$ in the footnote to \S\ref{s:objects}). The operator
+$G=TT^*$ is $A$-self-adjoint and $A$-non-negative, since $(Gx,x)_A=(T^*x,T^*x)_A\ge0$. Hence
+$GW=W\Lambda$ with $W^{\mathsf T}AW=1$ and $\Lambda={\rm diag}(\lambda_1\ge\lambda_2\ge\dots\ge0)$, that is,
+$G=W\Lambda W^{\mathsf T}A$. We denote by $U_*=[w_1,\dots,w_{n_c}]$ the dominant eigenvectors, the $A$-optimal coarse
+space, and by "top" and "rest" the eigen-indices $a\le n_c$ and $b>n_c$. Let
+$Z=E_C^{\mathsf T}AW$, an $n_c\times n$ matrix whose rows belong to the chart points. Then
+$G^kE_C=W\Lambda^kZ^{\mathsf T}$, and
+\begin{equation}\label{eq:volk}
+  (G^kE_C)^{\mathsf T}A\,(G^kE_C)=Z\Lambda^{2k}Z^{\mathsf T}=\sum_{a}\lambda_a^{2k}z_az_a^{\mathsf T},
+\end{equation}
+$z_a$ being the columns of $Z$. By the Cauchy--Binet formula the determinant of \eqref{eq:volk} is
+$\sum_S\prod_{a\in S}\lambda_a^{2k}\,(\det Z_{:,S})^2$, summed over all sets $S$ of $n_c$ eigen-indices. Each term is a
+product of a spectral weight and a squared Plücker coordinate of the chart.
+
+We separate the term $S=$ top. Writing $Z=[Z_t,\ Z_r]$ and $\Lambda={\rm diag}(\Lambda_t,\Lambda_r)$, we have
+$Z\Lambda^{2k}Z^{\mathsf T}=Z_t\Lambda_t^k(1+QQ^{\mathsf T})\Lambda_t^kZ_t^{\mathsf T}$ with
+$Q=\Lambda_t^{-k}\,\Xi\,\Lambda_r^{k}$ and $\Xi=Z_t^{-1}Z_r$. Hence, exactly,
+\begin{equation}\label{eq:phik}
+  \Phi_k(C)=k\log\det\Lambda_t+\log\bigl|\det(AU_*)_C\bigr|+\delta_k(C),\qquad
+  \delta_k=\tfrac12\log\det(1+QQ^{\mathsf T}),\qquad Q_{ab}=\Bigl(\frac{\lambda_b}{\lambda_a}\Bigr)^{k}\Xi_{ab},
+\end{equation}
+where $\Phi_k$ is the log-volume of the columns of $G^kE_C$ and $(AU_*)_C=Z_t$. By Cramer's rule $\Xi_{ab}$ is the
+ratio of the Plücker coordinate with $a$ replaced by $b$ to the dominant one. To lowest order
+\begin{equation}\label{eq:delta}
+  \delta_k=\tfrac12\sum_{a\le n_c<b}\Bigl(\frac{\lambda_b}{\lambda_a}\Bigr)^{2k}\Xi_{ab}^2+\dots,\qquad
+  \delta_k=O\Bigl(\bigl(\lambda_{n_c+1}/\lambda_{n_c}\bigr)^{2k}\Bigr).
+\end{equation}
+
+The first term of \eqref{eq:phik} does not depend on the chart. \emph{Maximum volume on the rows of $AU_*$ is
+therefore the volume criterion of $G^k$ with $\delta_k$ dropped; it is the limit $k\to\infty$ when
+$\lambda_{n_c+1}<\lambda_{n_c}$, and exact for every $k$ when $\lambda_{n_c+1}=0$, that is, when
+$n_c=\operatorname{rank}G$.} The last case is that of \S\ref{s:colour}. In the same limit the residuals $r_i$ in
+\eqref{eq:rho} vanish relative to the coefficients, and the exchange ratio reduces to the maxvol rule
+$|B_{ji}|>1$. Likewise, by \eqref{eq:qr}, pivoted QR of $G^k$ tends to pivoted QR of $(AU_*)^{\mathsf T}$, which is
+the usual start of maxvol.
+
+Two charts of $U_*$ thus appear. The \emph{basis chart} maximises $|\det(AU_*)_C|$: it makes the smoothed basis
+$G^kE_C$ best conditioned. The \emph{CF chart} maximises $|\det(U_*)_C|$: it makes the frame
+$U_*(U_*)_C^{-1}=\bigl[\begin{smallmatrix}X\\1\end{smallmatrix}\bigr]$ best conditioned, with $|X_{ij}|\le1$. For a $G$
+that is self-adjoint in the metric of the volumes and commutes with that metric (for example a constant-diagonal
+Jacobi smoother in the Euclidean metric) the rows of $AU_*$ and of $U_*$ have proportional minors, and the two charts
+coincide. In general they differ.
+
+The neglected term $\delta_k$ is not small at $k=1$: the eigenvalues of a smoother decay without a gap at the
+cut, and $\lambda_{n_c+1}/\lambda_{n_c}$ is close to one. A chart for which $(AU_*)_C$ is singular has
+$\Phi_\infty=-\infty$, but $\Phi_1$ is finite and carried entirely by $\delta_1$. Full coarsening is such a chart for
+the Poisson problem, as found in the Grassmannian formulation, and it nevertheless has a volume close to the largest
+one found (Appendix~D). \emph{Maximum volume is the zeroth order of the volume flow in the ratio
+$\lambda_{n_c+1}/\lambda_{n_c}$. The volume of $G$ itself keeps all orders, and with them the locality of the smoothed
+deltas, which carries the regular lattices.} When $\lambda_{n_c}=\lambda_{n_c+1}$ the dominant subspace, and with it
+the maximum-volume chart, is not defined, while $\Phi_1$ remains well defined.
+
+\begin{problems}
+\begin{problem}Show that the exchange ratio \eqref{eq:rho} for the columns of $G^k$ tends to the maxvol ratio on the rows
+of $AU_*$ as $k\to\infty$.\end{problem}
+\begin{solution}Normalise $G^k$ by $\lambda_{n_c}^{-k}$. Then $G^kE_C\to W_t\Lambda_t^kZ_t^{\mathsf T}$ up to terms of
+order $(\lambda_{n_c+1}/\lambda_{n_c})^k$, so the residual $r_i$ of a column outside the span tends to zero relative to
+the coefficients. The coefficients themselves become $B_{\cdot i}\to Z_t^{-\mathsf T}(AU_*)_i^{\mathsf T}$, the
+interpolation of row $i$ of $AU_*$ from the rows in $C$. Hence $\rho_{ji}\to|B_{ji}|$, and an exchange is accepted
+exactly when $|B_{ji}|>1$.\end{solution}
+\end{problems}
+
+%=====================================================================
 \appendix\LLappendix
 \Sec{Code}{s:code}
 %=====================================================================
@@ -451,5 +516,44 @@ Galerkin, symmetric cycle $T_{\rm post}=T^*$ & 0.247 / 0.247 & $1.1\cdot10^{-4}$
 \end{tabular}
 \caption{Pre- and post-smoothing, $n_c=225$; $C$ from pivoted QR of $G$, $C_R$ from pivoted QR of
 $G'=T^*T$.}\label{tab:pg}
+\end{table}
+
+%=====================================================================
+\Sec{Maximum-volume limit: checks}{s:checks3}
+%=====================================================================
+We take the problems of Appendix~B at $n_c=225$, with volumes in the energy metric (\S\ref{s:maxvol}). We compare four
+charts: pivoted QR of $A^{1/2}G$ (greedy maximisation of $\Phi_1$), maxvol on the rows of $AU_*$ (the limit
+$k\to\infty$, started from pivoted QR), maxvol on the rows of $U_*$ (the CF chart), and full coarsening. For each we
+give $\Phi_1$ computed directly, the truncated value $\log|\det(AU_*)_C|$, the corrections $\delta_k$ of
+\eqref{eq:phik}, and $\|E\|_A$ with $P=GE_C$ (Table~\ref{tab:maxvol}); the scripts are
+\texttt{amgopt/maxvol\_limit.py} and \texttt{amgopt/maxvol\_limit\_table.py}.
+
+The gap ratios $\lambda_{226}/\lambda_{225}$ are 0.980 (RB-GS), 0.979 (zebra) and 1.000 (Jacobi, a degenerate
+eigenvalue cut). Accordingly $\delta_1$ lies between 18.7 and 153, while $\delta_{64}$ is below 0.02 for the maxvol
+charts of RB-GS and zebra. The
+corrections are larger than the differences between charts, and they reorder them: for RB-GS the truncation ranks
+the two maxvol charts first and full coarsening last ($-\infty$), while $\Phi_1$ ranks the QR chart first and full
+coarsening second. For RB-GS full coarsening has $\log|\det(AU_*)_C|\approx-970$, numerically $-\infty$; its whole volume sits in
+$\delta_1$. For zebra the greedy QR chart is not the largest in $\Phi_1$: the maxvol charts exceed it by about 10,
+yet their $\|E\|_A$ is worse (0.014 against 0.011).
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}\toprule
+ & chart & common with full & $\Phi_1$ & $\log|\det(AU_*)_C|$ & $\delta_1$ / $\delta_4$ / $\delta_{64}$ & $\|E\|_A$\\\midrule
+RB-GS & QR of $A^{1/2}G$ & 140 & $-230.74$ & $-83.87$ & 53.6 / 27.6 / 3.5 & 0.623\\
+ & maxvol$(AU_*)$ & 78 & $-234.83$ & $-53.11$ & 18.7 / 2.42 / 0.005 & 0.722\\
+ & maxvol$(U_*)$ & 78 & $-234.09$ & $-52.85$ & 19.2 / 3.22 / 0.015 & 0.669\\
+ & full coarsening & 225 & $-232.45$ & singular & --- & 0.498\\\midrule
+zebra, & QR of $A^{1/2}G$ & 0 & $-1783.90$ & $-215.00$ & 31.9 / 8.45 / 0.006 & 0.011\\
+$\varepsilon=0.01$ & maxvol$(AU_*)$ & 0 & $-1773.51$ & $-192.31$ & 19.6 / 3.42 / 0.002 & 0.014\\
+ & maxvol$(U_*)$ & 0 & $-1774.96$ & $-195.32$ & 21.1 / 3.42 / 0.003 & 0.013\\
+ & full coarsening & 225 & $-8350.40$ & singular & --- & 0.049\\\midrule
+Jacobi & QR of $A^{1/2}G$ & 77 & $-236.66$ & $-242.97$ & 153 / 49.3 / 4.0 & 0.964\\
+ & maxvol$(AU_*)$ & 60 & $-244.53$ & $-168.17$ & 69.9 / 13.8 / 0.14 & 0.894\\
+ & maxvol$(U_*)$ & 63 & $-244.88$ & $-169.38$ & 70.7 / 13.3 / 0.22 & 0.894\\
+ & full coarsening & 225 & $-243.19$ & singular & --- & 0.990\\\bottomrule
+\end{tabular}
+\caption{Volume of $G$ against its maximum-volume truncation \eqref{eq:phik}, $n_c=225$, energy metric. For Jacobi
+the cut falls inside a degenerate eigenvalue, and $U_*$ is one of many choices.}\label{tab:maxvol}
 \end{table}
 \end{document}
