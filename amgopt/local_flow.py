@@ -12,7 +12,7 @@ Phase 2  local moves: F_loc(C) = sum_{i in F} min_p |V_i - p V_{N_i}|^2 / |V_i|^
                       then local sweeps: swaps, crowded swaps, window shifts, reseeds (clear a window of radius 2-3,
                       greedy refill of the same count), domain shifts; local Delta F_loc.  cost O(n) per sweep
 P0       : LS interpolation of the rows of [V, w 1] on N_i (constant reproduced)
-Phase 3  P/R flow   : F = log E|A^{1/2} E z|^2, E = T (1 - P (RAP)^{-1} R A) T,  z = L^{-T} D^{-1/2} xi  (cov z = A^{-1}),
+Phase 3  P/R flow   : (best iterate on 32 held-out probes is returned)  F = log E|A^{1/2} E z|^2, E = T (1 - P (RAP)^{-1} R A) T,  z = L^{-T} D^{-1/2} xi  (cov z = A^{-1}),
                       fresh probes each step; analytic masked gradients; Adam.                                  cost O(n) + sparse LU
 Usage: python local_flow.py N [perturb]"""
 import sys, time, json, heapq
@@ -23,10 +23,38 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 31
 pert = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0
 n = N * N; ij = np.stack(np.unravel_index(np.arange(n), (N, N)), 1)
 full = np.flatnonzero((ij[:, 0] % 2 == 1) & (ij[:, 1] % 2 == 1)); nc = len(full)
+import os
+PROB = os.environ.get("PROB", "poisson")                           # poisson | aniso | jump | convdiff
 e = np.ones(N); L1 = sp.diags([-e[:-1], 2 * e, -e[:-1]], [-1, 0, 1]); I1 = sp.eye(N)
-A = (sp.kron(L1, I1) + sp.kron(I1, L1)).tocsr(); Dg = A.diagonal(); I = sp.eye(n, format="csr")
+
+
+def build(prob):
+    if prob == "poisson":
+        return (sp.kron(L1, I1) + sp.kron(I1, L1)).tocsr()
+    if prob == "aniso":                                            # -u_ii - eps u_jj, eps = 0.01: strong along the first index
+        return (sp.kron(L1, I1) + 0.01 * sp.kron(I1, L1)).tocsr()
+    if prob == "jump":                                             # -div(k grad u), k = 1000 on a square inclusion, harmonic edge means
+        k = np.ones(n); inc = (ij[:, 0] >= N // 3) & (ij[:, 0] < 2 * N // 3 + 1) & (ij[:, 1] >= N // 4) & (ij[:, 1] < N // 2 + 2)
+        k[inc] = 1000.0; rows, cols, vals = [], [], []; diag = np.zeros(n)
+        for p in range(n):
+            for dd in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = ij[p] + dd
+                if (q < 0).any() or (q >= N).any(): diag[p] += k[p]; continue      # Dirichlet edge
+                qi = q[0] * N + q[1]; w = 2 * k[p] * k[qi] / (k[p] + k[qi])
+                diag[p] += w; rows.append(p); cols.append(qi); vals.append(-w)
+        return (sp.csr_matrix((vals, (rows, cols)), shape=(n, n)) + sp.diags(diag)).tocsr()
+    if prob == "convdiff":                                         # -lap u + b.grad u, upwind, b = 4 (cos 30, sin 30) per mesh width
+        bx, by = 4 * np.cos(np.pi / 6), 4 * np.sin(np.pi / 6)
+        U1 = sp.diags([-e[:-1], e], [-1, 0])                       # backward difference (b > 0)
+        return (sp.kron(L1, I1) + sp.kron(I1, L1) + bx * sp.kron(U1, I1) + by * sp.kron(I1, U1)).tocsr()
+
+
+A = build(PROB); Dg = A.diagonal(); I = sp.eye(n, format="csr")
+SYM = abs(A - A.T).max() < 1e-12                                   # energy metric if symmetric, Euclidean otherwise
+Mmet = A if SYM else I
 S = {c: (I - sp.diags(((ij.sum(1) % 2) == c) / Dg) @ A).tocsr() for c in (0, 1)}
-T = (S[1] @ S[0]).tocsr(); Ts = (S[0] @ S[1]).tocsr(); G = (T @ Ts).tocsr()
+T = (S[1] @ S[0]).tocsr(); Ts = (S[0] @ S[1]).tocsr() if SYM else T.T.tocsr()   # T* (A-adjoint, or transpose)
+G = (T @ Ts).tocsr()
 G.data[np.abs(G.data) < 1e-15] = 0; G.eliminate_zeros()
 timing = {}
 TRACE = None                                                       # set to a dict to record QR order, moves, flow snapshots
@@ -242,20 +270,21 @@ def ls_interp(C):
 
 
 # ---------------- phase 3: P/R flow on the probe measure ----------------
-luA = spla.splu(A.tocsc(), permc_spec="NATURAL", diag_pivot_thresh=0)   # A = L U, U = diag(U) L^T
+luA = spla.splu(A.tocsc(), permc_spec="NATURAL", diag_pivot_thresh=0) if SYM else None   # A = L U, U = diag(U) L^T
 
 
-def probes(k, rng):                                                # z = L^{-T} D_U^{-1/2} xi,  cov z = A^{-1}
+def probes(k, rng):                                                # z = L^{-T} D_U^{-1/2} xi,  cov z = A^{-1}  (Euclidean: z = xi)
+    if not SYM: return rng.standard_normal((n, k))
     xi = rng.standard_normal((n, k)) / np.sqrt(luA.U.diagonal())[:, None]
     return spla.spsolve_triangular(luA.L.T.tocsr(), xi, lower=False)
 
 
 def F_and_grad(P, R, Z):
     Ac = (R @ A @ P).tocsc(); lu = spla.splu(Ac)
-    u = T @ Z; w = lu.solve(R @ (A @ u)); e1 = u - P @ w; y = T @ e1; Ay = A @ y
+    u = T @ Z; w = lu.solve(R @ (A @ u)); e1 = u - P @ w; y = T @ e1; Ay = Mmet @ y
     loss = float(np.sum(y * Ay))
     g1 = 2 * (T.T @ Ay); lam = lu.solve(P.T @ g1, trans="T")
-    a = A @ (R.T @ lam) - g1; b = A @ e1
+    a = A.T @ (R.T @ lam) - g1; b = A @ e1                       # A^T for non-symmetric A
     Pc, Rc = P.tocoo(), R.tocoo()
     gP = np.sum(a[Pc.row] * w[Pc.col], 1); gR = -np.sum(lam[Rc.row] * b[Rc.col], 1)
     return loss, gP / loss, gR / loss, Pc, Rc                    # gradients of log loss
@@ -265,10 +294,13 @@ def normEA(P, R, it=60, rng=np.random.default_rng(9)):
     """||E||_A^2 = top eigenvalue of E^T A E x = lam A x (Lanczos), rho(E) by Arnoldi."""
     lu = spla.splu((R @ A @ P).tocsc())
     E = lambda x: T @ (T @ x - P @ lu.solve(R @ (A @ (T @ x))))
-    Et = lambda x: T.T @ (T.T @ x - A @ (R.T @ lu.solve(P.T @ (T.T @ x), trans="T")))   # E^T
-    op = spla.LinearOperator((n, n), matvec=lambda x: Et(A @ E(x)))
-    Minv = spla.LinearOperator((n, n), matvec=luA.solve)
-    lam = spla.eigsh(op, k=1, M=A, Minv=Minv, which="LM", return_eigenvectors=False, tol=1e-8)[0]
+    Et = lambda x: T.T @ (T.T @ x - A.T @ (R.T @ lu.solve(P.T @ (T.T @ x), trans="T")))   # E^T
+    op = spla.LinearOperator((n, n), matvec=lambda x: Et(Mmet @ E(x)))
+    if SYM:
+        Minv = spla.LinearOperator((n, n), matvec=luA.solve)
+        lam = spla.eigsh(op, k=1, M=A, Minv=Minv, which="LM", return_eigenvectors=False, tol=1e-8)[0]
+    else:                                                          # Euclidean 2-norm
+        lam = spla.eigsh(op, k=1, which="LM", return_eigenvectors=False, tol=1e-8)[0]
     nE = float(np.sqrt(lam))
     rho = float(np.abs(spla.eigs(spla.LinearOperator((n, n), matvec=E), k=1, which="LM", return_eigenvectors=False)[0]))
     return nE, rho
@@ -282,6 +314,11 @@ def flow(P, R, steps=200, k=16, lr0=3e-3, pg=True, seed=0):
     fixP = isC[P.row]                                              # keep P_C = I
     fixR = isC[R.col]
     mP = vP = np.zeros_like(pdat); mR = vR = np.zeros_like(rdat); hist = []
+    Zv = probes(32, np.random.default_rng(seed + 1000))               # held-out probes: keep the best (P, R)
+    def val(pd_, rd_):
+        Pm_ = sp.csr_matrix((pd_, (P.row, P.col)), shape=P.shape); Rm_ = sp.csr_matrix((rd_, (R.row, R.col)), shape=R.shape)
+        return F_and_grad(Pm_, Rm_ if pg else Pm_.T.tocsr(), Zv)[0]
+    best = (val(pdat, rdat), pdat.copy(), rdat.copy())
     for t in range(steps):
         Pm = sp.csr_matrix((pdat, (P.row, P.col)), shape=P.shape); Rm = sp.csr_matrix((rdat, (R.row, R.col)), shape=R.shape)
         Z = probes(k, rng); lr = lr0 * 0.1 ** (t / steps)
@@ -299,8 +336,12 @@ def flow(P, R, steps=200, k=16, lr0=3e-3, pg=True, seed=0):
             mR = 0.9 * mR + 0.1 * gR; vR = 0.999 * vR + 0.001 * gR ** 2
             rdat = rdat - lr * (mR / (1 - 0.9 ** (t + 1))) / (np.sqrt(vR / (1 - 0.999 ** (t + 1))) + 1e-12)
         if t % 25 == 0: hist.append((t, float(np.log(loss / k))))
+        if t % 20 == 19 or t == steps - 1:
+            v_ = val(pdat, rdat)
+            if v_ < best[0]: best = (v_, pdat.copy(), rdat.copy())
         if TRACE is not None and t % 10 == 0:
             TRACE.setdefault("flow_" + ("pg" if pg else "gal"), []).append((t, pdat.copy(), rdat.copy(), P.row, P.col, R.row, R.col))
+    pdat, rdat = best[1], best[2]
     Pm = sp.csr_matrix((pdat, (P.row, P.col)), shape=P.shape); Rm = sp.csr_matrix((rdat, (R.row, R.col)), shape=R.shape)
     timing["flow_" + ("pg" if pg else "gal")] = time.time() - t0
     return Pm, (Rm if pg else Pm.T.tocsr()), hist
