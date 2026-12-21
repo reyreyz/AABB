@@ -1,0 +1,677 @@
+{
+ "eps=1, rbgs": {
+  "lambda_nc": 0.1493862902520161,
+  "lambda_nc+1": 0.14644660940672627,
+  "gap ratio": 0.980321615589151,
+  "chart 1": {
+   "overlap_full": 159,
+   "overlap_k1": 225,
+   "overlap_inf": 86,
+   "normEA(P=GE_C)": 0.6567260845874453,
+   "k=1: log|det Z_top|, correction": [
+    -82.30031075604279,
+    51.84831829071722
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -82.30031075604279,
+    25.23391540461715
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -82.30031075604279,
+    1.7719561937461443
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -82.30031075604279,
+    0.0
+   ]
+  },
+  "chart 2": {
+   "overlap_full": 152,
+   "overlap_k1": 144,
+   "overlap_inf": 92,
+   "normEA(P=GE_C)": 0.5440760784818296,
+   "k=1: log|det Z_top|, correction": [
+    -66.15625661069892,
+    31.991653572603717
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -66.15625661069892,
+    11.51310879794698
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -66.15625661069892,
+    0.6319689974125992
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -66.15625661069892,
+    0.0
+   ]
+  },
+  "chart 4": {
+   "overlap_full": 96,
+   "overlap_k1": 119,
+   "overlap_inf": 101,
+   "normEA(P=GE_C)": 0.6684777742691956,
+   "k=1: log|det Z_top|, correction": [
+    -62.40487337163195,
+    27.98127845882217
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -62.40487337163195,
+    8.455706967430038
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -62.40487337163195,
+    0.6932443459618873
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -62.40487337163195,
+    0.0
+   ]
+  },
+  "chart 16": {
+   "overlap_full": 110,
+   "overlap_k1": 112,
+   "overlap_inf": 106,
+   "normEA(P=GE_C)": 0.7096860132663607,
+   "k=1: log|det Z_top|, correction": [
+    -63.696918708377964,
+    27.82646335705246
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -63.696918708377964,
+    7.8207583511532395
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -63.696918708377964,
+    0.12456490554498659
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -63.696918708377964,
+    0.0
+   ]
+  },
+  "chart 64": {
+   "overlap_full": 137,
+   "overlap_k1": 127,
+   "overlap_inf": 92,
+   "normEA(P=GE_C)": 0.6834466738720125,
+   "k=1: log|det Z_top|, correction": [
+    -61.946070012047464,
+    25.40911822366464
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -61.946070012047464,
+    5.452180088621153
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -61.946070012047464,
+    0.0979189127148476
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -61.946070012047464,
+    0.0
+   ]
+  },
+  "chart 256": {
+   "overlap_full": 123,
+   "overlap_k1": 116,
+   "overlap_inf": 99,
+   "normEA(P=GE_C)": 0.6787512940752062,
+   "k=1: log|det Z_top|, correction": [
+    -62.73317171815005,
+    25.605685489761193
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -62.73317171815005,
+    5.526953399980182
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -62.73317171815005,
+    0.08851654593307247
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -62.73317171815005,
+    0.0
+   ]
+  },
+  "chart 1024": {
+   "overlap_full": 86,
+   "overlap_k1": 87,
+   "overlap_inf": 81,
+   "normEA(P=GE_C)": 0.9094066947208669,
+   "k=1: log|det Z_top|, correction": [
+    -2237.831387060955,
+    152.12183263306238
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -2237.831387060955,
+    11.69669818786287
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -2237.831387060955,
+    0.26121529451371683
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -2237.831387060955,
+    0.0
+   ]
+  },
+  "chart inf": {
+   "overlap_full": 78,
+   "overlap_k1": 86,
+   "overlap_inf": 225,
+   "normEA(P=GE_C)": 0.7218132984504801,
+   "k=1: log|det Z_top|, correction": [
+    -53.108174221541816,
+    18.724366875546547
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -53.108174221541816,
+    2.4197499805610403
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -53.108174221541816,
+    0.005045608536543951
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -53.108174221541816,
+    0.0
+   ]
+  },
+  "chart full": {
+   "overlap_full": 225,
+   "overlap_k1": 159,
+   "overlap_inf": 78,
+   "normEA(P=GE_C)": 0.4975923633360985,
+   "k=1: log|det Z_top|, correction": [
+    -970.363232107453,
+    1175.0786342311521
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -970.363232107453,
+    1049.9115985983035
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -970.363232107453,
+    225.30658657909183
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -970.363232107453,
+    0.0
+   ]
+  },
+  "chart maxvol(U*)": {
+   "overlap_full": 78,
+   "overlap_k1": 114,
+   "overlap_inf": 143,
+   "normEA(P=GE_C)": 0.6689682465761536,
+   "k=1: log|det Z_top|, correction": [
+    -52.84971074327378,
+    19.20627727712497
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -52.84971074327378,
+    3.2146566372104393
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -52.84971074327378,
+    0.01467948278305116
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -52.84971074327378,
+    0.0
+   ]
+  }
+ },
+ "eps=0.01, yline-zebra": {
+  "lambda_nc": 4.383339522873175e-05,
+  "lambda_nc+1": 4.289944225654985e-05,
+  "gap ratio": 0.9786931181737498,
+  "chart 1": {
+   "overlap_full": 0,
+   "overlap_k1": 225,
+   "overlap_inf": 112,
+   "normEA(P=GE_C)": 0.01105718612635936,
+   "k=1: log|det Z_top|, correction": [
+    -215.00028512872692,
+    31.88372482691318
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -215.00028512872692,
+    8.452132197042728
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -215.00028512872692,
+    0.005940822996947861
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -215.00028512872692,
+    0.0
+   ]
+  },
+  "chart 2": {
+   "overlap_full": 0,
+   "overlap_k1": 111,
+   "overlap_inf": 104,
+   "normEA(P=GE_C)": 0.011374390665394423,
+   "k=1: log|det Z_top|, correction": [
+    -213.44877991654633,
+    30.74923955096617
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -213.44877991654633,
+    10.388750841622045
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -213.44877991654633,
+    0.08213817892048314
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -213.44877991654633,
+    0.0
+   ]
+  },
+  "chart 4": {
+   "overlap_full": 0,
+   "overlap_k1": 109,
+   "overlap_inf": 107,
+   "normEA(P=GE_C)": 0.010537047555764678,
+   "k=1: log|det Z_top|, correction": [
+    -211.23018471733045,
+    26.49147858142413
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -211.23018471733045,
+    7.419969605659538
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -211.23018471733045,
+    0.807906218045715
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -211.23018471733045,
+    0.0
+   ]
+  },
+  "chart 16": {
+   "overlap_full": 0,
+   "overlap_k1": 119,
+   "overlap_inf": 116,
+   "normEA(P=GE_C)": 0.011474475226319546,
+   "k=1: log|det Z_top|, correction": [
+    -209.0736403058523,
+    24.40646284978418
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -209.0736403058523,
+    4.38620546564047
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -209.0736403058523,
+    0.01182526735300469
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -209.0736403058523,
+    0.0
+   ]
+  },
+  "chart 64": {
+   "overlap_full": 0,
+   "overlap_k1": 124,
+   "overlap_inf": 125,
+   "normEA(P=GE_C)": 0.01033412580962788,
+   "k=1: log|det Z_top|, correction": [
+    -209.96583856045964,
+    24.194395059722826
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -209.96583856045964,
+    4.248100009559293
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -209.96583856045964,
+    0.024120334750905345
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -209.96583856045964,
+    0.0
+   ]
+  },
+  "chart 256": {
+   "overlap_full": 49,
+   "overlap_k1": 59,
+   "overlap_inf": 57,
+   "normEA(P=GE_C)": 0.2833695006315178,
+   "k=1: log|det Z_top|, correction": [
+    -3934.067693951764,
+    3207.1436899957516
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -3934.067693951764,
+    1357.2922767218122
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -3934.067693951764,
+    42.24684583056114
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -3934.067693951764,
+    0.0
+   ]
+  },
+  "chart 1024": {
+   "overlap_full": 49,
+   "overlap_k1": 53,
+   "overlap_inf": 53,
+   "normEA(P=GE_C)": 0.6689346486889708,
+   "k=1: log|det Z_top|, correction": [
+    -4261.540174474241,
+    3300.0998155209286
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -4261.540174474241,
+    1299.8910470283715
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -4261.540174474241,
+    34.960703648169776
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -4261.540174474241,
+    0.0
+   ]
+  },
+  "chart inf": {
+   "overlap_full": 0,
+   "overlap_k1": 112,
+   "overlap_inf": 225,
+   "normEA(P=GE_C)": 0.013720849762829503,
+   "k=1: log|det Z_top|, correction": [
+    -192.30494981305225,
+    19.57145027452931
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -192.30494981305225,
+    3.4185117739215576
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -192.30494981305225,
+    0.0020915853155121823
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -192.30494981305225,
+    0.0
+   ]
+  },
+  "chart full": {
+   "overlap_full": 225,
+   "overlap_k1": 0,
+   "overlap_inf": 0,
+   "normEA(P=GE_C)": 0.04893016523482374,
+   "k=1: log|det Z_top|, correction": [
+    -6305.931166961129,
+    430.2570099716489
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -6305.931166961129,
+    16.152863308704042
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -6305.931166961129,
+    0.01934747754404402
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -6305.931166961129,
+    0.0
+   ]
+  },
+  "chart maxvol(U*)": {
+   "overlap_full": 0,
+   "overlap_k1": 123,
+   "overlap_inf": 102,
+   "normEA(P=GE_C)": 0.01338162934996464,
+   "k=1: log|det Z_top|, correction": [
+    -195.31572687155042,
+    21.134088354373755
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -195.31572687155042,
+    3.4149822755132178
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -195.31572687155042,
+    0.0027944739282210612
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -195.31572687155042,
+    0.0
+   ]
+  }
+ },
+ "eps=1, jacobi": {
+  "lambda_nc": 0.29336529673545064,
+  "lambda_nc+1": 0.2933652967354504,
+  "gap ratio": 0.9999999999999992,
+  "chart 1": {
+   "overlap_full": 76,
+   "overlap_k1": 225,
+   "overlap_inf": 68,
+   "normEA(P=GE_C)": 0.9641010105782055,
+   "k=1: log|det Z_top|, correction": [
+    -249.46332439562633,
+    159.25419997388764
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -249.46332439562633,
+    51.83907272474231
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -249.46332439562633,
+    2.280915206204673
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -249.46332439562633,
+    0.0
+   ]
+  },
+  "chart 2": {
+   "overlap_full": 74,
+   "overlap_k1": 56,
+   "overlap_inf": 45,
+   "normEA(P=GE_C)": 0.8851722999955548,
+   "k=1: log|det Z_top|, correction": [
+    -191.499668523537,
+    95.52005589808256
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -191.499668523537,
+    28.76132293555023
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -191.499668523537,
+    1.221014774467415
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -191.499668523537,
+    0.0
+   ]
+  },
+  "chart 4": {
+   "overlap_full": 84,
+   "overlap_k1": 70,
+   "overlap_inf": 61,
+   "normEA(P=GE_C)": 0.9112622131522692,
+   "k=1: log|det Z_top|, correction": [
+    -183.4449385379645,
+    84.61387940166854
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -183.4449385379645,
+    22.130631367298115
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -183.4449385379645,
+    1.8546083473658592
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -183.4449385379645,
+    0.0
+   ]
+  },
+  "chart 16": {
+   "overlap_full": 68,
+   "overlap_k1": 64,
+   "overlap_inf": 44,
+   "normEA(P=GE_C)": 0.9528159882745645,
+   "k=1: log|det Z_top|, correction": [
+    -183.43603699599075,
+    84.46330407986086
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -183.43603699599075,
+    17.74167645047758
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -183.43603699599075,
+    1.0761849899275215
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -183.43603699599075,
+    0.0
+   ]
+  },
+  "chart 64": {
+   "overlap_full": 61,
+   "overlap_k1": 63,
+   "overlap_inf": 56,
+   "normEA(P=GE_C)": 0.9468989776485331,
+   "k=1: log|det Z_top|, correction": [
+    -187.8648448269021,
+    88.12719097246259
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -187.8648448269021,
+    18.94058909086818
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -187.8648448269021,
+    2.231203505613024
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -187.8648448269021,
+    0.0
+   ]
+  },
+  "chart 256": {
+   "overlap_full": 70,
+   "overlap_k1": 64,
+   "overlap_inf": 62,
+   "normEA(P=GE_C)": 0.9492443380998548,
+   "k=1: log|det Z_top|, correction": [
+    -185.63134027849424,
+    85.79031839120682
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -185.63134027849424,
+    16.183573689588414
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -185.63134027849424,
+    0.45438442861469236
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -185.63134027849424,
+    0.0
+   ]
+  },
+  "chart 1024": {
+   "overlap_full": 67,
+   "overlap_k1": 58,
+   "overlap_inf": 59,
+   "normEA(P=GE_C)": 0.9722074884260474,
+   "k=1: log|det Z_top|, correction": [
+    -305.8231721210778,
+    196.48413187089523
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -305.8231721210778,
+    78.86761666623866
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -305.8231721210778,
+    1.0786128135034052
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -305.8231721210778,
+    0.0
+   ]
+  },
+  "chart inf": {
+   "overlap_full": 60,
+   "overlap_k1": 68,
+   "overlap_inf": 225,
+   "normEA(P=GE_C)": 0.8942335636280221,
+   "k=1: log|det Z_top|, correction": [
+    -168.16626857125732,
+    69.87932297002037
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -168.16626857125732,
+    13.836461802071879
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -168.16626857125732,
+    0.14362835381044994
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -168.16626857125732,
+    0.0
+   ]
+  },
+  "chart full": {
+   "overlap_full": 225,
+   "overlap_k1": 76,
+   "overlap_inf": 60,
+   "normEA(P=GE_C)": 0.9902749113957833,
+   "k=1: log|det Z_top|, correction": [
+    -1309.035840666196,
+    1682.0426745114835
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -1309.035840666196,
+    1471.7312539227285
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -1309.035840666196,
+    497.8815176614095
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -1309.035840666196,
+    0.0
+   ]
+  },
+  "chart maxvol(U*)": {
+   "overlap_full": 63,
+   "overlap_k1": 64,
+   "overlap_inf": 60,
+   "normEA(P=GE_C)": 0.8942643213551323,
+   "k=1: log|det Z_top|, correction": [
+    -169.37953668854297,
+    70.74106752350585
+   ],
+   "k=4: log|det Z_top|, correction": [
+    -169.37953668854297,
+    13.280459105434717
+   ],
+   "k=64: log|det Z_top|, correction": [
+    -169.37953668854297,
+    0.2181436628877904
+   ],
+   "k=inf: log|det Z_top|, correction": [
+    -169.37953668854297,
+    0.0
+   ]
+  }
+ }
+}
