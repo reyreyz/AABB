@@ -377,6 +377,107 @@ exactly when $|B_{ji}|>1$.\end{solution}
 \end{problems}
 
 %=====================================================================
+\Sec{The local algorithm}{s:local}
+%=====================================================================
+The dense constructions of the preceding sections cost $O(n^3)$ operations. For a smoother made of local relaxations
+every object we have used is local, and the chart, the interpolation and the restriction can all be found in $O(n)$
+operations. We carry this out for red--black Gauss--Seidel; the steps apply to any coloured smoother.
+
+Let $\Pi_c$ be the diagonal projector on the points of colour $c$ and $D$ the diagonal of $A$. A half-sweep is
+\begin{equation}\label{eq:half}
+  S_c=1-\Pi_cD^{-1}A .
+\end{equation}
+Within one colour $A$ is diagonal, so $\Pi_cD^{-1}A\Pi_c=\Pi_c$, and hence $(\Pi_cD^{-1}A)^2=\Pi_cD^{-1}A$: the
+operator $S_c$ is idempotent. It is also $A$-self-adjoint, since $AS_c=A-A\Pi_cD^{-1}A$ is symmetric. With colour 0
+relaxed first, $T=S_1S_0$, $T^*=S_0S_1$, and
+\begin{equation}\label{eq:Glocal}
+  G=TT^*=S_1S_0S_1 .
+\end{equation}
+Each factor has stencil radius one, so the column $g_i$ is supported in $|j-i|_\infty\le3$, and $K=G^{\mathsf T}G$ in
+$|j-i|_\infty\le6$.
+
+\emph{Greedy ascent.} The pivot rule \eqref{eq:qr} takes the column of largest residual against the span of the
+columns already chosen, $r_i^2=K_{ii}-K_{iS}K_{SS}^{-1}K_{Si}$. We replace $S$ by the chosen points within distance
+$\varrho$ of $i$. Since $K_{SS}$ is banded and well conditioned, the entries of $K_{SS}^{-1}$ decay exponentially away
+from the diagonal, and the error of the truncation decays exponentially with $\varrho$; we take $\varrho=6$, the reach of
+$K$. After a pick at $c$ only the residuals within $\varrho$ of $c$ change. Keeping the residuals in a priority queue,
+we perform each pick with a fixed number of solves of fixed size. Ties are broken at a relative level $10^{-10}$
+by the lowest index, as in pivoted QR.
+
+\emph{The local criterion.} The volume does not see the interpolation that is finally used, so we score charts
+instead by how well smoothed errors are interpolated from their values on $C$. When $P_C=1$, $PE_C^{\mathsf T}$ is a
+projector onto $\operatorname{range}P$, and for every $x$
+\begin{equation}\label{eq:bound}
+  \|(1-\Pi)Tx\|_A\le\|(1-PE_C^{\mathsf T})Tx\|_A
+\end{equation}
+(Problem~2). We replace the energy norm on the right by a diagonal one and the inputs $x$ by $m$ random vectors
+smoothed $k$ times, $V=T^kZ$. This gives the additive criterion
+\begin{equation}\label{eq:Floc}
+  F_{\rm loc}(C)=\sum_{i\in F}\ \min_p\frac{|V_i-p\,V_{N_i}|^2}{|V_i|^2},\qquad N_i=C\cap\{j:\ |j-i|_\infty\le1\},
+\end{equation}
+where $V_i$ is the $i$-th row of $V$. The minimising $p$ is the $i$-th row of the least-squares interpolation. Each term
+depends on $C$ only through $N_i$. \emph{A change of $C$ near a set of points therefore changes only the terms within
+distance one of them, and its increment $\Delta F_{\rm loc}$ costs $O(1)$ operations.}
+
+\emph{Domains and moves.} By \eqref{eq:vanish} the columns of $G$ vanish on colour 1. The points of colour 0 split
+into the two sublattices (odd, odd) and (even, even), and full coarsening is the first. Where the pivots are exactly
+tied, greedy ascent keeps a single sublattice. Where the ties are broken by rounding, it chooses the sublattice
+locally, and the chart consists of domains of either phase separated by walls along which points crowd or are
+missing. A wall raises $F_{\rm loc}$, but it can be removed only by moving a whole domain. We therefore descend
+$F_{\rm loc}$ by five kinds of moves, accepting each time the best improving one:
+(a) exchanges $C\to C-c+f$ anywhere on the grid. The removal costs $a_c=\Delta F_{\rm loc}(C-c)$ and the insertion
+gains $b_f=\Delta F_{\rm loc}(C+f)$ are kept in two priority queues and recomputed within distance two of each
+move. For distant $c$, $f$ the increment is $a_c+b_f$; we test the eight best of each. A surplus point near the
+boundary and a hole in the interior are thus exchanged in one step.
+(b) swaps of a badly interpolated $F$ point with a $C$ point within distance two, or with a crowded $C$ point within
+distance four;
+(c) shifts by one cell of the $C$ points in a window of radius one to three about such a point;
+(d) reseeding of a window of radius two or three: its $C$ points are removed and the same number are put back greedily
+by $F_{\rm loc}$, with the surroundings fixed;
+(e) shifts by one cell, in the eight directions, of whole domains, the connected components of $C$ under the links
+$(\pm2,0)$, $(0,\pm2)$. Points that collide or leave the grid are put back at the worst $F$ points near the domain.
+Moves (a)--(d) cost $O(1)$ operations each, and one round of (e) costs $O(n)$.
+
+\emph{Interpolation and restriction.} On the final chart we set the rows of $P$ by least squares on the rows of the
+extended matrix $[V,\ w\mathbf 1]$ with $w=10$, so that the constant, the near-kernel of the problem, is reproduced.\footnote{The constant must not
+enter \eqref{eq:Floc}: with it, $F_{\rm loc}$ is lower on charts other than full coarsening.} We then let the
+nonzero entries of $P$ and $R$ descend the probe measure
+\begin{equation}\label{eq:Fprobe}
+  F=\log\sum_k|A^{1/2}Ez_k|^2,\qquad E=T(1-PA_c^{-1}RA)T,\qquad A_c=RAP,\qquad z_k=L^{-\mathsf T}D_L^{-1/2}\xi_k ,
+\end{equation}
+where $A=LD_LL^{\mathsf T}$ and the $\xi_k$ are standard Gaussian. Then $\langle zz^{\mathsf T}\rangle=A^{-1}$, and
+the expectation of the sum is $|A^{1/2}EA^{-1/2}|_F^2$. The probes are drawn afresh at every step.\footnote{With a
+fixed set of probes the flow fits them: $F$ falls while $\|E\|_A$ stays where it was.} To differentiate we put
+$u=Tz$, $w=A_c^{-1}RAu$, $e=u-Pw$ and $y=Te$. Then $\delta(y^{\mathsf T}Ay)=g^{\mathsf T}\delta e$ with
+$g=2T^{\mathsf T}Ay$, and $\delta e=-\delta P\,w-P\,\delta w$, where
+$\delta w=A_c^{-1}(\delta R\,Ae-RA\,\delta P\,w)$ follows from varying $A_c$ and $RAu$. Writing
+$\lambda=A_c^{-\mathsf T}P^{\mathsf T}g$ and collecting the terms in $\delta P$ and $\delta R$ we obtain
+\begin{equation}\label{eq:gradPR}
+  \nabla_P=(AR^{\mathsf T}\lambda-g)\,w^{\mathsf T},\qquad \nabla_R=-\lambda\,(Ae)^{\mathsf T},
+\end{equation}
+summed over the probes and restricted to the sparsity patterns, with $P_C$ and $R_{\cdot C}$ held at unity. Each step
+costs $O(n)$ operations apart from the coarse solve and the factor $L$. Here both are sparse factorisations, of
+order $n^{3/2}$ in two dimensions; in a multilevel cycle the recursion takes their place.
+
+\emph{Local greedy ascent, the moves (a)--(e) descending \eqref{eq:Floc}, and the flow \eqref{eq:gradPR} together find
+the chart, the interpolation and the restriction at a cost of $O(n)$ per sweep. On the Poisson problem they recover
+full coarsening exactly, starting from charts with half the points misplaced, and give a convergence factor that is
+independent of the grid} (Appendix~E).
+
+\begin{problems}
+\begin{problem}Show that $S_c$ is the $A$-orthogonal projector whose kernel is spanned by the $e_i$ of colour $c$, and
+hence that the columns of $G$ in \eqref{eq:Glocal} vanish on the colour relaxed last.\end{problem}
+\begin{solution}$Ae_i$ equals $D_{ii}$ at $i$ and is supported on points of the other colour elsewhere, so
+$\Pi_cD^{-1}Ae_i=e_i$ for $i$ of colour $c$, and $S_ce_i=0$. Conversely, $S_cx=0$ means $x=\Pi_cD^{-1}Ax$, so $x$ is
+supported on colour $c$. Since $S_c$ is idempotent and $A$-self-adjoint, it is the $A$-orthogonal projector onto the
+$A$-orthogonal complement of this kernel. For $i$ of colour 1 we have $g_i=S_1S_0S_1e_i=0$.\end{solution}
+\begin{problem}Prove \eqref{eq:bound}.\end{problem}
+\begin{solution}Since $\Pi P=P$, $(1-\Pi)(1-PE_C^{\mathsf T})=1-\Pi$. Hence
+$(1-\Pi)Tx=(1-\Pi)(1-PE_C^{\mathsf T})Tx$, and $\|1-\Pi\|_A=1$ because $1-\Pi$ is an $A$-orthogonal
+projector.\end{solution}
+\end{problems}
+
+%=====================================================================
 \appendix\LLappendix
 \Sec{Code}{s:code}
 %=====================================================================
@@ -556,4 +657,74 @@ Jacobi & QR of $A^{1/2}G$ & 77 & $-236.66$ & $-242.97$ & 153 / 49.3 / 4.0 & 0.96
 \caption{Volume of $G$ against its maximum-volume truncation \eqref{eq:phik}, $n_c=225$, energy metric. For Jacobi
 the cut falls inside a degenerate eigenvalue, and $U_*$ is one of many choices.}\label{tab:maxvol}
 \end{table}
+
+%=====================================================================
+\Sec{Local algorithm: checks}{s:checks4}
+%=====================================================================
+We take the five-point Poisson operator with Dirichlet conditions on $N\times N$ grids, $N=15,31,63,127$, and
+red--black Gauss--Seidel with the same sweep before and after the coarse correction. The target chart is
+full coarsening, $n_c=((N-1)/2)^2$. To break the ties of pivoted QR we multiply the nonzero entries of $G$ by
+$1+10^{-6}\xi$, with $\xi$ standard Gaussian; this places about half the pivots on the wrong sublattice. The
+criterion \eqref{eq:Floc} uses $m=24$ vectors smoothed $k=6$ times. The flow runs 200 Adam steps with 16 fresh probes
+per step, and with a learning rate decreasing from $3\cdot10^{-3}$ to $3\cdot10^{-4}$. We compute $\|E\|_A$ by Lanczos
+on $E^{\mathsf T}AEx=\mu Ax$, and $\rho(E)$ by Arnoldi. The code is \texttt{amgopt/local\_flow.py}; the figure is made by \texttt{amgopt/local\_flow\_fig.py}.
+
+At $N=15$ the gradient \eqref{eq:gradPR} agrees with finite differences to six digits. The mean of the probe sum,
+$0.2544$ over $5\times64$ probes, agrees with $|A^{1/2}EA^{-1/2}|_F^2=0.2524$. The Lanczos value of $\|E\|_A$ equals the
+dense one, $0.13725$.
+
+Table~\ref{tab:local} shows that full coarsening is recovered exactly on every grid. The number of moves grows like
+$0.07n$, most of them exchanges (a) and domain shifts (e); Fig.~\ref{fig:local} shows the domain walls left by the
+greedy ascent and the single shift of the central domain, of the wrong phase, near move 240. Least-squares
+interpolation alone gives $\|E\|_A\approx0.35$ independently of $N$. The flow lowers it to $0.14$--$0.23$ (Galerkin)
+and to $0.125$--$0.142$ (Petrov--Galerkin), with $\rho(E)$ between $0.06$ and $0.11$. Started from the exact $G$, the
+ascent is regular apart from a few points (220 of 225 and 3928 of 3969 on the lattice), the moves (6 and 45) complete
+it, and the final values coincide with those of Table~\ref{tab:local}. The greedy ascent grows by a factor of about
+4.5 and the moves by 4--5.6 when $n$ grows fourfold. The flow grows by 8 at the last step, through its sparse
+factorisations.
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrcccccccc}\toprule
+$N$ & $n$ & lattice: QR$\to$moves & moves (a)/(b--d)/(e) & LS & Galerkin & Pet.--Gal. & \multicolumn{3}{c}{time, s: QR/moves/flow}\\\midrule
+15 & 225 & 34 $\to$ 49/49 & 12 / 5 / 3 & 0.329 & 0.142 / 0.108 & 0.125 / 0.059 & 0.7 & 3.5 & 0.4\\
+31 & 961 & 136 $\to$ 225/225 & 45 / 11 / 20 & 0.341 & 0.159 / 0.138 & 0.128 / 0.063 & 4.1 & 34.6 & 1.4\\
+63 & 3969 & 502 $\to$ 961/961 & 212 / 40 / 66 & 0.351 & 0.180 / 0.165 & 0.132 / 0.066 & 20.4 & 139 & 5.6\\
+127 & 16129 & 2083 $\to$ 3969/3969 & 788 / 53 / 279 & 0.357 & 0.229 / 0.218 & 0.142 / 0.108 & 91.5 & 777 & 44.8\\\bottomrule
+\end{tabular}
+\caption{The local algorithm on the Poisson problem, $G$ perturbed by $10^{-6}$. LS: $\|E\|_A$ with least-squares
+interpolation; Galerkin, Petrov--Galerkin: $\|E\|_A$ / $\rho(E)$ after the flow. The flow time is the sum of both
+runs.}\label{tab:local}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig_localflow.pdf}
+\caption{The local algorithm at $N=63$. Left: the chart after local greedy ascent; blue points lie on the
+full-coarsening lattice, orange points on the other sublattice. Middle: the number of lattice points and
+$F_{\rm loc}$ during the moves; the dotted line is $F_{\rm loc}$ of full coarsening. Right: the probe flow on $P$ and
+$R$.}\label{fig:local}
+\end{figure}
+
+The core of the moves and of the flow, from \texttt{amgopt/local\_flow.py}:
+\begin{lstlisting}
+def r_point(i, isC):                          # one term of (9.4)
+    Nn = nbr1[i][isC[nbr1[i]]]                # N_i: C points with |j - i|_inf <= 1
+    if len(Nn) == 0: return 1.0               # no C neighbour
+    X = V[Nn].T; p = np.linalg.lstsq(X, V[i], rcond=None)[0]
+    return np.sum((V[i] - X @ p)**2) / Vn2[i]
+
+def delta(isC, r, rem, add):                  # Delta F_loc of C - rem + add, O(1)
+    aff = np.unique(np.concatenate([nbr1[c] for c in np.concatenate([rem, add])]))
+    isC[rem] = False; isC[add] = True
+    new = np.array([r_point(i, isC) for i in aff])
+    isC[add] = False; isC[rem] = True
+    return new.sum() - r[aff].sum(), aff, new
+
+def F_and_grad(P, R, Z):                      # (9.5), (9.6)
+    lu = splu((R @ A @ P).tocsc())            # A_c = R A P
+    u = T @ Z; w = lu.solve(R @ (A @ u)); e = u - P @ w; y = T @ e; Ay = A @ y
+    g = 2 * (T.T @ Ay); lam = lu.solve(P.T @ g, trans="T")
+    a = A @ (R.T @ lam) - g; b = A @ e
+    gP = sum(a[P.row] * w[P.col], 1); gR = -sum(lam[R.row] * b[R.col], 1)   # restricted to patterns
+    return sum(y * Ay), gP, gR
+\end{lstlisting}
 \end{document}
