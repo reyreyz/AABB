@@ -245,8 +245,71 @@ linearisation \eqref{eq:lin} becomes
 \end{equation}
 A vertex that is strictly stable for $\Phi$ therefore remains stable for
 $\lambda<\min_{i,j}(1-B_{ji})/(h_{ij}-h_{c_jj})_+$. \emph{The convergence term reorders the charts only where the
-volume margin $1-B_{ji}$ is small;} to move the flow to a different chart, $\lambda$ must exceed that margin.\footnote{We
-have not yet tested \eqref{eq:Psi} numerically.}
+volume margin $1-B_{ji}$ is small;} to move the flow to a different chart, $\lambda$ must exceed that margin. Beyond
+the margin the flow need not reach a vertex at all: $Y$ then mixes several smoothed deltas in each column, and $P=GY$
+is denser than a smoothed injection.\footnote{Appendix~C: the chart obtained by pivoted QR is unchanged up to
+$\lambda=10$; for $\lambda\ge30$ the flow leaves the vertices.}
+
+%=====================================================================
+\Sec{Petrov--Galerkin. Two flows}{s:pg}
+%=====================================================================
+With post-smoothing and a restriction $R$ independent of $P$, the two-grid propagator \eqref{eq:E} becomes
+\begin{equation}\label{eq:Epg}
+  E=T_{\rm post}(1-\Pi)T_{\rm pre},\qquad \Pi=P(RAP)^{-1}RA ,
+\end{equation}
+$\Pi$ being the projector onto $\operatorname{range}P$ along $\ker RA$; it is $A$-orthogonal only when
+$\operatorname{range}R^{\mathsf T}=\operatorname{range}P$. Its $A$-adjoint is
+\begin{equation}\label{eq:Pistar}
+  \Pi^*=A^{-1}\Pi^{\mathsf T}A=R^{\mathsf T}(P^{\mathsf T}AR^{\mathsf T})^{-1}P^{\mathsf T}A ,
+\end{equation}
+the projector onto $\operatorname{range}R^{\mathsf T}$ along $\ker P^{\mathsf T}A$. Hence
+\begin{equation}\label{eq:Estar}
+  E^*=T_{\rm pre}^*\,(1-\Pi^*)\,T_{\rm post}^* .
+\end{equation}
+\emph{The adjoint propagator is a two-grid method of the same form, with coarse space $\operatorname{range}R^{\mathsf
+T}$, restriction $P^{\mathsf T}$ and pre-smoother $T_{\rm post}^*$.} Since $\|E^*\|_A=\|E\|_A$ and $\rho(E^*)=\rho(E)$,
+everything in §§\,2--5 applies to $R^{\mathsf T}$ with $T_{\rm post}^*$ in place of $T$. We therefore put
+\begin{equation}\label{eq:twoflows}
+  P=GY,\quad G=T_{\rm pre}T_{\rm pre}^* ;\qquad R^{\mathsf T}=G'Y_R,\quad G'=T_{\rm post}^*T_{\rm post},
+\end{equation}
+and maximise $\Phi(Y)+\Phi_R(Y_R)$, with $\Phi_R=\tfrac12\log\det(Y_R^{\mathsf T}G'^{\mathsf T}G'Y_R)$. The two flows
+\eqref{eq:flow} are independent; they are coupled only through a convergence term, which adds
+$-\lambda\,G'^{\mathsf T}\partial F/\partial R^{\mathsf T}$ to the gradient in $Y_R$ as in \eqref{eq:Psi}.
+
+For a symmetric cycle, $T_{\rm post}=T_{\rm pre}^*$, we have $G'=T_{\rm pre}T_{\rm pre}^*=G$. The two flows are then
+the same, and from equal starts $Y_R=Y$, that is $R=P^{\mathsf T}$. \emph{Galerkin coarsening is the volume flow of a
+symmetric cycle; a non-symmetric cycle calls for two charts, one for $P$ and one for $R^{\mathsf T}$.}
+
+By \eqref{eq:Epg} and \eqref{eq:Estar}, $E=0$ as soon as either side is exact:
+\begin{equation}\label{eq:pgexact}
+  \operatorname{range}P\supseteq\operatorname{range}T_{\rm pre}\quad\text{or}\quad
+  \operatorname{range}R^{\mathsf T}\supseteq\operatorname{range}T_{\rm post}^* .
+\end{equation}
+Let now both smoothers be the forward coloured sweep \eqref{eq:colourT}, $T_{\rm pre}=T_{\rm post}=T$. The columns of $G$
+vanish on colour~2 by \eqref{eq:vanish}. For $c$ of colour~1, relaxing colour~1 exactly on $e_c$ gives zero, so that
+$Te_c=0$ and
+\begin{equation}\label{eq:vanishR}
+  G'e_c=0\qquad(c\ \text{of colour 1}).
+\end{equation}
+\emph{The chart of $P$ lies in colour~1 and that of $R^{\mathsf T}$ in colour~2.}
+
+The price of the second chart is the obliqueness of $\Pi$. For a projector that is neither $0$ nor $1$ we have
+$\|1-\Pi\|_A=\|\Pi\|_A=1/\cos\theta$, where $\theta$ is the largest principal angle, in the $A$-metric, between
+$\operatorname{range}P$ and $\operatorname{range}R^{\mathsf T}$.\footnote{D.~B.~Szyld, Numer.\ Algorithms
+\textbf{42} (2006) 309.} Therefore
+\begin{equation}\label{eq:obl}
+  \|E\|_A\le\frac{\|T_{\rm post}\|_A\,\|T_{\rm pre}\|_A}{\cos\theta} .
+\end{equation}
+When the two charts sit on opposite colours, $\theta$ is large, and $\|E\|_A$ may exceed one although $\rho(E)$ is
+small. \emph{Petrov--Galerkin coarsening trades the energy norm of one cycle for the asymptotic rate.}
+
+\begin{problems}
+\begin{problem}Show that for a symmetric cycle with $R=P^{\mathsf T}$ the propagator is $A$-self-adjoint, so that
+$\rho(E)=\|E\|_A$.\end{problem}
+\begin{solution}With $R=P^{\mathsf T}$, \eqref{eq:Pistar} gives $\Pi^*=\Pi$; with $T_{\rm post}=T_{\rm pre}^*$,
+\eqref{eq:Estar} gives $E^*=T_{\rm post}(1-\Pi)T_{\rm pre}=E$. A self-adjoint operator has its spectral radius equal to its
+norm.\end{solution}
+\end{problems}
 
 %=====================================================================
 \appendix\LLappendix
@@ -337,4 +400,56 @@ $\varepsilon=0.01$ & flow + 76 exchanges & 0 & $-1692.03$ & 0.0099 & 0.91 & 0.99
 of the two exact cases stop below one on faces of constant $f_j$ (\S\ref{s:colour}). Right: the charts reached at
 $n_c=\operatorname{rank}T=465$; every point lies in colour~1 and $E=0$.}\label{fig:flow}
 \end{figure}
+
+%=====================================================================
+\Sec{Coupled flow and Petrov--Galerkin: checks}{s:checks2}
+%=====================================================================
+We take $F=\log|A^{1/2}E^2Z|_F^2$, where $Z$ holds 32 Gaussian probes normalised by $A^{-1/2}$, and obtain its gradient
+by automatic differentiation. The flows run for 1000 steps with $\eta=0.15$, at $n_c=225$, from a Dirichlet-random
+interior point or from the QR chart, $Y_0=0.95\,E_C+0.05/n$. A vertex chart is read off as $\arg\max_iy_{ij}$; where
+the flow stays away from the vertices (fewer than 225 distinct maxima) we report the dense $P=GY$ and mark it
+\emph{soft}. The code is \texttt{amgopt/coupled\_flow.py}.
+
+\emph{The coupled flow} (Galerkin, pre-smoothing only, $E$ of \eqref{eq:E}). Table~\ref{tab:lam} confirms
+\eqref{eq:linPsi}: started at the QR chart, the flow does not move it up to $\lambda=10$ (RB-GS, Jacobi) or moves it
+by a few points (zebra). From a random start the convergence term improves the vertex reached (RB-GS: 0.707 to 0.625)
+but not up to the QR chart (0.497). For $\lambda\ge30$ the flow leaves the vertices; the soft $P$ may then beat every
+chart (RB-GS 0.420, zebra 0.0080), or be worse than its starting chart (RB-GS from QR, 0.555), because $F$ is a
+probe average rather than the 2-norm.
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}\toprule
+$\lambda$ & RB-GS, random & RB-GS, from QR & Jacobi, random & Jacobi, from QR & zebra $\varepsilon=0.01$, random\\\midrule
+0 & 0.707 & 0.497 & 0.958 & 0.872 & 0.0124\\
+1 & 0.678 & 0.497 & 0.958 & 0.872 & 0.0111\\
+3 & 0.645 & 0.497 & 0.955 & 0.872 & 0.0118\\
+10 & 0.625 & 0.497 & 0.945 & 0.872 & 0.0101\\
+30 & soft 0.531 & 0.499 & soft 0.865 & 0.876 & soft 0.0088\\
+100 & soft 0.420 & soft 0.555 & soft 0.841 & soft 0.814 & soft 0.0080\\\bottomrule
+\end{tabular}
+\caption{$\|E\|_A$ of the coupled flow \eqref{eq:Psi}, $n_c=225$. For zebra started from the QR chart the values are
+0.0106 ($\lambda\le3$), 0.0102 ($\lambda=10$), 0.0103 ($\lambda=30$) and soft 0.0101 ($\lambda=100$).}\label{tab:lam}
+\end{table}
+
+\emph{Petrov--Galerkin.} We take the non-symmetric cycle $T_{\rm pre}=T_{\rm post}=T$ (the forward sweep twice) and
+compare $R=P^{\mathsf T}$ with $R^{\mathsf T}=G'E_{C_R}$, the chart $C_R$ being obtained by pivoted QR of $G'$
+(Table~\ref{tab:pg}). For both smoothers all 225 points of $C_R$ lie in colour~2, as \eqref{eq:vanishR} requires.
+Petrov--Galerkin lowers $\rho(E)$, by a factor 1.4 for RB-GS and 13 for zebra, while $\|E\|_A$ grows (to 8.9 for
+RB-GS), as \eqref{eq:obl} allows. With the convergence term ($\lambda=10$) the two coupled flows give the smallest
+spectral radii, 0.032 and $2.1\cdot10^{-9}$. For the symmetric cycle with $R=P^{\mathsf T}$ the two numbers coincide,
+as in Problem~1 of \S\ref{s:pg}. At $n_c=\operatorname{rank}T=465$ every variant is exact, $\|E\|_A\le3\cdot10^{-10}$,
+by \eqref{eq:pgexact}.
+
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{lcc}\toprule
+ & RB-GS, $\varepsilon=1$: $\|E\|_A$ / $\rho$ & zebra, $\varepsilon=0.01$: $\|E\|_A$ / $\rho$\\\midrule
+Galerkin, $R=P^{\mathsf T}$ & 0.126 / 0.084 & $3.0\cdot10^{-6}$ / $1.4\cdot10^{-7}$\\
+Petrov--Galerkin, $R^{\mathsf T}=G'E_{C_R}$ & 8.86 / 0.059 & $2.0\cdot10^{-5}$ / $1.1\cdot10^{-8}$\\
+Galerkin coupled flow, $\lambda=10$, soft & 0.111 / 0.057 & $6.1\cdot10^{-7}$ / $6.5\cdot10^{-9}$\\
+Petrov--Galerkin coupled flow, $\lambda=10$, soft & 0.497 / 0.032 & $2.0\cdot10^{-6}$ / $2.1\cdot10^{-9}$\\
+Galerkin, symmetric cycle $T_{\rm post}=T^*$ & 0.247 / 0.247 & $1.1\cdot10^{-4}$ / $1.1\cdot10^{-4}$\\\bottomrule
+\end{tabular}
+\caption{Pre- and post-smoothing, $n_c=225$; $C$ from pivoted QR of $G$, $C_R$ from pivoted QR of
+$G'=T^*T$.}\label{tab:pg}
+\end{table}
 \end{document}
