@@ -1,0 +1,64 @@
+{
+ "prob": "aniso",
+ "N": 31,
+ "nc": 479,
+ "round 0 (smoothed vectors only)": {
+  "overlap_RS": 293,
+  "on_semi_lines": 227,
+  "nc": 479,
+  "LS_normEA": 0.2775,
+  "F_loc": 0.02823703101888824
+ },
+ "discrimination": {
+  "ours": 0.11196448747955906,
+  "RS": 0.47920194957122886,
+  "semi lines": 0.7416710529324929
+ },
+ "round 1": {
+  "overlap_RS": 290,
+  "on_semi_lines": 227,
+  "nc": 479,
+  "LS_normEA": 0.317,
+  "F_loc": 0.038753718987247186,
+  "F_loc_RS": 0.45963455448869145
+ },
+ "round 2": {
+  "overlap_RS": 293,
+  "on_semi_lines": 227,
+  "nc": 479,
+  "LS_normEA": 0.3128,
+  "F_loc": 0.01693168633945906,
+  "F_loc_RS": 0.44411217520687074
+ },
+ "round 3": {
+  "overlap_RS": 290,
+  "on_semi_lines": 227,
+  "nc": 479,
+  "LS_normEA": 0.3344,
+  "F_loc": 0.02937001390669956,
+  "F_loc_RS": 0.4388647993842771
+ },
+ "round 4": {
+  "overlap_RS": 290,
+  "on_semi_lines": 227,
+  "nc": 479,
+  "LS_normEA": 0.3565,
+  "F_loc": 0.012297566921457719,
+  "F_loc_RS": 0.42907274686258823
+ },
+ "final PG flow": [
+  0.17555093837107347,
+  0.08556635209453615
+ ],
+ "RS PG flow": [
+  0.003792516692840999,
+  0.0009944608101980488
+ ],
+ "RS": {
+  "overlap_RS": 479,
+  "on_semi_lines": 255,
+  "nc": 479,
+  "LS_normEA": 0.2731
+ },
+ "note": "chart field removed: an earlier version of the script saved the RS chart under 'C' by mistake"
+}
