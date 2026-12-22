@@ -813,6 +813,28 @@ the anisotropic operator (0.09 against 0.22). The two-grid factors after the flo
 $0.1$--$0.45$ below it, where the QR chart is taken without moves; the coarse levels are the weak part.
 The threshold $\tau$ is a free parameter. At $\tau=0.03$ the coarsening is too aggressive (Poisson
 $\rho=0.59$), and at $\tau=0.001$ the operator complexity exceeds 4.
+
+\emph{Full coarsening on every level.} The rank rule and the threshold $\tau$ both lose the grid structure below the
+fine grid. We therefore prescribe the coarsening ratio, $n_c=\big((N_l-1)/2\big)^2$, and run the whole local
+algorithm (QR, moves, least squares, Galerkin flow) on each level (\texttt{amgopt/ml\_full.py}). If the chart is full
+coarsening, level $l+1$ is again a grid, of side $(N_l-1)/2$, with a nine-point operator, which we relax by
+four-colour Gauss--Seidel by parity, with $(\mathrm{odd},\mathrm{odd})$ first and $(\mathrm{even},\mathrm{even})$ last. For Poisson
+\begin{center}\footnotesize
+\begin{tabular}{rcccc}\toprule
+$N_l$ & QR $\to$ moves & two-grid $\|E\|_A$: LS / flow / bilinear\\\midrule
+63 & 502 $\to$ 961/961 & 0.351 / 0.156 / 0.125\\
+31 & 203 $\to$ 225/225 & 0.338 / 0.177 / 0.097\\
+15 & 45 $\to$ 49/49 & 0.308 / 0.107 / 0.073\\
+7 & 6 $\to$ 9/9 & 0.278 / 0.079 / 0.052\\\bottomrule
+\end{tabular}\end{center}
+\emph{The method recovers full coarsening on every level}; for $N=31$ the same holds on all three levels. The V-cycle
+factor is $\rho=0.42$ ($N=31$) and $0.51$ ($N=63$), against 0.25 for the bilinear hierarchy with the same smoother
+and the same complexities ($C_{\rm op}=1.48$, $1.54$), and 0.15--0.18 for Ruge--St\"uben ($C_{\rm op}=2.14$, $2.18$).
+The charts are those of the bilinear hierarchy, and the per-level two-grid factors lie within a factor of two of
+it. The loss in the cycle is therefore in the interpolation weights: each level's flow minimises its two-grid
+factor, which assumes an exact coarse solve, so that the error grows with depth. The remedy is to minimise the
+V-cycle propagator over all $P_l$ jointly. The result is sensitive to round-off: forming $T$ as $S_1(S_0\cdot1)$
+in place of $S_1S_0$ changes $G$ in the last digit, flips ties in the ascent, and leaves 219 of 225 points after the moves.
  The jump at $n_c=n/4$ remains: there the chart is right, but the probe flow
 \eqref{eq:Fprobe}, which minimises an average over inputs, does not lower the worst case.
 

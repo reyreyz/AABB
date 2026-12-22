@@ -49,11 +49,15 @@ def build(prob):
         return (sp.kron(L1, I1) + sp.kron(I1, L1) + bx * sp.kron(U1, I1) + by * sp.kron(I1, U1)).tocsr()
 
 
-A = build(PROB); Dg = A.diagonal(); I = sp.eye(n, format="csr")
+A = globals().get("A_OVERRIDE"); A = build(PROB) if A is None else A.tocsr()   # coarse levels: A_l injected by ml_full.py
+Dg = A.diagonal(); I = sp.eye(n, format="csr")
 SYM = abs(A - A.T).max() < 1e-12                                   # energy metric if symmetric, Euclidean otherwise
 Mmet = A if SYM else I
-S = {c: (I - sp.diags(((ij.sum(1) % 2) == c) / Dg) @ A).tocsr() for c in (0, 1)}
-T = (S[1] @ S[0]).tocsr(); Ts = (S[0] @ S[1]).tocsr() if SYM else T.T.tocsr()   # T* (A-adjoint, or transpose)
+COL = globals().get("COLOUR_OVERRIDE"); COL = ij.sum(1) % 2 if COL is None else COL   # colour of each point (default red-black)
+S = {c: (I - sp.diags((COL == c) / Dg) @ A).tocsr() for c in range(COL.max() + 1)}
+T, Ts = S[0], S[0]
+for c in range(1, COL.max() + 1): T = S[c] @ T; Ts = Ts @ S[c]     # T = S_{K-1}...S_0,  T* = S_0...S_{K-1}
+T = T.tocsr(); Ts = Ts.tocsr() if SYM else T.T.tocsr()             # T* (A-adjoint, or transpose)
 G = (T @ Ts).tocsr()
 G.data[np.abs(G.data) < 1e-15] = 0; G.eliminate_zeros()
 timing = {}
