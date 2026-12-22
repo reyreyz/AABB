@@ -832,8 +832,18 @@ factor is $\rho=0.42$ ($N=31$) and $0.51$ ($N=63$), against 0.25 for the bilinea
 and the same complexities ($C_{\rm op}=1.48$, $1.54$), and 0.15--0.18 for Ruge--St\"uben ($C_{\rm op}=2.14$, $2.18$).
 The charts are those of the bilinear hierarchy, and the per-level two-grid factors lie within a factor of two of
 it. The loss in the cycle is therefore in the interpolation weights: each level's flow minimises its two-grid
-factor, which assumes an exact coarse solve, so that the error grows with depth. The remedy is to minimise the
-V-cycle propagator over all $P_l$ jointly. The result is sensitive to round-off: forming $T$ as $S_1(S_0\cdot1)$
+factor, which assumes an exact coarse solve, so that the error grows with depth. We therefore minimise over all $P_l$ jointly (\texttt{amgopt/vflow.py})
+\begin{equation}\label{eq:Vflow}
+  F_m=\frac1m\log\sum_k\big|A_0^{1/2}E_V^m z_k\big|^2,\qquad \langle zz^{\mathsf T}\rangle=A_0^{-1},
+\end{equation}
+where $E_V$ is the V-cycle propagator and $A_{l+1}=P_l^{\mathsf T}A_lP_l$ is formed from the current $P_l$ on the
+fixed patterns. The gradient is obtained by automatic differentiation through the cycle, the coarse operators and
+the smoothers, and agrees with finite differences to six digits. As $m\to\infty$, $F_m\to2\log\rho(E_V)$. At $m=1$ the
+flow lowers $F_1$ from both starts but raises $\rho$ from the bilinear start (0.248 to 0.366), for the reason given
+for the anisotropic operator. At $N=31$ and $m=2,4,8,16$ the joint flow reaches $\rho=0.250$, 0.246, 0.244 and 0.240 from the per-level weights, and
+0.262, 0.248, 0.247 and 0.238 from bilinear. At $N=63$ and $m=16$ it gives $\rho=0.510\to0.248$, and
+$0.249\to0.248$ from bilinear. \emph{The joint flow removes the loss of the level-by-level construction and
+reaches the bilinear factor, but does not go below it.} The result is sensitive to round-off: forming $T$ as $S_1(S_0\cdot1)$
 in place of $S_1S_0$ changes $G$ in the last digit, flips ties in the ascent, and leaves 219 of 225 points after the moves.
  The jump at $n_c=n/4$ remains: there the chart is right, but the probe flow
 \eqref{eq:Fprobe}, which minimises an average over inputs, does not lower the worst case.
