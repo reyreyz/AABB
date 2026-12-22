@@ -786,6 +786,33 @@ chart: $A_{FF}$ is diagonal, the ideal interpolation $-A_{FF}^{-1}A_{FC}$ lies i
 The flow comes within $10^{-3}$ of it except for the jump, where it does not move from the least-squares start. The
 result is a statement about two grids only. The coarsening ratio is $1/2$, and $A_c$ is a nine-point operator, on which
 the colour argument no longer holds.
+
+\emph{Multilevel.} We repeat the construction level by level (\texttt{amgopt/ml\_flow.py}). On level $l$ the smoother
+is multicolour Gauss--Seidel, $T=S_{K-1}\cdots S_0$ before and $T'=S_0\cdots S_{K-1}$ after the coarse correction,
+with red--black on the fine grid and a greedy colouring of the graph of $A_l$ below, the largest colour relaxed last.
+We take $G=TT'$ and perform pivoted QR on it, and $P$ has the pattern of the $C$ neighbours in the graph of $A_l$.
+We fit $P$ by least squares and then apply the two-grid flow of that level; $A_{l+1}=RAP$. The rank rule fails
+below the fine grid. The columns of $G$ vanish on the last colour, so the rank is $n_l-|c_{K-1}|$, and $F$ is a
+single colour. Once the operator has nine points that colour holds about a tenth of the points, the coarsening
+stalls, and the coarse operators become dense. For Poisson, $n_l$ goes $961\to466\to357\to\dots$, with up to 194
+non-zeros per row, 26 levels, and a V-cycle factor $\rho=0.63$. We therefore keep the rank rule on the fine grid and stop the ascent
+below it at $r_k^2/r_0^2<\tau$. With $\tau=0.003$ we obtain, for the V-cycle with one sweep before and one after
+the coarse correction (the Ruge--St\"uben hierarchy is run through the same cycle and smoother),
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{ours} & \multicolumn{3}{c}{Ruge--St\"uben}\\
+ & sizes & $C_{\rm op}$ & $\rho$ & sizes & $C_{\rm op}$ & $\rho$\\\midrule
+Poisson & 961, 466, 151, 54, 23 & 2.82 & 0.199 & 961, 481, 126, 33 & 2.14 & 0.147\\
+jump & 961, 478, 154, 53, 27 & 2.75 & 0.216 & 961, 481, 125, 33 & 2.14 & 0.245\\
+anisotropic & 961, 479, 242, 112, 54, 28 & 4.56 & 0.398 & 961, 479, 239, 118, 38 & 2.45 & 0.293\\
+conv.--diff. & 961, 453, 200, 68, 30 & 3.17 & 0.129 & 961, 427, 194, 72, 22 & 2.23 & 0.490\\\bottomrule
+\end{tabular}\end{center}
+where $C_{\rm op}=\sum_l{\rm nnz}(A_l)/{\rm nnz}(A_0)$. Per unit of work, $-\log_{10}\rho/C_{\rm op}$, we gain a factor of two for
+convection--diffusion (0.28 against 0.14) and lose for Poisson (0.25 against 0.39), the jump (0.24 against 0.29) and
+the anisotropic operator (0.09 against 0.22). The two-grid factors after the flow are $0.03$--$0.14$ on the fine grid and
+$0.1$--$0.45$ below it, where the QR chart is taken without moves; the coarse levels are the weak part.
+The threshold $\tau$ is a free parameter. At $\tau=0.03$ the coarsening is too aggressive (Poisson
+$\rho=0.59$), and at $\tau=0.001$ the operator complexity exceeds 4.
  The jump at $n_c=n/4$ remains: there the chart is right, but the probe flow
 \eqref{eq:Fprobe}, which minimises an average over inputs, does not lower the worst case.
 
